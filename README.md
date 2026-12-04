@@ -1,0 +1,47 @@
+# Opération sécuritaire d'un camion-grue
+
+Formation interactive en français sur l'opération sécuritaire d'un camion-grue à flèche articulée.
+Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
+
+Site : <https://mathieuocp.github.io/camiongrue/>
+
+## Parcours
+
+| Étape | Contenu | Durée |
+|---|---|---|
+| 1. Lois et responsabilités | Formation obligatoire, diligence raisonnable, obligations du travailleur et de l'employeur, droit de refus, règlements et normes. Quiz. | 25 min |
+| 2. Études d'accidents | Accidents tirés de rapports d'enquête de la CNESST : faits, question « quelle mesure aurait protégé le travailleur ? », mesures de prévention. Quiz. | 25 min |
+| 3. Sécurité générale | 17 vignettes : planification, zone de travail, lignes électriques, stabilisateurs, sol et calage, vent, limiteur de moment de charge, tableau de charge, position de l'opérateur, inspections… Outils : capacité au tableau de charge, surface de calage, distance des lignes électriques. Quiz. | 60 min |
+| 4. Le camion-grue | Modèle 3D : 29 pièces nommées (fonction et règle de sécurité), mouvements (stabilisateurs, rotation, flèches, rallonges, crochet, transport) avec portée, capacité et témoins du limiteur. Quiz « nommer la pièce ». | 25 min |
+| 5. Signaux | 14 signaux à bras (ASME B30.5 / CSA Z150.3), règles des signaux, guidage par radio. Quiz des signaux. | 30 min |
+| 6. Révision | Quiz de révision, 10 règles d'or, « Suis-je prêt ? », suite de la formation, 8 principes. | 25 min |
+
+Deux modes (bouton en haut à droite) : **En classe** (toutes les étapes ouvertes) et **Individuel** (chaque
+étape s'ouvre quand la précédente est terminée). Narration vocale optionnelle (voix fr-CA préenregistrée).
+Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
+
+## Utilisation
+
+- Diapositives : toucher une vignette, ou flèches ← → du clavier.
+- Outils : sur les vignettes Électricité, Sol et Capacité, bouton à côté de « Illustration ».
+- Modèle 3D : glisser pour tourner, molette ou pincement pour zoomer, toucher une pièce pour la nommer.
+- Outils de l'animateur (roue dentée) : mode, narration, guide de séance, références, réglages.
+
+## Sources
+
+LSST, RSST, Code de sécurité pour les travaux de construction (CSTC, art. 5.2.1), CSA Z150 et Z150.3,
+ASME B30.5, rapports d'enquête de la CNESST (EN004136, EN004130, EN004300). Le tableau de charge est un
+exemple de formation. Le manuel du fabricant de chaque grue donne ses limites réelles.
+Cet outil complète la formation pratique ; il ne la remplace pas.
+
+## Développement
+
+```bash
+npm ci
+npm run build          # src/*.js → app/camion-grue.js
+npm test               # build + test de l'interface (Playwright)
+npm run version:bump   # nouvelle version (package.json, src/version.js, index.html)
+npm run style:check    # style du simulateur de chariot élévateur à jour ?
+```
+
+Voir `CLAUDE.md` pour la structure du code et les règles de rédaction.

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Opération sécuritaire d'un camion-grue</title>
+<meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue à flèche articulée : lois et responsabilités, études d'accidents, sécurité générale, pièces en 3D, signaux à bras, quiz et révision. En français, avec narration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
+<link rel="stylesheet" href="app/style-chariot.css?v=0.1.1">
+<link rel="stylesheet" href="app/style.css?v=0.1.1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-accueil" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 16 5l12 10"/><path d="M7.5 12.5V27h17V12.5"/><path d="M13 27v-7.5h6V27"/></g>
+  </symbol>
+  <!-- 1. Lois : balance de la justice -->
+  <symbol id="ic-loi" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 4v22M10 28h12M6 8h20"/><path d="M6 8l-4 9h8zM26 8l-4 9h8z"/><path d="M2 17a4 2.5 0 0 0 8 0M22 17a4 2.5 0 0 0 8 0"/>
+    </g>
+  </symbol>
+  <!-- 2. Études d'accidents : loupe sur un dossier -->
+  <symbol id="ic-enquete" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 4h14l5 5v8"/><path d="M19 4v5h5"/><path d="M5 4v24h10"/><path d="M9 12h8M9 16h5"/>
+      <circle cx="21.5" cy="21.5" r="5"/><path d="M25 25l4.5 4.5"/>
+    </g>
+  </symbol>
+  <!-- 3. Sécurité : casque de sécurité -->
+  <symbol id="ic-securite" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.2 21.8C3.2 12 9.4 5.2 16.4 5.2c6.6 0 10.8 5.2 11.4 12.3l3 1.3c.8.3.6 1.5-.2 1.6L4.1 22.9c-.5 0-.9-.4-.9-1.1z"/>
+      <path d="M8.4 9.8c4.4-3.6 11.6-3.8 16.2.8"/>
+      <path d="M6.2 19.4h6.6"/>
+      <path d="M8.6 22.6l.5 2.6 13.6-1 .2-2.9" stroke-width="1.4"/>
+    </g>
+  </symbol>
+  <!-- 4. Le camion-grue : camion, grue articulée, crochet -->
+  <symbol id="ic-grue" viewBox="0 0 40 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 24V17h7l3-4h4v11"/><path d="M16 21h22v3H16"/><circle cx="7" cy="26" r="2.3"/><circle cx="31" cy="26" r="2.3"/>
+      <path d="M17 13v-3"/><path d="M17 10l9-7 8 6"/><path d="M34 9v6"/><path d="M32.5 15h3l-1.5 2.5"/>
+    </g>
+  </symbol>
+  <!-- 5. Signaux : main levée -->
+  <symbol id="ic-signaux" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 28v-6l-4-6c-.8-1.3.9-2.7 2-1.6L12 17V6.5a1.5 1.5 0 0 1 3 0V15"/><path d="M15 14V4.5a1.5 1.5 0 0 1 3 0V14"/><path d="M18 14V5.5a1.5 1.5 0 0 1 3 0V15"/><path d="M21 15V8.5a1.5 1.5 0 0 1 3 0V20c0 3-2 5-3 8"/>
+    </g>
+  </symbol>
+  <symbol id="ic-quiz" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="5" width="20" height="24" rx="1.5"/>
+      <path d="M12 5V3.5h8V5"/>
+      <path d="M10 12l1.6 1.6L14.5 10.5M10 19.5l1.6 1.6 2.9-3.1"/>
+      <path d="M17.5 12.5H22M17.5 20H22"/>
+    </g>
+  </symbol>
+  <!-- 6. Révision : mortier de fin de formation -->
+  <symbol id="ic-synthese" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12l14-6 14 6-14 6z"/>
+      <path d="M8 15v6.5c0 1.5 3.6 3.5 8 3.5s8-2 8-3.5V15"/>
+      <path d="M28 13v7"/>
+    </g>
+  </symbol>
+</svg>
+<div id="app"></div>
+
+<!-- ===================== NAVIGATION ===================== -->
+<aside id="side-nav" class="menu-nav">
+  <div class="brand">
+    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <div class="brand-title">Opération sécuritaire d'un camion-grue <small class="app-version brand-ver" title="Version"></small></div>
+  </div>
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="app-version nav-ver" title="Version"></span>
+  <nav class="tabs" id="nav-tabs">
+    <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
+    <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-loi"/></svg></span><span class="step-n">1</span>Lois et responsabilités</button>
+    <button data-tab="accidents"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">2</span>Études d'accidents</button>
+    <button data-tab="safety"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">3</span>Sécurité générale</button>
+    <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">4</span>Le camion-grue</button>
+    <button data-tab="signals"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
+  </nav>
+  <div class="nav-foot">
+    <span class="logo-sae-wrap"><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup"></span>
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+  </div>
+</aside>
+
+<!-- ===================== MENU ===================== -->
+<div id="menu" class="screen">
+  <div class="menu-shell">
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <main class="menu-main">
+    <section id="tab-home" class="tab active">
+      <div class="home-intro">
+        <div>
+          <div class="cg-logos"><img class="logo-pavillon-home" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-sae-home" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup"></div>
+          <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
+          <p class="cg-offer">Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup</p>
+          <p class="lead">Un camion-grue lève des charges de plusieurs tonnes au-dessus des personnes. Si le camion n'est pas stable, si la charge dépasse la capacité ou si la flèche touche une ligne électrique, l'accident est <b>grave</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces du camion-grue</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique sur un vrai camion-grue, avec votre formateur.</p>
+          <div class="home-actions">
+            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
+            <span class="cg-total" id="home-total"></span>
+          </div>
+        </div>
+        <figure class="home-fig" id="home-fig"></figure>
+      </div>
+      <h3 class="path-title">Votre parcours</h3>
+      <ol class="path" id="course-path"></ol>
+      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation pratique sur le camion-grue ni le manuel du fabricant. Le contenu s'appuie sur la Loi sur la santé et la sécurité du travail (LSST), le Règlement sur la santé et la sécurité du travail (RSST), le Code de sécurité pour les travaux de construction (CSTC), les normes CSA Z150 et Z150.3, la norme ASME B30.5 et des rapports d'enquête publics de la CNESST. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
+    </section>
+    <section id="tab-theory" class="tab">
+      <header class="sec-head"></header>
+      <div id="theory"></div>
+    </section>
+    <section id="tab-accidents" class="tab">
+      <header class="sec-head"></header>
+      <div id="accidents"></div>
+    </section>
+    <section id="tab-safety" class="tab">
+      <header class="sec-head"></header>
+      <div id="safety"></div>
+    </section>
+    <section id="tab-signals" class="tab">
+      <header class="sec-head"></header>
+      <div id="signals"></div>
+    </section>
+    <section id="tab-synth" class="tab">
+      <header class="sec-head"></header>
+      <div class="review-row">
+        <button class="card vcard review-card" data-act="quiz" data-kind="review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+          <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
+        <p class="review-note">Les questions viennent de toutes les étapes. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+      </div>
+      <h3 class="synth-h">Les 10 règles d'or</h3>
+      <div class="gold-grid" id="gold-grid"></div>
+      <div class="synth-cols">
+        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul></div>
+        <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
+      </div>
+      <h3 class="synth-h">Les 8 principes à retenir</h3>
+      <ol class="cg-conclusion" id="conclusion"></ol>
+    </section>
+    <section id="tab-help" class="tab">
+      <h2 class="tab-title">Outils de l'animateur</h2>
+      <div class="tools-top">
+        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les étapes sont ouvertes, dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque étape s'ouvre quand la précédente est terminée.</label>
+          <button data-act="reset-progress">Effacer la progression</button>
+        </fieldset>
+        <fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+      </div>
+      <details class="fold" open><summary>Guide de séance</summary>
+        <table class="rules-table guide-table">
+          <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
+          <tr><td>1. Lois et responsabilités</td><td>Connaître ses obligations</td><td>25 min</td><td>Présenter une vignette à la fois. Demander des exemples du milieu de travail : qui fait quoi, quand refuser un travail. Faire le quiz de l'étape.</td></tr>
+          <tr><td>2. Études d'accidents</td><td>Relier cause et prévention</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
+          <tr><td>3. Sécurité générale</td><td>Appliquer les règles</td><td>60 min</td><td>Faire décrire l'illustration avant de lire le texte. Utiliser les outils : tableau de charge, calage, lignes électriques, avec des cas du milieu de travail.</td></tr>
+          <tr><td>4. Le camion-grue</td><td>Connaître ses pièces</td><td>25 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
+          <tr><td>5. Signaux</td><td>Guider l'opérateur</td><td>30 min</td><td>Faire les signaux debout, en groupe. Un élève signale, un autre nomme le geste. Jouer le dialogue radio.</td></tr>
+          <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Présenter les règles d'or et « Suis-je prêt ? ».</td></tr>
+        </table>
+      </details>
+      <details class="fold"><summary>Références</summary>
+        <ul class="cg-refs">
+          <li><b>LSST</b> : Loi sur la santé et la sécurité du travail (RLRQ, c. S-2.1), art. 12 à 15 (droit de refus), 49 (obligations du travailleur), 51 (obligations de l'employeur).</li>
+          <li><b>RSST</b> : Règlement sur la santé et la sécurité du travail (RLRQ, c. S-2.1, r. 13).</li>
+          <li><b>CSTC</b> : Code de sécurité pour les travaux de construction (RLRQ, c. S-2.1, r. 4), section 5 (grues et appareils de levage), art. 5.2.1 (lignes électriques).</li>
+          <li><b>CSA Z150</b> : Code de sécurité sur les grues mobiles. <b>CSA Z150.3</b> : Code de sécurité des grues articulées.</li>
+          <li><b>ASME B30.5</b> : grues mobiles et locomotives, signaux à bras.</li>
+          <li><b>CNESST</b> : rapports d'enquête EN004136, EN004130, EN004300 (centre de documentation de la CNESST).</li>
+          <li><b>Manuel du fabricant</b> de la grue : tableau de charge, vent maximal, force sur les patins, inspection.</li>
+        </ul>
+      </details>
+      <div class="help-grid">
+        <div>
+          <h3>Réglages</h3>
+          <label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
+          <label class="chk">Qualité graphique
+            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
+          </label>
+        </div>
+        <div>
+          <h3>Utilisation</h3>
+          <p class="note">Diapositives : touchez une vignette, ou utilisez les flèches ← → du clavier. Modèle 3D : glissez pour tourner, molette ou pincement pour zoomer, touchez une pièce pour la nommer.</p>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== FENÊTRES ===================== -->
+<div id="quiz" class="screen hidden">
+  <div class="modal quiz-big">
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<!-- ===================== LE CAMION-GRUE (3D) ===================== -->
+<div id="explore" class="hidden">
+  <div id="xp-right">
+    <div id="xp-card" class="panel"><div id="xq-body"></div></div>
+    <div id="xp-side" class="panel">
+      <div class="xp-head">
+        <h3>Les pièces du camion-grue</h3>
+        <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
+      </div>
+      <div id="xp-list"></div>
+      <div class="xp-nav">
+        <button data-act="xp-prev" aria-label="Pièce précédente">◀ Précédente</button>
+        <span id="xp-count"></span>
+        <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
+      </div>
+      <div class="xp-quizzes">
+        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">Quiz : nommer la pièce</button>
+      </div>
+    </div>
+  </div>
+  <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
+  <div id="xp-view" class="xp-cat-only">
+    <div class="xv-views" role="group" aria-label="Angle de vue">
+      <button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="cote">Côté</button><button data-view="face">Face</button><button data-view="dessous">Dessous</button>
+    </div>
+    <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
+  </div>
+  <section id="xp-foot" class="xp-cat-only"></section>
+  <div id="xp-label"></div>
+  <div id="xp-help">Toucher une pièce · glisser = tourner · molette = zoom · <span class="app-version"></span></div>
+</div>
+
+<div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
+  <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="nc-label">Narration</span>
+  <button id="nc-toggle" type="button" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+  <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+</div>
+
+<div id="loading">Chargement de la formation…</div>
+<!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
+<script src="assets/voix/index.js"></script>
+<script src="app/camion-grue.js?v=0.1.1"></script>
+</body>
+</html>
