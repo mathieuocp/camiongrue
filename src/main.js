@@ -1,0 +1,691 @@
+// Formation : opération sécuritaire d'un camion-grue (grue à flèche articulée).
+// Application : menus et étapes, diapositives (lois, sécurité), études d'accidents, pièces en 3D,
+// signaux à bras et radio, quiz en classe, révision. Même interface que la formation chariot élévateur
+// (app/style-chariot.css, copie synchronisée) ; ajouts propres au camion-grue dans app/style.css.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { VERSION } from './version.js';
+import { Truck, WORK } from './truck.js';
+import { Explorer } from './explore.js';
+import { Narrator } from './narrator.js';
+import { startTypo } from './typo.js';
+import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
+import {
+  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE,
+  GOLDEN_RULES, READY, NEXT_PATH, CONCLUSION, WELCOME_VOICE, LOAD_CHART, capacityAt,
+} from './data.js';
+
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
+const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('camiongrue-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('camiongrue-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
+};
+const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+
+// Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
+const DECKS = {
+  theory: { list: THEORY, illus: THEORY_ILLUS, quiz: 'theory' },
+  safety: { list: SAFETY, illus: SAFETY_ILLUS, quiz: 'safety' },
+};
+// Sol (outil « calage ») : capacités portantes indicatives, en N/cm²
+const SOILS = [
+  ['Remblai frais, non compacté', 0],
+  ['Argile molle', 4],
+  ['Argile ferme', 10],
+  ['Sable et gravier compactés', 20],
+  ['Argile dure', 30],
+  ['Roc sain', 100],
+];
+// Distances d'approche minimales des lignes électriques (CSTC, art. 5.2.1)
+const LINES = [
+  ['Moins de 125 000 V', 3],
+  ['125 000 V à 250 000 V', 5],
+  ['250 000 V à 550 000 V', 8],
+  ['Plus de 550 000 V', 12],
+];
+
+// ----------------------------------------------------------------- outils interactifs des diapositives
+const TOOLS = {
+  // Tableau de charge : poids de la charge + accessoires, portée → capacité, pourcentage, témoin
+  tableau(el) {
+    el.innerHTML = `<div class="cg-tin">
+        <label>Poids de la charge <span><input type="range" id="t-load" min="200" max="6000" step="50" value="1500"><b id="t-load-t"></b></span></label>
+        <label>Accessoires (élingues, fourche, moufle) <span><input type="range" id="t-acc" min="0" max="600" step="10" value="150"><b id="t-acc-t"></b></span></label>
+        <label>Portée (axe de rotation → crochet) <span><input type="range" id="t-r" min="2" max="12" step="0.25" value="8.5"><b id="t-r-t"></b></span></label>
+      </div>
+      <div class="cg-tout"><table class="cg-chart"><caption>${esc(LOAD_CHART.title)}</caption><thead><tr><th>Portée</th><th>Capacité</th></tr></thead><tbody>${LOAD_CHART.rows.map(([m, c]) => `<tr data-m="${m}"><td>${m} m</td><td>${kg(c)}</td></tr>`).join('')}</tbody></table>
+      <div id="t-res" class="cg-res"></div></div>
+      <p class="note">${esc(LOAD_CHART.note)}</p>`;
+    const upd = () => {
+      const L = +$('#t-load').value, A = +$('#t-acc').value, r = +$('#t-r').value, tot = L + A, cap = capacityAt(r), pct = cap ? tot / cap : 9;
+      $('#t-load-t').textContent = kg(L); $('#t-acc-t').textContent = kg(A); $('#t-r-t').textContent = `${fr(r, 2)} m`;
+      const row = LOAD_CHART.rows.find(([m]) => m >= r - 1e-6);
+      el.querySelectorAll('tr[data-m]').forEach((tr) => tr.classList.toggle('on', !!row && +tr.dataset.m === row[0]));
+      const lvl = pct >= 1 ? 'rouge' : pct >= 0.9 ? 'jaune' : 'vert';
+      $('#t-res').innerHTML = `<div class="calc-key"><span>Charge totale</span><b>${kg(tot)}</b></div>
+        <div class="calc-key"><span>Capacité à ${row ? row[0] : '–'} m</span><b>${cap ? kg(cap) : 'hors tableau'}</b></div>
+        <div class="calc-key"><span>Utilisation</span><b>${cap ? Math.round(pct * 100) + ' %' : '–'}</b></div>
+        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Portée hors du tableau : ne levez pas.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ Près de la capacité : ralentissez. N\'augmentez pas la portée.' : '✔ Dans la capacité de la grue.'}</b></p>
+        ${row && row[0] !== r ? `<p class="note">Portée de ${fr(r, 2)} m : lisez la ligne de ${row[0]} m, la portée plus grande.</p>` : ''}`;
+    };
+    el.addEventListener('input', upd); upd();
+  },
+  // Calage : surface nécessaire = force sur le patin ÷ capacité portante du sol
+  calage(el) {
+    el.innerHTML = `<div class="cg-tin">
+        <label>Force sur le patin (manuel du fabricant) <span><input type="range" id="c-f" min="20" max="200" step="5" value="60"><b id="c-f-t"></b></span></label>
+        <label>Type de sol <span><select id="c-s">${SOILS.map(([n, v], i) => `<option value="${i}"${v === 20 ? ' selected' : ''}>${n}${v ? ` (${v} N/cm²)` : ''}</option>`).join('')}</select></span></label>
+      </div><div class="cg-tout"><svg id="c-svg" class="cg-pad" viewBox="0 0 220 150" aria-hidden="true"></svg><div id="c-res" class="cg-res"></div></div>
+      <p class="note">Capacités du sol indicatives. En cas de doute, faites évaluer le sol par une personne compétente. La force sur le patin vient du fabricant de la grue.</p>`;
+    const upd = () => {
+      const F = +$('#c-f').value, q = SOILS[+$('#c-s').value][1];
+      $('#c-f-t').textContent = `${F} kN`;
+      if (!q) {
+        $('#c-svg').innerHTML = `<rect x="10" y="100" width="200" height="40" fill="#d9c9a6"/><path d="M60 40 L160 90 M160 40 L60 90" stroke="#c62828" stroke-width="10" stroke-linecap="round"/>`;
+        $('#c-res').innerHTML = `<p class="cg-lamp rouge"><i></i><b>✖ Ce sol peut céder. Ne placez pas de stabilisateur sur un remblai frais : déplacez le camion.</b></p>`;
+        return;
+      }
+      const area = F * 1000 / q, side = Math.sqrt(area), pad = 40 * 40;
+      const px = clamp(side / 160 * 180, 18, 190);
+      $('#c-svg').innerHTML = `<rect x="10" y="100" width="200" height="40" fill="#d9c9a6"/><rect x="${110 - px / 2}" y="88" width="${px}" height="12" fill="#c8a36a" stroke="#5b4a2e"/>
+        <rect x="94" y="78" width="32" height="10" fill="#4590b7" stroke="#1e516d"/><rect x="104" y="22" width="12" height="56" fill="#2b7399"/>
+        <path d="M110 4 V20 M104 14 L110 21 L116 14" stroke="#1e516d" stroke-width="2" fill="none"/><text x="122" y="14" font-size="11" font-weight="700" fill="#1e516d">${F} kN</text>
+        <text x="110" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#3b2f1c">${Math.round(side)} cm × ${Math.round(side)} cm</text>`;
+      $('#c-res').innerHTML = `<div class="calc-key"><span>Calcul</span><b>${(F * 1000).toLocaleString('fr-CA')} N ÷ ${q} N/cm²</b></div>
+        <div class="calc-key"><span>Surface de calage</span><b>${Math.round(area).toLocaleString('fr-CA')} cm²</b></div>
+        <div class="calc-key"><span>Calage carré</span><b>${Math.round(side)} cm × ${Math.round(side)} cm</b></div>
+        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez quand même un calage pour protéger la surface.'}</b></p>`;
+    };
+    el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
+  },
+  // Lignes électriques : tension → distance d'approche ; la grue peut-elle l'atteindre ?
+  lignes(el) {
+    el.innerHTML = `<div class="cg-tin">
+        <label>Tension de la ligne <span><select id="l-v">${LINES.map(([n], i) => `<option value="${i}">${n}</option>`).join('')}</select></span></label>
+        <label>Distance entre la ligne et le point le plus proche que la grue peut atteindre (flèche, câble, charge) <span><input type="range" id="l-d" min="0" max="15" step="0.5" value="4"><b id="l-d-t"></b></span></label>
+      </div><div class="cg-tout"><table class="cg-chart"><thead><tr><th>Tension</th><th>Distance minimale</th></tr></thead><tbody>${LINES.map(([n, d], i) => `<tr data-i="${i}"><td>${n}</td><td>${d} m</td></tr>`).join('')}</tbody></table><div id="l-res" class="cg-res"></div></div>
+      <p class="note">Code de sécurité pour les travaux de construction, art. 5.2.1. Tension inconnue : communiquez avec le distributeur d'électricité.</p>`;
+    const upd = () => {
+      const i = +$('#l-v').value, need = LINES[i][1], d = +$('#l-d').value, ok = d >= need;
+      $('#l-d-t').textContent = `${fr(d)} m`;
+      el.querySelectorAll('tr[data-i]').forEach((tr) => tr.classList.toggle('on', +tr.dataset.i === i));
+      $('#l-res').innerHTML = `<div class="calc-key"><span>Distance minimale</span><b>${need} m</b></div><div class="calc-key"><span>Distance possible</span><b>${fr(d)} m</b></div>
+        <p class="cg-lamp ${ok ? 'vert' : 'rouge'}"><i></i><b>${ok ? '✔ La grue ne peut pas entrer dans la distance d\'approche.' : '✖ La grue peut entrer dans la distance d\'approche. Déplacez le camion, réglez le limiteur de portée ou faites mettre la ligne hors tension.'}</b></p>`;
+    };
+    el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
+  },
+};
+const TOOL_NAMES = { tableau: 'Calculer la capacité', calage: 'Calculer le calage', lignes: 'Vérifier la distance' };
+
+// ----------------------------------------------------------------- application
+class App {
+  constructor() {
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false }, store.get('settings', {}));
+    this.store = store;
+    this.mode = 'menu';
+    this.progress = store.get('progress', {}) || {};
+    this.read = { theory: store.get('read-theory', {}) || {}, safety: store.get('read-safety', {}) || {} };
+    this.casesDone = store.get('casesDone', {}) || {};
+    this.deckIdx = {};
+    this.initRenderer();
+    this.truck = new Truck(this.scene, LOAD_CHART.rows);
+    this.narrator = new Narrator();
+    this.narrator.setEnabled(true);
+    this.explorer = new Explorer(this);
+    this.bindUI();
+    this.applyLook();
+    this.applyTouch();
+    this.homePicture();
+    this.truck.setTarget({ ...WORK });
+    this.buildMenu();
+    this.clock = new THREE.Clock();
+    $('#loading').classList.add('hidden');
+    this.syncNav();
+    this.loop();
+  }
+
+  // ------------------------------------------------------------- rendu 3D
+  initRenderer() {
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setSize(innerWidth, innerHeight);
+    r.shadowMap.enabled = this.settings.quality !== 'low';
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.05;
+    $('#app').appendChild(r.domElement);
+    const s = this.scene = new THREE.Scene();
+    s.background = new THREE.Color(0xcfdbe4);
+    s.fog = new THREE.Fog(0xcfdbe4, 40, 100);
+    const pm = new THREE.PMREMGenerator(r);
+    s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    s.environmentIntensity = 0.6;
+    s.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.0));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+    sun.position.set(8, 20, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 1, far: 60 });
+    sun.shadow.bias = -0.0006;
+    s.add(sun);
+    // sol : aire de travail en gravier, bande d'asphalte sous le camion
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0xb9b2a3, roughness: 0.95 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(40, 7), new THREE.MeshStandardMaterial({ color: 0x6d7074, roughness: 0.9 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(-1, 0.005, 0); road.receiveShadow = true; s.add(road);
+    this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 200);
+    this.camera.position.set(-14, 6, 12);
+    this.camera.lookAt(0, 2.5, 0);
+    addEventListener('resize', () => {
+      r.setSize(innerWidth, innerHeight);
+      this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
+      if (this.settings.scale === 'auto') this.applyLook();
+      this.fitSlideText();
+    });
+  }
+
+  // Image de l'accueil : capture du modèle 3D en position de travail
+  homePicture() {
+    const tr = this.truck, keep = { ...tr.state };
+    Object.assign(tr.state, WORK); Object.assign(tr.target, WORK);
+    tr.limit = 'vert';
+    tr.update(0, 0);
+    const w = 960, h = 640, r = this.renderer, cam = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
+    cam.position.set(9, 8, 17); cam.lookAt(-1.6, 2.0, 2.4);
+    const old = new THREE.Vector2(); r.getSize(old);
+    const pr = r.getPixelRatio();
+    r.setPixelRatio(1); r.setSize(w, h, false);
+    r.render(this.scene, cam);
+    let url = '';
+    try { url = r.domElement.toDataURL('image/jpeg', 0.88); } catch (e) { url = ''; }
+    r.setPixelRatio(pr); r.setSize(old.x, old.y);
+    Object.assign(tr.state, keep); Object.assign(tr.target, keep); tr.limit = 'off'; tr.update(0, 0);
+    this.homeImg = url;
+  }
+
+  // ------------------------------------------------------------- boucle
+  loop() {
+    requestAnimationFrame(() => this.loop());
+    const dt = Math.min(0.05, this.clock.getDelta());
+    const t = this.clock.elapsedTime;
+    this.truck.update(dt, t);
+    if (this.mode === 'explore') this.explorer.update(dt);
+    else this.idleCamera(t);
+    this.render();
+  }
+
+  render() {
+    const r = this.renderer;
+    if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) {
+      const el = $('#xp-view').getBoundingClientRect();
+      const H = innerHeight;
+      r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
+      r.setClearColor(0xe9e4da, 1); r.clear();
+      this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
+      r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
+      r.render(this.scene, this.camera);
+      r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
+      return;
+    }
+    if (this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
+    r.render(this.scene, this.camera);
+  }
+
+  // menu : la caméra tourne lentement autour du camion-grue (arrière-plan des pages)
+  idleCamera(t) {
+    const a = t * 0.05;
+    this.camera.position.set(-1 + Math.sin(a) * 17, 7, Math.cos(a) * 15);
+    this.camera.lookAt(-1, 2.6, 0);
+  }
+
+  // ------------------------------------------------------------- interface : écrans, navigation
+  showScreen(sel) {
+    $$('.screen').forEach((s) => s.classList.add('hidden'));
+    if (sel) $(sel).classList.remove('hidden');
+    this.syncNav();
+  }
+  syncNav() {
+    document.body.classList.add('with-nav');
+    document.body.classList.remove('in-play', 'demo');
+  }
+  navWidth() {
+    if (!document.body.classList.contains('with-nav') || innerWidth <= 800) return 0;
+    return $('#side-nav').getBoundingClientRect().right;
+  }
+
+  selectTab(t) {
+    if (!this.unlocked(t)) {
+      const i = STEPS.findIndex((s) => s.tab === t);
+      const prev = STEPS.slice(1, i).find((s) => !this.stepReq(s.tab).done);
+      if (prev) { this.flash(`Étape verrouillée. Terminez d'abord l'étape ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
+    }
+    this.setNavOpen(false);
+    this.closeQuizInvite();
+    if (t === 'discover') {
+      $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+      this.syncNavToggle();
+      this.currentTab = t;
+      if (this.mode !== 'explore') this.explorer.start(null);
+      this.enterStep(t);
+      return;
+    }
+    if (this.mode === 'explore') this.explorer.exit(null);
+    this.mode = 'menu';
+    this.showScreen('#menu');
+    this.currentTab = t;
+    $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    this.syncNavToggle();
+    $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
+    const main = $('.menu-main');
+    if (main) main.scrollTop = 0;
+    this.enterStep(t);
+    if (DECKS[t]) requestAnimationFrame(() => this.fitSlideText());
+  }
+  enterStep(t) {
+    const st = stepOf(t);
+    this.stepsSeen = this.stepsSeen || store.get('stepsSeen', {});
+    if (st && st.n) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
+    this.syncSteps();
+    if (st) this.speakPage(t === 'home' ? WELCOME_VOICE : st.voice);
+  }
+  setNavOpen(on) {
+    document.body.classList.toggle('nav-open', on);
+    const tg = $('#nav-toggle'); if (tg) tg.setAttribute('aria-expanded', String(on));
+  }
+  syncNavToggle() { const cur = $('#nav-toggle .nt-cur'), act = $('.tabs button.active'); if (cur && act) cur.innerHTML = act.innerHTML; }
+
+  // Mode individuel : chaque étape s'ouvre quand la précédente est terminée
+  stepReq(tab) {
+    const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][s.t]);
+    if (tab === 'theory') return { done: read('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de l\'étape' };
+    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
+    if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et réussir le quiz de l\'étape' };
+    if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
+    if (tab === 'signals') return { done: !!p.signalsQuiz, text: 'réussir le quiz des signaux' };
+    if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
+    return { done: true, text: '' };
+  }
+  unlocked(tab) {
+    if (!this.settings.student) return true;
+    const i = STEPS.findIndex((s) => s.tab === tab);
+    return STEPS.slice(1, i).every((s) => this.stepReq(s.tab).done);
+  }
+  progressSet(k) { if (!k) return; this.progress[k] = true; store.set('progress', this.progress); this.syncSteps(); }
+  syncSteps() {
+    for (const st of STEPS) {
+      const b = $(`.tabs button[data-tab="${st.tab}"]`);
+      if (!b) continue;
+      const done = st.n && (this.settings.student ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
+      b.classList.toggle('done', !!done);
+      b.classList.toggle('visited', !!done);
+      b.classList.toggle('locked', !this.unlocked(st.tab));
+      const li = $(`#course-path li[data-step="${st.tab}"]`);
+      if (li) { li.classList.toggle('done', !!done); li.classList.toggle('visited', !!done); li.classList.toggle('locked', !this.unlocked(st.tab)); }
+    }
+    document.body.classList.toggle('student', !!this.settings.student);
+  }
+
+  flash(t) {
+    let el = $('#flash');
+    if (!el) { el = document.createElement('div'); el.id = 'flash'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(this.flashT); this.flashT = setTimeout(() => el.classList.remove('on'), 4200);
+  }
+
+  // narration des pages (option) : la voix lit la page affichée
+  speakPage(text) {
+    if (!this.settings.narrSlides || !text) return;
+    this.narrator.sayAll([text]);
+  }
+  syncVoiceBtn() {
+    const b = $('#voice-btn');
+    if (!b) return;
+    b.classList.toggle('off', !this.settings.narrSlides);
+    b.setAttribute('aria-pressed', String(!!this.settings.narrSlides));
+  }
+
+  // ------------------------------------------------------------- construction du menu
+  buildMenu() {
+    $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
+    $('#home-fig').innerHTML = this.homeImg ? `<img src="${this.homeImg}" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><figcaption>Le modèle 3D de la formation : stabilisateurs sortis, grue dépliée sur le côté du camion.</figcaption>` : '';
+    $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"><button data-goto="${st.tab}">${ico(st.icon)}<span class="p-step">${st.n}. ${st.title}</span><span class="p-goal">${st.goal} · ${st.min} min</span></button></li>`).join('');
+    const total = STEPS.reduce((a, s) => a + (s.min || 0), 0);
+    $('#home-total').textContent = `Durée totale : environ ${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')}, en classe.`;
+    for (const st of STEPS) {
+      const head = $(`#tab-${st.tab} .sec-head`);
+      if (!head) continue;
+      const num = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
+      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      head.classList.toggle('teal', st.n % 2 === 0);
+      head.innerHTML = `${ico(st.icon)}${num}<div><span class="kicker">Étape ${st.n} sur ${THEORY_STEPS} · ${st.min} min</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
+    }
+    $$('[data-reset]').forEach((b) => b.addEventListener('click', () => this.resetDeck(b.dataset.reset)));
+    this.buildDeck('theory');
+    this.buildDeck('safety');
+    this.buildAccidents();
+    this.buildSignals();
+    this.buildSynth();
+    this.syncSteps();
+    this.syncVoiceBtn();
+    this.selectTab('home');
+  }
+
+  // ------------------------------------------------------------- diapositives
+  buildDeck(k) {
+    const D = DECKS[k], read = this.read[k];
+    $('#' + k).innerHTML = `<div class="sec-deck">
+      <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
+        <span class="th-mini">${D.illus[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de l'étape"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+      <div class="sec-slide" id="slide-${k}"></div>
+    </div>`;
+    $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
+    this.showSlide(k, 0);
+  }
+  resetDeck(k) {
+    this.read[k] = {}; store.set('read-' + k, {});
+    $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read'));
+    this.markRead(k, DECKS[k].list[this.deckIdx[k]]);
+  }
+  showSlide(k, i) {
+    const list = DECKS[k].list, n = list.length;
+    i = (i + n) % n;
+    this.deckIdx[k] = i;
+    const s = list[i], box = $('#slide-' + k);
+    const fig = `<figure class="th-fig">${DECKS[k].illus[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`;
+    const tabs = s.tool ? `<div class="cg-figtabs" role="tablist"><button class="on" data-fig="img">Illustration</button><button data-fig="tool">${TOOL_NAMES[s.tool]}</button></div>` : '';
+    box.classList.toggle('with-tool', !!s.tool);
+    box.innerHTML = `<div class="cg-figcol">${tabs}<div class="cg-figbox">${fig}</div></div>
+      <div class="sec-text"><h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>
+      <div class="cg-slnav"><button data-step-slide="-1">◀ Précédente</button><span>${i + 1} / ${n}</span><button class="primary" data-step-slide="1">Suivante ▶</button></div></div>`;
+    $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    box.querySelectorAll('[data-step-slide]').forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, i + +b.dataset.stepSlide); }));
+    box.querySelectorAll('[data-fig]').forEach((b) => b.addEventListener('click', () => {
+      box.querySelectorAll('[data-fig]').forEach((x) => x.classList.toggle('on', x === b));
+      const fb = box.querySelector('.cg-figbox');
+      if (b.dataset.fig === 'img') fb.innerHTML = fig;
+      else { fb.innerHTML = '<div class="cg-tool"></div>'; TOOLS[s.tool](fb.firstChild); }
+    }));
+    this.markRead(k, s);
+    requestAnimationFrame(() => this.fitSlideText());
+    if (this.deckUser) this.speakPage(slideVoice(s));
+  }
+  fitSlideText() {
+    for (const k of Object.keys(DECKS)) {
+      const t = $(`#slide-${k} .sec-text`);
+      if (!t || t.offsetParent === null) continue;
+      if (innerWidth <= 1000) { t.style.fontSize = ''; continue; }
+      let size = 1.25;
+      t.style.fontSize = size + 'em';
+      while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
+    }
+  }
+  markRead(k, s) {
+    const list = DECKS[k].list, read = this.read[k];
+    const before = list.every((x) => read[x.t]);
+    read[s.t] = true;
+    store.set('read-' + k, read);
+    const th = $(`#${k} .sec-thumb[data-slide="${list.indexOf(s)}"]`);
+    if (th) th.classList.add('read');
+    if (this.settings.student) this.syncSteps();
+    if (!before && list.every((x) => read[x.t])) this.inviteQuiz($(`#slide-${k} .cg-figcol`) || $(`#slide-${k}`), DECKS[k].quiz, k);
+  }
+  inviteQuiz(host, kind, from) {
+    if (!host) return;
+    this.closeQuizInvite();
+    const el = document.createElement('div');
+    el.className = 'quiz-invite';
+    el.setAttribute('role', 'dialog');
+    const act = kind === 'xq-start' ? 'data-act="xq-start"' : `data-act="quiz" data-kind="${kind}" data-from="${from}"`;
+    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
+      <div class="qi-acts"><button class="primary" ${act}>Commencer le quiz</button><button class="qi-later">Plus tard</button></div></div>`;
+    el.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-act]');
+      if (a && a.dataset.act === 'xq-start') { e.stopPropagation(); this.closeQuizInvite(); this.explorer.startQuiz(); return; }
+      if (a || e.target.closest('.qi-later')) this.closeQuizInvite();
+    });
+    host.appendChild(el);
+    this.speakPage(QUIZ_INVITE);
+  }
+  closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
+
+  // ------------------------------------------------------------- études d'accidents
+  buildAccidents() {
+    $('#accidents').innerHTML = `<div class="sec-deck">
+      <div class="sec-strip cg-cases" role="tablist">${ACCIDENTS.map((c, i) => `<button class="sec-thumb${this.casesDone[c.id] ? ' read' : ''}" role="tab" data-case="${i}" title="${esc(c.title)}">
+        <span class="th-mini">${CASE_ILLUS[c.id] || ''}</span><span class="th-word">Cas ${i + 1}</span><i class="seen">✔</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="accidents" data-from="accidents" title="Quiz des accidents"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+      <div class="sec-slide cg-case" id="case-slide"></div></div>`;
+    $$('#accidents [data-case]').forEach((b) => b.addEventListener('click', () => this.showCase(+b.dataset.case, true)));
+    this.showCase(0);
+  }
+  showCase(i, user = false) {
+    const c = ACCIDENTS[i], box = $('#case-slide');
+    this.caseIdx = i;
+    const order = shuffle(c.a.map((_, k) => k));
+    box.innerHTML = `<figure class="th-fig">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma de la situation, fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure>
+      <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
+        <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
+        <div class="cg-q"><h4>${esc(c.q)}</h4><div class="quiz-a">${order.map((k) => `<button data-k="${k}">${esc(c.a[k])}</button>`).join('')}</div><div class="cg-qe"></div></div>
+        <div class="cg-slnav"><button data-case-step="-1">◀ Cas précédent</button><span>${i + 1} / ${ACCIDENTS.length}</span><button class="primary" data-case-step="1">Cas suivant ▶</button></div>
+      </div>`;
+    $$('#accidents [data-case]').forEach((b) => { const on = +b.dataset.case === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    box.querySelectorAll('[data-case-step]').forEach((b) => b.addEventListener('click', () => this.showCase((i + +b.dataset.caseStep + ACCIDENTS.length) % ACCIDENTS.length, true)));
+    const qa = box.querySelector('.quiz-a');
+    qa.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      if (qa.classList.contains('answered')) return;
+      const k = +b.dataset.k, ok = k === c.c;
+      qa.querySelectorAll('button').forEach((x) => { if (+x.dataset.k === c.c) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      qa.classList.add('answered');
+      box.querySelector('.cg-qe').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(c.e)}</div>
+        <h4>Mesures de prévention</h4><ul class="cg-lessons">${c.lessons.map((l) => `<li>${strong(l)}</li>`).join('')}</ul>`;
+      this.casesDone[c.id] = true; store.set('casesDone', this.casesDone);
+      const th = $(`#accidents [data-case="${i}"]`); if (th) th.classList.add('read');
+      this.syncSteps();
+      this.speakPage(`${c.e} ${c.lessons.join(' ')}`);
+    }));
+    if (user) this.speakPage(`${c.title}. ${c.facts.join(' ')} ${c.q}`);
+  }
+
+  // ------------------------------------------------------------- signaux et radio
+  buildSignals() {
+    $('#signals').innerHTML = `<div class="cg-sig">
+      <div class="cg-sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.t)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}${g.src === 'usage' ? ' <em class="cg-usage">usage courant</em>' : ''}</span></button>`).join('')}
+        <button class="gold sig sig-quiz" data-act="quiz" data-kind="signals" data-from="signals"><span class="gold-pic">${ico('quiz', 'big')}</span><span class="gold-r">Quiz des signaux</span></button></div>
+      <div class="cg-sig-side">
+        <div class="cg-sig-cur" id="sig-cur"></div>
+        <details class="fold" open><summary>Règles des signaux</summary><ul class="cg-rules">${SIGNAL_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul></details>
+        <details class="fold"><summary>Guider par radio</summary><ul class="cg-rules">${RADIO.rules.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
+          <h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl></details>
+        <p class="note">Signaux selon ASME B30.5 et CSA Z150.3. Le signal « Distance restante » est un usage courant : confirmez-le avec l'opérateur avant le levage.</p>
+      </div></div>`;
+    $$('#signals [data-sig]').forEach((b) => b.addEventListener('click', () => this.showSignal(b.dataset.sig, true)));
+    this.showSignal(SIGNALS[0].id);
+  }
+  showSignal(id, user = false) {
+    const g = SIGNALS.find((x) => x.id === id);
+    $$('#signals [data-sig]').forEach((x) => x.classList.toggle('on', x.dataset.sig === id));
+    $('#sig-cur').innerHTML = `<div class="cg-sig-pic">${signalSVG(id)}</div><div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé.</p>' : ''}</div>`;
+    if (user) this.speakPage(`${g.t}. ${g.d}`);
+  }
+
+  // ------------------------------------------------------------- révision
+  buildSynth() {
+    const art = (a) => (a.sig ? signalSVG(a.sig) : SAFETY_ILLUS[a.th] || THEORY_ILLUS[a.th] || '');
+    $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
+    $$('#gold-grid .gold').forEach((b) => b.addEventListener('click', () => {
+      $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
+      this.speakPage(GOLDEN_RULES[+b.dataset.gold].v);
+    }));
+    const ready = store.get('ready', {}) || {};
+    $('#ready-list').innerHTML = READY.map((r, i) => `<li><button class="ready${ready[i] ? ' yes' : ''}" data-ready="${i}" aria-pressed="${!!ready[i]}"><span class="box"></span>${esc(r.s)}</button><button class="ready-back" data-goto="${r.tab}">Revoir</button></li>`).join('');
+    $$('#ready-list .ready').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.ready; ready[i] = !ready[i];
+      b.classList.toggle('yes', ready[i]); b.setAttribute('aria-pressed', String(ready[i])); store.set('ready', ready);
+    }));
+    $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
+    $('#conclusion').innerHTML = CONCLUSION.map(([t, d], i) => `<li><span class="cg-n">${i + 1}</span><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+  }
+
+  // ------------------------------------------------------------- liaisons
+  bindUI() {
+    document.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-goto]');
+      if (g) { this.selectTab(g.dataset.goto); return; }
+      const t = e.target.closest('.tabs button[data-tab]');
+      if (t) { this.selectTab(t.dataset.tab); return; }
+      const a = e.target.closest('[data-act]');
+      if (a && !a.closest('#xp-side') && !a.closest('#xp-foot')) this.uiAct(a.dataset.act, a);
+    });
+    $('#nav-toggle').addEventListener('click', () => this.setNavOpen(!document.body.classList.contains('nav-open')));
+    this.narrator.onchange = () => this.syncNarrCtl();
+    $('#nc-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
+    $('#nc-stop').addEventListener('click', () => this.narrator.stop());
+    const nci = $('#nc-inline');
+    if (nci) {
+      nci.querySelector('.nci-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
+      nci.querySelector('.nci-stop').addEventListener('click', () => this.narrator.stop());
+      const rate = nci.querySelector('.nci-rate'); if (rate) rate.style.display = 'none';
+    }
+    const S = this.settings, save = () => store.set('settings', S);
+    $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
+    $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
+    $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    this.syncMode();
+    this.syncFullscreenBtn();
+    document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.mode === 'quiz') { this.backToMenu(this.quizFrom || 'synth'); return; }
+      if (this.mode !== 'menu' || (e.target.closest && e.target.closest('input, select, textarea'))) return;
+      if (DECKS[this.currentTab] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { this.deckUser = true; this.showSlide(this.currentTab, this.deckIdx[this.currentTab] + (e.key === 'ArrowRight' ? 1 : -1)); }
+    });
+  }
+  syncMode() {
+    const b = $('#mode-badge');
+    if (b) b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>${this.settings.student ? '' : '<circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>'}</svg><span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+    this.syncSteps();
+  }
+  syncNarrCtl() {
+    const n = this.narrator, on = n.speaking;
+    const inMenu = this.mode === 'menu';
+    $('#narr-ctl').classList.toggle('hidden', !on || inMenu);
+    $('#narr-ctl').classList.toggle('paused', !!n.paused);
+    const inl = $('#nc-inline');
+    if (inl) { inl.classList.toggle('hidden', !on || !inMenu); inl.classList.toggle('paused', !!n.paused); }
+  }
+  syncFullscreenBtn() {
+    const on = !!document.fullscreenElement;
+    const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
+    $$('.fs-btn').forEach((b) => {
+      b.innerHTML = on ? svg(['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5']) : svg(['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5']);
+      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+    });
+  }
+  applyLook() {
+    document.body.classList.add('theme-cahier');
+    let k = parseFloat(this.settings.scale);
+    const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (!(k > 0)) k = innerWidth >= 2400 ? 1.3 : innerWidth >= 1800 ? 1 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
+    document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
+    document.documentElement.style.setProperty('--ui-scale', k);
+    document.body.classList.toggle('big-ui', k > 1.01);
+  }
+  applyTouch() {
+    const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
+    document.body.classList.toggle('touch', coarse);
+    const ua = navigator.userAgent || '';
+    document.body.classList.toggle('mobile', /Android.+Mobile|iPhone|iPod|Windows Phone|Mobile Safari|Opera Mini/i.test(ua) || (coarse && Math.min(screen.width, screen.height) <= 600));
+  }
+
+  uiAct(act, el) {
+    switch (act) {
+      case 'quiz': this.startQuiz(el.dataset.kind, el.dataset.from); break;
+      case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
+      case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
+      case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
+      case 'reset-progress':
+        this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {});
+        this.casesDone = {}; store.set('casesDone', {}); $$('#accidents [data-case]').forEach((b) => b.classList.remove('read'));
+        this.syncSteps(); this.flash('Progression effacée.'); break;
+      default: break;
+    }
+  }
+
+  // ------------------------------------------------------------- quiz en classe
+  quizBase(kind) {
+    const norm = SIGNALS.filter((g) => g.src === 'norme');
+    const sigQ = () => norm.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(norm.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
+    const caseQ = () => ACCIDENTS.map((c) => ({ q: `${c.title} : ${c.q.charAt(0).toLowerCase()}${c.q.slice(1)}`, a: c.a, c: c.c, e: c.e }));
+    if (kind === 'theory' || kind === 'safety') return QUIZ.filter((q) => q.s === kind);
+    if (kind === 'signals') return [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ()).slice(0, 7)];
+    if (kind === 'accidents') return caseQ();
+    return [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 2), ...shuffle(QUIZ.filter((q) => q.s === 'safety')).slice(0, 4),
+      ...shuffle(caseQ()).slice(0, 1), ...shuffle(QUIZ.filter((q) => q.s === 'signals')).slice(0, 1), ...shuffle(sigQ()).slice(0, 2)];
+  }
+  startQuiz(kind, from) {
+    this.quizFrom = from; this.quizKind = kind;
+    this.closeQuizInvite();
+    const qs = shuffle(this.quizBase(kind)).slice(0, 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
+    this.quiz = { qs, i: 0, good: 0 };
+    if (this.mode === 'explore') this.explorer.exit(null);
+    this.mode = 'quiz';
+    this.showScreen('#quiz');
+    this.renderQuiz();
+  }
+  renderQuiz() {
+    const Q = this.quiz, body = $('#quiz-body');
+    if (Q.i >= Q.qs.length) {
+      const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
+      if (ok) this.progressSet({ theory: 'theoryQuiz', safety: 'safetyQuiz', review: 'review', signals: 'signalsQuiz', accidents: 'accidentsQuiz' }[this.quizKind]);
+      body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
+        <p>${ok ? "Objectif atteint. Passez à l'étape suivante dans le menu." : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Terminer</button></div>`;
+      $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
+      $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
+      return;
+    }
+    const q = Q.qs[Q.i];
+    body.innerHTML = `<div class="note">Question ${Q.i + 1} sur ${Q.qs.length}</div>${q.svg ? `<div class="quiz-sig">${q.svg}</div>` : ''}<div class="quiz-q">${esc(q.q)}</div>
+      <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
+      <div id="qz-e"></div>
+      <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
+    $('#qz-quit').onclick = () => this.backToMenu(this.quizFrom || 'synth');
+    body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
+      if (Q.answered === Q.i) return;
+      Q.answered = Q.i;
+      const k = +b.dataset.k, ok = k === q.c;
+      if (ok) Q.good++;
+      body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      body.querySelector('.quiz-a').classList.add('answered');
+      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(q.e)}</div>`;
+      $('#qz-next').classList.remove('hidden');
+    }));
+    $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+  backToMenu(tab) {
+    this.mode = 'menu';
+    this.showScreen('#menu');
+    this.selectTab(tab);
+  }
+}
+
+addEventListener('DOMContentLoaded', () => {
+  try {
+    window.app = new App();
+    startTypo();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('loading').textContent = 'Erreur : impossible de démarrer la formation. La formation exige WebGL. ' + e.message;
+  }
+});

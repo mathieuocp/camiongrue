@@ -1,0 +1,68 @@
+# Formation camion-grue — consignes pour les agents
+
+Formation interactive « Opération sécuritaire d'un camion-grue » (grue à flèche articulée sur camion porteur),
+offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
+Contenu : lois et responsabilités, études d'accidents (rapports CNESST), sécurité générale avec outils
+(tableau de charge, calage, lignes électriques), pièces du camion-grue en 3D avec mouvements, signaux à bras
+et radio, quiz, révision. Site statique publié par GitHub Pages depuis `main`.
+Structure et style copiés du **simulateur de chariot élévateur** (`mathieuocp/simulateur-chariot-elevateur`) :
+en cas de doute sur une interface, faire comme le chariot.
+Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
+
+## Structure
+
+- `index.html` : toute la structure de la page (mêmes ID et classes que le chariot).
+- `app/style-chariot.css` : **copie exacte** du style du chariot. Ne jamais la modifier à la main :
+  `npm run style:sync` l'écrase. Les ajouts propres au camion-grue vont dans `app/style.css` (chargé après) :
+  couleurs SAE (`--sae-marine`, `--sae-bleu`, `--sae-bleu-clair`…), outils, accidents, signaux, mouvements 3D.
+- `app/camion-grue.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier
+  à la main, mais le valider).
+- `src/data.js` : tous les textes (étapes, diapositives `THEORY` et `SAFETY`, `ACCIDENTS`, `SIGNALS`, `RADIO`,
+  `PARTS`, `QUIZ`, règles d'or, tableau de charge d'exemple `LOAD_CHART` et `capacityAt`).
+- `src/illustrations.js` : illustrations SVG faites pour la formation (diapositives, accidents, signaux).
+- `src/truck.js` : modèle 3D (pièces nommées = `PARTS[].id`), positions `TRANSPORT` et `WORK`.
+- `src/explore.js` : catalogue 3D des pièces, boutons de mouvement, quiz « nommer la pièce ».
+- `src/main.js` : application (menus, diapositives, outils, accidents, signaux, quiz, révision).
+- Axes du modèle : x = avant du camion (cabine à +x), y = hauteur, z = côté droit. Conducteur et poste de
+  commande à gauche (-z). `slew` positif = flèche vers la droite du camion. Vérifier l'orientation avec des
+  captures (côté gauche, côté droit, dessus) après tout changement du modèle.
+- Ordre sécuritaire des mouvements (respecté par `explore.js`) : stabilisateurs sortis avant la grue ; grue
+  rangée avant de rentrer les stabilisateurs.
+
+## Règles de contenu
+
+- **Aucune image des PowerPoint de l'enseignant** : ils servent seulement de plan des sujets. Toutes les
+  illustrations sont faites ici (SVG, captures du modèle 3D).
+- Contenu fondé sur LSST, RSST, CSTC (art. 5.2.1 : lignes électriques), CSA Z150 / Z150.3, ASME B30.5 (signaux),
+  rapports d'enquête publics de la CNESST. Citer la source. Ce qui n'est pas normalisé est marqué « usage courant ».
+- Le tableau de charge est un **exemple** de formation, jamais celui d'une vraie grue.
+
+## Après chaque modification
+
+1. `npm run build`.
+2. `npm test` : compilation + test de l'interface (téléviseur 1920×1080, bureau, iPad, iPhone portrait et
+   paysage ; outils ; ordre des mouvements). Regarder les captures `tests/captures/*.png` des pages touchées.
+3. Style du chariot : `npm run style:check` ; s'il a changé, `npm run style:sync` puis lire `docs/synchro-style.md`.
+
+## Publier (le propriétaire veut que chaque modification soit publiée)
+
+Utiliser `/publier` (`.claude/skills/publier/SKILL.md`) : version (`npm run version:bump`), tests, commit,
+push, pull request vers `main`, **fusion**, vérification du déploiement GitHub Pages.
+
+## Narration
+
+Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
+`tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()`.
+`forVoice` (`src/voice-text.js`) ne lit pas les références entre parenthèses (LSST, CSA…).
+
+## Ton et rédaction (français du Québec)
+
+Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`.
+- Professionnel, bref ; vouvoiement ; le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`).
+- Légendes : elles expliquent ce que l'image montre.
+- **Loi 101** : noms de touches et de commandes en français.
+
+## Contraintes de l'environnement cloud
+
+- GitHub : seulement `gh api` (REST). Pas de `gh pr`, pas de GraphQL.
+- Si un heredoc est bloqué par le vérificateur, écrire le script dans un fichier (outil Write) puis l'exécuter.

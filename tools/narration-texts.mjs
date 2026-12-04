@@ -1,0 +1,26 @@
+// Liste des phrases dites par la narration, avec leur clé d'enregistrement (assets/voix/<clé>.mp3).
+// Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
+// Doit suivre les appels à speakPage() de src/main.js et src/explore.js.
+import { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
+import { partVoice } from '../src/explore.js';
+import { clean, forVoice, voiceKey } from '../src/voice-text.js';
+
+const slide = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+const texts = [
+  WELCOME_VOICE,
+  ...STEPS.map((s) => s.voice),
+  ...THEORY.map(slide),
+  ...SAFETY.map(slide),
+  ...ACCIDENTS.flatMap((c) => [`${c.title}. ${c.facts.join(' ')} ${c.q}`, `${c.e} ${c.lessons.join(' ')}`]),
+  ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
+  QUIZ_INVITE,
+  ...GOLDEN_RULES.map((g) => g.v),
+  ...PARTS.map(partVoice),
+].filter(Boolean);
+
+const seen = new Map();
+for (const t of texts) {
+  const key = voiceKey(t);
+  if (!seen.has(key)) seen.set(key, { key, text: forVoice(clean(t)) });
+}
+process.stdout.write(JSON.stringify([...seen.values()], null, 1));
