@@ -35,9 +35,31 @@ export const STEPS = [
   { tab: 'synth', n: 6, title: 'Révision', icon: 'synthese', goal: 'Vérifier ses acquis', min: 20,
     lead: "Objectif : réussir le quiz de révision avec 80 % ou plus, puis vérifier si vous êtes prêt pour la pratique.",
     voice: "Étape 6 : la révision. Faites le quiz de révision. Ensuite, relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
+  // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
+  { tab: 'grue', practice: true, title: 'Grue libre', icon: 'manette', goal: 'Manœuvrer la grue',
+    lead: 'Manœuvrez le camion-grue dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. Aucun point, aucun exercice imposé.',
+    voice: "Grue libre. Vous êtes au poste de commande, du côté gauche du camion. Sortez d'abord les stabilisateurs. Ensuite, placez le crochet au-dessus d'une charge, accrochez-la et levez-la. Surveillez la portée et le pourcentage de la capacité." },
 ];
 export const THEORY_STEPS = 6;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
+
+// Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
+// et l'accompagnement changent (comme le simulateur de chariot élévateur).
+export const LEVELS = [
+  { id: 'decouvre', t: 'Je découvre', d: 'Je n\'ai jamais utilisé de camion-grue.',
+    path: 'Faites les étapes dans l\'ordre. Chaque étape s\'ouvre quand la précédente est terminée. Activez la narration pour vous guider.',
+    start: 'Commencer l\'étape 1' },
+  { id: 'connais', t: 'Je connais déjà', d: 'J\'ai déjà utilisé un camion-grue.',
+    path: 'Chaque étape commence par son quiz. Un quiz réussi (80 %) termine l\'étape. Si vous échouez, lisez les vignettes, puis refaites le quiz.',
+    start: 'Faire le quiz de l\'étape 1' },
+  { id: 'experimente', t: 'Je suis expérimenté', d: 'J\'utilise un camion-grue depuis plusieurs années.',
+    path: 'Faites d\'abord le quiz de révision sur toute la matière. Si vous le réussissez (80 %), toutes les étapes s\'ouvrent. Revoyez ensuite les sujets de votre choix.',
+    start: 'Faire le quiz de révision' },
+  { id: 'enseignant', t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
+    path: 'Toutes les étapes sont ouvertes. Les outils de l\'animateur sont dans le menu ⚙.',
+    start: 'Ouvrir l\'étape 1' },
+];
+export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
 export const WELCOME_VOICE = "Bienvenue dans la formation sur l'opération sécuritaire d'un camion-grue. Une charge suspendue, une flèche qui tourne et un camion mal stabilisé peuvent tuer. La formation présente les lois, des accidents réels, les règles de sécurité, les pièces du camion-grue en trois dimensions et les signaux à bras.";
 
@@ -669,3 +691,31 @@ export const NEXT_PATH = [
   { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur pour les grues de son milieu de travail. Sur un chantier de construction, il faut aussi le certificat de compétence de la CCQ." },
   { t: 'Mise à jour', d: "Formation de rappel selon la politique de l'employeur, une nouvelle grue ou un nouvel accessoire." },
 ];
+
+// ------------------------------------------------------------------ Pratique : grue libre (src/libre.js)
+// Charges de la cour : id, nom, masse (kg), dimensions [longueur x, hauteur, largeur z] (m), position [x, z].
+// Axes du camion : x = avant, z = côté droit ; axe de rotation de la grue en x = 0,95.
+export const FREE_LOADS = [
+  { id: 'blocs', n: 'Palette de blocs', kg: 900, size: [1.1, 0.9, 1.1], at: [1.4, 5.2], kind: 'blocs' },
+  { id: 'madriers', n: 'Paquet de madriers', kg: 1400, size: [3.0, 0.55, 0.9], at: [-3.2, 5.6], kind: 'bois' },
+  { id: 'poutre', n: 'Poutre d’acier', kg: 2400, size: [4.0, 0.35, 0.35], at: [-4.4, -4.6], kind: 'acier' },
+  { id: 'beton', n: 'Bloc de béton', kg: 3000, size: [1.2, 1.0, 1.2], at: [3.6, 8.2], kind: 'beton' },
+];
+// Messages de la grue libre (affichés et, si la narration est active, lus)
+export const FREE_MSG = {
+  start: 'Sortez d’abord les stabilisateurs. Aucun mouvement de grue sans stabilisateurs.',
+  stabFirst: 'Sortez d’abord les stabilisateurs : sans eux, le camion peut se renverser.',
+  stabOut: 'Les bras sortent, puis les vérins descendent sur le calage. Vous pouvez maintenant utiliser la grue.',
+  stowFirst: 'Rangez la grue avant de rentrer les stabilisateurs. Utilisez le bouton Ranger la grue.',
+  loadFirst: 'Déposez et décrochez la charge avant de ranger la grue.',
+  stabIn: 'Les vérins remontent, puis les bras rentrent. Le camion peut rouler.',
+  stowing: 'La grue revient en position de transport.',
+  overload: 'Surcharge : le limiteur bloque ce mouvement. Réduisez la portée ou descendez la charge.',
+  side: 'Câble incliné : placez la tête de flèche à la verticale de la charge avant de lever.',
+  ground: 'Mouvement bloqué : la flèche ou la charge touche un obstacle.',
+  hookFar: 'Le crochet est trop loin. Placez le crochet juste au-dessus de la charge, puis descendez-le.',
+  hooked: 'Charge accrochée. Levez lentement et vérifiez le témoin du limiteur.',
+  released: 'Charge décrochée.',
+  notDown: 'Déposez la charge au sol avant de la décrocher.',
+  stop: 'Arrêt : tous les mouvements sont arrêtés.',
+};

@@ -22,10 +22,23 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/illustrations.js` : illustrations SVG faites pour la formation (diapositives, accidents, signaux).
 - `src/truck.js` : modèle 3D (pièces nommées = `PARTS[].id`), positions `TRANSPORT` et `WORK`.
 - `src/explore.js` : catalogue 3D des pièces, boutons de mouvement, quiz « nommer la pièce ».
-- `src/main.js` : application (menus, diapositives, outils, accidents, signaux, quiz, révision).
+- `src/main.js` : application (menus, niveaux d'expérience, diapositives, outils, accidents, signaux, quiz,
+  révision, taille du texte, texte de la narration).
+- `src/libre.js` : pratique « Grue libre » (cour, charges `FREE_LOADS`, poste de commande à l'écran, clavier,
+  manette `src/gamepad.js` copiée du chariot, limiteur, pendule de la charge, vues poste / dessus / orbite).
+  Rotation : `slew` positif = antihoraire vue de dessus = vers la **gauche** de l'opérateur qui regarde la charge.
+- Caméra des vues (explore.js) : yaw 0 = côté droit (+z), π/2 = avant, π = côté gauche, −π/2 = arrière. Le catalogue
+  recentre la silhouette (`centerInFrame`, comme le chariot).
+- `src/home3d.js` : accueil, camion-grue seul en 3D qui tourne (calque 7, rendu dans un coin puis copié dans
+  `#home-3d`) ; l'image fixe reste en secours.
+- Thème allégé du chariot (1.84.1 et plus) : menu clair, boutons blancs à contour bleu, filets bleus SAE aux
+  points d'accent. Dans `app/style.css`, ne pas remettre de grands aplats marine (menus, onglets, en-têtes) ;
+  le marine plein reste seulement pour une commande tenue au poste de la grue libre.
 - Axes du modèle : x = avant du camion (cabine à +x), y = hauteur, z = côté droit. Conducteur et poste de
   commande à gauche (-z). `slew` positif = flèche vers la droite du camion. Vérifier l'orientation avec des
-  captures (côté gauche, côté droit, dessus) après tout changement du modèle.
+  captures (côté gauche, côté droit, dessus) après tout changement du modèle. `npm run test:orientation`
+  (`tests/orientation.js`, inclus dans `npm test`) vérifie par projection à l'écran le modèle, les 6 vues du
+  catalogue, le gros plan du poste, les commandes de la grue libre (vue du poste) et sa vue de dessus.
 - Ordre sécuritaire des mouvements (respecté par `explore.js`) : stabilisateurs sortis avant la grue ; grue
   rangée avant de rentrer les stabilisateurs.
 
@@ -41,7 +54,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 
 1. `npm run build`.
 2. `npm test` : compilation + test de l'interface (téléviseur 1920×1080, bureau, iPad, iPhone portrait et
-   paysage ; outils ; ordre des mouvements). Regarder les captures `tests/captures/*.png` des pages touchées.
+   paysage ; outils ; ordre des mouvements) + test d'orientation (vues et commandes). Regarder les captures `tests/captures/*.png` des pages touchées.
 3. Style du chariot : `npm run style:check` ; s'il a changé, `npm run style:sync` puis lire `docs/synchro-style.md`.
 
 ## Publier (le propriétaire veut que chaque modification soit publiée)

@@ -1,7 +1,7 @@
 // Liste des phrases dites par la narration, avec leur clé d'enregistrement (assets/voix/<clé>.mp3).
 // Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
-// Doit suivre les appels à speakPage() de src/main.js et src/explore.js.
-import { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS } from '../src/data.js';
+// Doit suivre les appels à speakPage() de src/main.js, src/explore.js et src/libre.js.
+import { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS } from '../src/data.js';
 import { partVoice } from '../src/explore.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
@@ -16,6 +16,8 @@ const texts = [
   QUIZ_INVITE,
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
+  ...Object.values(FREE_MSG),
+  ...FREE_LOADS.map((L) => `${L.n} : ${L.kg.toLocaleString('fr-CA')} kg. ${FREE_MSG.hooked}`),
 ].filter(Boolean);
 
 const seen = new Map();

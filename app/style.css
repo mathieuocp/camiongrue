@@ -23,20 +23,14 @@ body.theme-cahier {
   --sel-bg: #e4f1f8;
   --hazard: linear-gradient(var(--sae-marine), var(--sae-marine));
 }
-body.theme-cahier button.primary:hover, body.theme-cahier .free-go:hover { background: var(--sae-bleu); border-color: var(--sae-bleu); }
-body.theme-cahier .tabs button.active { box-shadow: inset 4px 0 0 var(--sae-bleu-clair); }
-body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li { border-top-color: var(--sae-marine); }
-body.theme-cahier .sec-head { border-bottom-color: var(--sae-bleu-clair); }
+/* Thème allégé (comme le chariot 1.84.1) : surfaces claires, filets bleus aux points d'accent, pas de grands aplats marine */
 body.theme-cahier .sec-head .sec-ico, body.theme-cahier .path .sec-ico { color: var(--sae-bleu); }
 body.theme-cahier .th-danger { border-left-color: var(--sae-rouge); }
 body.theme-cahier .th-danger .th-warn { color: var(--sae-rouge); }
-body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
+body.theme-cahier #xp-label { background: #fff; color: var(--sae-marine); border: 2px solid var(--sae-bleu); }
+body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 
-/* logos : Pavillon (marque), SAE et centre de services (pied du menu), page d'accueil */
-.nav-foot { gap: 8px; }
-.nav-foot .logo-sae-wrap { background: #fff; border-radius: 8px; padding: 6px 10px; display: block; }
-.nav-foot .logo-sae { width: 100%; max-width: 170px; height: auto; display: block; }
-@media (max-height: 800px) { .nav-foot .logo-sae { max-width: 130px; } }
+/* logos de la page d'accueil (ceux du menu viennent de style-chariot.css) */
 .cg-logos { display: flex; align-items: center; gap: 22px; margin-bottom: 14px; flex-wrap: wrap; }
 .cg-logos img { height: 58px; width: auto; display: block; }
 .cg-offer { margin: -4px 0 12px; font-weight: 600; color: var(--sae-marine); border-left: 4px solid var(--sae-bleu-clair); padding-left: 10px; }
@@ -48,7 +42,7 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 .sec-slide .cg-figcol { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: 8px; position: relative; }
 .cg-figtabs { flex: none; display: flex; gap: 6px; }
 .cg-figtabs button { flex: 1; padding: 7px 8px; font-weight: 600; }
-.cg-figtabs button.on { background: var(--sae-marine); border-color: var(--sae-marine); color: #fff; }
+.cg-figtabs button.on { background: var(--sel-bg); border-color: var(--sae-bleu); color: var(--sae-marine); box-shadow: inset 0 -3px 0 var(--sae-bleu); }
 .cg-figbox { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .cg-figbox > .th-fig { flex: 1 1 auto; }
 .sec-slide .sec-text { display: flex; flex-direction: column; }
@@ -65,7 +59,7 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 .cg-tout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
 .cg-chart { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
 .cg-chart caption { text-align: left; font-weight: 700; color: var(--sae-marine); padding-bottom: 4px; }
-.cg-chart th { background: var(--sae-marine); color: #fff; text-align: left; padding: 3px 8px; }
+.cg-chart th { background: var(--sel-bg); color: var(--sae-marine); text-align: left; padding: 3px 8px; border-bottom: 2px solid var(--sae-bleu); }
 .cg-chart td { padding: 2px 8px; border-bottom: 1px solid var(--line); }
 .cg-chart tr.on td { background: var(--sae-bleu-clair); color: #0d2a3a; font-weight: 700; }
 .calc-key { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 5px 0; }
@@ -100,7 +94,7 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 .cg-usage { display: block; font-style: normal; font-size: .78em; color: var(--sae-bleu); font-family: 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
 .sig-quiz .gold-pic { display: grid; place-items: center; min-height: 80px; }
 .cg-sig-side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; }
-.cg-sig-cur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; background: var(--card-bg, #fff); border: 1px solid var(--line); border-top: 3px solid var(--sae-marine); }
+.cg-sig-cur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; background: var(--card-bg, #fff); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); }
 .cg-sig-cur h3 { margin: 0 0 6px; }
 .cg-sig-cur p { margin: 0 0 6px; line-height: 1.4; }
 .cg-sig-pic { background: #fff; }
@@ -124,12 +118,12 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .th-svg .cg-sweep, .th-svg .cg-fall { animation: none; } }
 
 /* ---------------- modèle 3D : boutons de mouvement ---------------- */
-.xp-anim { position: absolute; z-index: 6; left: 50%; bottom: 52px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-top: 3px solid var(--sae-marine); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.xp-anim { position: absolute; z-index: 6; left: 50%; bottom: 52px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 body.xp-catalog .xp-anim { transform: none; bottom: auto; }
 body.xp-quiz .xp-anim { display: none; }
 .xa-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .xa-btns button { flex: 1 1 auto; padding: 6px 8px; font-weight: 600; }
-.xa-btns button[data-anim="transport"] { background: var(--sae-marine); color: #fff; border-color: var(--sae-marine); }
+.xa-btns button[data-anim="transport"] { background: #fff; color: var(--sae-marine); border: 2px solid var(--sae-bleu); }
 .xa-read { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-variant-numeric: tabular-nums; }
 .xa-read b { font-size: 1.15em; }
 .xa-lim { margin-left: auto; padding: 2px 10px 2px 26px; position: relative; font-weight: 700; }
@@ -183,3 +177,97 @@ body.xp-quiz .xp-anim { display: none; }
   body:not(.xp-catalog) .xp-anim { top: 52px; bottom: auto; left: 12px; transform: none; width: min(420px, 48vw); }
 }
 .xa-msg { overflow-wrap: anywhere; white-space: normal; }
+
+
+/* vue 3D des pièces : 7 angles de vue */
+#xp-view .xv-views { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 16px); }
+#xp-view .xv-views button { padding: 6px 8px; }
+
+/* ---------------- Pratique : grue libre (src/libre.js) ---------------- */
+#free { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; font-size: calc(15px * var(--ui-scale, 1)); }
+#free.hidden { display: none; }
+#free .panel { pointer-events: auto; position: absolute; background: rgba(255, 255, 255, .95); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); box-shadow: 0 6px 18px rgba(30, 81, 109, .16); padding: 10px 14px; box-sizing: border-box; }
+#free .fr-info { left: 12px; top: 12px; width: min(420px, 44%); }
+#free .fr-info h3 { margin: 0 0 4px; font-family: 'Barlow Condensed', sans-serif; font-size: 1.35em; text-transform: uppercase; letter-spacing: .03em; color: var(--sae-marine); }
+#free .fr-msg { margin: 0; line-height: 1.35; min-height: 2.7em; }
+#free .fr-msg.flash { animation: fr-flash .9s ease-out; }
+@keyframes fr-flash { from { background: rgba(120, 185, 217, .45); } to { background: transparent; } }
+#free .fr-gauge { right: 12px; top: 12px; width: 270px; display: grid; gap: 4px; }
+#free .fr-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+#free .fr-row span { color: var(--muted); font-size: .9em; }
+#free .fr-row b { font-variant-numeric: tabular-nums; }
+#free .fr-bar { position: relative; height: 12px; background: #e7e9ec; border: 1px solid var(--line); margin: 4px 0 2px; }
+#free .fr-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #1f9d55; }
+#free .fr-bar i.jaune { background: #f5b800; } #free .fr-bar i.rouge { background: #d0201a; } #free .fr-bar i.off { background: transparent; }
+#free .fr-bar .fr-90 { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 2px; background: var(--sae-marine); }
+#free .fr-lim { justify-content: flex-start; align-items: center; }
+#free .fr-lamp { width: 16px; height: 16px; border-radius: 50%; background: #c9cdd2; border: 2px solid #16181b; flex: none; }
+#free .fr-lamp.vert { background: #1f9d55; } #free .fr-lamp.jaune { background: #f5b800; } #free .fr-lamp.rouge { background: #d0201a; animation: fr-blink .6s steps(2) infinite; }
+@keyframes fr-blink { 50% { opacity: .35; } }
+#free .fr-st b.ok { color: #1f7a45; } #free .fr-st b.no { color: #b3261e; }
+#free .fr-pad { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; padding: 8px 10px; overflow-x: auto; }
+#free .fr-grp { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 0; border-left: 5px solid var(--sae-gris); padding-left: 6px; }
+#free .fr-grp.fr-rot { border-left-color: #6a4c93; } #free .fr-grp.fr-f1 { border-left-color: #c0392b; } #free .fr-grp.fr-f2 { border-left-color: #e67e22; }
+#free .fr-grp.fr-ral { border-left-color: #2b7399; } #free .fr-grp.fr-tr { border-left-color: #1f9d55; } #free .fr-grp.fr-stb { border-left-color: #16181b; } #free .fr-grp.fr-hk { border-left-color: #f2b705; }
+#free .fr-grp.fr-ctl { flex: 1.6 1 0; border-left-color: var(--sae-marine); }
+#free .fr-lab { font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#free .fr-pad button { position: relative; min-height: 42px; padding: 6px 6px 14px; font-size: .92em; font-weight: 700; white-space: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
+#free .fr-pad button kbd { background: none; border: 0; box-shadow: none; padding: 0; position: absolute; left: 0; right: 0; bottom: 2px; font: 600 10px/1 'Barlow', sans-serif; color: var(--muted); }
+#free .fr-pad button.on, #free .fr-pad .fr-hold:active { background: var(--sae-marine); color: #fff; border-color: var(--sae-marine); }
+#free .fr-pad .fr-hold.on kbd { color: #cfe3ee; }
+#free .fr-pad.locked .fr-hold { opacity: .45; }
+#free .fr-pad .fr-stop { background: #d0201a; color: #fff; border-color: #a3150f; }
+#free .fr-pad .fr-stop kbd { color: #ffd9d6; }
+#free .fr-cams { display: flex; gap: 4px; }
+#free .fr-short { display: none; }
+#free .fr-cams button { flex: 1; }
+#free .fr-hint { position: absolute; left: 12px; top: 125px; margin: 0; padding: 3px 8px; background: rgba(16, 19, 22, .6); color: #fff; font-size: .8em; }
+body.touch #free .fr-pad button kbd, body.mobile #free .fr-pad button kbd { display: none; }
+body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bottom: 6px; }
+/* écrans moins larges : 2 rangées de commandes */
+@media (max-width: 1300px) {
+  #free .fr-pad { gap: 5px; padding: 6px 8px; }
+  #free .fr-grp { padding-left: 4px; border-left-width: 4px; }
+  #free .fr-grp.fr-ctl { flex: 1.9 1 0; }
+  #free .fr-pad button { font-size: 12.5px; padding-left: 2px; padding-right: 2px; }
+  #free .fr-cams button { font-size: 11.5px; }
+  #free .fr-full { display: none; } #free .fr-short { display: inline; }
+}
+/* téléphone à l'horizontale : commandes compactes, une seule rangée, panneaux réduits */
+@media (max-height: 500px) {
+  #free { font-size: 12px; }
+  #free .panel { padding: 5px 8px; border-top-width: 3px; }
+  #free .fr-info { width: 40%; }
+  #free .fr-info h3 { display: none; }
+  #free .fr-msg { min-height: 0; font-size: 1em; }
+  #free .fr-gauge { width: 190px; gap: 1px; }
+  #free .fr-gauge .fr-st, #free .fr-hint { display: none; }
+  #free .fr-pad { flex-wrap: nowrap; gap: 4px; padding: 4px 6px; left: max(6px, env(safe-area-inset-left, 0px)); right: max(6px, env(safe-area-inset-right, 0px)); bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
+  #free .fr-grp { flex: 1 1 0; gap: 3px; padding-left: 4px; border-left-width: 3px; }
+  #free .fr-grp.fr-ctl { flex: 1.9 1 0; }
+  #free .fr-full { display: none; } #free .fr-short { display: inline; }
+  #free .fr-pad button { min-height: 34px; padding: 3px 2px; font-size: 11px; }
+  #free .fr-cams button { font-size: 10px; }
+  #free .fr-lab { font-size: 9px; }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  #free .fr-info { width: auto; right: 12px; }
+  #free .fr-gauge, #free .fr-pad, #free .fr-hint { display: none; }
+  #free .fr-rotate.panel { display: grid; }
+}
+#free .fr-rotate { display: none; left: 12px; right: 12px; bottom: 24px; gap: 6px; text-align: center; font-size: 1.1em; }
+
+/* Accueil : camion-grue en 3D qui tourne (src/home3d.js) ; l'image fixe garde la place et reste visible sans 3D */
+.home-fig { position: relative; }
+.home-fig #home-3d { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 2; height: auto; display: none; pointer-events: none; }
+.home-fig.live #home-3d { display: block; }
+.home-fig.live img { visibility: hidden; }
+
+/* Menu de gauche : les libellés du camion-grue sont plus longs que ceux du chariot (7 sections) :
+   taille un peu plus petite et retour à la ligne permis */
+@media (min-width: 801px) {
+  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { font-size: 1.3em; white-space: normal; padding: 11px 12px; }
+  body:not(.mobile) #side-nav .tabs .ico, body:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 32px; height: 32px; }
+}
+/* grue libre : vue choisie = teinte bleu pâle et filet bleu (comme les vues du catalogue) ; le marine reste pour la commande tenue */
+#free .fr-cams button.on, #free .fr-pad button.on:not(.fr-hold) { background: var(--sel-bg); color: var(--sae-marine); border-color: var(--sae-bleu); box-shadow: inset 0 -3px 0 var(--sae-bleu); }

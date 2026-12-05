@@ -1,6 +1,6 @@
 # Opération sécuritaire d'un camion-grue
 
-Formation interactive en français sur l'opération sécuritaire d'un camion-grue à flèche articulée.
+Formation interactive en français sur l'opération sécuritaire d'un camion-grue (grue articulée).
 Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
 
 Site : <https://mathieuocp.github.io/camiongrue/>
@@ -15,7 +15,10 @@ Site : <https://mathieuocp.github.io/camiongrue/>
 | 4. Le camion-grue | Modèle 3D : 29 pièces nommées (fonction et règle de sécurité), mouvements (stabilisateurs, rotation, flèches, rallonges, crochet, transport) avec portée, capacité et témoins du limiteur. Quiz « nommer la pièce ». | 20 min |
 | 5. Signaux | 14 signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3), règles des signaux, guidage par radio. Quiz des signaux. | 30 min |
 | 6. Révision | Quiz de révision avec un scénario intégré, 10 règles d'or, « Suis-je prêt ? », suite de la formation. | 20 min |
+| Pratique : grue libre | Le camion-grue dans une cour, avec 4 charges. Poste de commande à l'écran (souris, toucher), clavier et manette : stabilisateurs, rotation, flèches, rallonges, treuil, crochet. Portée, capacité et limiteur de moment de charge ; ordre sécuritaire imposé. | 15 min |
 
+À l'accueil, **Votre expérience** adapte le chemin : Je découvre (étapes dans l'ordre), Je connais déjà (quiz
+d'abord), Je suis expérimenté (quiz de révision d'abord ; réussi, il ouvre tout), Je suis enseignant (tout ouvert).
 Deux modes (bouton en haut à droite) : **En classe** (toutes les étapes ouvertes) et **Individuel** (chaque
 étape s'ouvre quand la précédente est terminée). Narration vocale optionnelle (voix fr-CA préenregistrée).
 Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
@@ -25,7 +28,31 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 - Diapositives : toucher une vignette, ou flèches ← → du clavier.
 - Outils : sur les vignettes Électricité, Sol et Capacité, bouton à côté de « Illustration ».
 - Modèle 3D : glisser pour tourner, molette ou pincement pour zoomer, toucher une pièce pour la nommer.
+  Angles de vue : Isométrique, Avant, Arrière, Gauche (poste de commande), Droite, Dessus.
+- Barre du haut : taille du texte (A− / A+), narration et texte de la narration, plein écran, outils.
+- Grue libre : maintenir un bouton du poste de commande pour faire le mouvement. Clavier : S stabilisateurs,
+  ← → rotation, ↑ ↓ flèche principale, R F flèche secondaire, T G rallonges, Y H treuil, Espace accrocher,
+  P ranger la grue, Échap arrêt, 1 2 3 vues. Manette : manches, gâchettes, boutons A B X Y, bouton Affichage ⧉.
 - Outils de l'animateur (roue dentée) : mode, narration, guide de séance, références, réglages.
+
+## Journal des versions
+
+- **0.2.1** : style du simulateur de chariot 1.85.0 (thème allégé) : menu des sections clair, section active en
+  blanc avec un filet bleu, boutons blancs à contour bleu, filets bleus SAE au lieu des grands aplats marine
+  (onglets Illustration / Outil, en-tête du tableau de charge, étiquette des pièces, bouton Transport, vue
+  choisie de la grue libre) ; libellés du menu sur 2 lignes au besoin. Orientation vérifiée par un nouveau test
+  automatique (`npm run test:orientation`) : vues Avant, Arrière, Gauche, Droite, Dessus et Isométrique, gros plan
+  du poste de commande, commandes de la grue libre vues du poste (rotation, flèches, rallonges, treuil) et vue
+  de dessus.
+- **0.2.0** : pratique « Grue libre » (cour, 4 charges, poste de commande à l'écran, clavier, manette ;
+  stabilisateurs d'abord, limiteur de moment de charge, balancement de la charge ; vues poste de commande,
+  dessus, orbite). Accueil : choix « Votre expérience ». Barre du haut : taille du texte A− / A+ et texte
+  de la narration ; vitesse de la narration. Menu : groupe « Pratique ». Vue 3D des pièces : angles de vue
+  corrigés (« Face » montrait le côté droit, « Côté » montrait l'avant) et nouveaux angles Avant, Arrière,
+  Gauche, Droite, Dessus ; leviers du poste de commande dans le même ordre que leur étiquette.
+  Vues centrées sur la silhouette du camion ou de la pièce (environ 80 % du cadre). Accueil : le camion-grue
+  en 3D tourne lentement, avec un mouvement léger de temps en temps (fixe si « réduire les animations »).
+- **0.1.1** : première version (6 étapes, modèle 3D, quiz, narration).
 
 ## Sources
 

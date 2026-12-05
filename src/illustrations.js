@@ -335,7 +335,7 @@ export const CASE_ILLUS = {
   ),
 };
 
-// ------------------------------------------------------------------ Signaux à bras (ASME B30.5, CSA Z150)
+// ------------------------------------------------------------------ Signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3)
 // Personne de face, centrée en x = 120, pieds en y = 150 (dessin 240 × 160, cadré sur la personne).
 const CX = 120, BASE = 150, SH = BASE - 64 + 18;   // épaules
 function fbody(arms = '', extra = '') {
