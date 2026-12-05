@@ -1,4 +1,4 @@
-// Formation : opération sécuritaire d'un camion-grue (grue à flèche articulée).
+// Formation : opération sécuritaire d'un camion-grue (grue articulée).
 // Application : menus et étapes, diapositives (lois, sécurité), études d'accidents, pièces en 3D,
 // signaux à bras et radio, quiz en classe, révision. Même interface que la formation chariot élévateur
 // (app/style-chariot.css, copie synchronisée) ; ajouts propres au camion-grue dans app/style.css.
@@ -15,7 +15,7 @@ import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE,
-  GOLDEN_RULES, READY, NEXT_PATH, CONCLUSION, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
+  GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -412,7 +412,7 @@ class App {
     if (DECKS[t]) { if (st.voice) sec.push({ h: 'Présentation', p: [st.voice] }); DECKS[t].list.forEach((s) => sec.push(slide(s))); }
     if (t === 'accidents') { sec.push({ h: 'Présentation', p: [st.voice] }); ACCIDENTS.forEach((c) => sec.push({ h: c.title, p: [{ sub: 'Ce qui s\'est passé' }, ...c.facts, { sub: 'Question' }, c.q, { sub: 'Réponse' }, c.e, { sub: 'Mesures de prévention' }, ...c.lessons] })); }
     if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
-    if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); sec.push({ h: 'Les 8 principes à retenir', p: CONCLUSION.map(([a, b]) => `**${a}** : ${b}`) }); }
+    if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); }
     if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
     const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils de l\'animateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
     return { title, sections: sec };
@@ -630,7 +630,7 @@ class App {
         <details class="fold" open><summary>Règles des signaux</summary><ul class="cg-rules">${SIGNAL_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul></details>
         <details class="fold"><summary>Guider par radio</summary><ul class="cg-rules">${RADIO.rules.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
           <h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl></details>
-        <p class="note">Signaux selon ASME B30.5 et CSA Z150.3. Le signal « Distance restante » est un usage courant : confirmez-le avec l'opérateur avant le levage.</p>
+        <p class="note">Signaux selon ASME B30.5 et B30.22, CSA Z150 et Z150.3. Le signal « Distance restante » est un usage courant : confirmez-le avec l'opérateur avant le levage.</p>
       </div></div>`;
     $$('#signals [data-sig]').forEach((b) => b.addEventListener('click', () => this.showSignal(b.dataset.sig, true)));
     this.showSignal(SIGNALS[0].id);
@@ -657,7 +657,6 @@ class App {
       b.classList.toggle('yes', ready[i]); b.setAttribute('aria-pressed', String(ready[i])); store.set('ready', ready);
     }));
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
-    $('#conclusion').innerHTML = CONCLUSION.map(([t, d], i) => `<li><span class="cg-n">${i + 1}</span><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
   }
 
   // ------------------------------------------------------------- liaisons
@@ -779,8 +778,11 @@ class App {
     if (kind === 'theory' || kind === 'safety') return QUIZ.filter((q) => q.s === kind);
     if (kind === 'signals') return [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ()).slice(0, 7)];
     if (kind === 'accidents') return caseQ();
-    return [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 2), ...shuffle(QUIZ.filter((q) => q.s === 'safety')).slice(0, 4),
-      ...shuffle(caseQ()).slice(0, 1), ...shuffle(QUIZ.filter((q) => q.s === 'signals')).slice(0, 1), ...shuffle(sigQ()).slice(0, 2)];
+    // Révision (10 questions) : le scénario intégré, au moins 1 question sur les lignes électriques et 1 sur la capacité
+    const pick = (f, n) => shuffle(QUIZ.filter(f)).slice(0, n);
+    const must = [...pick((q) => q.s === 'review', 1), ...pick((q) => q.k === 'elec', 1), ...pick((q) => q.k === 'charge', 1)];
+    return [...must, ...pick((q) => q.s === 'theory', 2), ...pick((q) => q.s === 'safety' && !must.includes(q), 2),
+      ...shuffle(caseQ()).slice(0, 1), ...pick((q) => q.s === 'signals', 1), ...shuffle(sigQ()).slice(0, 1)];
   }
   startQuiz(kind, from) {
     this.quizFrom = from; this.quizKind = kind;

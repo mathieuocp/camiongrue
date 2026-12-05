@@ -12,7 +12,7 @@ const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
-  "Le camion-grue de la formation est un **camion porteur à plateau**. Une **grue à flèche articulée** est fixée derrière la cabine.",
+  "Le camion-grue de la formation est un **camion porteur à plateau**. Une **grue articulée** est fixée derrière la cabine.",
   "La grue fait **5 mouvements** : la rotation, la flèche principale, la flèche secondaire, les rallonges et le treuil. Les **stabilisateurs** sortent avant tout levage.",
   "L'opérateur commande la grue avec les **leviers** du poste de commande, sur le côté du camion. Le **limiteur de moment de charge** surveille la capacité.",
   "Utilisez les boutons de mouvement sous la vue : stabilisateurs, rotation, flèches, rallonges et crochet. Le bouton Transport range la grue.",
