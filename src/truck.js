@@ -16,7 +16,7 @@ const C = {
   black: 0x111315, hose: 0x101113, chrome: 0xc9ced3, grey: 0x6d747b,
 };
 export const SLEW_X = 0.95;         // axe de rotation de la grue (x)
-const SLEW_Y = 1.42;                // dessus de la couronne d'orientation
+export const SLEW_Y = 1.42;               // dessus de la couronne d'orientation
 const COL_H = 0.85;                 // hauteur de la colonne
 const L1 = 2.0;                     // longueur de la flèche principale (axe à axe)
 const L2 = 2.3;                     // longueur de la flèche secondaire, rallonges rentrées
@@ -177,7 +177,7 @@ export class Truck {
     // pare-cargaison derrière la grue
     this.box(0.08, 0.9, 2.3, C.steel, 'plateau', g, 0.25, 1.85, 0, { metalness: 0.5 });
     // cargaison : 2 paquets de blocs sur palette, bloqués et arrimés
-    for (const x of [-1.4, -2.8]) {
+    for (const x of [-2.0, -3.4]) {
       this.box(1.1, 0.12, 1.1, C.wood, 'plateau', g, x, 1.44, 0);
       this.box(1.0, 0.75, 1.0, 0x9da3a6, 'plateau', g, x, 1.88, 0, { roughness: 0.95 });
       this.box(0.03, 0.02, 2.48, C.yellow, 'plateau', g, x, 2.27, 0, { shadow: false });
@@ -289,16 +289,18 @@ export class Truck {
     // support (sur le boîtier des stabilisateurs) et banc de distributeurs
     this.box(0.12, 0.24, 0.12, C.frame, 'poste', p, 0, 1.25, 0.1);
     this.box(0.95, 0.16, 0.2, C.grey, 'poste', p, 0, 1.38, 0, { metalness: 0.5 });
-    // 6 leviers : poignées verticales, pivotent vers l'opérateur (côté -z) ou vers le camion
+    // 6 leviers : poignées verticales, pivotent vers l'opérateur (côté -z) ou vers le camion.
+    // L'opérateur regarde vers +z : sa gauche est l'avant du camion (+x). Le 1er levier (rotation) est
+    // donc à l'avant (+x), dans le même ordre que l'étiquette lue de gauche à droite.
     this.levers = [];
     for (let k = 0; k < 6; k++) {
-      const lv = new THREE.Group(); lv.position.set(-0.4 + k * 0.16, 1.46, -0.02); p.add(lv);
+      const lv = new THREE.Group(); lv.position.set(0.4 - k * 0.16, 1.46, -0.02); p.add(lv);
       this.cyl(0.012, 0.38, C.black, 'leviers', lv, 0, 0.19, 0, 'y', { metalness: 0.5 });
       this.cyl(0.03, 0.08, C.black, 'leviers', lv, 0, 0.4, 0, 'y', { roughness: 0.9 });
       this.levers.push(lv);
     }
     // étiquette des leviers (au-dessus du banc, face à l'opérateur)
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.14), new THREE.MeshStandardMaterial({ map: textTexture(['ROT · FL.1 · FL.2 · RALL. · TREUIL · STAB.'], { w: 1024, h: 150, sizes: [70] }), roughness: 0.7 }));
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.14), new THREE.MeshStandardMaterial({ map: textTexture(['ROT · FL.1 · FL.2 · RALL. · TREUIL · STAB.'], { w: 1024, h: 150, sizes: [44] }), roughness: 0.7 }));
     lab.position.set(0, 1.27, -0.105); lab.rotation.y = Math.PI; p.add(lab); this.reg('leviers', lab);
     // arrêt d'urgence (champignon rouge sur boîtier jaune)
     this.box(0.14, 0.14, 0.1, C.yellow, 'urgence', p, 0.52, 1.44, 0);
@@ -379,15 +381,17 @@ export class Truck {
     const drumW = this.boom2.localToWorld(new THREE.Vector3(0.75, this.OFF + 0.45, 0));
     const tipB2 = this.boom2.worldToLocal(tipW.clone());
     this.setBetween(this.ropeA, this.boom2.worldToLocal(drumW.clone()), tipB2.clone().add(new THREE.Vector3(0, 0.12, 0)));
-    const hookTop = new THREE.Vector3(tipW.x, Math.max(0.75, tipW.y - S.drop), tipW.z);
-    this.setBetween(this.ropeB, tipW, hookTop);
-    this.hook.position.copy(hookTop);
+    this.tipW = tipW;
     this.hook.rotation.y = S.slew;
+    if (!this.freeHook) {
+      const hookTop = new THREE.Vector3(tipW.x, Math.max(0.75, tipW.y - S.drop), tipW.z);
+      this.placeHook(hookTop);
+    }
     this.drum.rotation.y = 0; this.drum.rotation.z = Math.PI / 2; this.drum.rotation.x = Math.PI / 2 + S.drop * 3;
     // leviers : penchent pendant les mouvements
     const mv = (k) => Math.sign(T[k] - S[k]) * (Math.abs(T[k] - S[k]) > 0.003 ? 1 : 0);
-    const tilt = [mv('slew'), mv('a1'), -mv('a2'), mv('ext'), mv('drop'), mv('stabH') || mv('stabV')];
-    this.levers.forEach((lv, i) => { lv.rotation.x += ((tilt[i] * 0.35) - lv.rotation.x) * Math.min(1, dt * 10 || 1); });
+    const tilt = this.leverTilt || [mv('slew'), mv('a1'), -mv('a2'), mv('ext'), mv('drop'), mv('stabH') || mv('stabV')];
+    if (dt > 0) this.levers.forEach((lv, i) => { lv.rotation.x += ((tilt[i] * 0.35) - lv.rotation.x) * Math.min(1, dt * 10); });
     // témoins du limiteur
     const L = this.limit;
     for (const [k, m] of Object.entries(this.lights)) {
@@ -396,6 +400,11 @@ export class Truck {
       m.material.emissiveIntensity = on ? 1.4 : 1;
     }
     void t;
+  }
+  // moufle : position du haut du moufle (repère du monde) ; le câble va de la tête de flèche au moufle
+  placeHook(top) {
+    this.setBetween(this.ropeB, this.tipW, top);
+    this.hook.position.copy(top);
   }
   // vérin : corps fixé en a, tige jusqu'à b ; frac = part du corps
   cylinder(barrel, rod, a, b, frac) {

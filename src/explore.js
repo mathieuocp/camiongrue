@@ -132,6 +132,7 @@ export class Explorer {
 
   overview() {
     this.idx = -1;
+    this.userZoom = false;
     this.app.truck.highlight(null);
     Object.assign(this.orbit, { yaw: 0.75, pitch: 0.3, dist: 19 });
     this.orbit.target.set(-0.5, 2.6, 0);
@@ -144,6 +145,7 @@ export class Explorer {
 
   select(i) {
     this.hideLabel = false;
+    this.userZoom = false;
     const n = PARTS.length;
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.truck;
@@ -191,9 +193,13 @@ export class Explorer {
     if (p.s && this.allKeySeen()) setTimeout(() => { if (this.app.mode === 'explore' && !this.quiz) this.app.inviteQuiz($('#explore'), 'xq-start', 'discover'); }, 1200);
   }
 
-  setView(mode) { this.viewMode = mode; this.applyView(); }
+  setView(mode) { this.viewMode = mode; this.userZoom = false; this.applyView(); }
   applyView() {
-    const V = { iso: [0.75, 0.3], cote: [Math.PI / 2, 0.12], face: [0.02, 0.12], dessous: [0.5, -0.25] };
+    // Caméra : position = cible + (sin(yaw), …, cos(yaw)) × distance. yaw = 0 : caméra du côté +z (côté droit
+    // du camion) ; yaw = π/2 : caméra à l'avant (+x, cabine) ; yaw = π : côté gauche (-z, conducteur et
+    // poste de commande) ; yaw = -π/2 : arrière. Vérifié par des captures (avant : pare-brise et calandre ;
+    // arrière : bout du plateau ; gauche : poste de commande ; dessus : cabine en haut, côté droit à droite).
+    const V = { iso: [0.75, 0.3], avant: [Math.PI / 2, 0.12], arriere: [-Math.PI / 2, 0.15], gauche: [Math.PI, 0.12], droite: [0, 0.12], dessus: [-Math.PI / 2, 1.35] };
     if (this.viewMode !== 'proche') {
       const [y, p] = V[this.viewMode] || V.iso;
       this.orbit.yaw = y; this.orbit.pitch = p;
@@ -290,6 +296,45 @@ export class Explorer {
     lim.textContent = folded ? 'Grue rangée' : `Charge 1 800 kg : ${Math.round(pct * 100)} %`;
   }
 
+  // Catalogue : le centre de la silhouette (coins de la boîte projetés à l'écran) va au centre de la partie
+  // visible du cadre, sous la barre des vues et au-dessus du panneau des mouvements. Sans zoom choisi par
+  // l'utilisateur, la silhouette occupe environ 80 % de cette zone. (Comme le simulateur de chariot élévateur.)
+  centerInFrame(cam, dist, k) {
+    const view = $('#xp-view');
+    if (!view) return;
+    const r = view.getBoundingClientRect();
+    if (r.height < 40) return;
+    const bar = view.querySelector('.xv-views'), anim = $('#xp-anim'), hint = view.querySelector('.xv-hint');
+    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
+    let lowTop = r.bottom;
+    for (const e of [anim, hint]) if (e && e.offsetParent !== null) { const b = e.getBoundingClientRect(); if (b.height && b.top > r.top + r.height * 0.4) lowTop = Math.min(lowTop, b.top); }
+    const bot = r.bottom - lowTop + 4;
+    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;   // zone utile en coordonnées écran (−1…1)
+    if (y1 - y0 < 0.3) return;
+    const id = this.idx < 0 ? 'camion' : PARTS[this.idx].id;
+    const b = this.app.truck.partBox(id);
+    if (b.isEmpty()) return;
+    const v = new THREE.Vector3();
+    let minX = 9, maxX = -9, minY = 9, maxY = -9;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
+      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
+      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    }
+    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
+    // écart à l'écran → déplacement du point visé dans le plan de l'image (droite et haut de la caméra)
+    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    const g = Math.min(1, k * 1.5);
+    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
+    if (this.frameAdj.length() > 6) this.frameAdj.setLength(6);
+    // échelle : silhouette ≈ 80 % de la zone utile (sauf zoom de l'utilisateur)
+    if (this.userZoom) return;
+    const sc = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
+    if (Number.isFinite(sc) && sc > 0.05) this.fitScale = clamp((this.fitScale || 1) * (1 + (sc - 1) * g * 0.6), 0.25, 3);
+  }
+
   // ---------------------------------------------------------- quiz « nommer la pièce »
   startQuiz() {
     const app = this.app;
@@ -353,7 +398,7 @@ export class Explorer {
       if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz) this.pick(e);
       drag = null;
     });
-    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 40); }, { passive: true });
+    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; this.userZoom = true; this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 40); }, { passive: true });
   }
   pick(e) {
     const app = this.app;
@@ -379,9 +424,21 @@ export class Explorer {
     while (dy < -Math.PI) dy += 2 * Math.PI;
     c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
     c.target.lerp(o.target, k);
-    const cam = this.app.camera, t = c.target;
-    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, Math.max(0.3, t.y + Math.sin(c.pitch) * c.dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
+    const cam = this.app.camera;
+    // catalogue : correction de cadrage (centre de la silhouette au centre de la vue, environ 80 % de la zone)
+    const framed = document.body.classList.contains('xp-catalog');
+    if (!this.frameAdj) this.frameAdj = new THREE.Vector3();
+    if (!framed) { this.frameAdj.set(0, 0, 0); this.fitScale = 1; }
+    const t = c.target.clone().add(this.frameAdj), dist = c.dist * (this.fitScale || 1);
+    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist, Math.max(0.3, t.y + Math.sin(c.pitch) * dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist);
     cam.lookAt(t);
+    if (framed) {
+      const vr = $('#xp-view').getBoundingClientRect();
+      if (vr.height > 40) { cam.aspect = vr.width / vr.height; cam.updateProjectionMatrix(); }
+      cam.updateMatrixWorld();
+      this.centerInFrame(cam, dist, this.snapFrame ? 1 : Math.min(1, dt * 4));
+      this.snapFrame = false;
+    }
     this.layoutCatalog();
     this.syncAnim();
     // étiquette flottante au-dessus de la pièce

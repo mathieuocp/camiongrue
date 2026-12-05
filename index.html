@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.1.1">
-<link rel="stylesheet" href="app/style.css?v=0.1.1">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.2.0">
+<link rel="stylesheet" href="app/style.css?v=0.2.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -52,6 +52,12 @@
       <path d="M11 28v-6l-4-6c-.8-1.3.9-2.7 2-1.6L12 17V6.5a1.5 1.5 0 0 1 3 0V15"/><path d="M15 14V4.5a1.5 1.5 0 0 1 3 0V14"/><path d="M18 14V5.5a1.5 1.5 0 0 1 3 0V15"/><path d="M21 15V8.5a1.5 1.5 0 0 1 3 0V20c0 3-2 5-3 8"/>
     </g>
   </symbol>
+  <!-- Pratique : grue libre, levier de commande -->
+  <symbol id="ic-manette" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="21" width="24" height="7" rx="1.5"/><path d="M11 21l-3-13M21 21l4-12"/><circle cx="7.6" cy="6.5" r="2.4"/><circle cx="25.4" cy="7.5" r="2.4"/><path d="M14 24.5h4"/>
+    </g>
+  </symbol>
   <symbol id="ic-quiz" viewBox="0 0 32 32">
     <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <rect x="6" y="5" width="20" height="24" rx="1.5"/>
@@ -87,9 +93,12 @@
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">4</span>Le camion-grue</button>
     <button data-tab="signals"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
     <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
+    <div class="nav-sep" aria-hidden="true">Pratique</div>
+    <button data-tab="grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-manette"/></svg></span><span class="step-n" aria-hidden="true"></span>Grue libre</button>
+    <p class="nav-ver-menu">Version <span class="app-version"></span></p>
   </nav>
   <div class="nav-foot">
-    <span class="logo-sae-wrap"><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup"></span>
+    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
     <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
   </div>
 </aside>
@@ -97,7 +106,7 @@
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
   <div class="menu-shell">
-    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h7M8.5 9h3"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><span class="tt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <main class="menu-main">
     <section id="tab-home" class="tab active">
       <div class="home-intro">
@@ -106,8 +115,13 @@
           <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
           <p class="cg-offer">Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup</p>
           <p class="lead">Un camion-grue lève des charges de plusieurs tonnes au-dessus des personnes. Si le camion n'est pas stable, si la charge dépasse la capacité ou si la flèche touche une ligne électrique, l'accident est <b>grave</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces du camion-grue</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique sur un vrai camion-grue, avec votre formateur.</p>
+          <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
+            <p class="level-h" id="level-h">Votre expérience</p>
+            <div class="level-row" id="level-row"></div>
+            <p class="level-path" id="level-path" aria-live="polite"></p>
+          </div>
           <div class="home-actions">
-            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
+            <button class="primary big" id="level-go" data-act="level-go">Commencer l'étape 1</button>
             <span class="cg-total" id="home-total"></span>
           </div>
         </div>
@@ -170,6 +184,7 @@
           <tr><td>3. Sécurité générale</td><td>Appliquer les règles</td><td>60 min</td><td>Faire décrire l'illustration avant de lire le texte. Utiliser les outils : tableau de charge, calage, lignes électriques, avec des cas du milieu de travail.</td></tr>
           <tr><td>4. Le camion-grue</td><td>Connaître ses pièces</td><td>25 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
           <tr><td>5. Signaux</td><td>Guider l'opérateur</td><td>30 min</td><td>Faire les signaux debout, en groupe. Un élève signale, un autre nomme le geste. Jouer le dialogue radio.</td></tr>
+          <tr><td>Pratique : grue libre</td><td>Manœuvrer dans l'ordre sécuritaire</td><td>15 min</td><td>Au téléviseur, un élève manœuvre, le groupe donne les signaux. Faire sortir les stabilisateurs d'abord. Faire lever la poutre, puis essayer le bloc de béton : le limiteur bloque. Demander pourquoi.</td></tr>
           <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Présenter les règles d'or et « Suis-je prêt ? ».</td></tr>
         </table>
       </details>
@@ -197,6 +212,21 @@
         <div>
           <h3>Utilisation</h3>
           <p class="note">Diapositives : touchez une vignette, ou utilisez les flèches ← → du clavier. Modèle 3D : glissez pour tourner, molette ou pincement pour zoomer, touchez une pièce pour la nommer.</p>
+          <h3>Grue libre : commandes</h3>
+          <table class="rules-table cg-keys">
+            <tr><th>Mouvement</th><th>Clavier</th><th>Manette</th></tr>
+            <tr><td>Stabilisateurs (sortir / rentrer)</td><td>S</td><td>bouton Y</td></tr>
+            <tr><td>Rotation (gauche / droite, vues du poste de commande)</td><td>← →</td><td>manche gauche ← →</td></tr>
+            <tr><td>Flèche principale (monter / descendre)</td><td>↑ ↓</td><td>manche gauche ↑ ↓</td></tr>
+            <tr><td>Flèche secondaire (monter / descendre)</td><td>R F</td><td>manche droit ↑ ↓</td></tr>
+            <tr><td>Rallonges (sortir / rentrer)</td><td>T G</td><td>manche droit → ←</td></tr>
+            <tr><td>Treuil (monter / descendre)</td><td>Y H</td><td>gâchette gauche (LT) / gâchette droite (RT)</td></tr>
+            <tr><td>Accrocher / décrocher</td><td>Espace</td><td>bouton A</td></tr>
+            <tr><td>Ranger la grue</td><td>P</td><td>bouton X</td></tr>
+            <tr><td>Arrêt</td><td>Échap</td><td>bouton B</td></tr>
+            <tr><td>Vue (poste, dessus, orbite)</td><td>1 2 3, ou C</td><td>bouton Affichage ⧉</td></tr>
+          </table>
+          <p class="note">Les parenthèses donnent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher : maintenez le bouton pour faire le mouvement.</p>
         </div>
       </div>
     </section>
@@ -234,7 +264,7 @@
   <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
   <div id="xp-view" class="xp-cat-only">
     <div class="xv-views" role="group" aria-label="Angle de vue">
-      <button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="cote">Côté</button><button data-view="face">Face</button><button data-view="dessous">Dessous</button>
+      <button data-view="proche" title="Gros plan sur la pièce choisie">Gros plan</button><button data-view="iso" title="Vue de l'avant et du côté droit">Isométrique</button><button data-view="avant" title="Vue de l'avant : la cabine">Avant</button><button data-view="arriere" title="Vue de l'arrière : le bout du plateau">Arrière</button><button data-view="gauche" title="Côté gauche : côté du conducteur et du poste de commande">Gauche</button><button data-view="droite" title="Côté droit : côté passager">Droite</button><button data-view="dessus" title="Vue de dessus : la cabine en haut">Dessus</button>
     </div>
     <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
   </div>
@@ -250,9 +280,21 @@
   <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
 </div>
 
+<!-- texte de la narration : tout ce que dit la voix pour la page affichée, à lire à son rythme -->
+<div id="narr-sheet" class="narr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="ns-title">
+  <div class="ns-box">
+    <header class="ns-head">
+      <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
+      <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
+    </header>
+    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <div class="ns-body" id="ns-body"></div>
+  </div>
+</div>
+
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.1.1"></script>
+<script src="app/camion-grue.js?v=0.2.0"></script>
 </body>
 </html>

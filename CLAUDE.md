@@ -22,7 +22,17 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/illustrations.js` : illustrations SVG faites pour la formation (diapositives, accidents, signaux).
 - `src/truck.js` : modèle 3D (pièces nommées = `PARTS[].id`), positions `TRANSPORT` et `WORK`.
 - `src/explore.js` : catalogue 3D des pièces, boutons de mouvement, quiz « nommer la pièce ».
-- `src/main.js` : application (menus, diapositives, outils, accidents, signaux, quiz, révision).
+- `src/main.js` : application (menus, niveaux d'expérience, diapositives, outils, accidents, signaux, quiz,
+  révision, taille du texte, texte de la narration).
+- `src/libre.js` : pratique « Grue libre » (cour, charges `FREE_LOADS`, poste de commande à l'écran, clavier,
+  manette `src/gamepad.js` copiée du chariot, limiteur, pendule de la charge, vues poste / dessus / orbite).
+  Rotation : `slew` positif = antihoraire vue de dessus = vers la **gauche** de l'opérateur qui regarde la charge.
+- Caméra des vues (explore.js) : yaw 0 = côté droit (+z), π/2 = avant, π = côté gauche, −π/2 = arrière. Le catalogue
+  recentre la silhouette (`centerInFrame`, comme le chariot).
+- `src/home3d.js` : accueil, camion-grue seul en 3D qui tourne (calque 7, rendu dans un coin puis copié dans
+  `#home-3d`) ; l'image fixe reste en secours.
+- `app/style.css` contient un bloc copié de règles récentes du chariot (niveaux, texte de la narration, A− / A+) :
+  le supprimer quand la synchro du style les apporte dans `style-chariot.css`.
 - Axes du modèle : x = avant du camion (cabine à +x), y = hauteur, z = côté droit. Conducteur et poste de
   commande à gauche (-z). `slew` positif = flèche vers la droite du camion. Vérifier l'orientation avec des
   captures (côté gauche, côté droit, dessus) après tout changement du modèle.
