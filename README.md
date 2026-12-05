@@ -40,6 +40,15 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.5.0** : Vues 3D, même orientation que dans les autres formations. Pièce choisie : la caméra s'y déplace en
+  douceur (0,8 s ; immédiat si le mouvement réduit est demandé) et la montre comme une personne la verrait : debout,
+  yeux à 1,6 m, du côté de la pièce, plus haut pour les pièces hautes ; poste de commande vu du côté de l'opérateur ;
+  stabilisateurs, vérins, patins et calage vus de près (celui de l'avant gauche). Si une autre pièce la masque,
+  l'angle change (lancer de rayon). La pièce est au centre de la partie de la vue que les panneaux ne couvrent
+  pas, c'est aussi le centre de rotation et du zoom (molette ou pincement) ; distance selon sa taille. Bouton
+  « Vue d'ensemble » pour revenir au camion-grue entier. Téléphone : boutons de mouvement sur une ligne (plus de
+  place pour la vue). Accueil : le camion-grue en 3D est grand et centré (cadrage calculé pour chaque angle depuis
+  sa silhouette), aussi sur téléphone à l'horizontale. Nouveau test `npm run test:pieces`.
 - **0.4.0** : Contenu revu (voir l'historique plus bas : ligne électrique, élingues, gestes interdits, CCQ, cas de
   La Rédemption, quiz de 40 questions). Grue libre : le limiteur ne peut plus être contourné (même calcul de la
   tête de flèche pour le limiteur et pour le décollage ; à 100 % et plus, seule la descente est permise) ;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { WORK } from './truck.js';
+import { fitDistance, silhouettePoints } from './cadrage.js';
 
 // ---------------------------------------------------------------------------
 // Accueil : le camion-grue seul, en 3D, sans décor. La caméra en fait le tour comme un drone (vitesse et
@@ -15,7 +16,7 @@ const LAYER = 7;
 const TURN = 40;          // s pour un tour complet
 const ELEV = 0.32;        // angle de la caméra au-dessus de l'horizon (rad)
 const FOV = 30;
-const deg = Math.PI / 180;
+const FILL = 0.86;        // le camion-grue occupe environ 86 % de la largeur ou de la hauteur du cadre
 
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
@@ -85,6 +86,9 @@ export class HomeTurntable {
     tr.root.updateMatrixWorld(true);
     const b = new THREE.Box3().expandByObject(tr.root);
     b.min.y = Math.max(0, b.min.y);
+    this.box = b;
+    this.pts = silhouettePoints(tr.root).filter((q) => q.y > -0.05);
+    this.tKey = null;
     this.center = b.getCenter(new THREE.Vector3());
     const s = b.getSize(new THREE.Vector3());
     this.radius = Math.max(3, Math.hypot(s.x, s.z) / 2);
@@ -117,16 +121,15 @@ export class HomeTurntable {
       const w = Math.max(40, Math.round(box.width)), h = Math.max(40, Math.round(box.height));
       if (h > innerHeight || w > innerWidth) return;
       if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(h * pr); }
-      // caméra : tour du camion-grue, distance qui le fait tenir dans le cadre
+      // caméra : tour du camion-grue ; la distance, calculée pour chaque angle depuis la boîte du camion-grue
+      // et le rapport du cadre, le fait remplir le cadre (grand et centré)
       const cam = this.cam;
       cam.aspect = w / h;
-      const tv = Math.tan(FOV * deg / 2), th = tv * Math.min(1, cam.aspect);
-      const R = Math.max(this.radius, this.height * 0.55);
-      const dist = R / th * 0.8 + R * 0.15;
+      cam.updateProjectionMatrix();
+      const dist = this.distAt(this.angle, w, h);
       const C = this.center;
       cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dist, C.y + Math.sin(ELEV) * dist, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dist);
-      cam.lookAt(C.x, C.y - 0.2, C.z);
-      cam.updateProjectionMatrix();
+      cam.lookAt(C);
       // rendu sans décor : seuls le camion-grue, son ombre et les lumières (calque dédié) ; fond = couleur de la page
       const sc = a.scene, bg = sc.background, fog = sc.fog;
       sc.background = null; sc.fog = null;
@@ -149,6 +152,26 @@ export class HomeTurntable {
       const cv = this.el();
       if (cv) cv.parentElement.classList.remove('live');
     }
+  }
+
+  // distance de la caméra selon l'angle : table de 48 angles, lissée (pas d'effet de « respiration »)
+  distAt(a, w, h) {
+    const key = `${w}x${h}`;
+    if (this.tKey !== key) {
+      this.tKey = key;
+      const N = 48, raw = [], cam = this.cam;
+      cam.userData.baseFov = FOV;
+      for (let i = 0; i < N; i++) {
+        const t = (i / N) * Math.PI * 2;
+        const dir = new THREE.Vector3(Math.sin(t) * Math.cos(ELEV), Math.sin(ELEV), Math.cos(t) * Math.cos(ELEV));
+        raw.push(fitDistance(cam, this.pts, this.center, dir, w, h, { x: 0, y: 0, w, h }, FILL, 2));
+      }
+      const at = (arr, i) => arr[((i % N) + N) % N];
+      const mx = raw.map((_, i) => Math.max(at(raw, i - 2), at(raw, i - 1), raw[i], at(raw, i + 1), at(raw, i + 2)));
+      this.table = mx.map((_, i) => (at(mx, i - 3) + at(mx, i - 2) + at(mx, i - 1) + mx[i] + at(mx, i + 1) + at(mx, i + 2) + at(mx, i + 3)) / 7);
+    }
+    const N = this.table.length, u = (((a / (Math.PI * 2)) % 1) + 1) % 1 * N, i = Math.floor(u), f = u - i;
+    return this.table[i % N] * (1 - f) + this.table[(i + 1) % N] * f;
   }
 
   // couleur du fond de l'accueil, relue une fois par seconde

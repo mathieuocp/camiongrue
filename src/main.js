@@ -261,7 +261,6 @@ class App {
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       r.setClearColor(0xe9e4da, 1); r.clear();
-      this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
@@ -269,6 +268,7 @@ class App {
     }
     if (this.mode === 'free') {
       // grue libre : la vue occupe l'espace à droite du menu (ou sous la barre du téléphone)
+      if (this.camera.view && this.camera.view.enabled) { this.camera.clearViewOffset(); this.camera.fov = this.explorer.baseFov; this.camera.updateProjectionMatrix(); }
       const v = this.free.viewRect(), H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H); r.setClearColor(0xe9e4da, 1); r.clear();
       const asp = v.width / Math.max(1, v.height);
@@ -278,7 +278,9 @@ class App {
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       return;
     }
-    if (this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
+    // vue des pièces : la projection est réglée par explore.js (point visé au centre de la partie libre)
+    if (this.mode !== 'explore' && this.camera.view && this.camera.view.enabled) { this.camera.clearViewOffset(); this.camera.fov = this.explorer.baseFov; this.camera.updateProjectionMatrix(); }
+    if (this.mode !== 'explore' && this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
     r.render(this.scene, this.camera);
   }
 
