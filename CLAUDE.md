@@ -27,8 +27,12 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/libre.js` : pratique « Grue libre » (cour, charges `FREE_LOADS`, poste de commande à l'écran, clavier,
   manette `src/gamepad.js` copiée du chariot, limiteur, pendule de la charge, vues poste / dessus / orbite).
   Rotation : `slew` positif = antihoraire vue de dessus = vers la **gauche** de l'opérateur qui regarde la charge.
-- Caméra des vues (explore.js) : yaw 0 = côté droit (+z), π/2 = avant, π = côté gauche, −π/2 = arrière. Le catalogue
-  recentre la silhouette (`centerInFrame`, comme le chariot).
+- Caméra des vues (explore.js) : yaw 0 = côté droit (+z), π/2 = avant, π = côté gauche, −π/2 = arrière. Cadrage
+  (`src/cadrage.js`, même logique dans les 4 formations) : le point visé (centre de rotation et du zoom) est le
+  centre de la pièce, projeté au centre de la partie de la vue que les panneaux ne couvrent pas (`setViewOffset`) ;
+  distance calculée depuis la boîte de la pièce (environ 50 % de la zone ; vue d'ensemble environ 80 %) ; gros
+  plan « à hauteur d'humain » (yeux à 1,6 m, poste de commande vu du côté gauche), angle changé par lancer de
+  rayon si une autre pièce masque la pièce. `npm run test:pieces` (`tests/pieces.js`) le vérifie pour chaque pièce.
 - `src/home3d.js` : accueil, camion-grue seul en 3D qui tourne (calque 7, rendu dans un coin puis copié dans
   `#home-3d`) ; l'image fixe reste en secours.
 - Thème allégé du chariot (1.84.1 et plus) : menu clair, boutons blancs à contour bleu, filets bleus SAE aux
