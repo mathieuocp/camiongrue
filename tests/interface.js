@@ -1,6 +1,7 @@
 // Test de l'interface (Playwright) : la formation démarre sans erreur, chaque section s'affiche
 // (bureau, téléviseur, iPad, iPhone portrait et paysage), aucun débordement horizontal, le modèle 3D
-// s'ouvre, les mouvements respectent l'ordre sécuritaire, et les outils des diapositives calculent juste.
+// s'ouvre, les mouvements respectent l'ordre sécuritaire, la grue libre applique l'ordre sécuritaire et le
+// limiteur, et les outils des diapositives calculent juste.
 // Usage : npm test   (Playwright requis : npm i --no-save playwright)
 // Les captures d'écran vont dans tests/captures/ (ignoré par git).
 const path = require('path');
@@ -11,7 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(__dirname, 'captures');
 fs.mkdirSync(OUT, { recursive: true });
-const TABS = ['home', 'theory', 'accidents', 'safety', 'discover', 'signals', 'synth', 'help'];
+const TABS = ['home', 'theory', 'accidents', 'safety', 'discover', 'signals', 'synth', 'grue', 'help'];
 const SCREENS = [
   ['tele', { viewport: { width: 1920, height: 1080 } }],
   ['bureau', { viewport: { width: 1366, height: 768 } }],
@@ -36,7 +37,7 @@ const ok = (m) => console.log('✔ ' + m);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
     for (const t of TABS) {
       await p.evaluate((t) => app.selectTab(t), t);
-      await p.waitForTimeout(t === 'discover' ? 900 : 250);
+      await p.waitForTimeout(t === 'discover' || t === 'grue' ? 900 : 250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
       const wide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
       if (wide) fail(`${tag} ${t} : débordement horizontal`);
@@ -64,6 +65,35 @@ const ok = (m) => console.log('✔ ' + m);
     if (seq.stab !== 1) fail(`${tag} : la rotation doit d'abord sortir les stabilisateurs`);
     await p.waitForTimeout(2500);
     await p.screenshot({ path: path.join(OUT, `${tag}-modele-travail.png`) });
+    // grue libre : ordre sécuritaire et limiteur
+    const fr = await p.evaluate(() => {
+      app.selectTab('grue');
+      const f = app.free, S = app.truck.state, T = app.truck.target;
+      f.reset();
+      const s0 = S.slew; f.hold.slew = 1; for (let i = 0; i < 20; i++) f.update(1 / 30); f.hold.slew = 0;
+      const blockedNoStab = Math.abs(S.slew - s0) < 1e-6;
+      f.action('stab-out'); Object.assign(S, { stabH: 1, stabV: 1 });
+      f.hold.a2 = 1; for (let i = 0; i < 60; i++) f.update(1 / 30); f.hold.a2 = 0; for (let i = 0; i < 10; i++) f.update(1 / 30);
+      const moved = S.a2 > -2.6;
+      f.action('stab-in');
+      const keptOut = T.stabH === 1;
+      // béton (3 000 kg) : levage refusé à sa portée
+      const L = f.loads.find((x) => x.def.id === 'beton');
+      let best = null;
+      for (let s = -3; s <= 3; s += 0.01) for (let e = 0; e <= 1; e += 0.02) { const t = f.tipOf({ ...S, slew: s, ext: e, a1: 0.7, a2: -0.55 }); const d = Math.hypot(t.x - L.x, t.z - L.z); if (!best || d < best.d) best = { d, s, e }; }
+      Object.assign(S, { slew: best.s, ext: best.e, a1: 0.7, a2: -0.55, drop: 0.5 }); Object.assign(T, S); f.update(1 / 30);
+      for (let i = 0; i < 600 && !f.hk.rest; i++) { f.hold.drop = 1; f.update(1 / 30); }
+      f.hold.drop = 0; f.update(1 / 30); f.action('hook');
+      const hooked = f.load === L;
+      for (let i = 0; i < 90; i++) { f.hold.drop = -1; f.update(1 / 30); } f.hold.drop = 0;
+      return { blockedNoStab, moved, keptOut, hooked, stillDown: f.loadRest };
+    });
+    if (!fr.blockedNoStab) fail(`${tag} : grue libre : la rotation doit être bloquée sans stabilisateurs`);
+    if (!fr.moved) fail(`${tag} : grue libre : la flèche secondaire doit bouger avec les stabilisateurs sortis`);
+    if (!fr.keptOut) fail(`${tag} : grue libre : les stabilisateurs ne doivent pas rentrer quand la grue est dépliée`);
+    if (!fr.hooked || !fr.stillDown) fail(`${tag} : grue libre : le bloc de béton doit s'accrocher, puis le limiteur doit refuser le levage (${JSON.stringify(fr)})`);
+    await p.waitForTimeout(300);
+    await p.screenshot({ path: path.join(OUT, `${tag}-grue-surcharge.png`) });
     if (errs.length) fail(`${tag} : erreurs de la page :\n  ${errs.join('\n  ')}`);
     await ctx.close();
   }

@@ -6,13 +6,15 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Truck, WORK } from './truck.js';
-import { Explorer } from './explore.js';
-import { Narrator } from './narrator.js';
+import { Explorer, partVoice } from './explore.js';
+import { FreeCrane } from './libre.js';
+import { HomeTurntable } from './home3d.js';
+import { Narrator, NARR_RATES } from './narrator.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE,
-  GOLDEN_RULES, READY, NEXT_PATH, CONCLUSION, WELCOME_VOICE, LOAD_CHART, capacityAt,
+  GOLDEN_RULES, READY, NEXT_PATH, CONCLUSION, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -27,6 +29,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('camiongrue-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
 const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+// paliers des boutons A− / A+ (taille de toute l'interface), comme le simulateur de chariot élévateur
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
 const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
@@ -139,6 +143,8 @@ class App {
     this.narrator = new Narrator();
     this.narrator.setEnabled(true);
     this.explorer = new Explorer(this);
+    this.free = new FreeCrane(this);
+    this.home3d = new HomeTurntable(this);
     this.bindUI();
     this.applyLook();
     this.applyTouch();
@@ -216,7 +222,10 @@ class App {
     const t = this.clock.elapsedTime;
     this.truck.update(dt, t);
     if (this.mode === 'explore') this.explorer.update(dt);
+    else if (this.mode === 'free') this.free.update(dt);
     else this.idleCamera(t);
+    // accueil : le camion-grue seul, en 3D, qui tourne (dessiné dans le cadre de l'image de l'accueil)
+    this.home3d.update(dt);
     this.render();
   }
 
@@ -229,6 +238,17 @@ class App {
       r.setClearColor(0xe9e4da, 1); r.clear();
       this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
+      r.render(this.scene, this.camera);
+      r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
+      return;
+    }
+    if (this.mode === 'free') {
+      // grue libre : la vue occupe l'espace à droite du menu (ou sous la barre du téléphone)
+      const v = this.free.viewRect(), H = innerHeight;
+      r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H); r.setClearColor(0xe9e4da, 1); r.clear();
+      const asp = v.width / Math.max(1, v.height);
+      if (Math.abs(this.camera.aspect - asp) > 1e-4) { this.camera.aspect = asp; this.camera.updateProjectionMatrix(); }
+      r.setViewport(v.left, 0, v.width, v.height); r.setScissor(v.left, 0, v.width, v.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       return;
@@ -267,15 +287,22 @@ class App {
     }
     this.setNavOpen(false);
     this.closeQuizInvite();
-    if (t === 'discover') {
+    if (t === 'discover' || t === 'grue') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
       this.syncNavToggle();
       this.currentTab = t;
-      if (this.mode !== 'explore') this.explorer.start(null);
+      if (t === 'discover') {
+        if (this.mode === 'free') this.free.exit();
+        if (this.mode !== 'explore') this.explorer.start(null);
+      } else {
+        if (this.mode === 'explore') this.explorer.exit(null);
+        if (this.mode !== 'free') this.free.start();
+      }
       this.enterStep(t);
       return;
     }
     if (this.mode === 'explore') this.explorer.exit(null);
+    if (this.mode === 'free') this.free.exit();
     this.mode = 'menu';
     this.showScreen('#menu');
     this.currentTab = t;
@@ -290,7 +317,7 @@ class App {
   enterStep(t) {
     const st = stepOf(t);
     this.stepsSeen = this.stepsSeen || store.get('stepsSeen', {});
-    if (st && st.n) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
+    if (st && (st.n || st.practice)) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
     this.syncSteps();
     if (st) this.speakPage(t === 'home' ? WELCOME_VOICE : st.voice);
   }
@@ -303,6 +330,11 @@ class App {
   // Mode individuel : chaque étape s'ouvre quand la précédente est terminée
   stepReq(tab) {
     const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][s.t]);
+    // « Je connais déjà » : le quiz réussi suffit pour terminer l'étape
+    if (this.settings.level === 'connais') {
+      const q = { theory: 'theoryQuiz', accidents: 'accidentsQuiz', safety: 'safetyQuiz', discover: 'partsQuiz', signals: 'signalsQuiz', synth: 'review' }[tab];
+      if (q && p[q]) return { done: true, text: '' };
+    }
     if (tab === 'theory') return { done: read('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de l\'étape' };
     if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
     if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et réussir le quiz de l\'étape' };
@@ -313,6 +345,10 @@ class App {
   }
   unlocked(tab) {
     if (!this.settings.student) return true;
+    const st = stepOf(tab);
+    if (st && st.practice) return true;
+    // « Je suis expérimenté » : le quiz de révision réussi ouvre toutes les étapes
+    if (this.settings.level === 'experimente' && (this.progress.review || tab === 'synth')) return true;
     const i = STEPS.findIndex((s) => s.tab === tab);
     return STEPS.slice(1, i).every((s) => this.stepReq(s.tab).done);
   }
@@ -321,7 +357,7 @@ class App {
     for (const st of STEPS) {
       const b = $(`.tabs button[data-tab="${st.tab}"]`);
       if (!b) continue;
-      const done = st.n && (this.settings.student ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
+      const done = (st.n || st.practice) && (this.settings.student && !st.practice ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
       b.classList.toggle('done', !!done);
       b.classList.toggle('visited', !!done);
       b.classList.toggle('locked', !this.unlocked(st.tab));
@@ -329,6 +365,87 @@ class App {
       if (li) { li.classList.toggle('done', !!done); li.classList.toggle('visited', !!done); li.classList.toggle('locked', !this.unlocked(st.tab)); }
     }
     document.body.classList.toggle('student', !!this.settings.student);
+  }
+
+  // ------------------------------------------------------------- niveaux d'expérience
+  // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
+  setLevel(id) {
+    const l = levelOf(id);
+    if (!l) return;
+    this.settings.level = id;
+    this.settings.student = id !== 'enseignant';
+    store.set('settings', this.settings);
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
+    this.syncLevel();
+    this.syncMode();
+  }
+  syncLevel() {
+    const lv = this.settings.level, l = levelOf(lv);
+    $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    const p = $('#level-path'), go = $('#level-go');
+    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste complet pour tous.';
+    if (go) go.textContent = l ? l.start : 'Commencer l\'étape 1';
+    document.body.dataset.level = lv || '';
+  }
+  levelGo() {
+    const lv = this.settings.level;
+    if (!lv) this.setLevel('decouvre');
+    if (lv === 'connais') this.startQuiz('theory', 'theory');
+    else if (lv === 'experimente') this.startQuiz('review', 'synth');
+    else this.selectTab('theory');
+  }
+
+  // ------------------------------------------------------------- texte de la narration (bouton document)
+  narrSheet() {
+    const t = this.currentTab || 'home', st = stepOf(t);
+    const sec = [];
+    const slide = (s) => ({ h: s.t, p: [s.d, ...s.p, s.img].filter(Boolean) });
+    if (t === 'home') {
+      sec.push({ h: 'Bienvenue', p: [WELCOME_VOICE] });
+      sec.push({ h: 'Votre parcours', p: STEPS.filter((x) => x.voice).map((x) => x.voice) });
+    }
+    if (DECKS[t]) { if (st.voice) sec.push({ h: 'Présentation', p: [st.voice] }); DECKS[t].list.forEach((s) => sec.push(slide(s))); }
+    if (t === 'accidents') { sec.push({ h: 'Présentation', p: [st.voice] }); ACCIDENTS.forEach((c) => sec.push({ h: c.title, p: [{ sub: 'Ce qui s\'est passé' }, ...c.facts, { sub: 'Question' }, c.q, { sub: 'Réponse' }, c.e, { sub: 'Mesures de prévention' }, ...c.lessons] })); }
+    if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
+    if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); sec.push({ h: 'Les 8 principes à retenir', p: CONCLUSION.map(([a, b]) => `**${a}** : ${b}`) }); }
+    if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
+    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils de l\'animateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
+    return { title, sections: sec };
+  }
+  openNarrSheet() {
+    const { title, sections } = this.narrSheet();
+    $('#ns-sub').textContent = title;
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => (typeof x === 'object' ? `<h4>${esc(x.sub)}</h4>` : `<p>${strong(x)}</p>`)).join('')}</section>`).join('')
+      : '<p>Cette page n\'a pas de narration.</p>';
+    const body = $('#ns-body');
+    const len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
+    const grid = wide && sections.length > 2;
+    body.className = 'ns-body' + (grid ? ' ns-grid' : '');
+    body.innerHTML = grid ? html : `<div class="ns-flow">${html}</div>`;
+    const flow = body.querySelector('.ns-flow');
+    if (flow) flow.style.columnCount = !wide ? '1' : len > 2600 ? '3' : len > 900 ? '2' : '1';
+    $('#narr-sheet').classList.remove('hidden');
+    body.scrollTop = 0;
+    $('#narr-sheet .ns-close').focus();
+  }
+  closeNarrSheet() { $('#narr-sheet').classList.add('hidden'); }
+
+  // Boutons A− / A+ de la barre du haut : taille de toute l'interface, par paliers.
+  // dir = 0 : retour à la taille automatique (selon l'écran)
+  stepScale(dir) {
+    const k = this.uiScale || 1;
+    let v = 'auto';
+    if (dir > 0) v = String(UI_STEPS.find((x) => x > k + 0.001) ?? UI_STEPS[UI_STEPS.length - 1]);
+    else if (dir < 0) v = String([...UI_STEPS].reverse().find((x) => x < k - 0.001) ?? UI_STEPS[0]);
+    this.settings.scale = v;
+    store.set('settings', this.settings);
+    const sel = $('#opt-scale');
+    if (sel) {
+      if (![...sel.options].some((o) => o.value === v)) sel.add(new Option(`${Math.round(parseFloat(v) * 100)} %`, v));
+      sel.value = v;
+    }
+    this.applyLook();
+    this.fitSlideText();
   }
 
   flash(t) {
@@ -353,13 +470,17 @@ class App {
   // ------------------------------------------------------------- construction du menu
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
-    $('#home-fig').innerHTML = this.homeImg ? `<img src="${this.homeImg}" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><figcaption>Le modèle 3D de la formation : stabilisateurs sortis, grue dépliée sur le côté du camion.</figcaption>` : '';
-    $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"><button data-goto="${st.tab}">${ico(st.icon)}<span class="p-step">${st.n}. ${st.title}</span><span class="p-goal">${st.goal} · ${st.min} min</span></button></li>`).join('');
+    $('#home-fig').innerHTML = this.homeImg ? `<canvas id="home-3d" aria-hidden="true"></canvas><img src="${this.homeImg}" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><figcaption>Le camion-grue de la formation, en 3D : stabilisateurs sortis, grue dépliée sur le côté droit du camion.</figcaption>` : '';
+    $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}${st.min ? ` · ${st.min} min` : ''}</span></button></li>`).join('');
+    // niveaux d'expérience (accueil)
+    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
+    this.syncLevel();
     const total = STEPS.reduce((a, s) => a + (s.min || 0), 0);
     $('#home-total').textContent = `Durée totale : environ ${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')}, en classe.`;
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
-      if (!head) continue;
+      if (!head || st.practice) continue;
       const num = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
       const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
@@ -542,7 +663,7 @@ class App {
       const t = e.target.closest('.tabs button[data-tab]');
       if (t) { this.selectTab(t.dataset.tab); return; }
       const a = e.target.closest('[data-act]');
-      if (a && !a.closest('#xp-side') && !a.closest('#xp-foot')) this.uiAct(a.dataset.act, a);
+      if (a && !a.closest('#xp-side') && !a.closest('#xp-foot') && !a.closest('#free')) this.uiAct(a.dataset.act, a);
     });
     $('#nav-toggle').addEventListener('click', () => this.setNavOpen(!document.body.classList.contains('nav-open')));
     this.narrator.onchange = () => this.syncNarrCtl();
@@ -552,7 +673,15 @@ class App {
     if (nci) {
       nci.querySelector('.nci-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
       nci.querySelector('.nci-stop').addEventListener('click', () => this.narrator.stop());
-      const rate = nci.querySelector('.nci-rate'); if (rate) rate.style.display = 'none';
+      const rate = nci.querySelector('.nci-rate');
+      if (rate) {
+        const show = () => { rate.textContent = `${String(this.narrator.rate).replace('.', ',')}×`; };
+        this.narrator.setRate(+(store.get('narrRate', 1)) || 1); show();
+        rate.addEventListener('click', () => {
+          const i = NARR_RATES.indexOf(this.narrator.rate);
+          this.narrator.setRate(NARR_RATES[(i + 1) % NARR_RATES.length]); store.set('narrRate', this.narrator.rate); show();
+        });
+      }
     }
     const S = this.settings, save = () => store.set('settings', S);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
@@ -560,6 +689,8 @@ class App {
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     this.syncMode();
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
@@ -598,6 +729,14 @@ class App {
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+    this.uiScale = k;
+    const pct = $('#menu .tt-pct');
+    if (pct) {
+      pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
+      pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
+      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#menu .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
+    }
   }
   applyTouch() {
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -612,6 +751,12 @@ class App {
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
+      case 'level-go': this.levelGo(); break;
+      case 'narr-text': this.openNarrSheet(); break;
+      case 'narr-text-close': this.closeNarrSheet(); break;
+      case 'font-up': this.stepScale(1); break;
+      case 'font-down': this.stepScale(-1); break;
+      case 'font-reset': this.stepScale(0); break;
       case 'reset-progress':
         this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {});
         this.casesDone = {}; store.set('casesDone', {}); $$('#accidents [data-case]').forEach((b) => b.classList.remove('read'));
@@ -637,6 +782,7 @@ class App {
     const qs = shuffle(this.quizBase(kind)).slice(0, 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
     this.quiz = { qs, i: 0, good: 0 };
     if (this.mode === 'explore') this.explorer.exit(null);
+    if (this.mode === 'free') this.free.exit();
     this.mode = 'quiz';
     this.showScreen('#quiz');
     this.renderQuiz();

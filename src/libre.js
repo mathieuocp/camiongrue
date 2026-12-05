@@ -1,0 +1,576 @@
+// Pratique : grue libre. Le camion-grue dans une cour, avec quelques charges à lever. Pas d'exercice,
+// pas de points : l'apprenant manœuvre la grue au poste de commande (boutons à l'écran, clavier, manette).
+// Règles appliquées : stabilisateurs sortis avant tout mouvement de grue ; grue rangée (et sans charge)
+// avant de rentrer les stabilisateurs ; limiteur de moment de charge (capacityAt) : à 100 % et plus,
+// les mouvements qui augmentent la portée ou la charge sont bloqués ; pas de levage en biais.
+// La charge suspendue se balance un peu (pendule simple) et se pose au sol, sur le plateau ou sur une
+// autre charge (hauteur du « plancher » sous la charge : floorAt).
+// Repère : x = avant du camion, y = hauteur, z = côté droit. Poste de commande du côté gauche (-z).
+// slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
+import * as THREE from 'three';
+import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
+import { capacityAt, FREE_LOADS, FREE_MSG } from './data.js';
+import { findGamePad } from './gamepad.js';
+
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
+const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
+const G = 9.81;
+const HOOK_H = 0.73;        // du haut du moufle au bas du crochet
+const HOOK_SADDLE = 0.66;   // du haut du moufle au fond du crochet (point d'accrochage des élingues)
+
+// Mouvements proportionnels : clé de l'état du camion, vitesse maximale (unité/s), limites.
+// pos / neg : libellé du sens + / − ; keys : touches [+, −].
+const AXES = [
+  { k: 'slew', n: 'Rotation', pos: '◀ Gauche', neg: 'Droite ▶', keys: ['ArrowLeft', 'ArrowRight'], kl: ['←', '→'], v: 0.35, min: -3.0, max: 3.0, c: 'rot',
+    tip: 'Rotation de la colonne. Gauche et droite : vues du poste de commande, quand vous regardez la charge.' },
+  { k: 'a1', n: 'Flèche principale', s: 'Flèche 1', pos: '▲ Monter', neg: '▼ Descendre', keys: ['ArrowUp', 'ArrowDown'], kl: ['↑', '↓'], v: 0.2, min: -0.2, max: 1.3, c: 'f1' },
+  { k: 'a2', n: 'Flèche secondaire', s: 'Flèche 2', pos: '▲ Monter', neg: '▼ Descendre', keys: ['r', 'f'], kl: ['R', 'F'], v: 0.3, min: -2.75, max: 0.3, c: 'f2' },
+  { k: 'ext', n: 'Rallonges', pos: 'Sortir', neg: 'Rentrer', keys: ['t', 'g'], kl: ['T', 'G'], v: 0.1, min: 0, max: 1, c: 'ral' },
+  { k: 'drop', n: 'Treuil', pos: '▼ Descendre', neg: '▲ Monter', keys: ['h', 'y'], kl: ['H', 'Y'], v: 0.7, min: 0.25, max: 14, c: 'tr', flip: true },
+];
+const CAMS = [['poste', 'Poste', '1', 'Vue du poste de commande, côté gauche du camion'], ['dessus', 'Dessus', '2', 'Vue de dessus, l\'avant du camion en haut'], ['orbite', 'Orbite', '3', 'Vue libre : glissez pour tourner autour du camion']];
+
+export class FreeCrane {
+  constructor(app) {
+    this.app = app;
+    this.on = false;
+    this.keys = new Set();
+    this.hold = {};
+    this.vel = {};
+    this.cam = 'orbite';
+    this.orbit = { yaw: -0.75, pitch: 0.42, dist: 19, target: new THREE.Vector3(-1, 1.6, 1.5) };
+    this.look = new THREE.Vector3(0, 2, 3);
+    this.pad = { prev: [] };
+    this.buildLoads();
+    this.buildUI();
+    this.bindKeys();
+    this.bindPointer();
+  }
+
+  // ---------------------------------------------------------------- cour : charges
+  buildLoads() {
+    const g = this.group = new THREE.Group(); g.visible = false;
+    this.app.scene.add(g);
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.8, metalness: o.m ?? 0.05 });
+    const box = (w, h, d, mat, parent, x = 0, y = 0, z = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+    };
+    this.loads = FREE_LOADS.map((L) => {
+      const [w, h, d] = L.size, o = new THREE.Group();
+      // l'objet est centré en x et z, sa base est à y = 0
+      if (L.kind === 'blocs') {
+        box(w, 0.14, d, M(0xb98d52), o, 0, 0.07, 0);
+        for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) box(w / 2 - 0.03, h - 0.16, d / 2 - 0.03, M(0x9da3a6, { r: 0.95 }), o, (i - 0.5) * w / 2, 0.14 + (h - 0.14) / 2, (j - 0.5) * d / 2);
+      } else if (L.kind === 'bois') {
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) box(w, h / 3 - 0.01, d / 4 - 0.01, M(i % 2 ? 0xd2a96a : 0xc89b5a), o, 0, (i + 0.5) * h / 3, (j - 1.5) * d / 4);
+        for (const x of [-w / 3, w / 3]) box(0.04, h + 0.01, d + 0.02, M(0x2b5d8a), o, x, h / 2, 0);
+      } else if (L.kind === 'acier') {
+        const st = M(0x5c6670, { m: 0.6, r: 0.5 });
+        box(w, 0.04, d, st, o, 0, 0.02, 0); box(w, 0.04, d, st, o, 0, h - 0.02, 0); box(w, h - 0.08, 0.04, st, o, 0, h / 2, 0);
+      } else {
+        box(w, h, d, M(0xb7b4ad, { r: 0.95 }), o, 0, h / 2, 0);
+        box(0.06, 0.25, 0.06, M(0x6d747b, { m: 0.5 }), o, 0, h + 0.1, 0);
+      }
+      // étiquette de masse (lisible de loin)
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.5), new THREE.MeshBasicMaterial({ map: this.tagTex(`${L.kg.toLocaleString('fr-CA')} kg`), transparent: true }));
+      tag.position.set(0, h + 0.6, 0); o.add(tag); tag.userData.bill = true;
+      g.add(o);
+      // madriers sous la charge (calage au sol)
+      for (const s of [-1, 1]) box(0.1, 0.08, Math.max(d, 1) + 0.2, M(0x8a6a40), g, L.at[0] + s * w * 0.3, 0.04, L.at[1]);
+      return { def: L, obj: o, tag, w, h, d, x: 0, y: 0, z: 0 };
+    });
+    // élingues : 4 brins du crochet aux coins de la charge
+    const sm = new THREE.MeshStandardMaterial({ color: 0x2f7d32, roughness: 0.7 });
+    this.slings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 6), sm); m.visible = false; g.add(m); return m; });
+    // aire de dépôt peinte au sol (repère)
+    const zone = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: this.zoneTex(), transparent: true }));
+    zone.rotation.x = -Math.PI / 2; zone.position.set(-0.6, 0.012, 8.8); g.add(zone);
+  }
+  tagTex(t) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 86;
+    const x = c.getContext('2d');
+    x.fillStyle = '#1e516d'; x.fillRect(0, 0, 256, 86);
+    x.fillStyle = '#fff'; x.font = '700 52px Barlow Condensed, Arial Narrow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(t, 128, 46);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  }
+  zoneTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    x.strokeStyle = '#f2b705'; x.lineWidth = 14; x.strokeRect(10, 10, 236, 236);
+    x.fillStyle = '#f2b705'; x.font = '700 44px Barlow Condensed, Arial Narrow, sans-serif'; x.textAlign = 'center'; x.fillText('DÉPÔT', 128, 140);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  }
+
+  // ---------------------------------------------------------------- interface : poste de commande à l'écran
+  buildUI() {
+    const el = document.createElement('div');
+    el.id = 'free'; el.className = 'hidden';
+    const grp = (a) => `<div class="fr-grp fr-${a.c}" title="${a.tip || a.n}"><span class="fr-lab"><span class="fr-full">${a.n}</span><span class="fr-short">${a.s || a.n}</span></span>
+      <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? -1 : 1}">${a.flip ? a.neg : a.pos}<kbd>${a.flip ? a.kl[1] : a.kl[0]}</kbd></button>
+      <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? 1 : -1}">${a.flip ? a.pos : a.neg}<kbd>${a.flip ? a.kl[0] : a.kl[1]}</kbd></button></div>`;
+    el.innerHTML = `
+      <div class="fr-info panel">
+        <h3>Grue libre</h3>
+        <p class="fr-msg" id="fr-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="fr-gauge panel" aria-label="Limiteur de moment de charge">
+        <div class="fr-row"><span>Portée</span><b id="fr-reach">–</b></div>
+        <div class="fr-row"><span>Charge au crochet</span><b id="fr-load">0 kg</b></div>
+        <div class="fr-row"><span>Capacité à cette portée</span><b id="fr-cap">–</b></div>
+        <div class="fr-bar"><i id="fr-bar"></i><span class="fr-90"></span></div>
+        <div class="fr-row fr-lim"><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b></div>
+        <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
+      </div>
+      <div class="fr-pad panel" role="group" aria-label="Poste de commande de la grue">
+        <div class="fr-grp fr-stb"><span class="fr-lab"><span class="fr-full">Stabilisateurs</span><span class="fr-short">Stabilis.</span></span>
+          <button type="button" data-fr="stab-out">Sortir<kbd>S</kbd></button><button type="button" data-fr="stab-in">Rentrer<kbd>S</kbd></button></div>
+        ${AXES.map(grp).join('')}
+        <div class="fr-grp fr-hk"><span class="fr-lab">Crochet</span>
+          <button type="button" data-fr="hook" id="fr-hook">Accrocher<kbd>Espace</kbd></button>
+          <button type="button" data-fr="stow" title="La grue revient seule en position de transport">Ranger la grue<kbd>P</kbd></button></div>
+        <div class="fr-grp fr-ctl"><span class="fr-lab">Vue</span>
+          <div class="fr-cams">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
+          <div class="fr-cams"><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
+      </div>
+      <div class="fr-rotate panel" role="status"><b>Tournez votre appareil à l'horizontale</b><span>À l'horizontale, le poste de commande est sous la vue du camion-grue.</span></div>
+      <p class="fr-hint" id="fr-hint">Glissez pour tourner la vue · molette ou pincement pour zoomer</p>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fr]');
+      if (b) this.action(b.dataset.fr);
+      const c = e.target.closest('[data-cam]');
+      if (c) this.setCam(c.dataset.cam);
+    });
+    // boutons à maintenir (souris et tactile)
+    el.querySelectorAll('.fr-hold').forEach((b) => {
+      const k = b.dataset.ax, d = +b.dataset.dir;
+      const down = (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* */ } this.hold[k] = d; b.classList.add('on'); };
+      const up = () => { if (this.hold[k] === d) this.hold[k] = 0; b.classList.remove('on'); };
+      b.addEventListener('pointerdown', down);
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+  }
+
+  bindKeys() {
+    const KEYMAP = {};
+    for (const a of AXES) { KEYMAP[a.keys[0]] = [a.k, 1]; KEYMAP[a.keys[1]] = [a.k, -1]; }
+    this.keymap = KEYMAP;
+    addEventListener('keydown', (e) => {
+      if (!this.on || (e.target.closest && e.target.closest('input, select, textarea'))) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k]) { this.keys.add(k); e.preventDefault(); return; }
+      if (e.repeat) return;
+      if (k === 's') this.action(this.stabOutT() ? 'stab-in' : 'stab-out');
+      else if (k === ' ') { e.preventDefault(); this.action('hook'); }
+      else if (k === 'p') this.action('stow');
+      else if (k === 'Escape') this.action('stop');
+      else if (k === '1' || k === '2' || k === '3') this.setCam(CAMS[+k - 1][0]);
+      else if (k === 'c') this.nextCam();
+    });
+    addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; this.keys.delete(k); });
+    addEventListener('blur', () => { this.keys.clear(); this.hold = {}; });
+  }
+
+  // caméra en orbite : glisser = tourner, molette ou pincement = zoom
+  bindPointer() {
+    const cv = this.app.renderer.domElement, pts = new Map();
+    let pinch = 0;
+    cv.addEventListener('pointerdown', (e) => { if (!this.on) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch = 0; });
+    addEventListener('pointermove', (e) => {
+      if (!this.on || !pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      if (pts.size >= 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) this.orbit.dist = clamp(this.orbit.dist * pinch / d, 6, 45);
+        pinch = d; return;
+      }
+      if (this.cam !== 'orbite') this.setCam('orbite', true);
+      this.orbit.yaw -= dx * 0.006; this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.005, 0.05, 1.4);
+    });
+    const end = (e) => { pts.delete(e.pointerId); pinch = 0; };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    cv.addEventListener('wheel', (e) => {
+      if (!this.on) return;
+      if (this.cam !== 'orbite') this.setCam('orbite', true);
+      this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 6, 45);
+    }, { passive: true });
+  }
+
+  // ---------------------------------------------------------------- entrée et sortie du mode
+  start() {
+    const app = this.app;
+    this.on = true;
+    app.mode = 'free';
+    app.showScreen(null);
+    $('#free').classList.remove('hidden');
+    document.body.classList.add('free-on');
+    this.group.visible = true;
+    if (!this.started) this.reset();
+    this.app.truck.freeHook = true;
+    this.setCam(this.cam);
+    this.layoutKey = null;
+  }
+  exit() {
+    this.on = false;
+    $('#free').classList.add('hidden');
+    document.body.classList.remove('free-on');
+    this.group.visible = false;
+    this.keys.clear(); this.hold = {};
+    const tr = this.app.truck;
+    tr.freeHook = false; tr.limit = 'off'; tr.leverTilt = null;
+    if (this.load) { this.load = null; this.syncSlings(); }
+    this.started = false;   // au retour : cour remise à neuf
+    tr.setTarget({ ...WORK });
+  }
+  reset() {
+    this.started = true;
+    const tr = this.app.truck;
+    Object.assign(tr.state, TRANSPORT); Object.assign(tr.target, TRANSPORT);
+    tr.update(0, 0);
+    for (const L of this.loads) { L.x = L.def.at[0]; L.z = L.def.at[1]; L.y = 0; L.obj.position.set(L.x, L.y, L.z); }
+    this.load = null; this.loadRest = true;
+    this.stowing = false;
+    this.vel = {};
+    const t = tr.tipW.clone();
+    this.hk = { x: t.x, y: t.y - tr.state.drop, z: t.z, vx: 0, vz: 0, rest: false };
+    this.syncSlings();
+    this.msg(FREE_MSG.start, true);
+  }
+
+  msg(t, speak = false) {
+    if (t === this.lastMsg) { this.msgT = 4; return; }
+    this.lastMsg = t; this.msgT = 4;
+    $('#fr-msg').textContent = t;
+    $('#fr-msg').classList.remove('flash'); void $('#fr-msg').offsetWidth; $('#fr-msg').classList.add('flash');
+    if (speak) this.app.speakPage(t);
+  }
+
+  setCam(k, silent = false) {
+    this.cam = k;
+    $$('#free [data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === k));
+    $('#fr-hint').style.visibility = k === 'orbite' ? 'visible' : 'hidden';
+    if (!silent) this.snap = true;
+  }
+  nextCam() { const i = CAMS.findIndex(([k]) => k === this.cam); this.setCam(CAMS[(i + 1) % CAMS.length][0]); }
+
+  // ---------------------------------------------------------------- géométrie
+  stabOutT() { const T = this.app.truck.target; return T.stabH > 0.99 && T.stabV > 0.99; }
+  stabReady() { const S = this.app.truck.state; return S.stabH > 0.99 && S.stabV > 0.99; }
+  stowed(st = this.app.truck.state) {
+    return Math.abs(st.slew - TRANSPORT.slew) < 0.03 && Math.abs(st.a1 - TRANSPORT.a1) < 0.03 && Math.abs(st.a2 - TRANSPORT.a2) < 0.05 && st.ext < 0.02;
+  }
+  // tête de flèche (repère du monde) pour un état donné
+  tipOf(st) {
+    const p = this.app.truck.tipLocal(st), s = st.slew;
+    return new THREE.Vector3(SLEW_X - p.x * Math.cos(s), SLEW_Y + p.y - 0.12, p.x * Math.sin(s));
+  }
+  // hauteur des surfaces sous un point : sol, plateau, cargaison, cabine, colonne, autres charges
+  // tipOnly : pour la tête de flèche, on ignore la cargaison et la colonne (la flèche repliée passe à côté)
+  floorAt(x, z, skip = null, tipOnly = false) {
+    let f = 0;
+    const az = Math.abs(z);
+    if (x > -4.9 && x < 0.25 && az < 1.22) f = 1.38;
+    if (tipOnly) return (az < 1.2 && x > 1.5 && x < 4.7) ? 2.4 : f;
+    if (az < 0.55 && ((x > -2.55 && x < -1.45) || (x > -3.95 && x < -2.85))) f = 2.27;
+    if (az < 1.2 && x > 1.5 && x < 3.2) f = 2.95;
+    if (az < 1.2 && x >= 3.2 && x < 4.7) f = 1.9;
+    if (az < 0.5 && x > 0.45 && x < 1.45) f = Math.max(f, 2.3);
+    for (const L of this.loads) {
+      if (L === skip) continue;
+      if (Math.abs(x - L.x) < L.w / 2 && Math.abs(z - L.z) < L.d / 2) f = Math.max(f, L.y + L.h);
+    }
+    return f;
+  }
+  floorUnder(L, x, z) {
+    let f = 0;
+    for (const [dx, dz] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [1, 0]]) f = Math.max(f, this.floorAt(x + dx * (L.w / 2 - 0.05), z + dz * (L.d / 2 - 0.05), L));
+    return f;
+  }
+  // le moufle au repos sur une charge (ou au sol) : hauteur la plus basse du haut du moufle
+  hookFloor(x, z) { return this.floorAt(x, z) + HOOK_H; }
+
+  // évaluation d'un état (pour bloquer les mouvements interdits)
+  evalState(st) {
+    const tip = this.tipOf(st), r = Math.max(0, this.app.truck.reach(st));
+    let lifted = 0, side = 0, hit = 0;
+    const L = this.load;
+    if (L) {
+      if (this.loadRest) {
+        const freeY = tip.y - st.drop, restY = L.y + L.h + this.sling;
+        side = Math.hypot(tip.x - L.x, tip.z - L.z);
+        if (freeY >= restY - 0.002) lifted = L.def.kg;
+      } else {
+        lifted = L.def.kg;
+        // charge suspendue : elle ne doit pas entrer dans un obstacle plus haut que sa base actuelle
+        const bottom = tip.y - st.drop - this.sling - L.h;
+        const fl = this.floorUnder(L, tip.x, tip.z);
+        if (fl > L.y + 0.05 && bottom < fl) hit = fl - bottom;
+      }
+    }
+    const minTip = this.floorAt(tip.x, tip.z, null, true) + 0.1;
+    hit += Math.max(0, minTip - tip.y);
+    const cap = capacityAt(r);
+    const pct = lifted ? (cap ? lifted / cap : 9) : 0;
+    return { tip, r, lifted, side, hit, pct, cap };
+  }
+
+  // ---------------------------------------------------------------- actions
+  action(a) {
+    const tr = this.app.truck;
+    if (a === 'stab-out') {
+      if (this.stabOutT()) return;
+      tr.setTarget({ stabH: 1, stabV: 1 }); this.msg(FREE_MSG.stabOut, true); return;
+    }
+    if (a === 'stab-in') {
+      if (!this.stabOutT()) return;
+      if (this.load) { this.msg(FREE_MSG.loadFirst, true); return; }
+      if (!this.stowed()) { this.msg(FREE_MSG.stowFirst, true); return; }
+      tr.setTarget({ stabH: 0, stabV: 0 }); this.msg(FREE_MSG.stabIn, true); return;
+    }
+    if (a === 'stow') {
+      if (this.load) { this.msg(FREE_MSG.loadFirst, true); return; }
+      if (!this.stabReady()) { this.msg(FREE_MSG.stabFirst, true); return; }
+      this.stowing = true; this.msg(FREE_MSG.stowing); return;
+    }
+    if (a === 'stop') { this.stopAll(); this.msg(FREE_MSG.stop); return; }
+    if (a === 'reset') { this.reset(); return; }
+    if (a === 'hook') {
+      if (this.load) {
+        if (!this.loadRest) { this.msg(FREE_MSG.notDown, true); return; }
+        this.load = null; this.syncSlings(); this.msg(FREE_MSG.released); return;
+      }
+      const h = this.hk, bottom = h.y - HOOK_H;
+      let best = null, bd = 1e9;
+      for (const L of this.loads) {
+        const d = Math.hypot(h.x - L.x, h.z - L.z), dy = bottom - (L.y + L.h);
+        if (d < 0.7 && dy > -0.25 && dy < 0.9 && d < bd) { best = L; bd = d; }
+      }
+      if (!best) { this.msg(FREE_MSG.hookFar, true); return; }
+      this.load = best; this.loadRest = true;
+      this.sling = Math.max(0.6 + HOOK_SADDLE, h.y - (best.y + best.h));
+      this.syncSlings();
+      this.msg(`${best.def.n} : ${kg(best.def.kg)}. ${FREE_MSG.hooked}`, true);
+    }
+  }
+  stopAll() {
+    const tr = this.app.truck;
+    this.stowing = false; this.vel = {}; this.hold = {}; this.keys.clear();
+    $$('#free .fr-hold.on').forEach((b) => b.classList.remove('on'));
+    for (const a of AXES) tr.target[a.k] = tr.state[a.k];
+  }
+
+  // commandes combinées (boutons, clavier, manette), de -1 à 1
+  inputs() {
+    const v = {};
+    for (const a of AXES) {
+      let x = this.hold[a.k] || 0;
+      if (this.keys.has(a.keys[0])) x += 1;
+      if (this.keys.has(a.keys[1])) x -= 1;
+      v[a.k] = x;
+    }
+    const gp = typeof navigator !== 'undefined' && navigator.getGamepads ? findGamePad() : null;
+    if (gp) {
+      const dz = (x) => (Math.abs(x) < 0.15 ? 0 : x);
+      const ax = gp.axes, B = (i) => (gp.buttons[i] ? gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0) : 0);
+      v.slew += -dz(ax[0] || 0);           // manche gauche ← → : rotation (← = gauche)
+      v.a1 += -dz(ax[1] || 0);             // manche gauche ↑ ↓ : flèche principale
+      v.a2 += -dz(ax[3] || 0);             // manche droit ↑ ↓ : flèche secondaire
+      v.ext += dz(ax[2] || 0);             // manche droit → : sortir les rallonges
+      v.drop += dz(B(7)) - dz(B(6));       // gâchette droite : descendre ; gâchette gauche : monter
+      const prev = this.pad.prev, now = gp.buttons.map((b) => !!(b && b.pressed));
+      const hit = (i) => now[i] && !prev[i];
+      if (hit(0)) this.action('hook');                                   // bouton A
+      if (hit(1)) this.action('stop');                                   // bouton B
+      if (hit(2)) this.action('stow');                                   // bouton X
+      if (hit(3)) this.action(this.stabOutT() ? 'stab-in' : 'stab-out'); // bouton Y
+      if (hit(8)) this.nextCam();                                        // bouton Affichage
+      this.pad.prev = now;
+    }
+    for (const k of Object.keys(v)) v[k] = clamp(v[k], -1, 1);
+    return v;
+  }
+
+  // ---------------------------------------------------------------- boucle
+  update(dt) {
+    if (!this.on) return;
+    const tr = this.app.truck, S = tr.state, T = tr.target;
+    const inp = this.inputs();
+    const any = AXES.some((a) => inp[a.k] !== 0);
+    if (any && this.stowing) this.stowing = false;
+    // rangement automatique : la grue revient en position de transport (vitesses du camion)
+    if (this.stowing) {
+      tr.setTarget({ slew: TRANSPORT.slew, a1: TRANSPORT.a1, a2: TRANSPORT.a2, ext: 0, drop: Math.min(S.drop, 1.2) });
+      if (Math.abs(S.ext) < 0.005 && Math.abs(S.slew) < 0.005) tr.setTarget({ drop: TRANSPORT.drop });
+      if (this.stowed() && Math.abs(S.drop - TRANSPORT.drop) < 0.01) { this.stowing = false; this.msg('Grue rangée. Vous pouvez rentrer les stabilisateurs.'); }
+    } else {
+      // mouvements proportionnels, avec rampe (distributeurs proportionnels)
+      let blocked = null;
+      for (const a of AXES) {
+        const want = inp[a.k] * a.v;
+        const cur = this.vel[a.k] || 0, acc = a.v * 3 * dt;
+        let vel = cur + clamp(want - cur, -acc, acc);
+        if (Math.abs(vel) < 1e-5) vel = 0;
+        this.vel[a.k] = vel;
+        if (!vel) { T[a.k] = S[a.k]; continue; }
+        if (!this.stabReady()) { this.vel[a.k] = 0; blocked = blocked || 'stab'; T[a.k] = S[a.k]; continue; }
+        const before = this.evalState(S);
+        const cand = { ...S, [a.k]: clamp(S[a.k] + vel * dt, a.min, a.max) };
+        const after = this.evalState(cand);
+        let why = null;
+        if (after.hit > before.hit + 1e-6) why = 'ground';
+        else if (after.pct >= 1 && (after.pct > before.pct + 1e-9 || after.r > before.r + 1e-5 || after.lifted > before.lifted)) why = 'overload';
+        else if (after.lifted > before.lifted && after.side > 0.5) why = 'side';
+        if (why === 'overload') { this.tried = { pct: after.pct, kg: after.lifted, t: 1.5 }; }
+        if (why) { this.vel[a.k] = 0; blocked = blocked || why; T[a.k] = S[a.k]; continue; }
+        S[a.k] = cand[a.k]; T[a.k] = S[a.k];
+      }
+      if (blocked === 'stab') this.msg(FREE_MSG.stabFirst);
+      else if (blocked === 'overload') this.msg(FREE_MSG.overload);
+      else if (blocked === 'side') this.msg(FREE_MSG.side);
+      else if (blocked === 'ground') this.msg(FREE_MSG.ground);
+    }
+    const sg = (k) => Math.sign(this.vel[k] || 0);
+    const stabMv = Math.abs(T.stabH - S.stabH) > 0.003 || Math.abs(T.stabV - S.stabV) > 0.003 ? 1 : 0;
+    tr.leverTilt = this.stowing ? null : [sg('slew'), sg('a1'), -sg('a2'), sg('ext'), sg('drop'), stabMv];
+    tr.update(0, 0);   // pose du modèle (les leviers suivent leverTilt dans la boucle principale)
+    this.updateHook(dt);
+    this.updateCam(dt);
+    this.syncHud();
+    this.layout();
+  }
+
+  // moufle et charge : pendule simple sous la tête de flèche, pose sur le sol ou sur un obstacle
+  updateHook(dt) {
+    const tr = this.app.truck, S = tr.state, tip = tr.tipW, h = this.hk, L = this.load;
+    // moufle ou charge posé : le treuil ne déroule pas plus de 30 cm de câble mou
+    if ((L && this.loadRest) || (!L && h.rest)) {
+      const maxDrop = Math.max(TRANSPORT.drop, tip.y - h.y + 0.3);
+      if (S.drop > maxDrop) { S.drop = maxDrop; tr.target.drop = maxDrop; }
+    }
+    const len = S.drop + (L ? this.sling + L.h * 0.5 : 0.3);
+    const n = Math.max(1, Math.ceil(dt / 0.004)), st = dt / n;
+    const hang = L && !this.loadRest;
+    for (let i = 0; i < n; i++) {
+      if (L && this.loadRest) {
+        // charge posée : le moufle reste au-dessus de la charge ; la charge décolle quand le câble se tend
+        const restY = L.y + L.h + this.sling, freeY = tip.y - S.drop;
+        h.x = L.x; h.z = L.z; h.vx = 0; h.vz = 0;
+        if (freeY > restY + 0.001 && Math.hypot(tip.x - L.x, tip.z - L.z) <= 0.5) { this.loadRest = false; }
+        h.y = restY;
+        break;
+      }
+      const k = G / Math.max(0.3, len), c = hang ? 0.35 : 0.8;
+      h.vx += (-(h.x - tip.x) * k - h.vx * c) * st;
+      h.vz += (-(h.z - tip.z) * k - h.vz * c) * st;
+      let nx = h.x + h.vx * st, nz = h.z + h.vz * st;
+      let d = Math.hypot(nx - tip.x, nz - tip.z);
+      const dm = Math.max(0.05, S.drop * 0.6);
+      if (d > dm) { nx = tip.x + (nx - tip.x) * dm / d; nz = tip.z + (nz - tip.z) * dm / d; d = dm; }
+      const y = tip.y - Math.sqrt(Math.max(0, S.drop * S.drop - d * d));
+      if (L) {
+        // charge suspendue : se pose quand sa base atteint le plancher ; arrêt contre un obstacle
+        const bottom = y - this.sling - L.h, fl = this.floorUnder(L, nx, nz);
+        if (fl > L.y + 0.05 && bottom < fl && fl - bottom > 0.25) { h.vx = 0; h.vz = 0; nx = h.x; nz = h.z; }
+        const fl2 = this.floorUnder(L, nx, nz);
+        if (y - this.sling - L.h <= fl2) {
+          L.x = nx; L.z = nz; L.y = fl2; this.loadRest = true;
+          h.x = nx; h.z = nz; h.y = L.y + L.h + this.sling; h.vx = 0; h.vz = 0;
+          break;
+        }
+        h.x = nx; h.z = nz; h.y = y;
+        L.x = nx; L.z = nz; L.y = y - this.sling - L.h;
+      } else {
+        const fl = this.hookFloor(nx, nz);
+        if (y < fl) { h.x = tip.x; h.z = tip.z; h.y = fl; h.vx = 0; h.vz = 0; h.rest = true; break; }
+        h.rest = false;
+        h.x = nx; h.z = nz; h.y = y;
+      }
+    }
+    tr.placeHook(new THREE.Vector3(h.x, h.y, h.z));
+    for (const Ld of this.loads) Ld.obj.position.set(Ld.x, Ld.y, Ld.z);
+    if (L && hang !== !this.loadRest) this.msg(this.loadRest ? 'Charge posée.' : 'La charge décolle. Gardez-la basse et loin des personnes.');
+    this.syncSlings();
+  }
+  syncSlings() {
+    const L = this.load;
+    this.slings.forEach((m, i) => {
+      m.visible = !!L;
+      if (!L) return;
+      const a = new THREE.Vector3(this.hk.x, this.hk.y - HOOK_SADDLE, this.hk.z);
+      const b = new THREE.Vector3(L.x + (i & 1 ? 1 : -1) * L.w * 0.4, L.y + L.h, L.z + (i & 2 ? 1 : -1) * L.d * 0.4);
+      this.app.truck.setBetween(m, a, b);
+    });
+  }
+
+  updateCam(dt) {
+    const cam = this.app.camera, k = this.snap ? 1 : Math.min(1, dt * 4);
+    this.snap = false;
+    const focus = this.load ? new THREE.Vector3(this.load.x, this.load.y + this.load.h / 2, this.load.z) : new THREE.Vector3(this.hk.x, this.hk.y - 0.4, this.hk.z);
+    let pos, look;
+    if (this.cam === 'poste') {
+      // l'opérateur debout au poste de commande, côté gauche du camion, regarde la charge
+      pos = new THREE.Vector3(SLEW_X - 0.9, 2.7, -3.6);
+      look = focus.clone();
+      if (look.z < -0.5) look.z = -0.5;  // ne regarde pas derrière lui
+      if (Math.hypot(look.x - pos.x, look.z - pos.z) < 2) look.set(SLEW_X - 2, 1.2, 2);
+    } else if (this.cam === 'dessus') {
+      // vue de dessus, l'avant du camion en haut de l'écran
+      pos = new THREE.Vector3(-1.8, 27, 1.2); look = new THREE.Vector3(-1.2, 0, 1.2);
+    } else {
+      const o = this.orbit, t = o.target;
+      pos = new THREE.Vector3(t.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, t.y + Math.sin(o.pitch) * o.dist, t.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
+      look = t.clone();
+    }
+    if (!this.camPos) { this.camPos = pos.clone(); this.look.copy(look); }
+    this.camPos.lerp(pos, k); this.look.lerp(look, this.cam === 'poste' ? Math.min(1, dt * 3) : k);
+    if (k === 1) this.look.copy(look);
+    cam.position.copy(this.camPos);
+    cam.lookAt(this.look);
+    for (const L of this.loads) L.tag.quaternion.copy(cam.quaternion);
+  }
+
+  syncHud() {
+    const tr = this.app.truck, S = tr.state;
+    const ev = this.evalState(S), stow = this.stowed();
+    // levage refusé par le limiteur : on montre la charge essayée pendant un moment
+    const tr2 = this.tried;
+    if (tr2 && tr2.t > 0) { tr2.t -= 1 / 60; if (tr2.pct > ev.pct) { ev.pct = tr2.pct; ev.lifted = tr2.kg; } }
+    const lim = stow ? 'off' : ev.pct >= 1 ? 'rouge' : ev.pct >= 0.9 ? 'jaune' : 'vert';
+    tr.limit = lim;
+    $('#fr-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
+    $('#fr-cap').textContent = stow ? '–' : ev.cap ? kg(ev.cap) : 'hors tableau';
+    $('#fr-load').textContent = this.load ? `${kg(ev.lifted)}${ev.lifted ? '' : ' (posée)'}` : '0 kg';
+    const pct = Math.round(ev.pct * 100);
+    $('#fr-pct').textContent = stow ? 'Grue rangée' : `${pct} % de la capacité${ev.pct >= 1 ? ' : bloqué' : ''}`;
+    $('#fr-bar').style.width = `${Math.min(100, ev.pct * 100)}%`;
+    $('#fr-bar').className = lim;
+    $('#fr-lamp').className = `fr-lamp ${lim}`;
+    const sH = S.stabH, sV = S.stabV;
+    $('#fr-stab').textContent = sH > 0.99 && sV > 0.99 ? 'Sortis, au sol' : sH < 0.01 ? 'Rentrés' : 'En mouvement';
+    $('#fr-stab').className = sH > 0.99 && sV > 0.99 ? 'ok' : 'no';
+    $('#fr-hook').innerHTML = `${this.load ? 'Décrocher' : 'Accrocher'}<kbd>Espace</kbd>`;
+    const out = this.stabOutT();
+    $('#free [data-fr="stab-out"]').classList.toggle('on', out);
+    $('#free .fr-pad').classList.toggle('locked', !this.stabReady());
+  }
+
+  // la vue 3D occupe l'espace à droite du menu (ou sous la barre du téléphone)
+  viewRect() {
+    const nav = $('#side-nav').getBoundingClientRect();
+    const top = nav.height < innerHeight * 0.5 ? Math.max(0, nav.bottom) : 0;
+    const left = top ? 0 : Math.max(0, nav.right);
+    return { left, top, width: innerWidth - left, height: innerHeight - top };
+  }
+  layout() {
+    const r = this.viewRect(), key = `${r.left}|${r.top}|${innerWidth}|${innerHeight}`;
+    if (key === this.layoutKey) return;
+    this.layoutKey = key;
+    const el = $('#free');
+    el.style.left = `${r.left}px`; el.style.top = `${r.top}px`;
+  }
+}
