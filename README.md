@@ -37,6 +37,16 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.3.0** : Style et navigation du simulateur de chariot 1.86.0. Téléphone (iPhone et Android, portrait et paysage) : barre du
+  haut mince (titre de la section, « Étape n sur N », fine barre de progression, bouton du narrateur en un toucher,
+  bouton ⋯), barre d'onglets en bas (Accueil, Cours, Le camion, Pratique, Plus), feuille « Parcours de formation » et
+  feuille d'options (narration, texte de la narration, taille du texte, mode En classe / Individuel, réglages et aide)
+  qui se ferment en les glissant vers le bas. Plus de défilement de côté : les zones de la page ne défilent plus qu'à
+  la verticale. Fiches : glisser du doigt pour passer à la suivante. Commande de la narration à une seule place, en
+  haut à droite ; la barre flottante du bas est retirée. Icônes au trait uniques (lecture, pause, précédente,
+  suivante, coche…) au lieu des symboles ◀ ▶ ⏸ 🎥. Allure plus légère : cartes blanches, filets fins, boutons d'au
+  moins 44 px, texte à 100 % sur téléphone. Ordinateur, téléviseur et iPad : menu de gauche et barre d'outils
+  inchangés (libellés du menu à la taille du menu).
 - **0.2.1** : style du simulateur de chariot 1.85.0 (thème allégé) : menu des sections clair, section active en
   blanc avec un filet bleu, boutons blancs à contour bleu, filets bleus SAE au lieu des grands aplats marine
   (onglets Illustration / Outil, en-tête du tableau de charge, étiquette des pièces, bouton Transport, vue

@@ -271,3 +271,15 @@ body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bott
 }
 /* grue libre : vue choisie = teinte bleu pâle et filet bleu (comme les vues du catalogue) ; le marine reste pour la commande tenue */
 #free .fr-cams button.on, #free .fr-pad button.on:not(.fr-hold) { background: var(--sel-bg); color: var(--sae-marine); border-color: var(--sae-bleu); box-shadow: inset 0 -3px 0 var(--sae-bleu); }
+
+/* ===== Téléphone (v1.86 du chariot) : rien ne dépasse à droite ; menu de gauche : libellés sur deux lignes ===== */
+body.phone-ui .path { grid-template-columns: 1fr; }
+body.phone-ui .path button, body.phone-ui .path button > * { min-width: 0; overflow-wrap: anywhere; }
+body.phone-ui .help-grid { grid-template-columns: minmax(0, 1fr) !important; }
+body.phone-ui .help-grid > * { min-width: 0; }
+body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100%; min-width: 0; }
+body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
+body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
+body:not(.mobile) #side-nav .tabs button { white-space: normal; }
+/* menu de gauche : libellés longs (« Lois et responsabilités ») — taille selon la largeur du menu, sans couper les mots */
+body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #side-nav .tabs button { font-size: min(1.3em, max(14px, calc((100cqi - 120px) / 8.6))); }
