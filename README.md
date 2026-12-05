@@ -37,6 +37,13 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.2.1** : style du simulateur de chariot 1.85.0 (thème allégé) : menu des sections clair, section active en
+  blanc avec un filet bleu, boutons blancs à contour bleu, filets bleus SAE au lieu des grands aplats marine
+  (onglets Illustration / Outil, en-tête du tableau de charge, étiquette des pièces, bouton Transport, vue
+  choisie de la grue libre) ; libellés du menu sur 2 lignes au besoin. Orientation vérifiée par un nouveau test
+  automatique (`npm run test:orientation`) : vues Avant, Arrière, Gauche, Droite, Dessus et Isométrique, gros plan
+  du poste de commande, commandes de la grue libre vues du poste (rotation, flèches, rallonges, treuil) et vue
+  de dessus.
 - **0.2.0** : pratique « Grue libre » (cour, 4 charges, poste de commande à l'écran, clavier, manette ;
   stabilisateurs d'abord, limiteur de moment de charge, balancement de la charge ; vues poste de commande,
   dessus, orbite). Accueil : choix « Votre expérience ». Barre du haut : taille du texte A− / A+ et texte

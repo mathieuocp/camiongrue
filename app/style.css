@@ -23,20 +23,14 @@ body.theme-cahier {
   --sel-bg: #e4f1f8;
   --hazard: linear-gradient(var(--sae-marine), var(--sae-marine));
 }
-body.theme-cahier button.primary:hover, body.theme-cahier .free-go:hover { background: var(--sae-bleu); border-color: var(--sae-bleu); }
-body.theme-cahier .tabs button.active { box-shadow: inset 4px 0 0 var(--sae-bleu-clair); }
-body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li { border-top-color: var(--sae-marine); }
-body.theme-cahier .sec-head { border-bottom-color: var(--sae-bleu-clair); }
+/* Thème allégé (comme le chariot 1.84.1) : surfaces claires, filets bleus aux points d'accent, pas de grands aplats marine */
 body.theme-cahier .sec-head .sec-ico, body.theme-cahier .path .sec-ico { color: var(--sae-bleu); }
 body.theme-cahier .th-danger { border-left-color: var(--sae-rouge); }
 body.theme-cahier .th-danger .th-warn { color: var(--sae-rouge); }
-body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
+body.theme-cahier #xp-label { background: #fff; color: var(--sae-marine); border: 2px solid var(--sae-bleu); }
+body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 
-/* logos : Pavillon (marque), SAE et centre de services (pied du menu), page d'accueil */
-.nav-foot { gap: 8px; }
-.nav-foot .logo-sae-wrap { background: #fff; border-radius: 8px; padding: 6px 10px; display: block; }
-.nav-foot .logo-sae { width: 100%; max-width: 170px; height: auto; display: block; }
-@media (max-height: 800px) { .nav-foot .logo-sae { max-width: 130px; } }
+/* logos de la page d'accueil (ceux du menu viennent de style-chariot.css) */
 .cg-logos { display: flex; align-items: center; gap: 22px; margin-bottom: 14px; flex-wrap: wrap; }
 .cg-logos img { height: 58px; width: auto; display: block; }
 .cg-offer { margin: -4px 0 12px; font-weight: 600; color: var(--sae-marine); border-left: 4px solid var(--sae-bleu-clair); padding-left: 10px; }
@@ -48,7 +42,7 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 .sec-slide .cg-figcol { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: 8px; position: relative; }
 .cg-figtabs { flex: none; display: flex; gap: 6px; }
 .cg-figtabs button { flex: 1; padding: 7px 8px; font-weight: 600; }
-.cg-figtabs button.on { background: var(--sae-marine); border-color: var(--sae-marine); color: #fff; }
+.cg-figtabs button.on { background: var(--sel-bg); border-color: var(--sae-bleu); color: var(--sae-marine); box-shadow: inset 0 -3px 0 var(--sae-bleu); }
 .cg-figbox { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .cg-figbox > .th-fig { flex: 1 1 auto; }
 .sec-slide .sec-text { display: flex; flex-direction: column; }
@@ -65,7 +59,7 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 .cg-tout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
 .cg-chart { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
 .cg-chart caption { text-align: left; font-weight: 700; color: var(--sae-marine); padding-bottom: 4px; }
-.cg-chart th { background: var(--sae-marine); color: #fff; text-align: left; padding: 3px 8px; }
+.cg-chart th { background: var(--sel-bg); color: var(--sae-marine); text-align: left; padding: 3px 8px; border-bottom: 2px solid var(--sae-bleu); }
 .cg-chart td { padding: 2px 8px; border-bottom: 1px solid var(--line); }
 .cg-chart tr.on td { background: var(--sae-bleu-clair); color: #0d2a3a; font-weight: 700; }
 .calc-key { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 5px 0; }
@@ -100,7 +94,7 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 .cg-usage { display: block; font-style: normal; font-size: .78em; color: var(--sae-bleu); font-family: 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
 .sig-quiz .gold-pic { display: grid; place-items: center; min-height: 80px; }
 .cg-sig-side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; }
-.cg-sig-cur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; background: var(--card-bg, #fff); border: 1px solid var(--line); border-top: 3px solid var(--sae-marine); }
+.cg-sig-cur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; background: var(--card-bg, #fff); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); }
 .cg-sig-cur h3 { margin: 0 0 6px; }
 .cg-sig-cur p { margin: 0 0 6px; line-height: 1.4; }
 .cg-sig-pic { background: #fff; }
@@ -124,12 +118,12 @@ body.theme-cahier #xp-label { background: var(--sae-marine); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .th-svg .cg-sweep, .th-svg .cg-fall { animation: none; } }
 
 /* ---------------- modèle 3D : boutons de mouvement ---------------- */
-.xp-anim { position: absolute; z-index: 6; left: 50%; bottom: 52px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-top: 3px solid var(--sae-marine); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.xp-anim { position: absolute; z-index: 6; left: 50%; bottom: 52px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 body.xp-catalog .xp-anim { transform: none; bottom: auto; }
 body.xp-quiz .xp-anim { display: none; }
 .xa-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .xa-btns button { flex: 1 1 auto; padding: 6px 8px; font-weight: 600; }
-.xa-btns button[data-anim="transport"] { background: var(--sae-marine); color: #fff; border-color: var(--sae-marine); }
+.xa-btns button[data-anim="transport"] { background: #fff; color: var(--sae-marine); border: 2px solid var(--sae-bleu); }
 .xa-read { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-variant-numeric: tabular-nums; }
 .xa-read b { font-size: 1.15em; }
 .xa-lim { margin-left: auto; padding: 2px 10px 2px 26px; position: relative; font-weight: 700; }
@@ -184,100 +178,6 @@ body.xp-quiz .xp-anim { display: none; }
 }
 .xa-msg { overflow-wrap: anywhere; white-space: normal; }
 
-/* ================= Copie de règles récentes du chariot (pas encore dans style-chariot.css) ==================
-   Niveaux d'expérience, texte de la narration, barre d'outils (taille du texte), version dans le menu.
-   Quand la synchro du style apportera ces règles dans style-chariot.css, supprimer ce bloc. */
-.level-pick { margin: 6px 0 2px; }
-.level-h { margin: 0 0 6px; font-size: .78em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.level-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.level-btn { display: grid; gap: 3px; align-content: start; text-align: left; padding: 9px 11px; border-radius: 8px; border: 2px solid var(--line); background: var(--surface, rgba(255,255,255,.04)); color: inherit; font: inherit; cursor: pointer; }
-.level-btn b { font-size: .98em; }
-.level-btn span { font-size: .78em; color: var(--muted); line-height: 1.3; }
-.level-btn:hover { border-color: var(--accent, #78b9d9); }
-.level-btn.on { border-color: var(--accent, #78b9d9); background: rgba(120, 185, 217, .16); box-shadow: inset 4px 0 0 var(--accent, #78b9d9); }
-.level-path { margin: 8px 0 0; font-size: .9em; line-height: 1.4; min-height: 2.8em; }
-body.theme-cahier .level-btn { background: #fff; }
-body.theme-cahier .level-btn.on { background: #e8f3fa; border-color: #2b7399; box-shadow: inset 4px 0 0 #78b9d9; }
-@media (max-width: 1000px) { .level-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.narr-sheet { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 19, .72); }
-.narr-sheet.hidden { display: none; }
-.narr-sheet .ns-box { display: flex; flex-direction: column; width: min(1500px, 100%); max-height: calc(100dvh - 32px); background: var(--panel-solid, #fff); color: var(--text); border: 1.5px solid var(--line); border-radius: 14px; padding: 22px 28px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); user-select: text; }
-.narr-sheet .ns-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 3px solid #78b9d9; padding-bottom: 10px; }
-.narr-sheet h2 { margin: 0; font-size: 1.9em; line-height: 1.1; }
-.narr-sheet .ns-sub { margin: 4px 0 0; color: var(--muted); font-size: 1.05em; }
-.narr-sheet .ns-close { flex: none; font-size: 1.05em; padding: 10px 20px; }
-.narr-sheet .ns-note { margin: 10px 0 12px; font-size: .95em; color: var(--muted); }
-.narr-sheet .ns-body { flex: 1 1 auto; min-height: 0; overflow: auto; font-size: 22px; line-height: 1.5; }
-.narr-sheet .ns-sec { break-inside: auto; margin: 0 0 14px; }
-.narr-sheet .ns-sec h3 { break-after: avoid; margin: 0 0 6px; font-size: 1.15em; color: var(--accent-ink, inherit); }
-.narr-sheet .ns-sec h4 { break-after: avoid; margin: 10px 0 4px; font-size: .82em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.narr-sheet .ns-sec p { margin: 0 0 8px; break-inside: avoid; }
-@media (max-width: 800px) { .narr-sheet { padding: 8px; } .narr-sheet .ns-box { padding: 14px 16px 16px; max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)); } .narr-sheet h2 { font-size: 1.4em; } .narr-sheet .ns-body { font-size: 17px; } }
-.narr-sheet .ns-flow { column-gap: 40px; column-rule: 1px solid var(--line); }
-.narr-sheet .ns-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 40px; align-items: start; }
-.narr-sheet .ns-grid .ns-sec { margin: 0; padding-top: 4px; }
-@media (max-width: 1200px) { .narr-sheet .ns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* ===== Barre d'outils du coin supérieur droit : une seule rangée régulière =====
-   Toutes les commandes ont la même hauteur (--tt), les icônes sont centrées,
-   des séparateurs fins regroupent : mode | taille du texte | narration | écran */
-#menu .top-tools { --tt: 44px; gap: 2px; padding: 5px; border-radius: 14px; align-items: center; }
-#menu .top-tools .tt-sep { width: 1px; height: 26px; margin: 0 5px; background: var(--line); flex: 0 0 auto; }
-#menu .top-tools > button svg, #menu .top-tools .nc-inline button svg { width: 22px !important; height: 22px !important; }
-#menu .top-tools > .voice-btn svg.talk-ico { width: 34px !important; height: 34px !important; display: block; margin: 0; }
-#menu .top-tools > .voice-btn:not(.off) { background: rgba(11, 138, 160, .14); color: #0b8aa0; }
-/* mode d'utilisation : pastille de la même hauteur que les boutons */
-#menu .top-tools .mode-badge { box-sizing: border-box; height: var(--tt); padding: 0 14px 0 12px; margin: 0; gap: 8px; border-radius: 10px;
-  font: 700 15px/1 'Barlow', system-ui, sans-serif; letter-spacing: .01em; }
-#menu .top-tools .mode-badge::before { width: 9px; height: 9px; }
-#menu .top-tools .mode-badge:hover { filter: brightness(.97); }
-/* taille du texte : A− | 100 % | A+ */
-#menu .top-tools .tt-font { display: inline-flex; align-items: center; gap: 2px; }
-#menu .top-tools .tt-font button { box-sizing: border-box; height: var(--tt); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px;
-  display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text-2, #3b4148);
-  font-family: 'Barlow', system-ui, sans-serif; line-height: 1; letter-spacing: 0; text-transform: none; cursor: pointer; }
-#menu .top-tools .tt-font button:hover:not(:disabled) { background: #f1f3f5; color: var(--text); }
-#menu .top-tools .tt-font button:disabled { opacity: .35; cursor: default; }
-#menu .top-tools .tt-a { width: var(--tt); font-weight: 700; }
-#menu .top-tools .tt-a span { display: block; }
-#menu .top-tools .tt-a i { font-style: normal; font-weight: 800; margin-left: 1px; align-self: flex-start; margin-top: 11px; }
-#menu .top-tools .tt-a-down span { font-size: 15px; } #menu .top-tools .tt-a-down i { font-size: 13px; margin-top: 13px; }
-#menu .top-tools .tt-a-up span { font-size: 23px; } #menu .top-tools .tt-a-up i { font-size: 15px; margin-top: 8px; }
-#menu .top-tools .tt-pct { min-width: 54px; padding: 0 4px !important; font-size: 14px; font-weight: 600; color: var(--muted) !important; font-variant-numeric: tabular-nums; }
-#menu .top-tools .tt-pct.manual { color: #0b8aa0 !important; font-weight: 800; }
-/* commandes de narration en ligne : mêmes boutons que le reste */
-#menu .top-tools .nc-inline button { width: var(--tt) !important; height: var(--tt) !important; }
-#menu .top-tools .nc-inline .nci-vol { height: var(--tt); display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; }
-@media (max-width: 800px) {
-  #menu .top-tools { --tt: 40px; flex-wrap: wrap; justify-content: flex-end; }
-  #menu .top-tools .tt-pct { display: none; }
-  #menu .top-tools .mode-badge { font-size: 13px; padding: 0 10px; }
-}
-
-/* Niveaux d'expérience : des cartes qui se lisent comme des boutons à cliquer */
-.level-btn { position: relative; padding: 11px 34px 11px 13px; border-width: 2px; box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 3px 10px rgba(0,0,0,.05); transition: transform .12s, box-shadow .12s, border-color .12s, background .12s; }
-.level-btn::after { content: ''; position: absolute; right: 11px; top: 12px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #9aa3ad; background: #fff; box-sizing: border-box; }
-.level-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 rgba(0,0,0,.06), 0 8px 18px rgba(0,0,0,.08); }
-.level-btn.on::after { border: 5px solid #78b9d9; }
-.level-btn:focus-visible { outline: 3px solid #0b8aa0; outline-offset: 2px; }
-body.theme-cahier .level-btn:hover:not(.on) { background: #f1f8fc; border-color: #78b9d9; }
-/* aucun niveau choisi : les cartes s'allument doucement pour inviter au clic */
-.level-row:not(:has(.on)) .level-btn { border-color: #78b9d9; animation: lvl-invite 2.4s ease-in-out infinite; }
-.level-row:not(:has(.on)) .level-btn:nth-child(2) { animation-delay: .2s; }
-.level-row:not(:has(.on)) .level-btn:nth-child(3) { animation-delay: .4s; }
-.level-row:not(:has(.on)) .level-btn:nth-child(4) { animation-delay: .6s; }
-@keyframes lvl-invite { 0%, 100% { box-shadow: 0 2px 0 rgba(0,0,0,.06); } 50% { box-shadow: 0 0 0 4px rgba(120, 185, 217, .35); } }
-@media (prefers-reduced-motion: reduce) { .level-row .level-btn { animation: none !important; transition: none; } }
-.nav-ver-menu { display: none; }
-@media (max-width: 800px) { .menu-nav > .tabs .nav-ver-menu { display: block; } }
-body.mobile .menu-nav > .tabs .nav-ver-menu { display: block; }
-.menu-nav > .tabs .nav-ver-menu { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .15); text-align: center; font-size: 14px; font-weight: 600; letter-spacing: .03em; color: #9aa7b4; }
-/* ================= fin de la copie du chariot ================= */
-
-/* « Formation offerte par » au-dessus du logo SAE (comme le chariot) */
-.nav-foot .logo-sae-wrap { display: grid; justify-items: center; gap: 3px; padding: 6px 10px 8px; width: 100%; max-width: 190px; box-sizing: border-box; }
-.nav-foot .logo-sae-wrap small { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: var(--sae-marine); text-transform: uppercase; }
-@media (max-height: 800px) { .nav-foot .logo-sae-wrap small { font-size: 9.5px; } }
 
 /* vue 3D des pièces : 7 angles de vue */
 #xp-view .xv-views { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 16px); }
@@ -286,7 +186,7 @@ body.mobile .menu-nav > .tabs .nav-ver-menu { display: block; }
 /* ---------------- Pratique : grue libre (src/libre.js) ---------------- */
 #free { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; font-size: calc(15px * var(--ui-scale, 1)); }
 #free.hidden { display: none; }
-#free .panel { pointer-events: auto; position: absolute; background: rgba(255, 255, 255, .95); border: 1px solid var(--line); border-top: 4px solid var(--sae-marine); box-shadow: 0 6px 18px rgba(30, 81, 109, .16); padding: 10px 14px; box-sizing: border-box; }
+#free .panel { pointer-events: auto; position: absolute; background: rgba(255, 255, 255, .95); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); box-shadow: 0 6px 18px rgba(30, 81, 109, .16); padding: 10px 14px; box-sizing: border-box; }
 #free .fr-info { left: 12px; top: 12px; width: min(420px, 44%); }
 #free .fr-info h3 { margin: 0 0 4px; font-family: 'Barlow Condensed', sans-serif; font-size: 1.35em; text-transform: uppercase; letter-spacing: .03em; color: var(--sae-marine); }
 #free .fr-msg { margin: 0; line-height: 1.35; min-height: 2.7em; }
@@ -314,7 +214,7 @@ body.mobile .menu-nav > .tabs .nav-ver-menu { display: block; }
 #free .fr-pad button { position: relative; min-height: 42px; padding: 6px 6px 14px; font-size: .92em; font-weight: 700; white-space: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
 #free .fr-pad button kbd { background: none; border: 0; box-shadow: none; padding: 0; position: absolute; left: 0; right: 0; bottom: 2px; font: 600 10px/1 'Barlow', sans-serif; color: var(--muted); }
 #free .fr-pad button.on, #free .fr-pad .fr-hold:active { background: var(--sae-marine); color: #fff; border-color: var(--sae-marine); }
-#free .fr-pad button.on kbd { color: #cfe3ee; }
+#free .fr-pad .fr-hold.on kbd { color: #cfe3ee; }
 #free .fr-pad.locked .fr-hold { opacity: .45; }
 #free .fr-pad .fr-stop { background: #d0201a; color: #fff; border-color: #a3150f; }
 #free .fr-pad .fr-stop kbd { color: #ffd9d6; }
@@ -362,3 +262,12 @@ body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bott
 .home-fig #home-3d { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 2; height: auto; display: none; pointer-events: none; }
 .home-fig.live #home-3d { display: block; }
 .home-fig.live img { visibility: hidden; }
+
+/* Menu de gauche : les libellés du camion-grue sont plus longs que ceux du chariot (7 sections) :
+   taille un peu plus petite et retour à la ligne permis */
+@media (min-width: 801px) {
+  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { font-size: 1.3em; white-space: normal; padding: 11px 12px; }
+  body:not(.mobile) #side-nav .tabs .ico, body:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 32px; height: 32px; }
+}
+/* grue libre : vue choisie = teinte bleu pâle et filet bleu (comme les vues du catalogue) ; le marine reste pour la commande tenue */
+#free .fr-cams button.on, #free .fr-pad button.on:not(.fr-hold) { background: var(--sel-bg); color: var(--sae-marine); border-color: var(--sae-bleu); box-shadow: inset 0 -3px 0 var(--sae-bleu); }
