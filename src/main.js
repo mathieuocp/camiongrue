@@ -14,7 +14,7 @@ import { Narrator, NARR_RATES } from './narrator.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE,
+  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
 } from './data.js';
 
@@ -139,27 +139,47 @@ class App {
     this.read = { theory: store.get('read-theory', {}) || {}, safety: store.get('read-safety', {}) || {} };
     this.casesDone = store.get('casesDone', {}) || {};
     this.deckIdx = {};
-    this.initRenderer();
-    this.truck = new Truck(this.scene, LOAD_CHART.rows);
+    // Démarrage en deux temps : l'interface (menus, accueil) d'abord, puis la 3D après la première image.
+    // Toute action de l'utilisateur termine la préparation de la 3D avant d'être traitée (ensure3D).
     this.narrator = new Narrator();
     this.narrator.setEnabled(true);
-    this.explorer = new Explorer(this);
-    this.free = new FreeCrane(this);
-    this.home3d = new HomeTurntable(this);
     this.bindUI();
     this.applyLook();
     this.applyTouch();
-    this.homePicture();
-    this.truck.setTarget({ ...WORK });
     this.buildMenu();
     // téléphone : barre d'application, onglets en bas, feuilles, commande de la narration au même endroit (comme le chariot)
     this.phone = installPhoneUI(this, { kicker: 'Camion-grue', title: 'Opération sécuritaire d\'un camion-grue', machine: 'discover', machineLabel: 'Le camion', practice: 'grue', practiceTabs: ['grue'],
       slide: (d) => { const k = this.currentTab; if (this.mode === 'menu' && DECKS[k]) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + d); } } });
     this.applyLook();
-    this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
     this.syncNav();
-    this.loop();
+    const early = () => { if (!this.ready3D) this.ensure3D(); };
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel']) addEventListener(ev, early, { capture: true, passive: true });
+    requestAnimationFrame(() => setTimeout(() => this.ensure3D(), 0));
+    setTimeout(() => this.ensure3D(), 250);
+  }
+  ensure3D() {
+    if (this.ready3D) return;
+    this.ready3D = true;
+    try {
+      this.initRenderer();
+      this.truck = new Truck(this.scene, LOAD_CHART.rows);
+      this.explorer = new Explorer(this);
+      this.free = new FreeCrane(this);
+      this.home3d = new HomeTurntable(this);
+      this.homePicture();
+      this.truck.setTarget({ ...WORK });
+      const img = $('#home-fig img');
+      if (img && this.homeImg) img.src = this.homeImg;
+      this.syncSteps();
+      this.clock = new THREE.Clock();
+      this.loop();
+    } catch (e) {
+      console.error(e);
+      const l = $('#loading');
+      l.textContent = 'Erreur : impossible de démarrer la 3D. La formation exige WebGL. ' + e.message;
+      l.classList.remove('hidden');
+    }
   }
 
   // ------------------------------------------------------------- rendu 3D
@@ -292,6 +312,7 @@ class App {
     }
     this.setNavOpen(false);
     this.closeQuizInvite();
+    if (t === 'discover' || t === 'grue') this.ensure3D();
     if (t === 'discover' || t === 'grue') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
       this.syncNavToggle();
@@ -355,6 +376,7 @@ class App {
     // « Je suis expérimenté » : le quiz de révision réussi ouvre toutes les étapes
     if (this.settings.level === 'experimente' && (this.progress.review || tab === 'synth')) return true;
     const i = STEPS.findIndex((s) => s.tab === tab);
+    if (i < 0) return true;   // Outils de l'animateur (engrenage) : jamais verrouillé
     return STEPS.slice(1, i).every((s) => this.stepReq(s.tab).done);
   }
   progressSet(k) { if (!k) return; this.progress[k] = true; store.set('progress', this.progress); this.syncSteps(); }
@@ -475,7 +497,8 @@ class App {
   // ------------------------------------------------------------- construction du menu
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
-    $('#home-fig').innerHTML = this.homeImg ? `<canvas id="home-3d" aria-hidden="true"></canvas><img src="${this.homeImg}" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><figcaption>Le camion-grue de la formation, en 3D : stabilisateurs sortis, grue dépliée sur le côté droit du camion.</figcaption>` : '';
+    const blank = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22960%22 height=%22640%22/%3E';
+    $('#home-fig').innerHTML = `<canvas id="home-3d" aria-hidden="true"></canvas><img src="${this.homeImg || blank}" width="960" height="640" decoding="async" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><figcaption>Le camion-grue de la formation, en 3D : stabilisateurs sortis, grue dépliée sur le côté droit du camion.</figcaption>`;
     $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}${st.min ? ` · ${st.min} min` : ''}</span></button></li>`).join('');
     // niveaux d'expérience (accueil)
     $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
@@ -566,18 +589,19 @@ class App {
     if (!host) return;
     this.closeQuizInvite();
     const el = document.createElement('div');
-    el.className = 'quiz-invite';
+    const parts = kind === 'xq-start';
+    el.className = parts ? 'quiz-invite qi-fixed' : 'quiz-invite';
     el.setAttribute('role', 'dialog');
     const act = kind === 'xq-start' ? 'data-act="xq-start"' : `data-act="quiz" data-kind="${kind}" data-from="${from}"`;
-    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
+    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Vous avez tout consulté.</p><p class="qi-q">${esc(parts ? QUIZ_INVITE_PARTS : QUIZ_INVITE)}</p>
       <div class="qi-acts"><button class="primary" ${act}>Commencer le quiz</button><button class="qi-later">Plus tard</button></div></div>`;
     el.addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
       if (a && a.dataset.act === 'xq-start') { e.stopPropagation(); this.closeQuizInvite(); this.explorer.startQuiz(); return; }
       if (a || e.target.closest('.qi-later')) this.closeQuizInvite();
     });
-    host.appendChild(el);
-    this.speakPage(QUIZ_INVITE);
+    (parts ? document.body : host).appendChild(el);
+    this.speakPage(parts ? QUIZ_INVITE_PARTS : QUIZ_INVITE);
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
 
@@ -765,7 +789,11 @@ class App {
       case 'reset-progress':
         this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {});
         this.casesDone = {}; store.set('casesDone', {}); $$('#accidents [data-case]').forEach((b) => b.classList.remove('read'));
-        this.syncSteps(); this.flash('Progression effacée.'); break;
+        for (const k of Object.keys(DECKS)) { this.read[k] = {}; store.set('read-' + k, {}); $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read')); }
+        store.set('ready', {}); this.buildSynth();
+        store.set('partsSeen', []);
+        if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
+        this.syncSteps(); this.flash('Progression effacée : étapes, vignettes, accidents, pièces, quiz et « Suis-je prêt ? ».'); break;
       default: break;
     }
   }

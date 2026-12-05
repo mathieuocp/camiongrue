@@ -332,6 +332,12 @@ export class Truck {
     return new THREE.Vector2(k.x + off.x + Math.cos(b) * len, k.y + off.y + Math.sin(b) * len);
   }
   reach(st = this.state) { return Math.max(0, this.tipLocal(st).x); }
+  // points de l'axe des flèches (repère du bras) : pied de la flèche principale, articulation, bout de la flèche
+  boomLocal(st) {
+    const p1 = new THREE.Vector2(0.12, COL_H - 0.05);
+    const k = new THREE.Vector2(p1.x + Math.cos(st.a1) * L1, p1.y + Math.sin(st.a1) * L1);
+    return { p1, k, tip: this.tipLocal(st) };
+  }
 
   // ---------------------------------------------------------------- animation
   setTarget(t) { Object.assign(this.target, t); }
@@ -343,12 +349,39 @@ export class Truck {
     const rate = { stabH: 0.5, stabV: 0.6, slew: 0.45, a1: 0.28, a2: 0.4, ext: 0.3, drop: 1.1 };
     const step = (k) => { const d = T[k] - S[k], m = rate[k] * dt; S[k] += Math.abs(d) <= m ? d : Math.sign(d) * m; };
     if (dt > 0) {
-      // les vérins remontent avant que les bras rentrent ; les bras sortent avant que les vérins descendent
-      if (T.stabV < S.stabV) step('stabV');
-      else if (T.stabH !== S.stabH) step('stabH');
-      else step('stabV');
-      if (T.stabH < S.stabH && S.stabV > 0.001) { /* attendre */ }
-      ['slew', 'a1', 'a2', 'ext', 'drop'].forEach(step);
+      // Ordre sécuritaire, un mouvement après l'autre :
+      // - stabilisateurs sortis (bras, puis vérins) avant tout mouvement de la grue ;
+      // - grue rangée (rallonges et câble, rotation, puis flèches) avant de rentrer les stabilisateurs (vérins, puis bras) ;
+      // - dépliage : flèches d'abord, rallonges et câble ensuite (sinon le bout de la flèche repliée descend sous le plateau).
+      const off = (k, e = 0.004) => Math.abs(T[k] - S[k]) > e;
+      const craneMoving = ['slew', 'a1', 'a2', 'ext', 'drop'].some((k) => off(k, 0.0005));
+      const stabIn = T.stabH < S.stabH - 1e-4 || T.stabV < S.stabV - 1e-4;
+      const stabOut = () => S.stabH > 0.995 && S.stabV > 0.995;
+      const stabs = () => {
+        if (T.stabV < S.stabV) step('stabV');
+        else if (T.stabH !== S.stabH) step('stabH');
+        else step('stabV');
+      };
+      const crane = () => {
+        if (T.ext < S.ext - 1e-4 || (T.drop < S.drop - 1e-4 && T.drop <= 1.2)) {
+          step('ext'); step('drop');                                   // repli : rallonges et câble d'abord
+        } else if (off('a2', 0.01) && T.a2 < S.a2 && T.a2 < -2.0) {
+          // colonne dans l'axe, flèche principale levée, puis flèche secondaire repliée
+          if (off('slew')) step('slew'); else if (off('a1', 0.01) && T.a1 > S.a1) step('a1'); else { step('a1'); step('a2'); }
+        } else {
+          // dépliage : flèche secondaire d'abord, puis flèche principale (le bout ne passe pas dans le plateau)
+          step('a2');
+          if (!(S.a2 < -1.6 && T.a2 > S.a2 + 0.01)) step('a1');
+          if (!(S.a2 < -2.0 && T.a2 > S.a2 + 0.01)) step('slew');    // flèche repliée : déplier avant de tourner
+          const ready = !off('a1', 0.02) && !off('a2', 0.02);
+          if (T.ext < S.ext || ready) step('ext');
+          if (T.drop < S.drop || ready) step('drop');
+        }
+      };
+      if (stabIn && craneMoving) crane();
+      else if (!stabOut() && (T.stabH > S.stabH || T.stabV > S.stabV)) stabs();
+      else if (!stabOut() && craneMoving && !stabIn) { /* aucun mouvement de grue sans stabilisateurs */ }
+      else { stabs(); if (stabOut()) crane(); }
     }
     // stabilisateurs
     for (const st of this.stabs) {

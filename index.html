@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Opération sécuritaire d'un camion-grue</title>
 <meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue (grue articulée) : lois et responsabilités, études d'accidents, sécurité générale, pièces en 3D, signaux à bras, quiz et révision. En français, avec narration.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
+if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.3.0">
-<link rel="stylesheet" href="app/style.css?v=0.3.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.4.0">
+<link rel="stylesheet" href="app/style.css?v=0.4.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -80,7 +79,7 @@
 <!-- ===================== NAVIGATION ===================== -->
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
-    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.webp" alt="Pavillon de l'Avenir, Centre de formation professionnelle" decoding="async" loading="lazy"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.webp" alt="Pavillon de l'Avenir, Centre de formation professionnelle" decoding="async">
     <div class="brand-title">Opération sécuritaire d'un camion-grue <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -98,8 +97,8 @@
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
   </nav>
   <div class="nav-foot">
-    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
-    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)" decoding="async"></span>
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec" decoding="async"></span>
   </div>
 </aside>
 
@@ -111,7 +110,7 @@
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
-          <div class="cg-logos"><img class="logo-pavillon-home" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-sae-home" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup"></div>
+          <div class="cg-logos"><img class="logo-pavillon-home" src="assets/logo-pavillon-avenir-fonce.webp" alt="Pavillon de l'Avenir, Centre de formation professionnelle" decoding="async"><img class="logo-sae-home" src="assets/logo-sae.webp" alt="Service aux entreprises Kamouraska–Rivière-du-Loup" decoding="async"></div>
           <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
           <p class="cg-offer">Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup</p>
           <p class="lead">Un camion-grue lève des charges de plusieurs tonnes au-dessus des personnes. Si le camion n'est pas stable, si la charge dépasse la capacité ou si la flèche touche une ligne électrique, l'accident est <b>grave</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces du camion-grue</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique sur un vrai camion-grue, avec votre formateur.</p>
@@ -214,18 +213,20 @@
           <h3>Grue libre : commandes</h3>
           <table class="rules-table cg-keys">
             <tr><th>Mouvement</th><th>Clavier</th><th>Manette</th></tr>
-            <tr><td>Stabilisateurs (sortir / rentrer)</td><td>S</td><td>bouton Y</td></tr>
+            <tr><td>Stabilisateurs (sortir / rentrer)</td><td>S</td><td>bouton du haut (Y)</td></tr>
             <tr><td>Rotation (gauche / droite, vues du poste de commande)</td><td>← →</td><td>manche gauche ← →</td></tr>
             <tr><td>Flèche principale (monter / descendre)</td><td>↑ ↓</td><td>manche gauche ↑ ↓</td></tr>
             <tr><td>Flèche secondaire (monter / descendre)</td><td>R F</td><td>manche droit ↑ ↓</td></tr>
             <tr><td>Rallonges (sortir / rentrer)</td><td>T G</td><td>manche droit → ←</td></tr>
             <tr><td>Treuil (monter / descendre)</td><td>Y H</td><td>gâchette gauche (LT) / gâchette droite (RT)</td></tr>
-            <tr><td>Accrocher / décrocher</td><td>Espace</td><td>bouton A</td></tr>
-            <tr><td>Ranger la grue</td><td>P</td><td>bouton X</td></tr>
-            <tr><td>Arrêt</td><td>Échap</td><td>bouton B</td></tr>
+            <tr><td>Accrocher / décrocher</td><td>Espace</td><td>bouton du bas (A)</td></tr>
+            <tr><td>Ranger la grue</td><td>P</td><td>bouton de gauche (X)</td></tr>
+            <tr><td>Arrêt</td><td>Échap</td><td>bouton de droite (B)</td></tr>
             <tr><td>Vue (poste, dessus, orbite)</td><td>1 2 3, ou C</td><td>bouton Affichage ⧉</td></tr>
+            <tr><td>Mouvement lent (placement précis)</td><td>Maj, tenue avec la touche du mouvement</td><td>manche ou gâchette poussé à moitié</td></tr>
+            <tr><td>Pause</td><td>Pause, ou bouton Pause à l'écran</td><td>bouton Menu ☰</td></tr>
           </table>
-          <p class="note">Les parenthèses donnent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher : maintenez le bouton pour faire le mouvement.</p>
+          <p class="note">Les parenthèses donnent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher : maintenez le bouton pour faire le mouvement. Niveau Initiation : vitesses réduites de moitié et balancement de la charge amorti. Niveau Normal : vitesses du poste réel.</p>
         </div>
       </div>
     </section>
@@ -294,6 +295,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.3.0"></script>
+<script src="app/camion-grue.js?v=0.4.0"></script>
 </body>
 </html>

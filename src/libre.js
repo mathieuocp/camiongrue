@@ -1,5 +1,7 @@
-// Pratique : grue libre. Le camion-grue dans une cour, avec quelques charges à lever. Pas d'exercice,
-// pas de points : l'apprenant manœuvre la grue au poste de commande (boutons à l'écran, clavier, manette).
+// Pratique : grue libre. Le camion-grue dans une cour, avec quelques charges à lever. Pas de points :
+// l'apprenant manœuvre la grue au poste de commande (boutons à l'écran, clavier, manette), avec des missions
+// courtes facultatives (FREE_MISSIONS) et deux niveaux (FREE_LEVELS : Initiation, Normal).
+// L'état de la cour est gardé quand on change de section ; « Recommencer » la remet à neuf.
 // Règles appliquées : stabilisateurs sortis avant tout mouvement de grue ; grue rangée (et sans charge)
 // avant de rentrer les stabilisateurs ; limiteur de moment de charge (capacityAt) : à 100 % et plus,
 // les mouvements qui augmentent la portée ou la charge sont bloqués ; pas de levage en biais.
@@ -9,8 +11,9 @@
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, FREE_MSG } from './data.js';
+import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, PAD_HELP } from './data.js';
 import { findGamePad } from './gamepad.js';
+import { icon } from './phone-ui.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -19,6 +22,9 @@ const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
 const G = 9.81;
 const HOOK_H = 0.73;        // du haut du moufle au bas du crochet
 const HOOK_SADDLE = 0.66;   // du haut du moufle au fond du crochet (point d'accrochage des élingues)
+const DEPOT = { x: -0.6, z: 8.8, half: 1.6 };   // aire DÉPÔT peinte au sol (3,2 m de côté)
+const SLOW = 0.3;           // Maj tenue au clavier : vitesse lente
+const BOOM_R = 0.16;        // demi-épaisseur des flèches (contrôle des obstacles)
 
 // Mouvements proportionnels : clé de l'état du camion, vitesse maximale (unité/s), limites.
 // pos / neg : libellé du sens + / − ; keys : touches [+, −].
@@ -43,10 +49,28 @@ export class FreeCrane {
     this.orbit = { yaw: -0.75, pitch: 0.42, dist: 19, target: new THREE.Vector3(-1, 1.6, 1.5) };
     this.look = new THREE.Vector3(0, 2, 3);
     this.pad = { prev: [] };
+    this.level = app.store.get('freeLevel', 'initiation') === 'normal' ? 'normal' : 'initiation';
+    this.mi = 0;            // mission en cours (index dans FREE_MISSIONS)
+    this.spoken = new Set();   // conseils déjà lus à voix haute pendant ce parcours
     this.buildLoads();
     this.buildUI();
     this.bindKeys();
     this.bindPointer();
+    this.bindPad();
+  }
+  lvl() { return FREE_LEVELS[this.level]; }
+
+  // manette : message à la connexion et au débranchement (un seul emplacement de message)
+  bindPad() {
+    const say = (t) => { if (this.on) this.msg(t); else this.app.flash(t); };
+    addEventListener('gamepadconnected', () => { document.body.classList.add('pad-on'); say(FREE_MSG.padOn); });
+    addEventListener('gamepaddisconnected', () => {
+      const any = navigator.getGamepads && [...navigator.getGamepads()].some((g) => g && g.connected);
+      document.body.classList.toggle('pad-on', !!any);
+      this.pad.prev = [];
+      if (this.on) this.stopAll();
+      say(FREE_MSG.padOff);
+    });
   }
 
   // ---------------------------------------------------------------- cour : charges
@@ -86,7 +110,23 @@ export class FreeCrane {
     this.slings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 6), sm); m.visible = false; g.add(m); return m; });
     // aire de dépôt peinte au sol (repère)
     const zone = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: this.zoneTex(), transparent: true }));
-    zone.rotation.x = -Math.PI / 2; zone.position.set(-0.6, 0.012, 8.8); g.add(zone);
+    zone.rotation.x = -Math.PI / 2; zone.position.set(DEPOT.x, 0.012, DEPOT.z); g.add(zone);
+    // repère (Initiation) : ligne verticale du crochet ou de la charge jusqu'au sol, cercle au sol
+    const gm = new THREE.MeshBasicMaterial({ color: 0x1e516d, transparent: true, opacity: 0.55, depthWrite: false });
+    this.guideLine = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6), gm); g.add(this.guideLine);
+    this.guideRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 32), new THREE.MeshBasicMaterial({ color: 0x1e516d, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }));
+    this.guideRing.rotation.x = -Math.PI / 2; g.add(this.guideRing);
+  }
+  syncGuide() {
+    const on = this.level === 'initiation';
+    this.guideLine.visible = this.guideRing.visible = on;
+    if (!on) return;
+    const L = this.load && !this.loadRest ? this.load : null;
+    const x = L ? L.x : this.hk.x, z = L ? L.z : this.hk.z;
+    const top = L ? L.y : this.hk.y - HOOK_H;
+    const fl = L ? this.floorUnder(L, x, z) : this.floorAt(x, z);
+    this.guideRing.position.set(x, fl + 0.02, z);
+    if (top - fl > 0.05) { this.guideLine.visible = true; this.app.truck.setBetween(this.guideLine, new THREE.Vector3(x, top, z), new THREE.Vector3(x, fl, z)); } else this.guideLine.visible = false;
   }
   tagTex(t) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 86;
@@ -113,8 +153,18 @@ export class FreeCrane {
       <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? 1 : -1}">${a.flip ? a.pos : a.neg}<kbd>${a.flip ? a.kl[0] : a.kl[1]}</kbd></button></div>`;
     el.innerHTML = `
       <div class="fr-info panel">
-        <h3>Grue libre</h3>
+        <div class="fr-head"><h3>Grue libre</h3><span class="fr-lvl" id="fr-lvl"></span>
+          <button type="button" class="fr-ico" data-fr="pause" title="Pause : niveau, aide de la manette, quitter" aria-label="Pause">${icon('pause')}</button></div>
+        <p class="fr-goal" id="fr-goal"></p>
         <p class="fr-msg" id="fr-msg" role="status" aria-live="polite"></p>
+        <p class="fr-hint" id="fr-hint">Glissez pour tourner la vue · molette ou pincement pour zoomer</p>
+      </div>
+      <div class="fr-pause panel hidden" id="fr-pause" role="dialog" aria-modal="true" aria-labelledby="fr-pause-t">
+        <h3 id="fr-pause-t">Pause</h3>
+        <p class="fr-p-note">La grue est immobile.</p>
+        <div class="fr-p-lvl" role="radiogroup" aria-label="Niveau">${Object.entries(FREE_LEVELS).map(([k, l]) => `<button type="button" role="radio" data-lvl="${k}"><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
+        <details class="fr-p-pad"><summary>Commandes de la manette</summary><dl>${PAD_HELP.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
       </div>
       <div class="fr-gauge panel" aria-label="Limiteur de moment de charge">
         <div class="fr-row"><span>Portée</span><b id="fr-reach">–</b></div>
@@ -132,17 +182,19 @@ export class FreeCrane {
           <button type="button" data-fr="hook" id="fr-hook">Accrocher<kbd>Espace</kbd></button>
           <button type="button" data-fr="stow" title="La grue revient seule en position de transport">Ranger la grue<kbd>P</kbd></button></div>
         <div class="fr-grp fr-ctl"><span class="fr-lab">Vue</span>
-          <div class="fr-cams">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
-          <div class="fr-cams"><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
+          <div class="fr-cams fr-cams-all">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
+          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : poste, dessus, orbite">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
       </div>
       <div class="fr-rotate panel" role="status"><b>Tournez votre appareil à l'horizontale</b><span>À l'horizontale, le poste de commande est sous la vue du camion-grue.</span></div>
-      <p class="fr-hint" id="fr-hint">Glissez pour tourner la vue · molette ou pincement pour zoomer</p>`;
+`;
     document.body.appendChild(el);
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-fr]');
       if (b) this.action(b.dataset.fr);
       const c = e.target.closest('[data-cam]');
       if (c) this.setCam(c.dataset.cam);
+      const l = e.target.closest('[data-lvl]');
+      if (l) this.setLevel(l.dataset.lvl);
     });
     // boutons à maintenir (souris et tactile)
     el.querySelectorAll('.fr-hold').forEach((b) => {
@@ -162,6 +214,9 @@ export class FreeCrane {
     addEventListener('keydown', (e) => {
       if (!this.on || (e.target.closest && e.target.closest('input, select, textarea'))) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      this.slow = e.shiftKey;
+      if (k === 'Pause') { this.action(this.paused ? 'resume' : 'pause'); return; }
+      if (this.paused) { if (k === 'Escape') this.action('resume'); return; }
       if (KEYMAP[k]) { this.keys.add(k); e.preventDefault(); return; }
       if (e.repeat) return;
       if (k === 's') this.action(this.stabOutT() ? 'stab-in' : 'stab-out');
@@ -171,7 +226,7 @@ export class FreeCrane {
       else if (k === '1' || k === '2' || k === '3') this.setCam(CAMS[+k - 1][0]);
       else if (k === 'c') this.nextCam();
     });
-    addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; this.keys.delete(k); });
+    addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; this.keys.delete(k); this.slow = e.shiftKey; });
     addEventListener('blur', () => { this.keys.clear(); this.hold = {}; });
   }
 
@@ -210,8 +265,16 @@ export class FreeCrane {
     $('#free').classList.remove('hidden');
     document.body.classList.add('free-on');
     this.group.visible = true;
+    const tr = this.app.truck;
     if (!this.started) this.reset();
-    this.app.truck.freeHook = true;
+    else if (this.saved) {
+      // retour dans la cour : la grue et les charges sont comme on les a laissées
+      Object.assign(tr.state, this.saved); Object.assign(tr.target, this.saved); tr.update(0, 0);
+      this.showGoal();
+    }
+    this.saved = null;
+    tr.freeHook = true;
+    this.syncLevel();
     this.setCam(this.cam);
     this.layoutKey = null;
   }
@@ -220,11 +283,11 @@ export class FreeCrane {
     $('#free').classList.add('hidden');
     document.body.classList.remove('free-on');
     this.group.visible = false;
-    this.keys.clear(); this.hold = {};
+    this.keys.clear(); this.hold = {}; this.vel = {}; this.stowing = false;
+    if (this.paused) this.setPaused(false);
     const tr = this.app.truck;
+    this.saved = { ...tr.state };   // au retour : même état de la grue, des charges et du crochet
     tr.freeHook = false; tr.limit = 'off'; tr.leverTilt = null;
-    if (this.load) { this.load = null; this.syncSlings(); }
-    this.started = false;   // au retour : cour remise à neuf
     tr.setTarget({ ...WORK });
   }
   reset() {
@@ -236,10 +299,58 @@ export class FreeCrane {
     this.load = null; this.loadRest = true;
     this.stowing = false;
     this.vel = {};
+    this.mi = 0; this.spoken.clear(); this.missionFlag = null;
+    if (this.paused) this.setPaused(false);
     const t = tr.tipW.clone();
     this.hk = { x: t.x, y: t.y - tr.state.drop, z: t.z, vx: 0, vz: 0, rest: false };
     this.syncSlings();
+    this.showGoal();
     this.msg(FREE_MSG.start, true);
+  }
+  showGoal() {
+    const m = FREE_MISSIONS[this.mi];
+    $('#fr-goal').textContent = m ? m.t : 'Pratique libre : toutes les missions sont terminées.';
+  }
+  setLevel(k) {
+    if (!FREE_LEVELS[k]) return;
+    this.level = k; this.app.store.set('freeLevel', k); this.syncLevel();
+  }
+  syncLevel() {
+    $('#fr-lvl').textContent = this.lvl().n;
+    $$('#free [data-lvl]').forEach((b) => { const on = b.dataset.lvl === this.level; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  }
+  setPaused(on) {
+    this.paused = on;
+    if (on) this.stopAll();
+    $('#fr-pause').classList.toggle('hidden', !on);
+    document.body.classList.toggle('free-paused', on);
+    if (on) { this.syncLevel(); const b = $('#fr-pause [data-fr="resume"]'); if (b) b.focus(); }
+  }
+  // mission en cours : vérifiée à chaque image ; réussite = message, puis mission suivante
+  checkMission() {
+    const m = FREE_MISSIONS[this.mi];
+    if (!m) return;
+    if (this.missionFlag && this.missionFlag !== m.id) this.missionFlag = null;
+    let ok = null;
+    if (m.id === 'palette' || m.id === 'madriers') {
+      const L = this.loads.find((x) => x.def.id === (m.id === 'palette' ? 'blocs' : 'madriers'));
+      if (L && this.load !== L && Math.abs(L.x - DEPOT.x) < DEPOT.half && Math.abs(L.z - DEPOT.z) < DEPOT.half) {
+        ok = `${m.ok}, à ${Math.round(Math.hypot(L.x - DEPOT.x, L.z - DEPOT.z) * 100)} cm du centre.`;
+      }
+    } else if (m.id === 'poutre' || m.id === 'beton') {
+      if (this.missionFlag === m.id) ok = m.ok;
+    } else if (m.id === 'ranger') {
+      const S = this.app.truck.state;
+      if (!this.load && this.stowed() && S.stabH < 0.01 && S.stabV < 0.01) ok = m.ok;
+    }
+    if (!ok) return;
+    this.missionFlag = null;
+    this.mi++;
+    this.lastMsg = null;
+    this.msg(ok);
+    this.msgT = 8;
+    this.app.speakPage(m.ok);
+    this.showGoal();
   }
 
   msg(t, speak = false) {
@@ -247,13 +358,14 @@ export class FreeCrane {
     this.lastMsg = t; this.msgT = 4;
     $('#fr-msg').textContent = t;
     $('#fr-msg').classList.remove('flash'); void $('#fr-msg').offsetWidth; $('#fr-msg').classList.add('flash');
-    if (speak) this.app.speakPage(t);
+    // un même conseil n'est lu qu'une fois par parcours
+    if (speak && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(t); }
   }
 
   setCam(k, silent = false) {
     this.cam = k;
     $$('#free [data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === k));
-    $('#fr-hint').style.visibility = k === 'orbite' ? 'visible' : 'hidden';
+    $('#fr-hint').style.display = k === 'orbite' ? '' : 'none';
     if (!silent) this.snap = true;
   }
   nextCam() { const i = CAMS.findIndex(([k]) => k === this.cam); this.setCam(CAMS[(i + 1) % CAMS.length][0]); }
@@ -271,11 +383,19 @@ export class FreeCrane {
   }
   // hauteur des surfaces sous un point : sol, plateau, cargaison, cabine, colonne, autres charges
   // tipOnly : pour la tête de flèche, on ignore la cargaison et la colonne (la flèche repliée passe à côté)
-  floorAt(x, z, skip = null, tipOnly = false) {
+  floorAt(x, z, skip = null, tipOnly = false, boom = false) {
     let f = 0;
     const az = Math.abs(z);
     if (x > -4.9 && x < 0.25 && az < 1.22) f = 1.38;
     if (tipOnly) return (az < 1.2 && x > 1.5 && x < 4.7) ? 2.4 : f;
+    if (boom) {
+      // axe des flèches : plateau, cargaison, cabine, charges (sauf la charge accrochée) ; pas la colonne
+      if (az < 0.55 && ((x > -2.55 && x < -1.45) || (x > -3.95 && x < -2.85))) f = 2.27;
+      if (az < 1.2 && x > 1.5 && x < 3.2) f = 2.95;
+      if (az < 1.2 && x >= 3.2 && x < 4.7) f = 1.9;
+      for (const L of this.loads) if (L !== skip && Math.abs(x - L.x) < L.w / 2 + 0.1 && Math.abs(z - L.z) < L.d / 2 + 0.1) f = Math.max(f, L.y + L.h);
+      return f;
+    }
     if (az < 0.55 && ((x > -2.55 && x < -1.45) || (x > -3.95 && x < -2.85))) f = 2.27;
     if (az < 1.2 && x > 1.5 && x < 3.2) f = 2.95;
     if (az < 1.2 && x >= 3.2 && x < 4.7) f = 1.9;
@@ -314,6 +434,17 @@ export class FreeCrane {
     }
     const minTip = this.floorAt(tip.x, tip.z, null, true) + 0.1;
     hit += Math.max(0, minTip - tip.y);
+    // flèches : quelques points le long de chaque flèche ne doivent pas entrer dans la cabine, le plateau,
+    // la cargaison ou une charge
+    const B = this.app.truck.boomLocal(st), c = Math.cos(st.slew), sn = Math.sin(st.slew);
+    for (const [a, b, n] of [[B.p1, B.k, 4], [B.k, B.tip, 7]]) {
+      for (let i = 1; i <= n; i++) {
+        const u = i / n, px = a.x + (b.x - a.x) * u, py = a.y + (b.y - a.y) * u;
+        if (px < 0.7) continue;   // près de la colonne : la flèche repliée passe à côté
+        const x = SLEW_X - px * c, z = px * sn, y = SLEW_Y + py;
+        hit += Math.max(0, this.floorAt(x, z, L, false, true) + BOOM_R - y);
+      }
+    }
     const cap = capacityAt(r);
     const pct = lifted ? (cap ? lifted / cap : 9) : 0;
     return { tip, r, lifted, side, hit, pct, cap };
@@ -339,6 +470,11 @@ export class FreeCrane {
     }
     if (a === 'stop') { this.stopAll(); this.msg(FREE_MSG.stop); return; }
     if (a === 'reset') { this.reset(); return; }
+    if (a === 'pause') { this.setPaused(true); return; }
+    if (a === 'cam-next') { this.nextCam(); return; }
+    if (a === 'resume') { this.setPaused(false); return; }
+    if (a === 'quit') { this.setPaused(false); this.app.selectTab('home'); return; }
+    if (this.paused) return;
     if (a === 'hook') {
       if (this.load) {
         if (!this.loadRest) { this.msg(FREE_MSG.notDown, true); return; }
@@ -351,6 +487,8 @@ export class FreeCrane {
         if (d < 0.7 && dy > -0.25 && dy < 0.9 && d < bd) { best = L; bd = d; }
       }
       if (!best) { this.msg(FREE_MSG.hookFar, true); return; }
+      // il faut assez de câble déroulé pour que le treuil puisse lever la charge
+      if (this.app.truck.state.drop < 0.9) { this.msg(FREE_MSG.hookShort, true); return; }
       this.load = best; this.loadRest = true;
       this.sling = Math.max(0.6 + HOOK_SADDLE, h.y - (best.y + best.h));
       this.syncSlings();
@@ -368,10 +506,10 @@ export class FreeCrane {
   inputs() {
     const v = {};
     for (const a of AXES) {
-      let x = this.hold[a.k] || 0;
-      if (this.keys.has(a.keys[0])) x += 1;
-      if (this.keys.has(a.keys[1])) x -= 1;
-      v[a.k] = x;
+      let x = this.hold[a.k] || 0, kx = 0;
+      if (this.keys.has(a.keys[0])) kx += 1;
+      if (this.keys.has(a.keys[1])) kx -= 1;
+      v[a.k] = x + kx * (this.slow ? SLOW : 1);
     }
     const gp = typeof navigator !== 'undefined' && navigator.getGamepads ? findGamePad() : null;
     if (gp) {
@@ -384,6 +522,8 @@ export class FreeCrane {
       v.drop += dz(B(7)) - dz(B(6));       // gâchette droite : descendre ; gâchette gauche : monter
       const prev = this.pad.prev, now = gp.buttons.map((b) => !!(b && b.pressed));
       const hit = (i) => now[i] && !prev[i];
+      if (hit(9)) this.action(this.paused ? 'resume' : 'pause');           // bouton Menu ☰
+      if (this.paused) { this.pad.prev = now; for (const k of Object.keys(v)) v[k] = 0; return v; }
       if (hit(0)) this.action('hook');                                   // bouton A
       if (hit(1)) this.action('stop');                                   // bouton B
       if (hit(2)) this.action('stow');                                   // bouton X
@@ -400,7 +540,9 @@ export class FreeCrane {
     if (!this.on) return;
     const tr = this.app.truck, S = tr.state, T = tr.target;
     const inp = this.inputs();
+    if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.layout(); return; }
     const any = AXES.some((a) => inp[a.k] !== 0);
+    const speed = this.lvl().speed;
     if (any && this.stowing) this.stowing = false;
     // rangement automatique : la grue revient en position de transport (vitesses du camion)
     if (this.stowing) {
@@ -411,7 +553,7 @@ export class FreeCrane {
       // mouvements proportionnels, avec rampe (distributeurs proportionnels)
       let blocked = null;
       for (const a of AXES) {
-        const want = inp[a.k] * a.v;
+        const want = inp[a.k] * a.v * speed;
         const cur = this.vel[a.k] || 0, acc = a.v * 3 * dt;
         let vel = cur + clamp(want - cur, -acc, acc);
         if (Math.abs(vel) < 1e-5) vel = 0;
@@ -422,23 +564,40 @@ export class FreeCrane {
         const cand = { ...S, [a.k]: clamp(S[a.k] + vel * dt, a.min, a.max) };
         const after = this.evalState(cand);
         let why = null;
+        const hanging = this.load && !this.loadRest;
         if (after.hit > before.hit + 1e-6) why = 'ground';
+        else if (hanging && before.pct >= 1 && !(a.k === 'drop' && vel > 0)) why = 'hold';   // à 100 % et plus : seulement descendre
         else if (after.pct >= 1 && (after.pct > before.pct + 1e-9 || after.r > before.r + 1e-5 || after.lifted > before.lifted)) why = 'overload';
         else if (after.lifted > before.lifted && after.side > 0.5) why = 'side';
-        if (why === 'overload') { this.tried = { pct: after.pct, kg: after.lifted, t: 1.5 }; }
+        else if (this.load && this.loadRest && after.side > 1.0 && after.side > before.side + 1e-6) why = 'slack';
+        if (why === 'overload' || why === 'hold') {
+          this.tried = { pct: Math.max(after.pct, before.pct), kg: after.lifted || before.lifted, t: 1.5 };
+          const id = this.load && this.load.def.id;
+          if ((id === 'poutre' && hanging) || id === 'beton') this.missionFlag = id;
+        }
         if (why) { this.vel[a.k] = 0; blocked = blocked || why; T[a.k] = S[a.k]; continue; }
         S[a.k] = cand[a.k]; T[a.k] = S[a.k];
       }
-      if (blocked === 'stab') this.msg(FREE_MSG.stabFirst);
-      else if (blocked === 'overload') this.msg(FREE_MSG.overload);
+      if (blocked === 'stab') this.msg(FREE_MSG.stabFirst, true);
+      else if (blocked === 'hold') this.msg(FREE_MSG.overloadHold, true);
+      else if (blocked === 'slack') this.msg(FREE_MSG.slack, true);
+      else if (blocked === 'overload') this.msg(FREE_MSG.overload, true);
       else if (blocked === 'side') this.msg(FREE_MSG.side);
       else if (blocked === 'ground') this.msg(FREE_MSG.ground);
     }
+    // treuil en butée haute, charge accrochée qui ne décolle pas : dire quoi faire
+    if (this.load && this.loadRest && inp.drop < 0 && S.drop <= AXES[4].min + 0.01) this.msg(FREE_MSG.hoistTop, true);
+    // stabilisateurs prêts : le message « sortez d'abord… » n'est plus vrai
+    const ready = this.stabReady();
+    if (ready && !this.wasReady && (this.lastMsg === FREE_MSG.stabFirst || this.lastMsg === FREE_MSG.start)) this.msg('Stabilisateurs sortis, au sol. Vous pouvez utiliser la grue.');
+    this.wasReady = ready;
     const sg = (k) => Math.sign(this.vel[k] || 0);
     const stabMv = Math.abs(T.stabH - S.stabH) > 0.003 || Math.abs(T.stabV - S.stabV) > 0.003 ? 1 : 0;
     tr.leverTilt = this.stowing ? null : [sg('slew'), sg('a1'), -sg('a2'), sg('ext'), sg('drop'), stabMv];
     tr.update(0, 0);   // pose du modèle (les leviers suivent leverTilt dans la boucle principale)
     this.updateHook(dt);
+    this.syncGuide();
+    this.checkMission();
     this.updateCam(dt);
     this.syncHud();
     this.layout();
@@ -446,7 +605,9 @@ export class FreeCrane {
 
   // moufle et charge : pendule simple sous la tête de flèche, pose sur le sol ou sur un obstacle
   updateHook(dt) {
-    const tr = this.app.truck, S = tr.state, tip = tr.tipW, h = this.hk, L = this.load;
+    // même calcul de la tête de flèche que le limiteur (evalState) : sinon la charge peut décoller
+    // alors que le limiteur la croit encore au sol
+    const tr = this.app.truck, S = tr.state, tip = this.tipOf(S), h = this.hk, L = this.load;
     // moufle ou charge posé : le treuil ne déroule pas plus de 30 cm de câble mou
     if ((L && this.loadRest) || (!L && h.rest)) {
       const maxDrop = Math.max(TRANSPORT.drop, tip.y - h.y + 0.3);
@@ -460,11 +621,11 @@ export class FreeCrane {
         // charge posée : le moufle reste au-dessus de la charge ; la charge décolle quand le câble se tend
         const restY = L.y + L.h + this.sling, freeY = tip.y - S.drop;
         h.x = L.x; h.z = L.z; h.vx = 0; h.vz = 0;
-        if (freeY > restY + 0.001 && Math.hypot(tip.x - L.x, tip.z - L.z) <= 0.5) { this.loadRest = false; }
+        if (freeY > restY + 0.001 && Math.hypot(tip.x - L.x, tip.z - L.z) <= 0.5 && this.evalState(S).pct < 1) { this.loadRest = false; }
         h.y = restY;
         break;
       }
-      const k = G / Math.max(0.3, len), c = hang ? 0.35 : 0.8;
+      const k = G / Math.max(0.3, len), c = hang ? this.lvl().damp : 0.8;
       h.vx += (-(h.x - tip.x) * k - h.vx * c) * st;
       h.vz += (-(h.z - tip.z) * k - h.vz * c) * st;
       let nx = h.x + h.vx * st, nz = h.z + h.vz * st;

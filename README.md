@@ -32,11 +32,31 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 - Barre du haut : taille du texte (A− / A+), narration et texte de la narration, plein écran, outils.
 - Grue libre : maintenir un bouton du poste de commande pour faire le mouvement. Clavier : S stabilisateurs,
   ← → rotation, ↑ ↓ flèche principale, R F flèche secondaire, T G rallonges, Y H treuil, Espace accrocher,
-  P ranger la grue, Échap arrêt, 1 2 3 vues. Manette : manches, gâchettes, boutons A B X Y, bouton Affichage ⧉.
+  P ranger la grue, Échap arrêt, 1 2 3 vues, Maj tenue = mouvement lent. Manette : manches, gâchettes,
+  bouton du bas (A), de droite (B), de gauche (X), du haut (Y), bouton Affichage ⧉, bouton Menu ☰ = pause.
+  Niveaux Initiation (vitesses réduites, balancement amorti, repère sous le crochet) et Normal ; 5 missions
+  courtes avec message de réussite ; bouton Pause (niveau, aide de la manette, Recommencer, Quitter).
 - Outils de l'animateur (roue dentée) : mode, narration, guide de séance, références, réglages.
 
 ## Journal des versions
 
+- **0.4.0** : Contenu revu (voir l'historique plus bas : ligne électrique, élingues, gestes interdits, CCQ, cas de
+  La Rédemption, quiz de 40 questions). Grue libre : le limiteur ne peut plus être contourné (même calcul de la
+  tête de flèche pour le limiteur et pour le décollage ; à 100 % et plus, seule la descente est permise) ;
+  missions courtes avec réussite (palette et madriers au DÉPÔT, poutre trop lourde pour la portée du DÉPÔT,
+  béton refusé par le limiteur, rangement) ; niveaux Initiation et Normal ; repère vertical et cercle au sol sous
+  le crochet ; message quand le treuil est en butée haute (« levez la flèche secondaire ») et câble trop court
+  refusé à l'accrochage ; flèches arrêtées par la cabine, le plateau, la cargaison et les charges ; câble incliné
+  limité à 1 m ; état de la cour gardé quand on change de section ; Pause et Quitter ; Maj = mouvement lent ;
+  manette : message connectée / débranchée, bouton Menu ☰ = pause, aide en français ; un conseil n'est lu
+  qu'une fois. Téléphone : grue libre plein écran, commandes d'au moins 44 px en deux zones de pouce (gauche :
+  rotation et flèche principale ; droite : flèche secondaire, rallonges, treuil), sans noms de touches.
+  Étape 4 : le bouton Transport range la grue avant les stabilisateurs, aucun mouvement de grue avant les
+  stabilisateurs, dépliage sans passer dans le plateau ; gros plans de la couronne et du réservoir ; panneaux
+  replacés après un redimensionnement ; invitation au quiz des pièces centrée, avec son propre texte. Mode
+  Individuel : les Outils restent ouverts. « Effacer la progression » efface tout (vignettes, pièces, « Suis-je
+  prêt ? »). Chargement plus rapide : polices servies par le site, logos WebP, accueil affiché avant la
+  préparation de la 3D.
 - **0.3.0** : Style et navigation du simulateur de chariot 1.86.0. Téléphone (iPhone et Android, portrait et paysage) : barre du
   haut mince (titre de la section, « Étape n sur N », fine barre de progression, bouton du narrateur en un toucher,
   bouton ⋯), barre d'onglets en bas (Accueil, Cours, Le camion, Pratique, Plus), feuille « Parcours de formation » et
@@ -75,7 +95,7 @@ Cet outil complète la formation pratique ; il ne la remplace pas.
 
 ## Historique des versions
 
-### Non publié
+### 0.4.0 : contenu
 
 Contenu revu pour la sécurité et l'exactitude. Nouvelles vignettes : **Contact avec une ligne électrique :
 que faire** (rester au poste, éloigner tout le monde à 10 m, appeler le 911 et Hydro-Québec, sortir pieds

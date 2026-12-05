@@ -19,6 +19,9 @@ const INTRO = [
 ];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
 
+// gros plans : [yaw, pitch, distance] (yaw 0 = côté droit, π/2 = avant, π = côté gauche)
+const PART_VIEW = { couronne: [2.3, 0.55, 3.8], reservoir: [0.3, 0.08, 4.2] };
+
 export class Explorer {
   constructor(app) {
     this.app = app;
@@ -157,6 +160,7 @@ export class Explorer {
     if (p.id === 'camion') { this.orbit.target.set(-0.5, 2.6, 0); this.orbit.dist = 19; }
     // pièces du poste de commande : vues du côté gauche du camion, où se tient l'opérateur
     if (['poste', 'leviers', 'urgence', 'limiteur', 'temoins', 'tableau'].includes(p.id)) { this.orbit.yaw = Math.PI; this.orbit.pitch = 0.15; this.orbit.dist = Math.max(this.orbit.dist, 2.6); }
+    this.closeView(p.id);
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
@@ -193,6 +197,12 @@ export class Explorer {
     if (p.s && this.allKeySeen()) setTimeout(() => { if (this.app.mode === 'explore' && !this.quiz) this.app.inviteQuiz($('#explore'), 'xq-start', 'discover'); }, 1200);
   }
 
+  // gros plan propre à certaines pièces cachées par le reste du camion (angle choisi d'après des captures)
+  closeView(id) {
+    const v = PART_VIEW[id];
+    if (!v) return;
+    this.orbit.yaw = v[0]; this.orbit.pitch = v[1]; this.orbit.dist = v[2];
+  }
   setView(mode) { this.viewMode = mode; this.userZoom = false; this.applyView(); }
   applyView() {
     // Caméra : position = cible + (sin(yaw), …, cos(yaw)) × distance. yaw = 0 : caméra du côté +z (côté droit
@@ -208,6 +218,7 @@ export class Explorer {
     } else if (this.idx >= 0) {
       this.orbit.pitch = 0.2;
       this.orbit.dist = clamp(this.app.truck.partSize(PARTS[this.idx].id) * 1.6, 1.8, 6);
+      this.closeView(PARTS[this.idx].id);
     }
     this.syncViewBtns();
   }
@@ -217,7 +228,11 @@ export class Explorer {
   layoutCatalog() {
     const on = this.app.mode === 'explore' && this.catalog();
     document.body.classList.toggle('xp-catalog', on);
-    if (!on) return;
+    if (!on) {
+      // retour au mode ordinaire : effacer les positions en ligne du catalogue
+      if (this.layoutKey) { for (const sel of ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot', '#xp-anim']) { const e = $(sel); if (e) for (const k of ['left', 'top', 'width', 'height']) e.style[k] = ''; } this.layoutKey = null; }
+      return;
+    }
     const W = window.innerWidth, H = window.innerHeight, g = 12;
     const navR = this.app.navWidth();
     const key = `${W}x${H}x${navR}`;
@@ -262,7 +277,7 @@ export class Explorer {
   anim(k, auto = false) {
     const tr = this.app.truck, T = tr.target, msg = (t) => { $('#xa-msg').textContent = t; };
     const stabOut = T.stabH > 0.99 && T.stabV > 0.99;
-    if (k === 'transport') { tr.setTarget({ ...TRANSPORT }); msg('La grue revient en position de transport. Les stabilisateurs rentrent en dernier.'); return; }
+    if (k === 'transport') { tr.setTarget({ ...TRANSPORT }); msg('La grue se replie d’abord : rallonges, rotation, puis flèches. Les stabilisateurs rentrent en dernier.'); return; }
     if (k === 'stab') {
       if (stabOut && !auto) {
         if (Math.abs(T.a1 - TRANSPORT.a1) > 0.01 || Math.abs(T.a2 - TRANSPORT.a2) > 0.01) { msg('Rangez la grue avant de rentrer les stabilisateurs.'); return; }

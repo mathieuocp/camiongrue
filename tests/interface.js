@@ -63,6 +63,25 @@ const ok = (m) => console.log('✔ ' + m);
       return { stab: app.truck.target.stabH };
     });
     if (seq.stab !== 1) fail(`${tag} : la rotation doit d'abord sortir les stabilisateurs`);
+    // étape 4, bouton Transport : la grue se range avant que les stabilisateurs bougent
+    if (tag === 'bureau') {
+      const tp = await p.evaluate(() => {
+        const tr = app.truck, S = tr.state, T = tr.target;
+        Object.assign(S, { stabH: 1, stabV: 1, slew: 1.25, a1: 0.75, a2: -0.55, ext: 0.5, drop: 3.6 }); Object.assign(T, S);
+        app.explorer.anim('transport');
+        let bad = false;
+        for (let i = 0; i < 3000; i++) { tr.update(1 / 60, 0); const stowed = Math.abs(S.a2 + 2.72) < 0.02 && S.ext < 0.01 && Math.abs(S.slew) < 0.01; if (!stowed && S.stabV < 0.999) bad = true; }
+        const done = S.stabH < 0.01;
+        app.explorer.anim('rallonges');
+        let low = 99; for (let i = 0; i < 4000; i++) { tr.update(1 / 60, 0); low = Math.min(low, tr.tipW.y); }
+        app.settings.student = true; const help = app.unlocked('help'); app.settings.student = false;
+        return { bad, done, low, help };
+      });
+      if (tp.bad || !tp.done) fail(`${tag} : Transport : la grue doit être rangée avant que les stabilisateurs rentrent (${JSON.stringify(tp)})`);
+      else ok('étape 4 : Transport range la grue, puis rentre les stabilisateurs');
+      if (tp.low < 1.4) fail(`${tag} : Rallonges depuis Transport : le bout de la flèche descend trop bas (${tp.low.toFixed(2)} m)`);
+      if (!tp.help) fail(`${tag} : mode Individuel : les Outils de l'animateur doivent rester ouverts`);
+    }
     await p.waitForTimeout(2500);
     await p.screenshot({ path: path.join(OUT, `${tag}-modele-travail.png`) });
     // grue libre : ordre sécuritaire et limiteur
@@ -86,7 +105,10 @@ const ok = (m) => console.log('✔ ' + m);
       f.hold.drop = 0; f.update(1 / 30); f.action('hook');
       const hooked = f.load === L;
       for (let i = 0; i < 90; i++) { f.hold.drop = -1; f.update(1 / 30); } f.hold.drop = 0;
-      return { blockedNoStab, moved, keptOut, hooked, stillDown: f.loadRest };
+      // limiteur : ni le treuil ni les flèches ne doivent décoller une charge au-delà de la capacité
+      for (let i = 0; i < 120; i++) { f.hold.a2 = 1; f.hold.a1 = 1; f.update(1 / 60); } f.hold.a2 = 0; f.hold.a1 = 0;
+      for (let i = 0; i < 120; i++) { f.hold.drop = -1; f.update(1 / 60); } f.hold.drop = 0;
+      return { blockedNoStab, moved, keptOut, hooked, stillDown: f.loadRest && L.y < 0.001 };
     });
     if (!fr.blockedNoStab) fail(`${tag} : grue libre : la rotation doit être bloquée sans stabilisateurs`);
     if (!fr.moved) fail(`${tag} : grue libre : la flèche secondaire doit bouger avec les stabilisateurs sortis`);

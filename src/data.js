@@ -660,6 +660,7 @@ export const QUIZ = [
 ];
 
 export const QUIZ_INVITE = "Toutes les vignettes de l'étape sont vues. Faites le quiz de l'étape pour vérifier ce que vous avez retenu.";
+export const QUIZ_INVITE_PARTS = "Toutes les pièces essentielles sont vues. Faites le quiz « nommer la pièce » pour terminer l'étape.";
 
 // ------------------------------------------------------------------ Révision : règles d'or
 export const GOLDEN_RULES = [
@@ -718,4 +719,38 @@ export const FREE_MSG = {
   released: 'Charge décrochée.',
   notDown: 'Déposez la charge au sol avant de la décrocher.',
   stop: 'Arrêt : tous les mouvements sont arrêtés.',
+  hoistTop: 'Treuil en butée haute : la charge ne monte plus. Levez la flèche secondaire, puis placez la tête de flèche au-dessus de la charge.',
+  hookShort: 'Câble trop court pour lever : levez d’abord la flèche secondaire, puis descendez le crochet sur la charge.',
+  overloadHold: 'Surcharge : seule la descente de la charge est permise.',
+  slack: 'Câble trop incliné : placez la tête de flèche au-dessus de la charge.',
+  paused: 'Pause. La grue est immobile.',
+  padOn: 'Manette connectée. Le bouton Menu ☰ met la pratique en pause.',
+  padOff: 'Manette débranchée. Les mouvements de la manette sont arrêtés.',
 };
+// Missions courtes de la grue libre : une à la fois, avec un retour de réussite. Le DÉPÔT est à environ 9 m de
+// la colonne : la palette et les madriers y vont ; la poutre (2 400 kg) dépasse la capacité à cette portée.
+export const FREE_MISSIONS = [
+  { id: 'palette', t: 'Mission 1 : posez la palette de blocs (900 kg) dans l’aire DÉPÔT.', ok: 'Mission réussie : palette posée dans le DÉPÔT' },
+  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers (1 400 kg) dans l’aire DÉPÔT.', ok: 'Mission réussie : madriers posés dans le DÉPÔT' },
+  { id: 'poutre', t: 'Mission 3 : levez la poutre d’acier (2 400 kg), puis essayez de l’amener au DÉPÔT.', ok: 'Mission réussie : la poutre ne va pas au DÉPÔT. À environ 9 m, la capacité est de 2 350 kg, moins que 2 400 kg. Posez la poutre plus près du camion.' },
+  { id: 'beton', t: 'Mission 4 : essayez de lever le bloc de béton (3 000 kg). Lisez la jauge du limiteur.', ok: 'Mission réussie : le limiteur refuse le bloc. 3 000 kg dépasse la capacité à cette portée. Décrochez le bloc.' },
+  { id: 'ranger', t: 'Mission 5 : décrochez la charge, rangez la grue, puis rentrez les stabilisateurs.', ok: 'Mission réussie : le camion est prêt à rouler. Toutes les missions sont terminées.' },
+];
+// Niveaux de la grue libre
+export const FREE_LEVELS = {
+  initiation: { n: 'Initiation', d: 'Vitesses réduites de moitié, balancement amorti, repère sous le crochet.', speed: 0.5, damp: 1.6 },
+  normal: { n: 'Normal', d: 'Vitesses du poste réel, balancement normal.', speed: 1, damp: 0.35 },
+};
+// Aide de la manette (noms français, marquage entre parenthèses)
+export const PAD_HELP = [
+  ['Manche gauche', 'rotation ← →, flèche principale ↑ ↓'],
+  ['Manche droit', 'flèche secondaire ↑ ↓, rallonges ← →'],
+  ['Gâchette gauche (LT)', 'treuil : monter'],
+  ['Gâchette droite (RT)', 'treuil : descendre'],
+  ['Bouton du haut (Y)', 'stabilisateurs'],
+  ['Bouton du bas (A)', 'accrocher ou décrocher'],
+  ['Bouton de gauche (X)', 'ranger la grue'],
+  ['Bouton de droite (B)', 'arrêt'],
+  ['Bouton Affichage ⧉', 'vue suivante'],
+  ['Bouton Menu ☰', 'pause'],
+];
