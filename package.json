@@ -1,6 +1,6 @@
 {
   "name": "formation-camion-grue",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Formation à l'opération sécuritaire d'un camion-grue (grue articulée), avec modèle 3D (Pavillon de l'Avenir, Service aux entreprises).",
   "private": true,
   "scripts": {
@@ -10,7 +10,8 @@
     "style:check": "node tools/sync-style.mjs --check",
     "style:sync": "node tools/sync-style.mjs",
     "test:interface": "node tests/interface.js",
-    "test": "npm run build && npm run test:interface",
+    "test:orientation": "node tests/orientation.js",
+    "test": "npm run build && npm run test:interface && npm run test:orientation",
     "version:bump": "node tools/version.js"
   },
   "dependencies": {

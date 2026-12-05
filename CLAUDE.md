@@ -31,11 +31,14 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   recentre la silhouette (`centerInFrame`, comme le chariot).
 - `src/home3d.js` : accueil, camion-grue seul en 3D qui tourne (calque 7, rendu dans un coin puis copié dans
   `#home-3d`) ; l'image fixe reste en secours.
-- `app/style.css` contient un bloc copié de règles récentes du chariot (niveaux, texte de la narration, A− / A+) :
-  le supprimer quand la synchro du style les apporte dans `style-chariot.css`.
+- Thème allégé du chariot (1.84.1 et plus) : menu clair, boutons blancs à contour bleu, filets bleus SAE aux
+  points d'accent. Dans `app/style.css`, ne pas remettre de grands aplats marine (menus, onglets, en-têtes) ;
+  le marine plein reste seulement pour une commande tenue au poste de la grue libre.
 - Axes du modèle : x = avant du camion (cabine à +x), y = hauteur, z = côté droit. Conducteur et poste de
   commande à gauche (-z). `slew` positif = flèche vers la droite du camion. Vérifier l'orientation avec des
-  captures (côté gauche, côté droit, dessus) après tout changement du modèle.
+  captures (côté gauche, côté droit, dessus) après tout changement du modèle. `npm run test:orientation`
+  (`tests/orientation.js`, inclus dans `npm test`) vérifie par projection à l'écran le modèle, les 6 vues du
+  catalogue, le gros plan du poste, les commandes de la grue libre (vue du poste) et sa vue de dessus.
 - Ordre sécuritaire des mouvements (respecté par `explore.js`) : stabilisateurs sortis avant la grue ; grue
   rangée avant de rentrer les stabilisateurs.
 
@@ -51,7 +54,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 
 1. `npm run build`.
 2. `npm test` : compilation + test de l'interface (téléviseur 1920×1080, bureau, iPad, iPhone portrait et
-   paysage ; outils ; ordre des mouvements). Regarder les captures `tests/captures/*.png` des pages touchées.
+   paysage ; outils ; ordre des mouvements) + test d'orientation (vues et commandes). Regarder les captures `tests/captures/*.png` des pages touchées.
 3. Style du chariot : `npm run style:check` ; s'il a changé, `npm run style:sync` puis lire `docs/synchro-style.md`.
 
 ## Publier (le propriétaire veut que chaque modification soit publiée)
