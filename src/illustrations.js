@@ -91,22 +91,22 @@ const doc = (x, y, w, h, title, sub) => `<path d="M${x} ${y} h${w - 8} l8 8 v${h
   + txt(x + 5, y + 16, title, { size: 7, weight: 800 }) + `<path d="M${x + 5} ${y + 24} h${w - 12} M${x + 5} ${y + 30} h${w - 18} M${x + 5} ${y + 36} h${w - 12} M${x + 5} ${y + 42} h${w - 22}" stroke="${INK}" stroke-width=".5"/>`
   + (sub ? txt(x + w / 2, y + h + 11, sub, { size: 6.5, anchor: 'middle', weight: 700 }) : '');
 
+// Camion dont la flèche touche une ligne (vignette « Contact » et étude de cas « ligne »)
+function lineContact(extra = '') {
+  const t = truck(110, 136, 8.5, { a1: 0.9, a2: -0.25, len2: 6.2, drop: 2.2 });
+  const [x, y] = t.tip;
+  return `<path d="M18 ${y - 12} V136" stroke="${INK}" stroke-width="3"/><path d="M8 ${y - 6} h22" stroke="${INK}" stroke-width="2"/>`
+    + `<path d="M18 ${y} Q${(18 + x) / 2} ${y + 3} ${x + 30} ${y}" stroke="${INK}" stroke-width="1.1"/>`
+    + t.s + `<circle class="th-blink" cx="${x}" cy="${y}" r="6" fill="${YEL}" opacity=".7"/>` + bolt(x + 4, y - 22, 0.9) + extra;
+}
+
 export const THEORY_ILLUS = {
   'Pourquoi cette formation': svg(
     txt(120, 16, 'Trois sources de règles', { anchor: 'middle', size: 9, weight: 700 })
     + doc(14, 30, 60, 80, 'LSST · CSTC', 'Loi et règlements') + num(14, 30, 1)
-    + doc(90, 30, 60, 80, 'CSA Z150.3', 'Normes') + num(90, 30, 2)
+    + doc(90, 30, 60, 80, 'CSA · ASME', 'Normes') + num(90, 30, 2)
     + doc(166, 30, 60, 80, 'Manuel', 'Fabricant') + num(166, 30, 3)
     + txt(120, 148, 'Respectez les 3 sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
-  ),
-  'Diligence raisonnable': svg(
-    [['Prévoyance', 'Trouver les dangers', 40], ['Efficacité', 'Vérifier les règles', 120], ['Autorité', 'Intervenir', 200]].map(([t, d, x], i) =>
-      `<rect x="${x - 34}" y="26" width="68" height="90" fill="${WHT}" stroke="${INK}" stroke-width="1.1"/>` + num(x - 34, 26, i + 1)
-      + (i === 0 ? `<circle cx="${x - 3}" cy="58" r="13" fill="#fff" stroke="${INK}" stroke-width="1.6"/><path d="M${x + 6} 67 l10 10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${txt(x - 3, 63, '!', { anchor: 'middle', size: 14, weight: 800, fill: RED })}`
-        : i === 1 ? `<rect x="${x - 15}" y="42" width="30" height="36" fill="#fff" stroke="${INK}" stroke-width="1"/><path class="th-draw" d="M${x - 10} 52 l3 3 6 -6 M${x - 10} 64 l3 3 6 -6" stroke="${GRN}" stroke-width="1.6"/><path d="M${x + 1} 52 h8 M${x + 1} 64 h8" stroke="${INK}" stroke-width=".7"/>`
-          : `<path d="M${x} 78 V52" stroke="${INK}" stroke-width="2"/><path d="M${x - 14} 78 h28" stroke="${INK}" stroke-width="2"/><rect x="${x - 14}" y="44" width="28" height="12" fill="${RED}" stroke="${INK}"/>${txt(x, 53, 'Arrêt', { anchor: 'middle', size: 6.5, fill: '#fff', weight: 800 })}`)
-      + txt(x, 96, t, { anchor: 'middle', size: 8, weight: 800 }) + txt(x, 107, d, { anchor: 'middle', size: 5.8, upper: false, fill: GRY })).join('')
-    + txt(120, 140, 'Prévoir · vérifier · intervenir', { anchor: 'middle', size: 8, weight: 700, fill: SAE })
   ),
   'Vos obligations': (() => {
     const t = truck(10, 130, 11, { a1: 0.75, a2: -0.6, drop: 3, load: [1.6, 1.0] });
@@ -129,14 +129,50 @@ export const THEORY_ILLUS = {
     + txt(120, 128, 'LSST, art. 12 et 15', { anchor: 'middle', size: 7, fill: GRY }) + txt(120, 144, 'Le refus est un moment d’analyse', { anchor: 'middle', size: 7, upper: false, weight: 700, fill: SAE })
   ),
   'Règlements et normes': svg(
-    doc(10, 24, 50, 72, 'CSTC', 'Règlement') + doc(68, 24, 50, 72, 'Z150.3', 'Norme CSA') + doc(126, 24, 50, 72, 'B30.5', 'Signaux')
+    doc(10, 24, 50, 72, 'CSTC', 'Règlement') + doc(68, 24, 50, 72, 'Z150.3', 'Norme CSA') + doc(126, 24, 50, 72, 'B30.22', 'Norme ASME')
     + `<rect x="184" y="24" width="48" height="72" fill="#fff" stroke="${INK}" stroke-width="1"/>` + txt(208, 36, 'Tableau', { anchor: 'middle', size: 6.5, weight: 800 })
     + [0, 1, 2, 3, 4].map((i) => `<rect x="${189 + i * 8}" y="${88 - (40 - i * 7)}" width="6" height="${40 - i * 7}" fill="${SAE}"/>`).join('') + txt(208, 107, 'Fabricant', { anchor: 'middle', size: 6.5, weight: 700 })
-    + txt(120, 140, 'Sur un chantier : CSTC, section 3.10', { anchor: 'middle', size: 7, weight: 700, fill: SAE })
+    + txt(120, 140, 'Chantier : CSTC · ailleurs : RSST', { anchor: 'middle', size: 7, weight: 700, fill: SAE })
   ),
 };
 
 export const SAFETY_ILLUS = {
+  'Contact avec une ligne électrique : que faire': svg(
+    `<rect x="40" y="132" width="196" height="4" fill="${RED}" opacity=".35"/><path d="M40 128 V140" stroke="${RED}" stroke-width="1.2" stroke-dasharray="2 2"/>`
+    + lineContact()
+    + ground(2, 238, 136) + person(24, 136, 26) + ok(34, 100)
+    + arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, '10 m', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false })
+    + txt(120, 156, 'Personne à moins de 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
+  ),
+  'Élingues et accessoires': svg(
+    [[52, 26, 60, true, '60°'], [166, 70, 30, false, '30°']].map(([x, top, deg, good, lab]) => {
+      const h = 104 - top, half = r2(h / Math.tan(deg * Math.PI / 180));
+      return `<path d="M${x} 12 V${top - 6}" stroke="${GRY}" stroke-width=".8"/><path d="M${x} ${top - 6} v2 c0 2 -2.6 2.4 -2.6 4.4 c0 1.6 2.6 2.1 3.8 .4" stroke="${INK}" stroke-width="1.1" fill="none"/>`
+        + `<path d="M${x} ${top} L${x - half} 104 M${x} ${top} L${x + half} 104" stroke="${good ? GRN : RED}" stroke-width="1.8"/>`
+        + `<rect x="${x - half - 4}" y="104" width="${2 * half + 8}" height="16" fill="${KRAFT}" stroke="${INK}"/>`
+        + `<path d="M${x + half - 16} 104 A16 16 0 0 0 ${r2(x + half - 16 * Math.cos(deg * Math.PI / 180))} ${r2(104 - 16 * Math.sin(deg * Math.PI / 180))}" stroke="${INK}" stroke-width=".8"/>`
+        + txt(x + half - 24, 100, lab, { size: 7, weight: 800, upper: false, anchor: 'end' })
+        + (good ? ok(x + 30, 34) : no(x + 40, 44))
+        + txt(x, 136, good ? '60° ou plus' : 'Chaque élingue', { anchor: 'middle', size: 7, weight: 800, fill: good ? GRN : RED, upper: false })
+        + txt(x, 146, good ? 'Force normale' : 'porte toute la charge', { anchor: 'middle', size: 6.5, weight: 700, fill: good ? GRN : RED, upper: false });
+    }).join('')
+  ),
+  'Gestes interdits': svg(
+    // 1. Personne sur la charge
+    `<path d="M40 8 V40" stroke="${GRY}" stroke-width=".8"/><path d="M40 40 L26 56 M40 40 L54 56" stroke="${INK}" stroke-width=".8"/><rect x="22" y="56" width="36" height="12" fill="${KRAFT}" stroke="${INK}"/>`
+    + person(40, 56, 22) + no(64, 30) + ground(4, 76, 104) + txt(40, 122, 'Personne', { anchor: 'middle', size: 6.5, weight: 800 }) + txt(40, 132, 'sur la charge', { anchor: 'middle', size: 6.2, upper: false })
+    // 2. Traction de côté
+    + `<path d="M104 14 L130 14" stroke="${CRANE}" stroke-width="4"/><path d="M118 14 L146 88" stroke="${GRY}" stroke-width=".9"/><rect x="142" y="88" width="22" height="16" fill="${KRAFT}" stroke="${INK}"/>`
+    + `<path d="M118 14 V104" stroke="${BLU}" stroke-dasharray="3 2"/>` + arrow(168, 96, 146, 96, { c: RED }) + no(156, 50) + ground(84, 156, 104)
+    + txt(120, 122, 'Traction', { anchor: 'middle', size: 6.5, weight: 800 }) + txt(120, 132, 'de côté', { anchor: 'middle', size: 6.2, upper: false })
+    // 3. Camion qui roule avec la grue sortie
+    + `<rect x="170" y="80" width="44" height="12" fill="#8a7458" stroke="${INK}"/><rect x="214" y="70" width="18" height="22" fill="${CAB}" stroke="${INK}"/>`
+    + `<circle cx="182" cy="96" r="6" fill="${INK}"/><circle cx="222" cy="96" r="6" fill="${INK}"/><path d="M206 80 L196 44 L176 40" stroke="${CRANE}" stroke-width="3.5" stroke-linecap="round"/>`
+    + `<path d="M176 40 V62" stroke="${GRY}" stroke-width=".8"/><rect x="170" y="62" width="12" height="9" fill="${KRAFT}" stroke="${INK}"/>`
+    + arrow(196, 112, 232, 112, { c: RED }) + no(220, 48) + ground(164, 238, 102)
+    + txt(200, 122, 'Rouler', { anchor: 'middle', size: 6.5, weight: 800 }) + txt(200, 132, 'grue sortie', { anchor: 'middle', size: 6.2, upper: false })
+    + txt(120, 152, 'Levage vertical, camion arrêté et stabilisé', { anchor: 'middle', size: 7, upper: false, weight: 700, fill: SAE })
+  ),
   'Planifier le levage': (() => {
     const t = truck(4, 134, 10, { a1: 0.55, a2: -0.3, len2: 5.8, drop: 3.4, load: [1.2, 1.2] });
     return svg(t.s + ground(2, 238, 134)
@@ -285,11 +321,9 @@ export const CASE_ILLUS = {
       + person(x + 10, 120, 24) + arrow(x + 26, y + 6, x + 26, y + 36, { c: RED }) + no(x + 40, y + 20)
       + txt(120, 153, 'Personne sur le plateau, sous la charge', { anchor: 'middle', size: 6.6, upper: false, weight: 700 }));
   })(),
-  remorque: svg(
-    `<rect x="20" y="84" width="170" height="10" fill="#8a7458" stroke="${INK}"/><circle cx="160" cy="104" r="9" fill="${INK}"/><circle cx="180" cy="104" r="9" fill="${INK}"/>`
-    + `<g class="th-wobble" style="transform-origin:90px 84px"><rect x="60" y="36" width="60" height="48" fill="${CRANE}" stroke="${INK}"/><path d="M60 36 l60 48 M120 36 l-60 48" stroke="${INK}" stroke-width=".6"/></g>`
-    + arrow(126, 46, 150, 70, { c: RED, w: 1.6 }) + ground(4, 236, 113) + person(206, 113, 30) + no(214, 62)
-    + txt(120, 140, 'Pièce déposée sans blocage', { anchor: 'middle', size: 7, upper: false, weight: 700 })
+  ligne: svg(
+    lineContact() + ground(2, 238, 136) + person(212, 136, 26) + no(226, 98)
+    + txt(120, 153, 'Déchargement sous une ligne sous tension', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
   ),
   balancier: svg(
     `<path d="M150 10 L70 40" stroke="${INK}" stroke-width="4"/><path d="M70 40 V70" stroke="${GRY}"/>`

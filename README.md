@@ -9,12 +9,12 @@ Site : <https://mathieuocp.github.io/camiongrue/>
 
 | Étape | Contenu | Durée |
 |---|---|---|
-| 1. Lois et responsabilités | Formation obligatoire, diligence raisonnable, obligations du travailleur et de l'employeur, droit de refus, règlements et normes. Quiz. | 25 min |
+| 1. Lois et responsabilités | Formation obligatoire et diligence raisonnable, obligations du travailleur et de l'employeur, qualification au Québec (CCQ sur un chantier, autorisation de l'employeur ailleurs), droit de refus, règlements et normes. Quiz. | 15 min |
 | 2. Études d'accidents | Accidents tirés de rapports d'enquête de la CNESST : faits, question « quelle mesure aurait protégé le travailleur ? », mesures de prévention. Quiz. | 25 min |
-| 3. Sécurité générale | 17 vignettes : planification, zone de travail, lignes électriques, stabilisateurs, sol et calage, vent, limiteur de moment de charge, tableau de charge, position de l'opérateur, inspections… Outils : capacité au tableau de charge, surface de calage, distance des lignes électriques. Quiz. | 60 min |
-| 4. Le camion-grue | Modèle 3D : 29 pièces nommées (fonction et règle de sécurité), mouvements (stabilisateurs, rotation, flèches, rallonges, crochet, transport) avec portée, capacité et témoins du limiteur. Quiz « nommer la pièce ». | 25 min |
-| 5. Signaux | 14 signaux à bras (ASME B30.5 / CSA Z150.3), règles des signaux, guidage par radio. Quiz des signaux. | 30 min |
-| 6. Révision | Quiz de révision, 10 règles d'or, « Suis-je prêt ? », suite de la formation, 8 principes. | 25 min |
+| 3. Sécurité générale | 20 vignettes : planification, zone de travail, lignes électriques, contact avec une ligne (que faire), stabilisateurs, sol et calage, vent, limiteur de moment de charge, tableau de charge, élingues et accessoires, position de l'opérateur, gestes interdits, inspections… Outils : capacité au tableau de charge, surface de calage, distance des lignes électriques. Quiz. | 75 min |
+| 4. Le camion-grue | Modèle 3D : 29 pièces nommées (fonction et règle de sécurité), mouvements (stabilisateurs, rotation, flèches, rallonges, crochet, transport) avec portée, capacité et témoins du limiteur. Quiz « nommer la pièce ». | 20 min |
+| 5. Signaux | 14 signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3), règles des signaux, guidage par radio. Quiz des signaux. | 30 min |
+| 6. Révision | Quiz de révision avec un scénario intégré, 10 règles d'or, « Suis-je prêt ? », suite de la formation. | 20 min |
 
 Deux modes (bouton en haut à droite) : **En classe** (toutes les étapes ouvertes) et **Individuel** (chaque
 étape s'ouvre quand la précédente est terminée). Narration vocale optionnelle (voix fr-CA préenregistrée).
@@ -29,10 +29,29 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Sources
 
-LSST, RSST, Code de sécurité pour les travaux de construction (CSTC, art. 5.2.1), CSA Z150 et Z150.3,
-ASME B30.5, rapports d'enquête de la CNESST (EN004136, EN004130, EN004300). Le tableau de charge est un
+LSST, RSST (hors chantier), Code de sécurité pour les travaux de construction (CSTC, section 3.10 : appareils
+de levage ; art. 5.2.1 : lignes électriques), CSA Z150.3 et ASME B30.22 (grues articulées), CSA Z150 et
+ASME B30.5 (grues mobiles, signaux à bras), CCQ (qualification sur les chantiers), rapports d'enquête de la
+CNESST (EN004136, EN004130, EN004204). Le tableau de charge est un
 exemple de formation. Le manuel du fabricant de chaque grue donne ses limites réelles.
 Cet outil complète la formation pratique ; il ne la remplace pas.
+
+## Historique des versions
+
+### Non publié
+
+Contenu revu pour la sécurité et l'exactitude. Nouvelles vignettes : **Contact avec une ligne électrique :
+que faire** (rester au poste, éloigner tout le monde à 10 m, appeler le 911 et Hydro-Québec, sortir pieds
+joints seulement s'il y a un feu), **Élingues et accessoires** (capacité, angle, inspection, fourche à
+palettes) et **Gestes interdits** (lever une personne, tirer de côté, rouler avec la grue sortie). Les
+distances des lignes s'appliquent aussi hors chantier. Qualification au Québec ajoutée (CCQ sur un chantier,
+autorisation de l'employeur ailleurs). Références corrigées : CSTC section 3.10 pour les appareils de levage,
+section 5 pour les lignes ; ASME B30.22 pour les grues articulées. Étude de cas du parc éolien remplacée par
+l'électrocution d'un livreur à La Rédemption (EN004204) ; cas EN004136 corrigé (coincé par la flèche
+articulée). Étape 1 réduite à 15 min (« Pourquoi » et « Diligence raisonnable » fusionnées), 8 principes
+retirés (doublon des règles d'or), objectifs observables. Quiz réécrits : distracteurs plausibles, choix de
+longueur semblable, questions de décision, explication du pourquoi ; la révision contient toujours un
+scénario intégré, une question sur les lignes et une sur la capacité.
 
 ## Développement
 
