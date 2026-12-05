@@ -3,6 +3,7 @@
 // signaux à bras et radio, quiz en classe, révision. Même interface que la formation chariot élévateur
 // (app/style-chariot.css, copie synchronisée) ; ajouts propres au camion-grue dans app/style.css.
 import * as THREE from 'three';
+import { installPhoneUI } from './phone-ui.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
 import { Truck, WORK } from './truck.js';
@@ -151,6 +152,10 @@ class App {
     this.homePicture();
     this.truck.setTarget({ ...WORK });
     this.buildMenu();
+    // téléphone : barre d'application, onglets en bas, feuilles, commande de la narration au même endroit (comme le chariot)
+    this.phone = installPhoneUI(this, { kicker: 'Camion-grue', title: 'Opération sécuritaire d\'un camion-grue', machine: 'discover', machineLabel: 'Le camion', practice: 'grue', practiceTabs: ['grue'],
+      slide: (d) => { const k = this.currentTab; if (this.mode === 'menu' && DECKS[k]) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + d); } } });
+    this.applyLook();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
     this.syncNav();
@@ -275,7 +280,7 @@ class App {
     document.body.classList.remove('in-play', 'demo');
   }
   navWidth() {
-    if (!document.body.classList.contains('with-nav') || innerWidth <= 800) return 0;
+    if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
     return $('#side-nav').getBoundingClientRect().right;
   }
 
@@ -711,7 +716,7 @@ class App {
     $('#narr-ctl').classList.toggle('hidden', !on || inMenu);
     $('#narr-ctl').classList.toggle('paused', !!n.paused);
     const inl = $('#nc-inline');
-    if (inl) { inl.classList.toggle('hidden', !on || !inMenu); inl.classList.toggle('paused', !!n.paused); }
+    if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !!n.paused); }
   }
   syncFullscreenBtn() {
     const on = !!document.fullscreenElement;
@@ -725,6 +730,7 @@ class App {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
     if (!(k > 0)) k = innerWidth >= 2400 ? 1.3 : innerWidth >= 1800 ? 1 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
