@@ -387,10 +387,6 @@ body:not(.phone-ui) .sec-slide .sec-text :is(p, li) { font-size: var(--read); }
 body.theme-cahier :is(#tab-safety, #tab-accidents).sec-tight .sec-text ul > li::before { top: 4px; }
 :is(#tab-safety, #tab-accidents).sec-tight .sec-text .th-danger { padding: 6px 10px; line-height: 1.4; }
 :is(#tab-safety, #tab-accidents).sec-tight .sec-slide { padding-top: 10px; padding-bottom: 10px; }
-/* Sécurité générale : 20 fiches ; les vignettes tiennent sur deux rangées (pas de barre de défilement) */
-body:not(.phone-ui) #safety .sec-strip { grid-auto-flow: row; grid-template-columns: repeat(11, minmax(0, 1fr)); overflow: hidden; }
-body:not(.phone-ui) #safety .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
-body:not(.phone-ui) #tab-safety.sec-tight .sec-thumb .th-mini { aspect-ratio: 3 / 1; }
 /* Études d'accidents : vignettes des cas sur la largeur, comme les autres sections */
 body:not(.phone-ui) .cg-cases { grid-auto-columns: minmax(0, 1fr); justify-content: stretch; }
 /* Le menu de gauche (titres courts) suit la règle du chariot : app/style-chariot.css, fin du fichier */
@@ -448,3 +444,28 @@ body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1f
 #free .fr-p-hits { font-size: .92em; line-height: 1.4; }
 #free .fr-p-hits ul { margin: 4px 0; padding-left: 1.2em; }
 #free .fr-p-hits p { margin: 4px 0 0; color: var(--muted); }
+/* Accidents en 2 temps (0.6.1) : faits à la taille de lecture, puis « Que fallait-il faire ? » : la question
+   et ses réponses (85 % de la taille de lecture) prennent la place du schéma ; après la réponse, seules la bonne
+   réponse (et la réponse choisie) restent, avec l'explication et les mesures dessous. Téléphone : question sous les faits. */
+.cg-case .cg-ask { display: none; }
+@media (min-width: 1001px) {
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-ask { display: inline-flex; align-self: flex-start; margin-top: 14px; font-size: calc(var(--read, 18px) * .9); }
+  body:not(.phone-ui):not(.sec-stack) .cg-case.cg-asked .cg-ask { display: none; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .sec-text > .cg-q { display: none; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol .cg-q { font-size: calc(var(--read, 18px) * .85); flex: none; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol .cg-q .quiz-a { grid-template-columns: 1fr; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol .quiz-a.answered button:not(.right):not(.wrong) { display: none; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol.cg-res > .cg-qe, body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol.cg-res > .cg-qe :is(p, li, .quiz-e) { font-size: calc(var(--read, 18px) * .85); }
+}
+@media (min-width: 1001px) {
+  body:not(.phone-ui):not(.sec-stack) .cg-case.cg-done .sec-text > h4, body:not(.phone-ui):not(.sec-stack) .cg-case.cg-done .cg-facts { display: none; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .sec-text .cg-qe .quiz-e { font-size: var(--read, 18px); }
+}
+/* Accueil : les 4 niveaux en 2 × 2, comme le chariot */
+#tab-home .level-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Menu de 8 entrées (0.6.1) : palier intermédiaire avant nav-tight3, qui masque « Formation offerte par » et
+   « En collaboration avec » : cases et icônes resserrées d'abord */
+body.nav-tight2b:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight2b:not(.mobile) #side-nav .tabs button { padding-top: 2px; padding-bottom: 2px; }
+body.nav-tight2b:not(.mobile) #side-nav .tabs .ico, body.nav-tight2b:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 26px; height: 26px; }
+body.nav-tight2b #side-nav .tabs .nav-sep { margin-top: 2px; padding-top: 2px; }
+body.nav-tight2b #side-nav .brand { margin-bottom: 0; }

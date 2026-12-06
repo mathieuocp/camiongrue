@@ -11,7 +11,7 @@ Site : <https://mathieuocp.github.io/camiongrue/>
 |---|---|---|
 | 1. Lois et responsabilités | Formation obligatoire et diligence raisonnable, obligations du travailleur et de l'employeur, qualification au Québec (CCQ sur un chantier, autorisation de l'employeur ailleurs), droit de refus, règlements et normes. Quiz. | 15 min |
 | 2. Études d'accidents | Accidents tirés de rapports d'enquête de la CNESST : faits, question « quelle mesure aurait protégé le travailleur ? », mesures de prévention. Quiz. | 25 min |
-| 3. Sécurité générale | 20 vignettes : planification, zone de travail, lignes électriques, contact avec une ligne (que faire), stabilisateurs, sol et calage, vent, limiteur de moment de charge, tableau de charge, élingues et accessoires, position de l'opérateur, gestes interdits, inspections… Outils : capacité au tableau de charge, surface de calage, distance des lignes électriques. Quiz. | 75 min |
+| 3. Sécurité générale | 10 vignettes : planification (et vent), zone de danger et personnes (gestes interdits), lignes électriques (et limiteur de portée), contact avec une ligne (que faire), stabilisateurs et calage, capacité et limiteur, élingues, position de l'opérateur et dépôt, plateau (accès et arrimage), inspection et entretien. Outils : capacité au tableau de charge, surface de calage, distance des lignes électriques. Quiz. | 75 min |
 | 4. Le camion-grue | Modèle 3D : 29 pièces nommées (fonction et règle de sécurité), mouvements (stabilisateurs, rotation, flèches, rallonges, crochet, transport) avec portée, capacité et témoins du limiteur. Quiz « nommer la pièce ». | 20 min |
 | 5. Signaux | 14 signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3), règles des signaux, guidage par radio. Quiz des signaux. | 30 min |
 | 6. Révision | Quiz de révision avec un scénario intégré, 10 règles d'or, « Suis-je prêt ? », suite de la formation. | 20 min |
@@ -40,6 +40,10 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.6.1** : Texte de lecture agrandi (Lois, Accidents, Sécurité) au niveau du chariot. Sécurité : 20 fiches
+  regroupées en 10, sur une rangée, textes raccourcis. Accidents en 2 temps : les faits d'abord, puis
+  « Que fallait-il faire ? » (question à 85 % de la taille de lecture). Accueil : niveaux en 2 × 2, introduction
+  plus courte. Menu : « Formation offerte par » et « En collaboration avec » restent visibles à 1912 × 905.
 - **0.6.0** : Mise à niveau sur le chariot 1.96. Menu de gauche du chariot (SAE, titre et version en haut ;
   partenaires et outils en bas ; sections numérotées en rouge ; ↺ Recommencer la formation) ; libellés courts.
   « Section » au lieu de « étape » pour les parties du cours. Mêmes marges sur toutes les pages, en-tête ramassé ;

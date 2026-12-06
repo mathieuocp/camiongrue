@@ -8,8 +8,8 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.6.0">
-<link rel="stylesheet" href="app/style.css?v=0.6.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.6.1">
+<link rel="stylesheet" href="app/style.css?v=0.6.1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -120,7 +120,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
-          <p class="lead">Un camion-grue lève des charges de plusieurs tonnes au-dessus des personnes. Si le camion n'est pas stable, si la charge dépasse la capacité ou si la flèche touche une ligne électrique, l'accident est <b>grave</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces du camion-grue</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique sur un vrai camion-grue, avec votre formateur.</p>
+          <p class="lead">Un camion-grue lève des charges de plusieurs tonnes. Un camion instable, une surcharge ou une ligne électrique causent des accidents <b>graves</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique avec votre formateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -132,7 +132,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         </div>
         <figure class="home-fig" id="home-fig"></figure>
       </div>
-      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation pratique sur le camion-grue ni le manuel du fabricant. Le contenu s'appuie sur la Loi sur la santé et la sécurité du travail (LSST), le Règlement sur la santé et la sécurité du travail (RSST), le Code de sécurité pour les travaux de construction (CSTC), les normes CSA Z150 et Z150.3, les normes ASME B30.5 et B30.22, les règles de qualification de la Commission de la construction du Québec (CCQ) et des rapports d'enquête publics de la CNESST. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
+      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation pratique sur le camion-grue ni le manuel du fabricant. Le contenu s'inspire de la LSST, du RSST, du CSTC, des normes CSA Z150 et Z150.3 et ASME B30.5 et B30.22, des règles de la CCQ et des rapports d'enquête de la CNESST. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
     </section>
     <section id="tab-theory" class="tab">
       <header class="sec-head"></header>
@@ -307,6 +307,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.6.0"></script>
+<script src="app/camion-grue.js?v=0.6.1"></script>
 </body>
 </html>
