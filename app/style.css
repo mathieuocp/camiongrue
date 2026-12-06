@@ -29,17 +29,7 @@
   --sae-gris: #babbbd;
   --pavillon-rouge: #d61822;
 }
-/* Thème « cahier » recoloré : encre marine, repères bleus (texte bleu SAE : contraste ≥ 4,5:1 sur blanc) */
-body.theme-cahier {
-  --ink: var(--sae-marine);
-  --safety: var(--sae-marine);
-  --accent: var(--sae-bleu);
-  --accent-ink: var(--sae-marine);
-  --manual-red: var(--sae-bleu);
-  --teal: var(--sae-bleu);
-  --sel-bg: #e4f1f8;
-  --hazard: linear-gradient(var(--sae-marine), var(--sae-marine));
-}
+/* Couleurs du thème « cahier » : celles du chariot (style-chariot.css) — numéros et repères rouges SAE, encre marine */
 /* Thème allégé (comme le chariot 1.84.1) : surfaces claires, filets bleus aux points d'accent, pas de grands aplats marine */
 body.theme-cahier .sec-head .sec-ico, body.theme-cahier .path .sec-ico { color: var(--sae-bleu); }
 body.theme-cahier .th-danger { border-left-color: var(--sae-rouge); }
@@ -47,13 +37,6 @@ body.theme-cahier .th-danger .th-warn { color: var(--sae-rouge); }
 body.theme-cahier #xp-label { background: #fff; color: var(--sae-marine); border: 2px solid var(--sae-bleu); }
 body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 
-/* logos de la page d'accueil (ceux du menu viennent de style-chariot.css) */
-.cg-logos { display: flex; align-items: center; gap: 22px; margin-bottom: 14px; flex-wrap: wrap; }
-.cg-logos img { height: 58px; width: auto; display: block; }
-.cg-offer { margin: -4px 0 12px; font-weight: 600; color: var(--sae-marine); border-left: 4px solid var(--sae-bleu-clair); padding-left: 10px; }
-.home-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.cg-total { color: var(--muted); font-size: .95em; }
-.home-fig img { border-radius: 4px; filter: none !important; box-shadow: 0 8px 22px rgba(30, 81, 109, .18); }
 
 /* ---------------- diapositives : colonne figure (onglets Illustration / Outil) ---------------- */
 .sec-slide .cg-figcol { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: 8px; position: relative; }
@@ -160,7 +143,6 @@ body.xp-quiz .xp-anim { display: none; }
   .cg-tout { grid-template-columns: 1fr; }
 }
 @media (max-width: 800px) {
-  .cg-logos img { height: 44px; }
   .cg-q .quiz-a { grid-template-columns: 1fr; }
   .cg-sig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cg-sig-cur { grid-template-columns: 1fr; }
@@ -174,6 +156,12 @@ body.xp-quiz .xp-anim { display: none; }
 .menu-main:has(#tab-safety.active) > #tab-safety, .menu-main:has(#tab-accidents.active) > #tab-accidents { flex: 1 1 auto; min-height: 0; width: 100%; }
 #tab-safety > #safety, #tab-accidents > #accidents { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 @media (max-width: 800px) { .menu-main:has(#tab-safety.active), .menu-main:has(#tab-accidents.active) { padding: 20px 16px 32px; } }
+/* mêmes marges que les autres pages (chariot 1.96) : titre au même endroit quand on change de page */
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) .menu-main:has(#tab-safety.active), body:not(.mobile):not(.phone-ui) .menu-main:has(#tab-accidents.active) { padding-top: 22px; }
+  body:not(.mobile):not(.phone-ui) .menu-main > :is(#tab-safety, #tab-accidents).active { margin-top: 0; margin-bottom: 0; flex: 1 1 auto; max-width: none; }
+}
+body.phone-ui .menu-main:has(#tab-safety.active), body.phone-ui .menu-main:has(#tab-accidents.active) { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-top: 16px; padding-bottom: calc(var(--tb-space, env(safe-area-inset-bottom, 0px)) + 28px) !important; }
 @media (max-width: 800px), (max-height: 500px) {
   .menu-main:has(#tab-safety.active), .menu-main:has(#tab-accidents.active) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 }
@@ -184,10 +172,8 @@ body.xp-quiz .xp-anim { display: none; }
   #tab-safety > #safety, #tab-accidents > #accidents { flex: none; }
 }
 
-/* téléphone : accueil sur une colonne ; boutons de mouvement en haut de la vue 3D (la liste des pièces occupe le bas) */
+/* téléphone : boutons de mouvement en haut de la vue 3D (la liste des pièces occupe le bas) */
 @media (max-width: 800px) {
-  .home-intro { grid-template-columns: 1fr !important; }
-  .home-fig { max-width: 420px; justify-self: center; }
   body:not(.xp-catalog) .xp-anim { top: calc(58px + env(safe-area-inset-top, 0px)); bottom: auto; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -275,18 +261,7 @@ body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bott
 }
 #free .fr-rotate { display: none; left: 12px; right: 12px; bottom: 24px; gap: 6px; text-align: center; font-size: 1.1em; }
 
-/* Accueil : camion-grue en 3D qui tourne (src/home3d.js) ; l'image fixe garde la place et reste visible sans 3D */
-.home-fig { position: relative; }
-.home-fig #home-3d { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 2; height: auto; display: none; pointer-events: none; }
-.home-fig.live #home-3d { display: block; }
-.home-fig.live img { visibility: hidden; }
 
-/* Menu de gauche : les libellés du camion-grue sont plus longs que ceux du chariot (7 sections) :
-   taille un peu plus petite et retour à la ligne permis */
-@media (min-width: 801px) {
-  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { font-size: 1.3em; white-space: normal; padding: 11px 12px; }
-  body:not(.mobile) #side-nav .tabs .ico, body:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 32px; height: 32px; }
-}
 /* grue libre : vue choisie = teinte bleu pâle et filet bleu (comme les vues du catalogue) ; le marine reste pour la commande tenue */
 #free .fr-cams button.on, #free .fr-pad button.on:not(.fr-hold) { background: var(--sel-bg); color: var(--sae-marine); border-color: var(--sae-bleu); box-shadow: inset 0 -3px 0 var(--sae-bleu); }
 
@@ -298,9 +273,6 @@ body.phone-ui .help-grid > * { min-width: 0; }
 body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100%; min-width: 0; }
 body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
 body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
-body:not(.mobile) #side-nav .tabs button { white-space: normal; }
-/* menu de gauche : libellés longs (« Lois et responsabilités ») — taille selon la largeur du menu, sans couper les mots */
-body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #side-nav .tabs button { font-size: min(1.3em, max(14px, calc((100cqi - 120px) / 8.6))); }
 
 /* Grue libre (0.4.0) : en-tête avec niveau et pause, mission en cours, fenêtre de pause */
 #free .fr-head { display: flex; align-items: center; gap: 8px; }
@@ -387,16 +359,92 @@ body.mobile #xp-home span { display: none; }
   body.mobile:not(.xp-catalog) .xa-msg { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
-/* Accueil : le camion-grue en 3D, grand et centré dans son cadre (cadrage calculé par home3d.js) */
-body #tab-home .home-fig img, body #tab-home .home-fig #home-3d { width: 100%; height: auto; max-height: none; aspect-ratio: 3 / 2; object-fit: contain; }
-#tab-home .home-fig { width: 100%; max-width: min(100%, 70vh); justify-self: center; }
-@media (min-width: 801px) { #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) minmax(260px, 38%); } }
-@media (max-width: 800px) and (orientation: portrait) {
-  body #tab-home .home-fig { max-width: 440px; }
-  body #tab-home .home-fig img, body #tab-home .home-fig #home-3d { aspect-ratio: 16 / 9; }
+/* Accueil : texte | camion-grue en 3D (cadre et proportions du chariot, style-chariot.css) */
+.home-fig #home-3d { pointer-events: none; }
+
+/* ===================== Mise à niveau sur le chariot 1.96 (0.6.0) =====================
+   Les règles du chariot visent la section Sécurité (#tab-theory, #sec-slide). Le camion-grue a trois sections
+   à fiches (Lois, Accidents, Sécurité) : les mêmes règles leur sont appliquées ici. */
+/* fiche : image dans le tiers de gauche (colonne avec onglets Illustration / Outil), texte dans les deux tiers de droite */
+body:not(.sec-stack) .sec-slide.fit-fig .cg-figcol { height: auto; max-height: 100%; align-self: start; }
+body:not(.sec-stack) .sec-slide.fit-fig .cg-figbox > .th-fig { flex: none; }
+body:not(.sec-stack) .sec-slide.fit-fig.cg-case { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+body:not(.sec-stack) .sec-slide.fit-fig .cg-slnav { padding-top: 12px; }
+/* le cadre blanc s'arrête sous le contenu ; le titre de la fiche est aligné sur le haut de l'image */
+@media (min-width: 1001px) {
+  body:not(.sec-stack):not(.phone-ui) .sec-slide.sec-hug { flex: 0 0 auto; height: auto; min-height: 0; align-self: stretch; }
+  body:not(.sec-stack):not(.phone-ui) .sec-slide.sec-hug .sec-text { height: auto; overflow: visible; }
+  body:not(.sec-stack):not(.phone-ui) .sec-slide.sec-hug .cg-slnav { margin-top: 0; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
-  body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 40% !important; align-items: start; }
-  body #tab-home .home-fig { display: block; order: 0; max-width: none; position: sticky; top: 8px; }
-  body #tab-home .home-fig figcaption { font-size: 11px; }
+body:not(.sec-stack) .sec-slide.fit-fig .sec-text > h3:first-child { margin-top: 0; padding-top: 0; line-height: 1; }
+/* texte de lecture : même police et même taille sur toutes les pages (calculée par fitSlideText) */
+body:not(.phone-ui) .sec-slide .sec-text :is(p, li) { font-size: var(--read); }
+/* fenêtre basse : vignettes et en-tête aplatis, le texte garde sa taille */
+:is(#tab-safety, #tab-accidents).sec-tight .sec-thumb .th-mini, #tab-theory.sec-tight .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+:is(#tab-safety, #tab-accidents).sec-tight .sec-head { margin-bottom: 6px; padding-bottom: 4px; }
+:is(#tab-safety, #tab-accidents).sec-tight .sec-head .tab-title { font-size: 2.2em; line-height: 1; }
+:is(#tab-safety, #tab-accidents).sec-tight .sec-text ul > li, body.theme-cahier :is(#tab-safety, #tab-accidents).sec-tight .sec-text ul > li { padding-top: 4px; padding-bottom: 4px; line-height: 1.4; }
+body.theme-cahier :is(#tab-safety, #tab-accidents).sec-tight .sec-text ul > li::before { top: 4px; }
+:is(#tab-safety, #tab-accidents).sec-tight .sec-text .th-danger { padding: 6px 10px; line-height: 1.4; }
+:is(#tab-safety, #tab-accidents).sec-tight .sec-slide { padding-top: 10px; padding-bottom: 10px; }
+/* Sécurité générale : 20 fiches ; les vignettes tiennent sur deux rangées (pas de barre de défilement) */
+body:not(.phone-ui) #safety .sec-strip { grid-auto-flow: row; grid-template-columns: repeat(11, minmax(0, 1fr)); overflow: hidden; }
+body:not(.phone-ui) #safety .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+body:not(.phone-ui) #tab-safety.sec-tight .sec-thumb .th-mini { aspect-ratio: 3 / 1; }
+/* Études d'accidents : vignettes des cas sur la largeur, comme les autres sections */
+body:not(.phone-ui) .cg-cases { grid-auto-columns: minmax(0, 1fr); justify-content: stretch; }
+/* Le menu de gauche (titres courts) suit la règle du chariot : app/style-chariot.css, fin du fichier */
+/* Signaux : même mise en page que Sécurité (vignettes en deux rangées, fiche dessous) */
+#tab-signals.active { display: flex; flex-direction: column; height: 100%; }
+.menu-main:has(#tab-signals.active) { display: flex; flex-direction: column; padding: 48px 48px 20px; }
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) .menu-main:has(#tab-signals.active) { padding-top: 22px; }
+  body:not(.mobile):not(.phone-ui) .menu-main > #tab-signals.active { margin-top: 0; margin-bottom: 0; flex: 1 1 auto; max-width: none; min-height: 0; }
 }
+#tab-signals > #signals { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+body:not(.phone-ui) #signals .sec-strip { grid-auto-flow: row; grid-template-columns: repeat(9, minmax(0, 1fr)); overflow: hidden; }
+#signals .sec-thumb .th-mini { aspect-ratio: 2 / 1; background: #fff; }
+#signals .sec-thumb .th-mini svg { object-fit: contain; }
+#sig-slide .th-fig { background: #fff; }
+#sig-slide .sec-text h4 { margin: 10px 0 4px; }
+body.phone-ui .menu-main:has(#tab-signals.active) { padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(var(--tb-space, env(safe-area-inset-bottom, 0px)) + 28px) max(16px, env(safe-area-inset-left, 0px)) !important; }
+@media (max-width: 1000px) {
+  #tab-signals.active { height: auto; }
+  #tab-signals > #signals, #signals .sec-deck { flex: none; }
+  #signals .sec-strip { grid-auto-flow: column; grid-auto-columns: minmax(96px, 1fr); overflow-x: auto; }
+}
+/* Accidents : image et question à gauche, faits et mesures à droite */
+.cg-case .cg-q { flex: none; }
+.cg-case .cg-q .quiz-a { grid-template-columns: 1fr; gap: 6px; }
+.cg-case .cg-q .quiz-a button { padding: 6px 10px; line-height: 1.3; }
+body:not(.sec-stack) .sec-slide.fit-fig.cg-case { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+/* fiches (ordinateur) : on passe d'une fiche à l'autre par les vignettes, comme le chariot (pas de Précédente / Suivante) */
+@media (min-width: 1001px) { body:not(.phone-ui) .sec-slide:not(.cg-case) .cg-slnav { display: none; } }
+body:not(.phone-ui) .cg-case .cg-q { font-size: var(--read, 18px); padding: 8px 10px; }
+body:not(.phone-ui) .cg-case .cg-q h4 { font-size: 1em; margin: 0 0 6px; }
+body:not(.phone-ui) .cg-case .cg-q .quiz-a button { font-size: .92em; min-height: 0; }
+body:not(.phone-ui) .cg-case .cg-figcol .th-fig figcaption { font-size: calc(var(--read, 18px) * .8) !important; }
+#signals .sec-thumb .th-word { white-space: normal; font-size: min(1em, calc((100cqi - 4px) / 7)); line-height: 1.05; min-height: 2.1em; display: grid; align-items: center; }
+/* Accidents : le schéma garde sa hauteur (fitSlideText le réduit au besoin), la question reste dessous */
+body:not(.phone-ui) .cg-case .cg-figcol > .th-fig { flex: none; }
+/* Accidents (ordinateur) : schéma dans le tiers gauche ; faits, question (réponses sur 2 colonnes) et mesures à droite.
+   Les vignettes du haut servent à changer de cas : pas de boutons Cas précédent / suivant. */
+@media (min-width: 1001px) {
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-slnav { display: none; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-q .quiz-a { grid-template-columns: 1fr 1fr; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol > .th-fig { flex: 0 1 auto; min-height: 0; }
+  body:not(.phone-ui):not(.sec-stack) .cg-case .cg-figcol { height: 100%; max-height: 100%; }
+}
+body:not(.phone-ui) #tab-accidents.sec-tight .sec-thumb .th-mini { aspect-ratio: 3.4 / 1; }
+/* Accidents : après la réponse, l'explication et les mesures remplacent le schéma */
+.cg-case .cg-figcol.cg-res > .th-fig { display: none; }
+.cg-case .cg-figcol.cg-res > .cg-qe { font-size: var(--read, 18px); overflow: hidden; }
+.cg-case .cg-figcol.cg-res > .cg-qe :is(p, li, .quiz-e) { font-size: var(--read, 18px); }
+.cg-case .cg-figcol.cg-res > .cg-qe h4 { margin: 10px 0 4px; }
+/* Page « Le camion » : 6 catégories et la tuile Quiz (le chariot en a 5) */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
+#xp-top .xt-word { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Grue libre, fenêtre de pause : contacts avec un obstacle mémorisés */
+#free .fr-p-hits { font-size: .92em; line-height: 1.4; }
+#free .fr-p-hits ul { margin: 4px 0; padding-left: 1.2em; }
+#free .fr-p-hits p { margin: 4px 0 0; color: var(--muted); }

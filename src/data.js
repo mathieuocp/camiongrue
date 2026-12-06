@@ -19,22 +19,22 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Lois et responsabilités', icon: 'loi', goal: 'Expliquer ses obligations', min: 15,
     lead: 'Objectif : expliquer vos obligations et celles de l’employeur, dire quand exercer le droit de refus et nommer la qualification exigée.',
-    voice: "Étape 1 : les lois et les responsabilités. Objectif : expliquer vos obligations et celles de l'employeur, dire quand exercer le droit de refus, et nommer la qualification exigée." },
+    voice: "Section 1 : les lois et les responsabilités. Objectif : expliquer vos obligations et celles de l'employeur, dire quand exercer le droit de refus, et nommer la qualification exigée." },
   { tab: 'accidents', n: 2, title: 'Études d’accidents', icon: 'enquete', goal: 'Relier cause et prévention', min: 25,
     lead: 'Objectif : pour chaque accident réel, choisir la mesure de prévention qui aurait protégé le travailleur.',
-    voice: "Étape 2 : les études d'accidents. Chaque cas vient d'un rapport d'enquête de la CNESST. Lisez ce qui s'est passé. Ensuite, choisissez la mesure qui aurait protégé le travailleur." },
+    voice: "Section 2 : les études d'accidents. Chaque cas vient d'un rapport d'enquête de la CNESST. Lisez ce qui s'est passé. Ensuite, choisissez la mesure qui aurait protégé le travailleur." },
   { tab: 'safety', n: 3, title: 'Sécurité générale', icon: 'securite', goal: 'Décider si le levage est sûr', min: 75,
     lead: 'Objectif : lire le tableau de charge, calculer un calage, choisir la distance d’une ligne électrique et décider si un levage est sécuritaire.',
-    voice: "Étape 3 : la sécurité générale. Objectif : lire le tableau de charge, calculer un calage, choisir la distance d'une ligne électrique, et décider si un levage est sécuritaire. Chaque vignette présente un risque, puis les règles qui le contrôlent." },
+    voice: "Section 3 : la sécurité générale. Objectif : lire le tableau de charge, calculer un calage, choisir la distance d'une ligne électrique, et décider si un levage est sécuritaire. Chaque vignette présente un risque, puis les règles qui le contrôlent." },
   { tab: 'discover', n: 4, title: 'Le camion-grue', icon: 'grue', goal: 'Nommer les pièces', min: 20,
     lead: 'Objectif : nommer les pièces du camion-grue, dire à quoi elles servent et montrer leurs mouvements dans le bon ordre.',
-    voice: "Étape 4 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Utilisez les boutons de mouvement pour déployer les stabilisateurs, tourner la grue, lever les flèches et descendre le crochet." },
+    voice: "Section 4 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Utilisez les boutons de mouvement pour déployer les stabilisateurs, tourner la grue, lever les flèches et descendre le crochet." },
   { tab: 'signals', n: 5, title: 'Signaux et communication', icon: 'signaux', goal: 'Guider l’opérateur', min: 30,
     lead: 'Objectif : faire et reconnaître les signaux à bras normalisés, et guider l’opérateur par radio.',
-    voice: "Étape 5 : les signaux et la communication. Touchez un signal pour voir le geste et lire sa description. Faites le geste debout, avec le groupe. Ensuite, faites le quiz des signaux." },
+    voice: "Section 5 : les signaux et la communication. Touchez un signal pour voir le geste et lire sa description. Faites le geste debout, avec le groupe. Ensuite, faites le quiz des signaux." },
   { tab: 'synth', n: 6, title: 'Révision', icon: 'synthese', goal: 'Vérifier ses acquis', min: 20,
     lead: "Objectif : réussir le quiz de révision avec 80 % ou plus, puis vérifier si vous êtes prêt pour la pratique.",
-    voice: "Étape 6 : la révision. Faites le quiz de révision. Ensuite, relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
+    voice: "Section 6 : la révision. Faites le quiz de révision. Ensuite, relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
   { tab: 'grue', practice: true, title: 'Grue libre', icon: 'manette', goal: 'Manœuvrer la grue',
     lead: 'Manœuvrez le camion-grue dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. Aucun point, aucun exercice imposé.',
@@ -47,17 +47,17 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 // et l'accompagnement changent (comme le simulateur de chariot élévateur).
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: 'Je n\'ai jamais utilisé de camion-grue.',
-    path: 'Faites les étapes dans l\'ordre. Chaque étape s\'ouvre quand la précédente est terminée. Activez la narration pour vous guider.',
-    start: 'Commencer l\'étape 1' },
+    path: 'Faites les sections dans l\'ordre. Chaque section s\'ouvre quand la précédente est terminée. Activez la narration pour vous guider.',
+    start: 'Débuter la section 1' },
   { id: 'connais', t: 'Je connais déjà', d: 'J\'ai déjà utilisé un camion-grue.',
-    path: 'Chaque étape commence par son quiz. Un quiz réussi (80 %) termine l\'étape. Si vous échouez, lisez les vignettes, puis refaites le quiz.',
-    start: 'Faire le quiz de l\'étape 1' },
+    path: 'Chaque section commence par son quiz. Un quiz réussi (80 %) termine la section. Si vous échouez, lisez les vignettes, puis refaites le quiz.',
+    start: 'Faire le quiz de la section 1' },
   { id: 'experimente', t: 'Je suis expérimenté', d: 'J\'utilise un camion-grue depuis plusieurs années.',
-    path: 'Faites d\'abord le quiz de révision sur toute la matière. Si vous le réussissez (80 %), toutes les étapes s\'ouvrent. Revoyez ensuite les sujets de votre choix.',
+    path: 'Faites d\'abord le quiz de révision sur toute la matière. Si vous le réussissez (80 %), toutes les sections s\'ouvrent. Revoyez ensuite les sujets de votre choix.',
     start: 'Faire le quiz de révision' },
   { id: 'enseignant', t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
-    path: 'Toutes les étapes sont ouvertes. Les outils de l\'animateur sont dans le menu ⚙.',
-    start: 'Ouvrir l\'étape 1' },
+    path: 'Toutes les sections sont ouvertes. Les outils de l\'animateur sont dans le menu ⚙.',
+    start: 'Ouvrir la section 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
@@ -659,8 +659,8 @@ export const QUIZ = [
     e: "3 erreurs à éviter. Le poids total est de 2 360 kg, plus que 2 350 kg. On ne fait pas de moyenne. Un remblai frais cède, même avec un calage. Rapprochez le camion sur un sol ferme : la portée diminue et la capacité augmente. Ensuite, vérifiez que la flèche ne peut pas approcher la ligne à moins de 3 m." },
 ];
 
-export const QUIZ_INVITE = "Toutes les vignettes de l'étape sont vues. Faites le quiz de l'étape pour vérifier ce que vous avez retenu.";
-export const QUIZ_INVITE_PARTS = "Toutes les pièces essentielles sont vues. Faites le quiz « nommer la pièce » pour terminer l'étape.";
+export const QUIZ_INVITE = "Toutes les vignettes de la section sont vues. Faites le quiz de la section pour vérifier ce que vous avez retenu.";
+export const QUIZ_INVITE_PARTS = "Toutes les pièces essentielles sont vues. Faites le quiz « nommer la pièce » pour terminer la section.";
 
 // ------------------------------------------------------------------ Révision : règles d'or
 export const GOLDEN_RULES = [
@@ -713,7 +713,9 @@ export const FREE_MSG = {
   stowing: 'La grue revient en position de transport.',
   overload: 'Surcharge : le limiteur bloque ce mouvement. Réduisez la portée ou descendez la charge.',
   side: 'Câble incliné : placez la tête de flèche à la verticale de la charge avant de lever.',
-  ground: 'Mouvement bloqué : la flèche ou la charge touche un obstacle.',
+  ground: 'La flèche touche un obstacle : le mouvement est bloqué. Levez la flèche ou tournez dans l’autre sens.',
+  groundLoad: 'La charge touche un obstacle : le mouvement est bloqué. Montez la charge avec le treuil, puis déplacez-la.',
+  swingHit: 'La charge s’est balancée contre un obstacle. Arrêtez, laissez-la se stabiliser, puis montez-la plus haut.',
   hookFar: 'Le crochet est trop loin. Placez le crochet juste au-dessus de la charge, puis descendez-le.',
   hooked: 'Charge accrochée. Levez lentement et vérifiez le témoin du limiteur.',
   released: 'Charge décrochée.',

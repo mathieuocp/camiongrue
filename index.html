@@ -8,8 +8,8 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.5.1">
-<link rel="stylesheet" href="app/style.css?v=0.5.1">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.6.0">
+<link rel="stylesheet" href="app/style.css?v=0.6.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -79,40 +79,47 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <!-- ===================== NAVIGATION ===================== -->
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
-    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.webp" alt="Pavillon de l'Avenir, Centre de formation professionnelle" decoding="async" loading="lazy"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.webp" alt="Pavillon de l'Avenir, Centre de formation professionnelle" decoding="async">
+    <p class="brand-sae"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></p>
     <div class="brand-title">Opération sécuritaire d'un camion-grue <small class="app-version brand-ver" title="Version"></small></div>
   </div>
-  <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section" aria-label="Menu des sections"><svg class="nt-burger i" aria-hidden="true"><use href="#i-menu"/></svg><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <span class="app-version nav-ver" title="Version"></span>
   <nav class="tabs" id="nav-tabs">
+    <div class="nav-home">
     <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
-    <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-loi"/></svg></span><span class="step-n">1</span>Lois et responsabilités</button>
-    <button data-tab="accidents"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">2</span>Études d'accidents</button>
-    <button data-tab="safety"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">3</span>Sécurité générale</button>
-    <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">4</span>Le camion-grue</button>
-    <button data-tab="signals"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
+    <button type="button" class="nav-reset" data-act="reset-all" title="Recommencer la formation : remettre toute la progression à zéro (sections, vignettes, accidents, pièces, quiz, liste « Suis-je prêt ? »)" aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <button data-tab="theory" title="Lois et responsabilités"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-loi"/></svg></span><span class="step-n">1</span>Lois</button>
+    <button data-tab="accidents" title="Études d'accidents"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">2</span>Accidents</button>
+    <button data-tab="safety" title="Sécurité générale"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">3</span>Sécurité</button>
+    <button data-tab="discover" title="Le camion-grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">4</span>Le camion</button>
+    <button data-tab="signals" title="Signaux et communication"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
     <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
     <button data-tab="grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-manette"/></svg></span><span class="step-n" aria-hidden="true"></span>Grue libre</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
   </nav>
+  <!-- Outils de présentation (bureau, iPad, téléviseur) : bas du menu, juste avant les logos (comme le chariot).
+       Rangée 1 : mode, narration, plein écran. Rangée 2 : taille du texte, texte de la narration, réglages. -->
+  <div class="nav-tools" id="nav-tools" role="toolbar" aria-label="Outils de présentation">
+    <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="nt-grp"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></span></div>
+    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
+    <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Couper la narration" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
+  </div>
   <div class="nav-foot">
-    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)" decoding="async"></span>
-    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec" decoding="async"></span>
+    <small>En collaboration avec</small>
+    <span class="nf-logos"><img class="logo-pavillon" src="assets/logo-pavillon-avenir-fonce.webp" width="540" height="213" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" width="540" height="213" decoding="async" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
   </div>
 </aside>
 
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
   <div class="menu-shell">
-    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h7M8.5 9h3"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><span class="tt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <main class="menu-main">
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
-          <div class="cg-logos"><img class="logo-pavillon-home" src="assets/logo-pavillon-avenir-fonce.webp" alt="Pavillon de l'Avenir, Centre de formation professionnelle" decoding="async"><img class="logo-sae-home" src="assets/logo-sae.webp" alt="Service aux entreprises Kamouraska–Rivière-du-Loup" decoding="async"></div>
           <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
-          <p class="cg-offer">Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup</p>
           <p class="lead">Un camion-grue lève des charges de plusieurs tonnes au-dessus des personnes. Si le camion n'est pas stable, si la charge dépasse la capacité ou si la flèche touche une ligne électrique, l'accident est <b>grave</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces du camion-grue</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique sur un vrai camion-grue, avec votre formateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
@@ -120,14 +127,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <p class="level-path" id="level-path" aria-live="polite"></p>
           </div>
           <div class="home-actions">
-            <button class="primary big" id="level-go" data-act="level-go">Commencer l'étape 1</button>
-            <span class="cg-total" id="home-total"></span>
+            <button class="primary big" id="level-go" data-act="level-go">Débuter la section 1</button>
           </div>
         </div>
         <figure class="home-fig" id="home-fig"></figure>
       </div>
-      <h3 class="path-title">Votre parcours</h3>
-      <ol class="path" id="course-path"></ol>
       <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation pratique sur le camion-grue ni le manuel du fabricant. Le contenu s'appuie sur la Loi sur la santé et la sécurité du travail (LSST), le Règlement sur la santé et la sécurité du travail (RSST), le Code de sécurité pour les travaux de construction (CSTC), les normes CSA Z150 et Z150.3, les normes ASME B30.5 et B30.22, les règles de qualification de la Commission de la construction du Québec (CCQ) et des rapports d'enquête publics de la CNESST. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
     </section>
     <section id="tab-theory" class="tab">
@@ -148,24 +152,26 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
     <section id="tab-synth" class="tab">
       <header class="sec-head"></header>
-      <div class="review-row">
-        <button class="card vcard review-card" data-act="quiz" data-kind="review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
-          <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
-        <p class="review-note">Les questions viennent de toutes les étapes. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
-      </div>
       <h3 class="synth-h">Les 10 règles d'or</h3>
       <div class="gold-grid" id="gold-grid"></div>
       <div class="synth-cols">
-        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul></div>
+        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul>
+        <div class="review-row">
+          <button class="card vcard review-card" data-act="quiz" data-kind="review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+            <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
+          <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+        </div>
+        </div>
         <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
       </div>
     </section>
     <section id="tab-help" class="tab">
+      <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
       <h2 class="tab-title">Outils de l'animateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les étapes sont ouvertes, dans l'ordre de son choix.</label>
-          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque étape s'ouvre quand la précédente est terminée.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
@@ -175,8 +181,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       </div>
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
-          <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Lois et responsabilités</td><td>Expliquer ses obligations</td><td>15 min</td><td>Présenter une vignette à la fois. Demander des exemples du milieu de travail : qui fait quoi, quand refuser un travail, quelle qualification exiger. Faire le quiz de l'étape.</td></tr>
+          <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
+          <tr><td>1. Lois et responsabilités</td><td>Expliquer ses obligations</td><td>15 min</td><td>Présenter une vignette à la fois. Demander des exemples du milieu de travail : qui fait quoi, quand refuser un travail, quelle qualification exiger. Faire le quiz de la section.</td></tr>
           <tr><td>2. Études d'accidents</td><td>Relier cause et prévention</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
           <tr><td>3. Sécurité générale</td><td>Décider si le levage est sûr</td><td>75 min</td><td>Faire décrire l'illustration avant de lire le texte. Utiliser les outils : tableau de charge, calage, lignes électriques, avec des cas du milieu de travail. Faire mimer la sortie après un contact électrique : saut pieds joints, petits pas.</td></tr>
           <tr><td>4. Le camion-grue</td><td>Nommer les pièces</td><td>20 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
@@ -261,6 +267,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       </div>
     </div>
   </div>
+  <!-- Catalogue des pièces (ordinateur, téléviseur) : en haut, les catégories (tuiles, comme les vignettes de
+       la section Sécurité) et la tuile Quiz ; puis fiche, camion-grue encadré, sécurité -->
+  <nav id="xp-top" class="xp-cat-only" aria-label="Pièces du camion-grue">
+    <div class="xt-cats" role="tablist"></div>
+    <div class="xt-parts" role="group" aria-label="Pièces de la catégorie"></div>
+  </nav>
   <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
   <div id="xp-view" class="xp-cat-only">
     <div class="xv-views" role="group" aria-label="Angle de vue">
@@ -295,6 +307,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.5.1"></script>
+<script src="app/camion-grue.js?v=0.6.0"></script>
 </body>
 </html>

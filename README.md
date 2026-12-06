@@ -40,6 +40,17 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.6.0** : Mise à niveau sur le chariot 1.96. Menu de gauche du chariot (SAE, titre et version en haut ;
+  partenaires et outils en bas ; sections numérotées en rouge ; ↺ Recommencer la formation) ; libellés courts.
+  « Section » au lieu de « étape » pour les parties du cours. Mêmes marges sur toutes les pages, en-tête ramassé ;
+  une page = un écran, sans ascenseur sur ordinateur (sauf Révision) : le texte des fiches garde la même taille
+  dans une section, l'image rapetisse avant le texte. Accidents : schéma à gauche, faits et question à droite ;
+  après la réponse, l'explication et les mesures remplacent le schéma. Signaux : vignettes en rangées (14 signaux,
+  Règles, Radio, Quiz) et fiche dessous, comme Sécurité. Le camion : tuiles des 6 catégories avec dessin et tuile
+  Quiz en haut, fiche, vue 3D et bandeau de sécurité dessous. Quiz : voix arrêtée au départ ; « Section suivante »
+  si réussi. Outils : bouton ✕ Retour. Grue libre : physique à pas fixe de 1/120 s ; message précis quand la
+  flèche ou la charge touche un obstacle ; contacts mémorisés (fenêtre de pause) ; la voix se tait en pause ; la
+  vue Orbite suit la charge ou le crochet.
 - **0.5.0** : Vues 3D, même orientation que dans les autres formations. Pièce choisie : la caméra s'y déplace en
   douceur (0,8 s ; immédiat si le mouvement réduit est demandé) et la montre comme une personne la verrait : debout,
   yeux à 1,6 m, du côté de la pièce, plus haut pour les pièces hautes ; poste de commande vu du côté de l'opérateur ;

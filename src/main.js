@@ -13,6 +13,7 @@ import { HomeTurntable } from './home3d.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
+import { icon } from './phone-ui.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
@@ -31,7 +32,7 @@ const store = {
 };
 const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 // paliers des boutons A− / A+ (taille de toute l'interface), comme le simulateur de chariot élévateur
-const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus, comme le chariot
 const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
@@ -153,6 +154,9 @@ class App {
     this.applyLook();
     $('#loading').classList.add('hidden');
     this.syncNav();
+    addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
+    if (document.fonts) document.fonts.ready.then(() => { this.fitHome(); this.fitSlideText(); });
+    requestAnimationFrame(() => this.fitHome());
     const early = () => { if (!this.ready3D) this.ensure3D(); };
     for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel']) addEventListener(ev, early, { capture: true, passive: true });
     requestAnimationFrame(() => setTimeout(() => this.ensure3D(), 0));
@@ -176,6 +180,7 @@ class App {
       this.loop();
     } catch (e) {
       console.error(e);
+      $('#home-fig').classList.add('fallback');
       const l = $('#loading');
       l.textContent = 'Erreur : impossible de démarrer la 3D. La formation exige WebGL. ' + e.message;
       l.classList.remove('hidden');
@@ -307,10 +312,15 @@ class App {
   }
 
   selectTab(t) {
+    // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
+    if (t === 'help' && (this.currentTab !== 'help' || this.mode !== 'menu')) {
+      const xp = this.mode === 'explore', fr = this.mode === 'free';
+      this.helpFrom = { tab: xp ? 'discover' : fr ? 'grue' : (this.quizFrom && this.mode === 'quiz' ? this.quizFrom : this.currentTab || 'home') };
+    }
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(1, i).find((s) => !this.stepReq(s.tab).done);
-      if (prev) { this.flash(`Étape verrouillée. Terminez d'abord l'étape ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
+      if (prev) { this.flash(`Section verrouillée. Terminez d'abord la section ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
     }
     this.setNavOpen(false);
     this.closeQuizInvite();
@@ -339,14 +349,17 @@ class App {
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
+    this.fitHome();
     this.enterStep(t);
-    if (DECKS[t]) requestAnimationFrame(() => this.fitSlideText());
+    if (DECKS[t] || t === 'accidents' || t === 'signals') requestAnimationFrame(() => this.fitSlideText());
   }
   enterStep(t) {
     const st = stepOf(t);
     this.stepsSeen = this.stepsSeen || store.get('stepsSeen', {});
     if (st && (st.n || st.practice)) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
     this.syncSteps();
+    // changement de page : la voix de la page précédente se tait (comme le chariot)
+    this.narrator.stop();
     if (st) this.speakPage(t === 'home' ? WELCOME_VOICE : st.voice);
   }
   setNavOpen(on) {
@@ -363,9 +376,9 @@ class App {
       const q = { theory: 'theoryQuiz', accidents: 'accidentsQuiz', safety: 'safetyQuiz', discover: 'partsQuiz', signals: 'signalsQuiz', synth: 'review' }[tab];
       if (q && p[q]) return { done: true, text: '' };
     }
-    if (tab === 'theory') return { done: read('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de l\'étape' };
+    if (tab === 'theory') return { done: read('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de la section' };
     if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
-    if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et réussir le quiz de l\'étape' };
+    if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et réussir le quiz de la section' };
     if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
     if (tab === 'signals') return { done: !!p.signalsQuiz, text: 'réussir le quiz des signaux' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
@@ -386,7 +399,7 @@ class App {
     for (const st of STEPS) {
       const b = $(`.tabs button[data-tab="${st.tab}"]`);
       if (!b) continue;
-      const done = (st.n || st.practice) && (this.settings.student && !st.practice ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
+      const done = (st.n || st.practice) && (this.settings.student && !st.practice ? this.stepReq(st.tab).done && st.tab !== 'synth' : (this.stepsSeen || {})[st.tab]);
       b.classList.toggle('done', !!done);
       b.classList.toggle('visited', !!done);
       b.classList.toggle('locked', !this.unlocked(st.tab));
@@ -413,7 +426,7 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
     if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste complet pour tous.';
-    if (go) go.textContent = l ? l.start : 'Commencer l\'étape 1';
+    if (go) go.textContent = l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
   levelGo() {
@@ -474,7 +487,9 @@ class App {
       sel.value = v;
     }
     this.applyLook();
-    this.fitSlideText();
+    this.fitHome();
+    this.fitNav();
+    requestAnimationFrame(() => this.fitSlideText());
   }
 
   flash(t) {
@@ -494,27 +509,25 @@ class App {
     if (!b) return;
     b.classList.toggle('off', !this.settings.narrSlides);
     b.setAttribute('aria-pressed', String(!!this.settings.narrSlides));
+    b.title = this.settings.narrSlides ? 'Narration activée : la voix lit les pages et les diapositives. Cliquez pour la couper.' : 'Narration coupée : cliquez pour que la voix lise les pages et les diapositives.';
   }
 
   // ------------------------------------------------------------- construction du menu
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const blank = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22960%22 height=%22640%22/%3E';
-    $('#home-fig').innerHTML = `<canvas id="home-3d" aria-hidden="true"></canvas><img src="${this.homeImg || blank}" width="960" height="640" decoding="async" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><figcaption>Le camion-grue de la formation, en 3D : stabilisateurs sortis, grue dépliée sur le côté droit du camion.</figcaption>`;
-    $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}${st.min ? ` · ${st.min} min` : ''}</span></button></li>`).join('');
+    $('#home-fig').innerHTML = `<img src="${this.homeImg || blank}" width="960" height="640" decoding="async" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><canvas id="home-3d" role="img" aria-label="Le camion-grue de la formation, en 3D : stabilisateurs sortis, grue dépliée sur le côté droit du camion."></canvas>`;
     // niveaux d'expérience (accueil)
     $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
-    const total = STEPS.reduce((a, s) => a + (s.min || 0), 0);
-    $('#home-total').textContent = `Durée totale : environ ${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')}, en classe.`;
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head || st.practice) continue;
       const num = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
       const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
-      head.innerHTML = `${ico(st.icon)}${num}<div><span class="kicker">Étape ${st.n} sur ${THEORY_STEPS} · ${st.min} min</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
     }
     $$('[data-reset]').forEach((b) => b.addEventListener('click', () => this.resetDeck(b.dataset.reset)));
     this.buildDeck('theory');
@@ -532,8 +545,8 @@ class App {
     const D = DECKS[k], read = this.read[k];
     $('#' + k).innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
-        <span class="th-mini">${D.illus[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de l'étape"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+        <span class="th-mini">${D.illus[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
     </div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
@@ -553,8 +566,7 @@ class App {
     const tabs = s.tool ? `<div class="cg-figtabs" role="tablist"><button class="on" data-fig="img">Illustration</button><button data-fig="tool">${TOOL_NAMES[s.tool]}</button></div>` : '';
     box.classList.toggle('with-tool', !!s.tool);
     box.innerHTML = `<div class="cg-figcol">${tabs}<div class="cg-figbox">${fig}</div></div>
-      <div class="sec-text"><h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>
-      <div class="cg-slnav"><button data-step-slide="-1">◀ Précédente</button><span>${i + 1} / ${n}</span><button class="primary" data-step-slide="1">Suivante ▶</button></div></div>`;
+      <div class="sec-text">${this.slideText(s, i, n)}</div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     box.querySelectorAll('[data-step-slide]').forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, i + +b.dataset.stepSlide); }));
     box.querySelectorAll('[data-fig]').forEach((b) => b.addEventListener('click', () => {
@@ -567,14 +579,57 @@ class App {
     requestAnimationFrame(() => this.fitSlideText());
     if (this.deckUser) this.speakPage(slideVoice(s));
   }
+  slideText(s, i, n) {
+    return `<h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>
+      <div class="cg-slnav"><button data-step-slide="-1">◀ Précédente</button><span>${i + 1} / ${n}</span><button class="primary" data-step-slide="1">Suivante ▶</button></div>`;
+  }
+  // Texte des fiches aussi gros que possible sans ascenseur (comme le chariot) : image dans le tiers de gauche,
+  // texte dans les deux tiers de droite ; même taille de texte sur toutes les fiches d'une section (celle de la
+  // fiche la plus longue, mesurée une fois pour chaque taille de fenêtre et de texte) ; l'image rapetisse
+  // avant le texte. Écran étroit : la fiche s'empile et la page défile.
   fitSlideText() {
-    for (const k of Object.keys(DECKS)) {
-      const t = $(`#slide-${k} .sec-text`);
-      if (!t || t.offsetParent === null) continue;
-      if (innerWidth <= 1000) { t.style.fontSize = ''; continue; }
-      let size = 1.25;
-      t.style.fontSize = size + 'em';
-      while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
+    const k = this.uiScale || 1;
+    this.secFit = this.secFit || {};
+    for (const d of [...Object.keys(DECKS), 'accidents', 'signals']) {
+      const sl = d === 'accidents' ? $('#case-slide') : d === 'signals' ? $('#sig-slide') : $(`#slide-${d}`), tab = $(`#tab-${d}`);
+      const t = sl && sl.querySelector(':scope > .sec-text');
+      if (!t || sl.offsetParent === null) continue;
+      const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && (fig.querySelector('.th-svg') || fig.querySelector('svg'));
+      const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); if (cap) cap.style.fontSize = ''; if (svg) svg.style.maxHeight = ''; tab.classList.remove('sec-tight'); };
+      if (innerWidth <= 1000 || innerWidth / k <= 700 || document.body.classList.contains('phone-ui')) { document.body.classList.remove('sec-stack'); unfit(); continue; }
+      document.body.classList.remove('sec-stack');
+      sl.classList.remove('sec-hug');
+      sl.classList.add('fit-fig');
+      const room = () => { const cs = getComputedStyle(sl); return sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+      const col = sl.querySelector('.cg-figcol') || fig;
+      const fitFig = () => {
+        if (!svg) return;
+        svg.style.maxHeight = '';
+        const over = col.scrollHeight - room();
+        if (over > 0) svg.style.maxHeight = Math.max(80, svg.getBoundingClientRect().height / (sl.getBoundingClientRect().height / (sl.offsetHeight || 1) || 1) - over) + 'px';
+      };
+      const fits = () => t.scrollHeight <= t.clientHeight + 1 && (col === fig || !col || col.scrollHeight <= room() + 1);
+      const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); sl.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
+      const key = `${innerWidth}x${innerHeight}@${k}`;
+      if (DECKS[d] && (!this.secFit[d] || this.secFit[d].key !== key)) {
+        const keep = t.innerHTML, list = DECKS[d].list;
+        const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+        const each = () => Math.min(...list.map((x, i) => { t.innerHTML = this.slideText(x, i, list.length); return need(); }));
+        tab.classList.remove('sec-tight');
+        let tight = false, z = each();
+        if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+        t.innerHTML = keep;
+        t.querySelectorAll('[data-step-slide]').forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(d, this.deckIdx[d] + +b.dataset.stepSlide); }));
+        this.secFit[d] = { key, z, tight };
+      }
+      let z = 1;
+      if (DECKS[d]) { tab.classList.toggle('sec-tight', this.secFit[d].tight); z = this.secFit[d].z; }
+      else tab.classList.remove('sec-tight');
+      setAll(z);
+      while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+      // autres sections (accidents, signaux) : vignettes aplaties si le texte devient trop petit
+      if (!DECKS[d] && z < 0.8) { tab.classList.add('sec-tight'); z = 1; setAll(z); while (!fits() && z > 0.62) { z -= 0.04; setAll(z); } }
+      if (d !== 'accidents') sl.classList.add('sec-hug');
     }
   }
   markRead(k, s) {
@@ -611,8 +666,8 @@ class App {
   buildAccidents() {
     $('#accidents').innerHTML = `<div class="sec-deck">
       <div class="sec-strip cg-cases" role="tablist">${ACCIDENTS.map((c, i) => `<button class="sec-thumb${this.casesDone[c.id] ? ' read' : ''}" role="tab" data-case="${i}" title="${esc(c.title)}">
-        <span class="th-mini">${CASE_ILLUS[c.id] || ''}</span><span class="th-word">Cas ${i + 1}</span><i class="seen">✔</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="accidents" data-from="accidents" title="Quiz des accidents"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+        <span class="th-mini">${CASE_ILLUS[c.id] || ''}</span><span class="th-word">Cas ${i + 1}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="accidents" data-from="accidents" title="Quiz des accidents"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide cg-case" id="case-slide"></div></div>`;
     $$('#accidents [data-case]').forEach((b) => b.addEventListener('click', () => this.showCase(+b.dataset.case, true)));
     this.showCase(0);
@@ -621,10 +676,11 @@ class App {
     const c = ACCIDENTS[i], box = $('#case-slide');
     this.caseIdx = i;
     const order = shuffle(c.a.map((_, k) => k));
-    box.innerHTML = `<figure class="th-fig">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma de la situation, fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure>
+    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Schéma fait pour la formation. Ce n'est pas une image de l'accident.">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
-        <div class="cg-q"><h4>${esc(c.q)}</h4><div class="quiz-a">${order.map((k) => `<button data-k="${k}">${esc(c.a[k])}</button>`).join('')}</div><div class="cg-qe"></div></div>
+        <div class="cg-q"><h4>${esc(c.q)}</h4><div class="quiz-a">${order.map((k) => `<button data-k="${k}">${esc(c.a[k])}</button>`).join('')}</div></div>
+        <div class="cg-qe"></div>
         <div class="cg-slnav"><button data-case-step="-1">◀ Cas précédent</button><span>${i + 1} / ${ACCIDENTS.length}</span><button class="primary" data-case-step="1">Cas suivant ▶</button></div>
       </div>`;
     $$('#accidents [data-case]').forEach((b) => { const on = +b.dataset.case === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
@@ -636,36 +692,52 @@ class App {
       qa.querySelectorAll('button').forEach((x) => { if (+x.dataset.k === c.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       qa.classList.add('answered');
-      box.querySelector('.cg-qe').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(c.e)}</div>
+      // ordinateur : la réponse et les mesures prennent la place du schéma (tiers gauche) ; la page reste sur un écran
+      const side = innerWidth > 1000 && !document.body.classList.contains('phone-ui') && !document.body.classList.contains('sec-stack');
+      const host = side ? box.querySelector('.cg-figcol') : box.querySelector('.cg-qe');
+      if (side) { host.classList.add('cg-res'); host.insertAdjacentHTML('beforeend', '<div class="cg-qe"></div>'); }
+      (side ? host.querySelector('.cg-qe') : host).innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(c.e)}</div>
         <h4>Mesures de prévention</h4><ul class="cg-lessons">${c.lessons.map((l) => `<li>${strong(l)}</li>`).join('')}</ul>`;
       this.casesDone[c.id] = true; store.set('casesDone', this.casesDone);
       const th = $(`#accidents [data-case="${i}"]`); if (th) th.classList.add('read');
       this.syncSteps();
       this.speakPage(`${c.e} ${c.lessons.join(' ')}`);
+      requestAnimationFrame(() => this.fitSlideText());
     }));
     if (user) this.speakPage(`${c.title}. ${c.facts.join(' ')} ${c.q}`);
+    requestAnimationFrame(() => this.fitSlideText());
   }
 
   // ------------------------------------------------------------- signaux et radio
+  // Signaux : même gabarit que Sécurité (comme le chariot) : vignettes en rangées en haut (les signaux, les
+  // règles, la radio, le quiz), fiche dessous (geste à gauche, texte à droite). Un signal vu est coché.
   buildSignals() {
-    $('#signals').innerHTML = `<div class="cg-sig">
-      <div class="cg-sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.t)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}${g.src === 'usage' ? ' <em class="cg-usage">usage courant</em>' : ''}</span></button>`).join('')}
-        <button class="gold sig sig-quiz" data-act="quiz" data-kind="signals" data-from="signals"><span class="gold-pic">${ico('quiz', 'big')}</span><span class="gold-r">Quiz des signaux</span></button></div>
-      <div class="cg-sig-side">
-        <div class="cg-sig-cur" id="sig-cur"></div>
-        <details class="fold" open><summary>Règles des signaux</summary><ul class="cg-rules">${SIGNAL_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul></details>
-        <details class="fold"><summary>Guider par radio</summary><ul class="cg-rules">${RADIO.rules.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
-          <h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl></details>
-        <p class="note">Signaux selon ASME B30.5 et B30.22, CSA Z150 et Z150.3. Le signal « Distance restante » est un usage courant : confirmez-le avec l'opérateur avant le levage.</p>
-      </div></div>`;
+    this.sigSeen = store.get('sigSeen', {}) || {};
+    const radioArt = '<svg class="th-svg" viewBox="0 0 240 160" fill="none" stroke="#1e516d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="92" y="44" width="56" height="96" rx="8" fill="#fff"/><path d="M104 44V18"/><rect x="102" y="58" width="36" height="26" rx="3" fill="#e4f1f8"/><circle cx="110" cy="100" r="4"/><circle cx="130" cy="100" r="4"/><circle cx="110" cy="118" r="4"/><circle cx="130" cy="118" r="4"/><path d="M160 70a18 18 0 0 1 0 30M172 60a32 32 0 0 1 0 50" stroke="#c4313a"/></svg>';
+    const rulesArt = '<svg class="th-svg" viewBox="0 0 240 160" fill="none" stroke="#1e516d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="70" y="20" width="100" height="124" rx="4" fill="#fff"/><path d="M90 50h60M90 76h60M90 102h60M90 128h36"/><path d="m78 46 4 4 6-8M78 72l4 4 6-8M78 98l4 4 6-8" stroke="#2e9e5b"/></svg>';
+    this.sigCards = [
+      ...SIGNALS.map((g) => ({ id: g.id, w: g.t, art: signalSVG(g.id), g })),
+      { id: 'regles', w: 'Règles', art: rulesArt, t: 'Règles des signaux', list: SIGNAL_RULES, note: 'Signaux selon ASME B30.5 et B30.22, CSA Z150 et Z150.3.' },
+      { id: 'radio', w: 'Radio', art: radioArt, t: 'Guider par radio', list: RADIO.rules, radio: true },
+    ];
+    $('#signals').innerHTML = `<div class="sec-deck">
+      <div class="sec-strip cg-sigstrip" role="tablist">${this.sigCards.map((c) => `<button class="sec-thumb${this.sigSeen[c.id] ? ' read' : ''}" role="tab" data-sig="${c.id}" title="${esc(c.w)}"><span class="th-mini">${c.art}</span><span class="th-word">${esc(c.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz${this.progress.signalsQuiz ? ' read' : ''}" data-act="quiz" data-kind="signals" data-from="signals" title="Quiz des signaux"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+      <div class="sec-slide cg-sig-slide" id="sig-slide"></div></div>`;
     $$('#signals [data-sig]').forEach((b) => b.addEventListener('click', () => this.showSignal(b.dataset.sig, true)));
     this.showSignal(SIGNALS[0].id);
   }
   showSignal(id, user = false) {
-    const g = SIGNALS.find((x) => x.id === id);
-    $$('#signals [data-sig]').forEach((x) => x.classList.toggle('on', x.dataset.sig === id));
-    $('#sig-cur').innerHTML = `<div class="cg-sig-pic">${signalSVG(id)}</div><div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé.</p>' : ''}</div>`;
-    if (user) this.speakPage(`${g.t}. ${g.d}`);
+    const c = this.sigCards.find((x) => x.id === id), g = c.g;
+    $$('#signals [data-sig]').forEach((x) => { const on = x.dataset.sig === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+    const text = g
+      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec l\'opérateur avant le levage.</p>' : ''}`
+      : `<h3>${esc(c.t)}</h3><ul>${c.list.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>${c.radio ? `<h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl>` : ''}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}`;
+    $('#sig-slide').innerHTML = `<figure class="th-fig">${c.art}</figure><div class="sec-text">${text}</div>`;
+    this.sigSeen[id] = true; store.set('sigSeen', this.sigSeen);
+    const th = $(`#signals [data-sig="${id}"]`); if (th) th.classList.add('read');
+    if (user) this.speakPage(g ? `${g.t}. ${g.d}` : [c.t + '.', ...c.list].join(' '));
+    requestAnimationFrame(() => this.fitSlideText());
   }
 
   // ------------------------------------------------------------- révision
@@ -714,7 +786,7 @@ class App {
       }
     }
     const S = this.settings, save = () => store.set('settings', S);
-    $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
+    $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); this.fitHome(); save(); requestAnimationFrame(() => this.fitSlideText()); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
@@ -732,13 +804,19 @@ class App {
   }
   syncMode() {
     const b = $('#mode-badge');
-    if (b) b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>${this.settings.student ? '' : '<circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>'}</svg><span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+    if (b) {
+      const ic = this.settings.student
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
+      b.innerHTML = `${ic}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+      b.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      b.classList.toggle('student', !!this.settings.student);
+    }
     this.syncSteps();
   }
   syncNarrCtl() {
     const n = this.narrator, on = n.speaking;
-    const inMenu = this.mode === 'menu';
-    $('#narr-ctl').classList.toggle('hidden', !on || inMenu);
+    $('#narr-ctl').classList.add('hidden');
     $('#narr-ctl').classList.toggle('paused', !!n.paused);
     const inl = $('#nc-inline');
     if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !!n.paused); }
@@ -751,23 +829,71 @@ class App {
       b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
     });
   }
+  // Taille de l'interface (comme le chariot) : en automatique, 150 % sur les écrans de 1800 px et plus
+  // (téléviseur), 85 % sous 1300 px ou sur écran tactile, sinon 90 %.
   applyLook() {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
+    if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
     if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
-    if (!(k > 0)) k = innerWidth >= 2400 ? 1.3 : innerWidth >= 1800 ? 1 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
+    if (!(k > 0)) k = innerWidth >= 1800 ? 1.5 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
-    document.documentElement.style.setProperty('--ui-scale', k);
+    const R = document.documentElement.style;
+    R.setProperty('--ui-scale', k);
+    R.setProperty('--hud-scale', Math.min(k, 1.15));   // grue libre : panneaux plafonnés à 115 %
+    R.setProperty('--page-scale', k);                  // menu de gauche : taille de la page
     document.body.classList.toggle('big-ui', k > 1.01);
+    document.body.classList.toggle('ui-xl', k >= 1.29);
+    document.body.classList.toggle('ui-xxl', k >= 1.45);
     this.uiScale = k;
-    const pct = $('#menu .tt-pct');
+    requestAnimationFrame(() => this.fitNav());
+    const pct = $('#nav-tools .tt-pct');
     if (pct) {
       pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
       pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
-      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
-      $('#menu .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
+      $('#nav-tools .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#nav-tools .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
     }
+  }
+  // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
+  fitNav() {
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3'];
+    tiers.forEach((c) => B.toggle(c, false));
+    if (!nav || nav.offsetParent === null) return;
+    for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
+    this.fitNavLabels();
+  }
+  // Menu de gauche : les noms des sections tiennent tous à gauche de la colonne des crochets (même taille
+  // pour tous, réduite seulement si le plus long ne tient pas)
+  fitNavLabels() {
+    const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
+    L.forEach((b) => { b.style.fontSize = ''; });
+    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    let fs = parseFloat(getComputedStyle(L[0]).fontSize);
+    const over = () => L.some((b) => {
+      const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!t) return false;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
+      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+    });
+    for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
+  }
+  // Accueil : tient dans la fenêtre sans ascenseur ; si le contenu dépasse, l'accueil est réduit juste assez
+  fitHome() {
+    this.fitNav();
+    const main = $('.menu-main'), home = $('#tab-home.active');
+    const tab = $('#tab-home');
+    if (tab && tab !== home) tab.style.zoom = '';
+    if (!home || !main || main.offsetParent === null) return;
+    home.style.zoom = '';
+    if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;
+    const fits = () => main.scrollHeight <= main.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.6, hi = 1;
+    for (let n = 0; n < 7; n++) { const z = (lo + hi) / 2; home.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    home.style.zoom = String(lo);
   }
   applyTouch() {
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -788,14 +914,22 @@ class App {
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;
       case 'font-reset': this.stepScale(0); break;
+      case 'help-back': { const f = this.helpFrom || { tab: 'home' }; this.selectTab(f.tab === 'help' ? 'home' : f.tab); break; }
+      case 'reset-all':
+        // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
+        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, vignettes, accidents, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+          this.uiAct('reset-progress');
+          this.setNavOpen(false); this.selectTab('home');
+        }
+        break;
       case 'reset-progress':
-        this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {});
+        this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); this.secFit = {};
         this.casesDone = {}; store.set('casesDone', {}); $$('#accidents [data-case]').forEach((b) => b.classList.remove('read'));
         for (const k of Object.keys(DECKS)) { this.read[k] = {}; store.set('read-' + k, {}); $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read')); }
         store.set('ready', {}); this.buildSynth();
         store.set('partsSeen', []);
         if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
-        this.syncSteps(); this.flash('Progression effacée : étapes, vignettes, accidents, pièces, quiz et « Suis-je prêt ? ».'); break;
+        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, accidents, pièces, quiz et « Suis-je prêt ? ».'); break;
       default: break;
     }
   }
@@ -814,7 +948,13 @@ class App {
     return [...must, ...pick((q) => q.s === 'theory', 2), ...pick((q) => q.s === 'safety' && !must.includes(q), 2),
       ...shuffle(caseQ()).slice(0, 1), ...pick((q) => q.s === 'signals', 1), ...shuffle(sigQ()).slice(0, 1)];
   }
+  // section qui suit une section (bouton « Section suivante » à la fin d'un quiz réussi)
+  nextSection(tab) {
+    const i = STEPS.findIndex((s) => s.tab === tab);
+    return i >= 0 && STEPS[i + 1] ? STEPS[i + 1] : null;
+  }
   startQuiz(kind, from) {
+    this.narrator.stop();   // un quiz commence : la narration de la page se tait
     this.quizFrom = from; this.quizKind = kind;
     this.closeQuizInvite();
     const qs = shuffle(this.quizBase(kind)).slice(0, 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -830,10 +970,12 @@ class App {
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
       if (ok) this.progressSet({ theory: 'theoryQuiz', safety: 'safetyQuiz', review: 'review', signals: 'signalsQuiz', accidents: 'accidentsQuiz' }[this.quizKind]);
+      const nextSt = this.nextSection({ theory: 'theory', safety: 'safety', review: 'synth', signals: 'signals', accidents: 'accidents' }[this.quizKind]);
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? "Objectif atteint. Passez à l'étape suivante dans le menu." : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
-        <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Terminer</button></div>`;
+        <p>${ok ? (nextSt ? 'Objectif atteint. Passez à la section suivante.' : 'Objectif atteint.') : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
+      if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(nextSt.tab); };
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
       return;
