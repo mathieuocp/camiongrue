@@ -361,6 +361,8 @@ body.mobile #xp-home span { display: none; }
 
 /* Accueil : texte | camion-grue en 3D (cadre et proportions du chariot, style-chariot.css) */
 .home-fig #home-3d { pointer-events: none; }
+.home-fig.live { cursor: grab; }
+.home-fig.live:active { cursor: grabbing; }
 
 /* ===================== Mise à niveau sur le chariot 1.96 (0.6.0) =====================
    Les règles du chariot visent la section Sécurité (#tab-theory, #sec-slide). Le camion-grue a trois sections
@@ -469,3 +471,8 @@ body.nav-tight2b:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tigh
 body.nav-tight2b:not(.mobile) #side-nav .tabs .ico, body.nav-tight2b:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 26px; height: 26px; }
 body.nav-tight2b #side-nav .tabs .nav-sep { margin-top: 2px; padding-top: 2px; }
 body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
+/* Accueil (0.7.0) : le camion-grue est long et bas ; le cadre 3D prend une colonne plus large que dans le
+   chariot pour que le modèle soit bien gros (visite guidée, src/home3d.js). */
+@media (min-width: 1001px) {
+  body:not(.phone-ui) #tab-home .home-intro, body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}

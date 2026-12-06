@@ -43,6 +43,43 @@ const ok = (m) => console.log('✔ ' + m);
       if (wide) fail(`${tag} ${t} : débordement horizontal`);
     }
     ok(`${tag} : ${TABS.length} sections affichées`);
+    // accueil : visite guidée du modèle 3D. La caméra bouge, le camion-grue reste entier dans le cadre en plan
+    // d'ensemble, des plans rapprochés ont lieu, la rotation reste lente (≤ 10,5°/s) ; après une action de
+    // l'apprenant, la visite s'arrête puis reprend après 15 s.
+    await p.evaluate(() => app.selectTab('home'));
+    await p.waitForTimeout(400);
+    const tour = await p.evaluate(() => {
+      const h = app.home3d;
+      if (!h || !h.rest || !h.shots) return { skip: true };
+      const S = { moved: 0, out: 0, close: new Set(), maxRot: 0 }, V = h.cam.position.constructor;
+      const save = h.update; h.update = () => {};
+      h.resetTour();
+      let prevF = null, p0 = null;
+      for (let k = 0; k < 30 * 150; k++) {
+        const st = h.advance(1 / 30); h.place(st);
+        const f = new V(); h.cam.getWorldDirection(f);
+        if (prevF) S.maxRot = Math.max(S.maxRot, prevF.angleTo(f) * 30 * 180 / Math.PI);
+        prevF = f;
+        if (!p0) p0 = h.cam.position.clone(); else S.moved = Math.max(S.moved, p0.distanceTo(h.cam.position));
+        if (h.shot.kind === 'close') S.close.add(h.shot.s.id);
+        if (h.shot.kind === 'wide' && !h.trans && k % 15 === 0) {
+          let out = 0; for (const q of h.pts) { const v = q.clone().project(h.cam); if (Math.abs(v.x) > 1.001 || Math.abs(v.y) > 1.001) out++; }
+          S.out = Math.max(S.out, out);
+        }
+      }
+      h.takeOver(); h.advance(5); const paused = h.manual && !h.trans;
+      h.advance(11); const resumed = !h.manual;
+      h.resetTour(); h.update = save;
+      return { moved: S.moved, out: S.out, close: [...S.close], maxRot: S.maxRot, paused, resumed };
+    });
+    if (!tour.skip) {
+      if (tour.moved < 1) fail(`${tag} : accueil : la caméra ne bouge pas`);
+      else if (tour.out) fail(`${tag} : accueil : le camion-grue sort du cadre en plan d'ensemble (${tour.out} points)`);
+      else if (tour.close.length < 3) fail(`${tag} : accueil : trop peu de plans rapprochés en 150 s (${tour.close.join(', ')})`);
+      else if (tour.maxRot > 10.5) fail(`${tag} : accueil : rotation trop rapide (${tour.maxRot.toFixed(1)}°/s)`);
+      else if (!tour.paused || !tour.resumed) fail(`${tag} : accueil : la visite doit s'arrêter après une action, puis reprendre après 15 s`);
+      else ok(`${tag} : accueil : visite guidée (${tour.close.join(', ')} ; ${tour.maxRot.toFixed(1)}°/s au plus)`);
+    }
     // outils interactifs des diapositives
     await p.evaluate(() => app.selectTab('safety'));
     const tool = await p.evaluate(() => {

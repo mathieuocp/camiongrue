@@ -40,6 +40,13 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.7.0** : Accueil : visite guidée lente du camion-grue en 3D (orbite d'un tour en 48 s, plans rapprochés de
+  8 s : poste de commande et colonne, stabilisateur et calage, moufle et crochet, cabine ; transitions de 5 s,
+  rotation de 10°/s au plus). Glisser, molette ou pincement arrêtent la visite ; elle reprend après 15 s ;
+  double-clic : taille normale. Mouvement réduit : orbite très lente seulement. Cadre 3D plus large.
+  Modèle : arêtes arrondies, pneus à flancs bombés, jantes avec moyeu et écrous, calandre, ailes, gyrophare,
+  feux, bavettes, plaque de capacité ; logos du Pavillon de l'Avenir et du Centre de services scolaire sur les
+  portières, logo du SAE sur la flèche.
 - **0.6.1** : Texte de lecture agrandi (Lois, Accidents, Sécurité) au niveau du chariot. Sécurité : 20 fiches
   regroupées en 10, sur une rangée, textes raccourcis. Accidents en 2 temps : les faits d'abord, puis
   « Que fallait-il faire ? » (question à 85 % de la taille de lecture). Accueil : niveaux en 2 × 2, introduction
