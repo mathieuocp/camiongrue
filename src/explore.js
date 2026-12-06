@@ -3,6 +3,7 @@
 // fiche (à quoi elle sert + règle de sécurité). Sur grand écran : catalogue (index | fiche | vue encadrée).
 // Quiz en classe : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
+import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
 import { PARTS, PART_GROUPS, stepOf, capacityAt } from './data.js';
 import { TRANSPORT, WORK } from './truck.js';
 import { freeRect, silhouettePoints, setFrameOffset, clearFrameOffset, fitDistance, visibility, screenHits, dirFrom, ease, reducedMotion } from './cadrage.js';
@@ -19,11 +20,13 @@ const INTRO = [
   "L'opérateur commande la grue avec les **leviers** du poste de commande, sur le côté du camion. Le **limiteur de moment de charge** surveille la capacité.",
   "Utilisez les boutons de mouvement sous la vue : stabilisateurs, rotation, flèches, rallonges et crochet. Le bouton Transport range la grue.",
 ];
+// noms courts des tuiles de catégorie (le nom complet est dans l'infobulle)
+const CAT_SHORT = [null, null, null, null, null, 'Commandes'];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
 
 // Caméra : yaw 0 = côté droit (+z), π/2 = avant (cabine), π = côté gauche (-z, poste de commande), −π/2 = arrière.
 // Vue d'ensemble : trois quarts avant droit, légèrement plongeante.
-const OVERVIEW = { yaw: 0.75, pitch: 0.3, fill: 0.86 };
+const OVERVIEW = { yaw: 0.75, pitch: 0.3, fill: 0.76 };   // vue d'ensemble : place laissée sous la barre des catégories (catalogue)
 // pièces du poste de commande : vues par l'opérateur debout du côté gauche du camion
 const POSTE = new Set(['poste', 'leviers', 'urgence', 'limiteur', 'temoins', 'tableau']);
 // angle de départ propre à certaines pièces (le lancer de rayon corrige ensuite si la pièce est masquée)
@@ -88,6 +91,70 @@ export class Explorer {
       if (b) { this.select(+b.dataset.part); this.say(); }
     });
     this.setFilter(this.filter, true);
+    this.buildTop();
+  }
+
+  // Catalogue (ordinateur, comme le chariot) : en haut, une tuile par catégorie (dessin, nom, pièces vues), la
+  // catégorie choisie soulignée, puis la tuile Quiz. Cliquer sur une tuile montre la première pièce de la
+  // catégorie (la voix la lit). Option « toutes les pièces » : premier bloc du bandeau du bas.
+  buildTop() {
+    const top = $('#xp-top');
+    if (!top) return;
+    const nKey = PARTS.filter((p) => p.s).length;
+    top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}" title="${esc(c)}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(CAT_SHORT[k] || c)}</span><span class="xt-n"></span></button>`).join('')
+      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
+    const side = document.createElement('div');
+    side.className = 'xt-side';
+    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} essentielles)</small></label>`;
+    side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
+    this.sideEl = side;
+    top.addEventListener('click', (e) => {
+      if (e.target.closest('[data-act="xq-start"]')) { this.startQuiz(); return; }
+      const c = e.target.closest('[data-cat]');
+      if (c) { const o = this.order().filter((i) => PARTS[i].g === +c.dataset.cat); if (o.length) { this.select(o[0]); this.say(); } else { this.topCat = +c.dataset.cat; this.syncTop(); } }
+    });
+    this.syncTop();
+  }
+  syncTop() {
+    const top = $('#xp-top');
+    if (!top) return;
+    const cur = this.idx >= 0 ? PARTS[this.idx].g : (this.topCat ?? 0);
+    this.topCat = cur;
+    top.querySelectorAll('.xt-cat[data-cat]').forEach((b) => {
+      const k = +b.dataset.cat, items = PARTS.filter((p) => p.g === k && (this.filter !== 'key' || p.s));
+      const n = items.filter((p) => this.seen.has(p.id)).length;
+      const on = k === cur && this.idx >= 0;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+      b.classList.toggle('done', n === items.length && n > 0);
+      b.querySelector('.xt-n').textContent = `${n} / ${items.length}`;
+    });
+  }
+  // Option « toutes les pièces » : premier bloc du bandeau du bas
+  placeSide() {
+    const row = $('#xp-foot .xs-row');
+    if (row && this.sideEl) row.prepend(this.sideEl);
+  }
+  // Fiche et bandeau du bas : tout le texte visible, sans ascenseur (le texte réduit juste assez, au plus
+  // jusqu'à 65 % de sa taille de lecture)
+  fitSheet() {
+    if (!document.body.classList.contains('xp-catalog')) return;
+    for (const el of [$('#xp-sheet'), $('#xp-foot')]) {
+      if (!el) continue;
+      el.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      const over = () => {
+        if (el.scrollHeight > el.clientHeight + 1) return true;
+        const lim = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom) * 0.5;
+        return [...el.querySelectorAll('p, h2, h4, .xs-text')].some((x) => x.scrollHeight > x.clientHeight + 1 || x.getBoundingClientRect().bottom > lim + 1);
+      };
+      if (!over()) continue;
+      let lo = base * 0.65, hi = base;
+      for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; el.style.fontSize = m + 'px'; if (over()) hi = m; else lo = m; }
+      el.style.fontSize = lo + 'px';
+      const nv = el.querySelector('.xs-nav');
+      if (nv) nv.style.fontSize = (base * 0.8) + 'px';
+    }
   }
 
   setFilter(f, silent = false) {
@@ -95,6 +162,8 @@ export class Explorer {
     if (!silent) this.app.store.set('partsFilter', f);
     $('#xp-list').classList.toggle('only-key', f === 'key');
     $$('.xp-filter [data-filter]').forEach((b) => { const on = b.dataset.filter === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const all = document.getElementById('xt-all');
+    if (all) all.checked = f === 'all';
     if (!silent && this.idx >= 0 && this.order().indexOf(this.idx) < 0) this.select(this.order()[0]);
     this.syncProgress();
   }
@@ -120,6 +189,7 @@ export class Explorer {
     });
     const o = this.order(), k = o.indexOf(this.idx);
     $('#xp-count').textContent = k >= 0 ? `${k + 1} / ${o.length}` : `– / ${o.length}`;
+    this.syncTop();
   }
   allKeySeen() { return PARTS.every((p) => !p.s || this.seen.has(p.id)); }
 
@@ -367,23 +437,36 @@ export class Explorer {
     document.body.classList.toggle('xp-catalog', on);
     if (!on) {
       // retour au mode ordinaire : effacer les positions en ligne du catalogue
-      if (this.layoutKey) { for (const sel of ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot', '#xp-anim']) { const e = $(sel); if (e) for (const k of ['left', 'top', 'width', 'height']) e.style[k] = ''; } this.layoutKey = null; }
+      if (this.layoutKey) { for (const sel of ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot', '#xp-anim', '#xp-top']) { const e = $(sel); if (e) for (const k of ['left', 'top', 'width', 'height', 'bottom']) e.style[k] = ''; } this.layoutKey = null; }
       return;
     }
     const W = window.innerWidth, H = window.innerHeight, g = 12;
     const navR = this.app.navWidth();
-    const key = `${W}x${H}x${navR}`;
+    const k = this.app.uiScale || 1;
+    const key = `${W}x${H}x${navR}x${k}`;
     if (key === this.layoutKey) return;
     this.layoutKey = key;
-    const x0 = navR + g, listW = clamp(W * 0.19, 290, 380), x1 = x0 + listW + g, rest = W - x1 - g;
-    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, topH = Math.round((H - 3 * g) * 0.74);
+    // mêmes marges que les autres pages (48 px à gauche et à droite, 22 px en haut, 18 px en bas, × taille du texte)
+    const mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
+    const x1 = navR + mx, rest = W - x1 - mx;
     const put = (sel, l, t, w, h) => Object.assign($(sel).style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
-    put('#xp-right', x0, g, listW, H - 2 * g);
-    put('#xp-sheet', x1, g, sheetW, topH);
-    put('#xp-view', x1 + sheetW + g, g, viewW, topH);
-    put('#xp-foot', x1, 2 * g + topH, rest, H - 3 * g - topH);
-    const vb = { l: x1 + sheetW + g, t: g, w: viewW, h: topH };
-    Object.assign($('#xp-anim').style, { left: `${vb.l + 8}px`, top: `${vb.t + vb.h - $('#xp-anim').offsetHeight - 8}px`, width: `${vb.w - 16}px` });
+    // barre du haut : agrandie avec le texte (zoom), donc placée en unités de la page agrandie
+    const top = $('#xp-top');
+    Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
+    const barH = Math.round(top.getBoundingClientRect().height);
+    const y1 = mt + g + barH, avail = H - y1 - mb;
+    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.68);
+    put('#xp-sheet', x1, y1, sheetW, upH);
+    put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
+    put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
+    const vb = { l: x1 + sheetW + g, t: y1, w: viewW, h: upH };
+    // largeur d'abord : la hauteur des boutons de mouvement (1 ou 2 rangées) en dépend
+    const an = $('#xp-anim');
+    Object.assign(an.style, { left: `${vb.l + 8}px`, width: `${vb.w - 16}px` });
+    // ancré par le bas : si un message allonge le bloc, il grandit vers le haut, dans la vue
+    Object.assign(an.style, { top: 'auto', bottom: `${an.offsetParent ? an.offsetParent.getBoundingClientRect().bottom - (vb.t + vb.h) + 8 : 8}px` });
+    requestAnimationFrame(() => this.fitSheet());
+    if (document.fonts) document.fonts.ready.then(() => this.fitSheet());
   }
 
   fillSheet() {
@@ -391,13 +474,17 @@ export class Explorer {
     const p = PARTS[this.idx];
     const nav = `<div class="xs-nav"><button data-act="xp-prev">◀ Précédente</button><span>${esc($('#xp-count').textContent)}</span><button data-act="xp-next" class="primary">Suivante ▶</button></div>`;
     if (!p) {
-      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le camion-grue</h2>${INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une pièce dans l'index. La pièce s'éclaire sur le camion-grue.</p></div>${nav}</div>`;
+      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le camion-grue</h2>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du camion-grue : elle s'éclaire.</p></div>${nav}</div>`;
+      this.placeSide();
+      this.fitSheet();
       return;
     }
     sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(PART_GROUPS[p.g])}${p.s ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
       <h2>${esc(p.n)}</h2><h4>Fonction</h4><p>${md(p.d)}</p>`;
     ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.r)}</p></div>${nav}</div>`;
+    this.placeSide();
+    this.fitSheet();
   }
 
   // ---------------------------------------------------------- mouvements du camion-grue

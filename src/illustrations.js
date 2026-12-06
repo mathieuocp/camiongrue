@@ -370,3 +370,42 @@ export const SIGNAL_BODY = {
   distance: () => fbody(`<path d="M${R} ${SH} L${R + 4} ${SH + 14} L${CX + 12} ${SH + 12}"/><path d="M${L} ${SH} L${L - 4} ${SH + 14} L${CX - 12} ${SH + 12}"/>`, `<path d="M${CX + 13} ${SH + 6} v12 M${CX - 13} ${SH + 6} v12" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>` + arrow(CX - 10, SH - 2, CX + 10, SH - 2, { c: BLU, both: true, s: 3.5 })),
 };
 export const signalSVG = (id) => `<svg class="th-svg sig-svg" viewBox="52 74 150 82" fill="none" stroke-linejoin="round"><path d="M56 ${BASE} H198" stroke="${INK}" stroke-width="1.2"/>${SIGNAL_BODY[id]()}</svg>`;
+
+// Dessins des catégories de pièces (tuiles du haut de la page « Le camion », style des vignettes Sécurité).
+// Format 2 : 1 (viewBox 240 × 120), ordre de PART_GROUPS.
+const csvg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 120" fill="none" stroke-linejoin="round" role="img" aria-label="${label}">${body}</svg>`;
+const lead = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width=".6"/><circle cx="${x1}" cy="${y1}" r="1.4" fill="${INK}"/>`;
+export const CAT_ILLUS = [
+  // Vue d'ensemble : le camion-grue de profil et ses grandes parties
+  (() => { const X0 = 64, S = 13.5, G = 108, t = truck(X0, G, S, { a1: 0.75, a2: -0.55, len2: 4.4, drop: 1.6 }), mx = X0 + (5.85 - Math.cos(0.75) * 2.2) * S, my = G - (3.1 + Math.sin(0.75) * 2.2) * S;
+    return csvg(ground(6, 234, G) + t.s + lead(r2(mx), r2(my), 150, 22) + txt(152, 22, 'Grue', { size: 9 }) + lead(X0 + 30, G - 19.5, 30, 72) + txt(8, 68, 'Plateau', { size: 9 })
+      + lead(X0 + 5.85 * S, G - 3, 162, 112) + txt(164, 118, 'Stabilisateurs', { size: 8 }), "Vue d'ensemble du camion-grue"); })(),
+  // Camion porteur : grue repliée, cabine, châssis, plateau
+  (() => { const t = truck(40, 104, 18, { a1: 0.06, a2: 3.05, len2: 3.6, stab: false, hookOn: false });
+    return csvg(ground(6, 234, 104) + t.s + lead(196, 56, 206, 28) + txt(188, 24, 'Cabine', { size: 9 }) + lead(80, 79, 60, 50) + txt(26, 46, 'Plateau', { size: 9 })
+      + lead(120, 84, 130, 112) + txt(134, 116, 'Châssis', { size: 8 }), 'Camion porteur'); })(),
+  // Grue articulée : colonne, flèche principale, flèche secondaire, rotation
+  (() => { const t = truck(-12, 146, 20, { a1: 0.7, a2: -0.5, len2: 3.4, hookOn: false }), ax = t.axis;
+    return csvg(t.s + `<ellipse cx="${ax}" cy="86" rx="22" ry="5" stroke="${BLU}" stroke-width="1.3"/>` + head(ax + 21, 87.5, 1, 0.4, BLU, 5)
+      + txt(ax - 26, 104, 'Colonne', { size: 9, anchor: 'end' }) + txt(232, 16, 'Flèches', { size: 9, anchor: 'end' }) + txt(232, 27, 'articulées', { size: 9, anchor: 'end' }), 'Grue articulée'); })(),
+  // Levage : treuil, câble, crochet, élingues, charge
+  csvg(ground(6, 234, 112) + `<rect x="28" y="12" width="150" height="9" fill="${CRANE}" stroke="${INK}" stroke-width=".8"/><circle cx="40" cy="16.5" r="7" fill="${WHT}" stroke="${INK}"/><circle cx="40" cy="16.5" r="2.5" fill="${INK}"/>`
+    + `<circle cx="170" cy="16.5" r="5" fill="${WHT}" stroke="${INK}"/><path d="M40 9.5 H170 M175 16.5 V48" stroke="${GRY}" stroke-width="1"/>`
+    + `<rect x="170" y="48" width="10" height="10" fill="${YEL}" stroke="${INK}" stroke-width=".8"/><path d="M175 58 v4 c0 4 -5 5 -5 9 c0 3 5 4 7.5 1" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+    + `<path d="M175 70 L150 88 M175 70 L200 88" stroke="${INK}" stroke-width=".9"/><rect x="144" y="88" width="62" height="24" fill="${KRAFT}" stroke="${INK}"/>`
+    + arrow(218, 96, 218, 64, { c: GRN, w: 1.6, s: 6 }) + lead(40, 24, 30, 40) + txt(8, 50, 'Treuil', { size: 9 }) + lead(170, 62, 126, 58) + txt(86, 62, 'Crochet', { size: 9 })
+    + lead(160, 80, 120, 86) + txt(76, 90, 'Élingues', { size: 9 }), 'Levage'),
+  // Stabilisation : poutre sortie, vérin, patin sur un calage
+  csvg(ground(6, 234, 108) + `<rect x="10" y="40" width="90" height="22" fill="${GRY}" stroke="${INK}"/>` + txt(16, 55, 'Châssis', { size: 8, fill: '#fff' })
+    + `<rect x="100" y="44" width="92" height="12" fill="${CRANE}" stroke="${INK}"/><rect x="182" y="44" width="12" height="46" fill="${CRANE}" stroke="${INK}"/>`
+    + `<rect x="174" y="90" width="28" height="5" fill="${INK}"/><rect x="164" y="95" width="48" height="13" fill="${KRAFT}" stroke="${INK}"/>`
+    + arrow(120, 34, 172, 34, { c: GRN, w: 1.6, s: 6 }) + arrow(212, 52, 212, 84, { c: GRN, w: 1.6, s: 6 })
+    + txt(104, 24, 'Sortir', { size: 8, fill: GRN }) + lead(186, 101, 150, 84) + txt(96, 84, 'Calage', { size: 9 }), 'Stabilisation'),
+  // Commandes et sécurité : leviers, limiteur de moment de charge, arrêt d'urgence
+  csvg(`<rect x="12" y="62" width="118" height="44" fill="${CAB}" stroke="${INK}"/>`
+    + [30, 54, 78, 102].map((x, i) => `<path d="M${x} 62 L${x + (i % 2 ? 4 : -4)} 30" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x + (i % 2 ? 4 : -4)}" cy="28" r="5" fill="${[RED, BLU, GRN, YEL][i]}" stroke="${INK}"/>`).join('')
+    + txt(20, 96, 'Leviers', { size: 9 })
+    + `<rect x="146" y="20" width="58" height="40" rx="3" fill="${INK}"/><rect x="151" y="25" width="48" height="22" fill="#cfe8d4"/><path d="M155 42 h14 M155 36 h26" stroke="${GRN}" stroke-width="3"/>`
+    + txt(175, 72, 'Limiteur', { size: 8.5, anchor: 'middle' })
+    + `<circle cx="214" cy="96" r="12" fill="${YEL}" stroke="${INK}"/><circle cx="214" cy="96" r="8" fill="${RED}" stroke="${INK}"/>` + txt(198, 116, 'Arrêt', { size: 8, anchor: 'middle' }), 'Commandes et sécurité'),
+];

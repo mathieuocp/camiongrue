@@ -7,6 +7,10 @@
 // les mouvements qui augmentent la portée ou la charge sont bloqués ; pas de levage en biais.
 // La charge suspendue se balance un peu (pendule simple) et se pose au sol, sur le plateau ou sur une
 // autre charge (hauteur du « plancher » sous la charge : floorAt).
+// Physique (comme le chariot) : pas fixe de 1/120 s, quelle que soit la cadence d'affichage ; rien ne traverse le
+// sol ni les obstacles (le mouvement s'arrête, un message dit quoi faire) ; chaque contact est mémorisé (fenêtre
+// de pause) ; les commandes montent et reviennent en douceur (rampe des distributeurs) ; en pause, la voix se tait ;
+// la vue Orbite suit l'action (le camion et la charge restent dans le cadre).
 // Repère : x = avant du camion, y = hauteur, z = côté droit. Poste de commande du côté gauche (-z).
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
@@ -25,6 +29,7 @@ const HOOK_SADDLE = 0.66;   // du haut du moufle au fond du crochet (point d'acc
 const DEPOT = { x: -0.6, z: 8.8, half: 1.6 };   // aire DÉPÔT peinte au sol (3,2 m de côté)
 const SLOW = 0.3;           // Maj tenue au clavier : vitesse lente
 const BOOM_R = 0.16;        // demi-épaisseur des flèches (contrôle des obstacles)
+const STEP = 1 / 120;       // pas fixe de la physique (s)
 
 // Mouvements proportionnels : clé de l'état du camion, vitesse maximale (unité/s), limites.
 // pos / neg : libellé du sens + / − ; keys : touches [+, −].
@@ -52,6 +57,7 @@ export class FreeCrane {
     this.level = app.store.get('freeLevel', 'initiation') === 'normal' ? 'normal' : 'initiation';
     this.mi = 0;            // mission en cours (index dans FREE_MISSIONS)
     this.spoken = new Set();   // conseils déjà lus à voix haute pendant ce parcours
+    this.hits = []; this.wasHit = {};   // contacts avec un obstacle (fenêtre de pause)
     this.buildLoads();
     this.buildUI();
     this.bindKeys();
@@ -162,6 +168,7 @@ export class FreeCrane {
       <div class="fr-pause panel hidden" id="fr-pause" role="dialog" aria-modal="true" aria-labelledby="fr-pause-t">
         <h3 id="fr-pause-t">Pause</h3>
         <p class="fr-p-note">La grue est immobile.</p>
+        <div class="fr-p-hits" id="fr-hits"></div>
         <div class="fr-p-lvl" role="radiogroup" aria-label="Niveau">${Object.entries(FREE_LEVELS).map(([k, l]) => `<button type="button" role="radio" data-lvl="${k}"><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
         <details class="fr-p-pad"><summary>Commandes de la manette</summary><dl>${PAD_HELP.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>
         <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
@@ -241,7 +248,7 @@ export class FreeCrane {
       p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) {
         const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinch) this.orbit.dist = clamp(this.orbit.dist * pinch / d, 6, 45);
+        if (pinch) { this.orbit.dist = clamp(this.orbit.dist * pinch / d, 6, 45); this.userZoom = true; }
         pinch = d; return;
       }
       if (this.cam !== 'orbite') this.setCam('orbite', true);
@@ -253,6 +260,7 @@ export class FreeCrane {
       if (!this.on) return;
       if (this.cam !== 'orbite') this.setCam('orbite', true);
       this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 6, 45);
+      this.userZoom = true;
     }, { passive: true });
   }
 
@@ -300,6 +308,7 @@ export class FreeCrane {
     this.stowing = false;
     this.vel = {};
     this.mi = 0; this.spoken.clear(); this.missionFlag = null;
+    this.hits = []; this.acc = 0; this.wasHit = {};
     if (this.paused) this.setPaused(false);
     const t = tr.tipW.clone();
     this.hk = { x: t.x, y: t.y - tr.state.drop, z: t.z, vx: 0, vz: 0, rest: false };
@@ -322,9 +331,30 @@ export class FreeCrane {
   setPaused(on) {
     this.paused = on;
     if (on) this.stopAll();
+    const nr = this.app.narrator;
+    // la voix se tait pendant la pause ; elle reprend seulement si c'est la pause qui l'a arrêtée
+    if (nr && on && nr.current && !nr.paused) { nr.pause(); this.nrPaused = true; }
+    else if (nr && !on && this.nrPaused) { nr.resume(); this.nrPaused = false; }
+    if (on) this.syncHits();
     $('#fr-pause').classList.toggle('hidden', !on);
     document.body.classList.toggle('free-paused', on);
     if (on) { this.syncLevel(); const b = $('#fr-pause [data-fr="resume"]'); if (b) b.focus(); }
+  }
+  // contact avec un obstacle : mémorisé une fois par contact (pas à chaque pas de calcul), avec l'heure
+  noteHit(what) {
+    if (this.wasHit[what]) return;
+    this.wasHit[what] = true;
+    this.hits = this.hits || [];
+    this.hits.push({ what, t: performance.now() });
+  }
+  syncHits() {
+    const el = $('#fr-hits');
+    if (!el) return;
+    const H = this.hits || [];
+    const n = (w) => H.filter((h) => h.what === w).length;
+    el.innerHTML = H.length
+      ? `<b>Contacts depuis le début : ${H.length}</b><ul>${[['fleche', 'flèche contre un obstacle'], ['charge', 'charge contre un obstacle'], ['heurt', 'charge qui se balance contre un obstacle']].filter(([w]) => n(w)).map(([w, t]) => `<li>${n(w)} × ${t}</li>`).join('')}</ul><p>Dans un vrai levage, chaque contact peut faire tomber la charge ou briser la grue. Levez plus haut et allez plus lentement près des obstacles.</p>`
+      : '<b>Aucun contact avec un obstacle.</b>';
   }
   // mission en cours : vérifiée à chaque image ; réussite = message, puis mission suivante
   checkMission() {
@@ -432,6 +462,7 @@ export class FreeCrane {
         if (fl > L.y + 0.05 && bottom < fl) hit = fl - bottom;
       }
     }
+    const hitLoad = hit;
     const minTip = this.floorAt(tip.x, tip.z, null, true) + 0.1;
     hit += Math.max(0, minTip - tip.y);
     // flèches : quelques points le long de chaque flèche ne doivent pas entrer dans la cabine, le plateau,
@@ -447,7 +478,7 @@ export class FreeCrane {
     }
     const cap = capacityAt(r);
     const pct = lifted ? (cap ? lifted / cap : 9) : 0;
-    return { tip, r, lifted, side, hit, pct, cap };
+    return { tip, r, lifted, side, hit, hitLoad, pct, cap };
   }
 
   // ---------------------------------------------------------------- actions
@@ -541,6 +572,23 @@ export class FreeCrane {
     const tr = this.app.truck, S = tr.state, T = tr.target;
     const inp = this.inputs();
     if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.layout(); return; }
+    // physique à pas fixe (1/120 s) : même comportement à 30, 60 ou 144 images par seconde
+    this.acc = Math.min((this.acc || 0) + dt, 0.25);
+    while (this.acc >= STEP) { this.acc -= STEP; this.step(inp, STEP); }
+    const sg = (k) => Math.sign(this.vel[k] || 0);
+    const stabMv = Math.abs(T.stabH - S.stabH) > 0.003 || Math.abs(T.stabV - S.stabV) > 0.003 ? 1 : 0;
+    tr.leverTilt = this.stowing ? null : [sg('slew'), sg('a1'), -sg('a2'), sg('ext'), sg('drop'), stabMv];
+    tr.update(0, 0);   // pose du modèle (les leviers suivent leverTilt dans la boucle principale)
+    this.syncGuide();
+    this.checkMission();
+    this.updateCam(dt);
+    this.syncHud();
+    this.layout();
+  }
+
+  // un pas de physique : commandes (rampe), limiteur, obstacles, moufle et charge
+  step(inp, dt) {
+    const tr = this.app.truck, S = tr.state, T = tr.target;
     const any = AXES.some((a) => inp[a.k] !== 0);
     const speed = this.lvl().speed;
     if (any && this.stowing) this.stowing = false;
@@ -565,7 +613,7 @@ export class FreeCrane {
         const after = this.evalState(cand);
         let why = null;
         const hanging = this.load && !this.loadRest;
-        if (after.hit > before.hit + 1e-6) why = 'ground';
+        if (after.hit > before.hit + 1e-6) why = after.hitLoad > before.hitLoad + 1e-6 ? 'ground-load' : 'ground';
         else if (hanging && before.pct >= 1 && !(a.k === 'drop' && vel > 0)) why = 'hold';   // à 100 % et plus : seulement descendre
         else if (after.pct >= 1 && (after.pct > before.pct + 1e-9 || after.r > before.r + 1e-5 || after.lifted > before.lifted)) why = 'overload';
         else if (after.lifted > before.lifted && after.side > 0.5) why = 'side';
@@ -583,7 +631,11 @@ export class FreeCrane {
       else if (blocked === 'slack') this.msg(FREE_MSG.slack, true);
       else if (blocked === 'overload') this.msg(FREE_MSG.overload, true);
       else if (blocked === 'side') this.msg(FREE_MSG.side);
-      else if (blocked === 'ground') this.msg(FREE_MSG.ground);
+      else if (blocked === 'ground-load') this.msg(FREE_MSG.groundLoad, true);
+      else if (blocked === 'ground') this.msg(FREE_MSG.ground, true);
+      // contact mémorisé une fois ; il redevient possible quand le mouvement n'est plus bloqué
+      if (blocked === 'ground-load') this.noteHit('charge'); else if (blocked === 'ground') this.noteHit('fleche');
+      else if (!blocked && AXES.some((a) => this.vel[a.k])) { this.wasHit.charge = false; this.wasHit.fleche = false; }
     }
     // treuil en butée haute, charge accrochée qui ne décolle pas : dire quoi faire
     if (this.load && this.loadRest && inp.drop < 0 && S.drop <= AXES[4].min + 0.01) this.msg(FREE_MSG.hoistTop, true);
@@ -591,16 +643,7 @@ export class FreeCrane {
     const ready = this.stabReady();
     if (ready && !this.wasReady && (this.lastMsg === FREE_MSG.stabFirst || this.lastMsg === FREE_MSG.start)) this.msg('Stabilisateurs sortis, au sol. Vous pouvez utiliser la grue.');
     this.wasReady = ready;
-    const sg = (k) => Math.sign(this.vel[k] || 0);
-    const stabMv = Math.abs(T.stabH - S.stabH) > 0.003 || Math.abs(T.stabV - S.stabV) > 0.003 ? 1 : 0;
-    tr.leverTilt = this.stowing ? null : [sg('slew'), sg('a1'), -sg('a2'), sg('ext'), sg('drop'), stabMv];
-    tr.update(0, 0);   // pose du modèle (les leviers suivent leverTilt dans la boucle principale)
     this.updateHook(dt);
-    this.syncGuide();
-    this.checkMission();
-    this.updateCam(dt);
-    this.syncHud();
-    this.layout();
   }
 
   // moufle et charge : pendule simple sous la tête de flèche, pose sur le sol ou sur un obstacle
@@ -636,7 +679,10 @@ export class FreeCrane {
       if (L) {
         // charge suspendue : se pose quand sa base atteint le plancher ; arrêt contre un obstacle
         const bottom = y - this.sling - L.h, fl = this.floorUnder(L, nx, nz);
-        if (fl > L.y + 0.05 && bottom < fl && fl - bottom > 0.25) { h.vx = 0; h.vz = 0; nx = h.x; nz = h.z; }
+        if (fl > L.y + 0.05 && bottom < fl && fl - bottom > 0.25) {
+          if (Math.hypot(h.vx, h.vz) > 0.15) { this.noteHit('heurt'); this.msg(FREE_MSG.swingHit, true); }
+          h.vx = 0; h.vz = 0; nx = h.x; nz = h.z;
+        } else if (this.wasHit) this.wasHit.heurt = false;
         const fl2 = this.floorUnder(L, nx, nz);
         if (y - this.sling - L.h <= fl2) {
           L.x = nx; L.z = nz; L.y = fl2; this.loadRest = true;
@@ -684,6 +730,12 @@ export class FreeCrane {
       pos = new THREE.Vector3(-1.8, 27, 1.2); look = new THREE.Vector3(-1.2, 0, 1.2);
     } else {
       const o = this.orbit, t = o.target;
+      {
+        const want = new THREE.Vector3((SLEW_X + focus.x) / 2, clamp((2.2 + focus.y) / 2, 1.2, 4), focus.z / 2);
+        t.lerp(want, Math.min(1, dt * 1.5));
+        const span = Math.hypot(focus.x - SLEW_X, focus.z);
+        if (!this.userZoom) o.dist += (clamp(15 + span * 0.9, 15, 30) - o.dist) * Math.min(1, dt * 0.8);
+      }
       pos = new THREE.Vector3(t.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, t.y + Math.sin(o.pitch) * o.dist, t.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
       look = t.clone();
     }
