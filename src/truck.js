@@ -9,6 +9,25 @@
 //   l'horizontale, rad), a2 (angle de la flèche secondaire par rapport à la principale, rad, négatif = pliée
 //   vers le bas), ext 0..1 (rallonges), drop (longueur de câble sous la poulie, m).
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+// Logos intégrés au paquet (data URL) : WebGL refuse les images chargées depuis file://
+import decalFonce from './decal-pavillon-fonce.webp';
+import decalSae from './decal-sae.webp';
+import decalCss from './decal-css.webp';
+
+// Autocollant plat (logo) : image transparente sur un plan, à l'aspect de l'image (hauteur = largeur × ratio) ;
+// léger décalage de profondeur pour éviter le scintillement sur la surface (comme le chariot élévateur).
+function decal(url, w, ratio, x, y, z, rotY) {
+  const tex = new THREE.TextureLoader().load(url);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.05, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, w * ratio), mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = rotY;
+  return mesh;
+}
 
 const C = {
   cab: 0xe9ecef, cabDark: 0x2b3036, frame: 0x1d2024, crane: 0xc0392b, craneDark: 0x8e2a20, steel: 0x8d949b,
@@ -87,8 +106,12 @@ export class Truck {
     return new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? 0.6, metalness: o.metalness ?? 0.2, map: o.map || null, transparent: !!o.transparent, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.ei ?? 1 });
   }
   reg(id, ...meshes) { if (!id) return; (this.parts[id] = this.parts[id] || []).push(...meshes); }
+  // Boîte à arêtes arrondies (tôle pliée, pièces moulées) : rayon d'environ 14 % du plus petit côté, au plus
+  // 5 cm (o.r pour un autre rayon). Les pièces minces (vitres, étiquettes, tiges) restent à arêtes vives.
   box(w, h, d, color, part, parent, x = 0, y = 0, z = 0, o = {}) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.mat(color, o));
+    const mn = Math.min(w, h, d), r = Math.min(o.r ?? Math.min(0.05, mn * 0.14), mn * 0.45);
+    const geo = o.sharp || r < 0.006 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, r > 0.03 ? 2 : 1, r);
+    const m = new THREE.Mesh(geo, this.mat(color, o));
     m.position.set(x, y, z); m.castShadow = o.shadow !== false; m.receiveShadow = true;
     parent.add(m); this.reg(part, m);
     return m;
@@ -122,42 +145,102 @@ export class Truck {
     for (const x of [4.0, 2.3, 0.4, -1.6, -3.1, -4.6]) this.box(0.12, 0.2, 0.9, C.frame, 'chassis', g, x, 0.92, 0);
     // pare-chocs avant
     this.box(0.22, 0.32, 2.4, C.chrome, 'cabine', g, 4.62, 0.78, 0, { metalness: 0.7, roughness: 0.3 });
-    // roues : essieu avant simple, essieux arrière en tandem à roues jumelées
-    const wheel = (x, z, part) => {
-      this.cyl(0.52, 0.3, C.rubber, part, g, x, 0.52, z, 'z', { roughness: 0.9, metalness: 0, seg: 28 });
-      this.cyl(0.3, 0.32, C.rim, part, g, x, 0.52, z, 'z', { metalness: 0.6, roughness: 0.35, seg: 20 });
+    // roues : essieu avant simple, essieux arrière en tandem à roues jumelées.
+    // Pneu : profil tourné (bande de roulement légèrement bombée, flancs arrondis) ; jante en acier en retrait,
+    // moyeu et 8 écrous sur la face extérieure.
+    const prof = [[0.3, -0.125], [0.36, -0.14], [0.43, -0.152], [0.485, -0.148], [0.51, -0.132], [0.522, -0.1], [0.527, -0.05], [0.528, 0],
+      [0.527, 0.05], [0.522, 0.1], [0.51, 0.132], [0.485, 0.148], [0.43, 0.152], [0.36, 0.14], [0.3, 0.125]];
+    const tireG = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 32).rotateX(Math.PI / 2);
+    const rimG = new THREE.CylinderGeometry(0.3, 0.3, 0.25, 24).rotateX(Math.PI / 2);
+    const dishG = new THREE.TorusGeometry(0.255, 0.022, 6, 24).translate(0, 0, 0.125);
+    const hubG = mergeGeometries([
+      new THREE.CylinderGeometry(0.12, 0.13, 0.05, 16).rotateX(Math.PI / 2).translate(0, 0, 0.145),
+      new THREE.CylinderGeometry(0.06, 0.075, 0.06, 12).rotateX(Math.PI / 2).translate(0, 0, 0.18),
+      ...Array.from({ length: 8 }, (_, k) => new THREE.CylinderGeometry(0.017, 0.017, 0.035, 6).rotateX(Math.PI / 2).translate(Math.cos(k * Math.PI / 4) * 0.165, Math.sin(k * Math.PI / 4) * 0.165, 0.152)),
+    ]);
+    const tireM = this.mat(C.rubber, { roughness: 0.92, metalness: 0 });
+    const rimM = this.mat(C.rim, { metalness: 0.55, roughness: 0.38 });
+    const hubM = this.mat(C.steel, { metalness: 0.7, roughness: 0.3 });
+    const wheel = (x, z, part, face) => {
+      const w = new THREE.Group(); w.position.set(x, 0.52, z); if (face < 0) w.rotation.y = Math.PI; g.add(w);
+      const parts = [new THREE.Mesh(tireG, tireM), new THREE.Mesh(rimG, rimM)];
+      if (face) parts.push(new THREE.Mesh(dishG, rimM), new THREE.Mesh(hubG, hubM));
+      for (const m of parts) { m.castShadow = true; m.receiveShadow = true; w.add(m); }
+      this.reg(part, ...parts);
     };
     for (const s of [-1, 1]) {
-      wheel(3.45, s * 1.02, 'chassis');
-      for (const x of [-2.35, -3.7]) { wheel(x, s * 0.84, 'chassis'); wheel(x, s * 1.16, 'chassis'); }
+      wheel(3.45, s * 1.02, 'chassis', s);
+      for (const x of [-2.35, -3.7]) { wheel(x, s * 0.84, 'chassis', 0); wheel(x, s * 1.16, 'chassis', s); }
     }
     for (const x of [3.45, -2.35, -3.7]) this.cyl(0.07, 2.1, C.frame, 'chassis', g, x, 0.52, 0, 'z');
-    // garde-boue arrière
-    for (const s of [-1, 1]) this.box(2.6, 0.06, 0.72, C.black, 'plateau', g, -3.0, 1.18, s * 1.0);
+    // garde-boue arrière (au-dessus du tandem), bavettes derrière les roues
+    for (const s of [-1, 1]) {
+      this.box(2.6, 0.06, 0.72, C.black, 'plateau', g, -3.0, 1.18, s * 1.0);
+      this.box(0.03, 0.55, 0.62, C.black, 'plateau', g, -4.32, 0.6, s * 1.0, { roughness: 0.9 });
+    }
+    // barre anti-encastrement et feux arrière
+    this.box(0.1, 0.12, 2.1, C.frame, 'chassis', g, -4.98, 0.62, 0);
+    for (const s of [-1, 1]) {
+      this.box(0.08, 0.5, 0.08, C.frame, 'chassis', g, -4.95, 0.86, s * 0.45);
+      this.box(0.04, 0.1, 0.2, 0xc0201a, 'plateau', g, -4.93, 1.22, s * 1.05, { emissive: 0x300000 });
+      this.box(0.04, 0.07, 0.07, 0xf28c1a, 'plateau', g, -4.93, 1.22, s * 0.86, { emissive: 0x301800 });
+    }
     // réservoir hydraulique (côté droit, entre la cabine et le tandem) et réservoir de carburant (gauche)
     this.box(0.9, 0.5, 0.45, C.crane, 'reservoir', g, -0.9, 0.8, 0.78);
     this.cyl(0.06, 0.08, C.black, 'reservoir', g, -1.1, 1.08, 0.78, 'y');
-    this.cyl(0.3, 0.9, C.chrome, 'cabine', g, -0.95, 0.75, -0.82, 'x', { metalness: 0.7, roughness: 0.3 });
+    this.box(0.04, 0.2, 0.012, 0x2a3a44, 'reservoir', g, -0.62, 0.8, 1.008, { metalness: 0.3, roughness: 0.2 });   // voyant de niveau
+    this.cyl(0.3, 0.9, C.chrome, 'cabine', g, -0.95, 0.75, -0.82, 'x', { metalness: 0.7, roughness: 0.3, seg: 28 });
+    for (const x of [-0.68, -1.22]) this.cyl(0.308, 0.05, C.frame, 'cabine', g, x, 0.75, -0.82, 'x', { seg: 28 });   // sangles
+    this.cyl(0.055, 0.05, C.frame, 'cabine', g, -0.75, 1.06, -0.82, 'y');   // bouchon
   }
 
   buildCab() {
     const g = this.root;
-    const cab = new THREE.Group(); g.add(cab);
-    // capot (moteur devant la cabine), calandre, phares
-    this.box(1.4, 0.75, 1.9, C.cab, 'cabine', cab, 3.85, 1.48, 0);
-    this.box(0.06, 0.62, 1.1, C.chrome, 'cabine', cab, 4.57, 1.45, 0, { metalness: 0.7, roughness: 0.3 });
-    for (const s of [-1, 1]) this.box(0.05, 0.16, 0.3, 0xfff6d0, 'cabine', cab, 4.57, 1.3, s * 0.78, { emissive: 0x3a3320 });
-    // ailes avant
-    for (const s of [-1, 1]) this.box(1.3, 0.1, 0.45, C.cab, 'cabine', cab, 3.5, 1.12, s * 1.05);
+    const cab = this.cabGroup = new THREE.Group(); g.add(cab);
+    // capot (moteur devant la cabine), calandre à barres, phares et clignotants
+    this.box(1.4, 0.75, 1.9, C.cab, 'cabine', cab, 3.85, 1.48, 0, { r: 0.1 });
+    this.box(0.06, 0.62, 1.1, C.chrome, 'cabine', cab, 4.57, 1.45, 0, { metalness: 0.7, roughness: 0.3, r: 0.025 });
+    this.box(0.012, 0.5, 0.94, C.black, 'cabine', cab, 4.603, 1.45, 0, { sharp: true });
+    for (let k = 0; k < 5; k++) this.box(0.02, 0.03, 0.94, C.chrome, 'cabine', cab, 4.61, 1.25 + k * 0.1, 0, { metalness: 0.7, roughness: 0.3, sharp: true });
+    for (const s of [-1, 1]) {
+      this.box(0.05, 0.18, 0.32, C.cabDark, 'cabine', cab, 4.56, 1.3, s * 0.78);
+      this.box(0.02, 0.13, 0.26, 0xfff6d0, 'cabine', cab, 4.585, 1.3, s * 0.78, { emissive: 0x3a3320, sharp: true });
+      this.box(0.03, 0.07, 0.1, 0xf28c1a, 'cabine', cab, 4.56, 1.3, s * 1.0, { emissive: 0x301800 });
+    }
+    // ailes avant : arc au-dessus de chaque roue, marchepied plat devant
+    const wing = new THREE.CylinderGeometry(0.62, 0.62, 0.46, 18, 1, true, Math.PI / 2 + 0.35, Math.PI - 0.55).rotateX(Math.PI / 2);
+    for (const s of [-1, 1]) {
+      const m = new THREE.Mesh(wing, new THREE.MeshStandardMaterial({ color: C.cab, roughness: 0.6, metalness: 0.2, side: THREE.DoubleSide }));
+      m.position.set(3.45, 0.52, s * 1.04); m.castShadow = true; cab.add(m); this.reg('cabine', m);
+    }
     // cabine
-    this.box(1.6, 1.85, 2.3, C.cab, 'cabine', cab, 2.35, 2.0, 0);
+    this.box(1.6, 1.85, 2.3, C.cab, 'cabine', cab, 2.35, 2.0, 0, { r: 0.12 });
+    // portières : joints et poignées ; feux de gabarit et gyrophare sur le toit
+    for (const s of [-1, 1]) {
+      for (const x of [1.72, 3.0]) this.box(0.012, 1.3, 0.006, C.cabDark, 'cabine', cab, x, 1.7, s * 1.153, { sharp: true });
+      this.box(0.16, 0.035, 0.03, C.chrome, 'cabine', cab, 1.9, 1.98, s * 1.16, { metalness: 0.7, roughness: 0.3, sharp: true });
+    }
+    // logos sur les 2 portières (cabine blanche : versions foncées) : Pavillon de l'Avenir, et dessous, même centre,
+    // Centre de services scolaire de Kamouraska–Rivière-du-Loup (comme sur les flancs du chariot élévateur)
+    for (const s of [-1, 1]) {
+      const p = decal(decalFonce, 0.72, 355 / 900, 2.37, 1.79, s * 1.154, s > 0 ? 0 : Math.PI);
+      const c = decal(decalCss, 0.41, 344 / 871, 2.37, 1.44, s * 1.154, s > 0 ? 0 : Math.PI);
+      cab.add(p, c); this.reg('cabine', p, c);
+    }
+    for (const z of [-0.35, 0, 0.35]) this.box(0.05, 0.04, 0.1, 0xf28c1a, 'cabine', cab, 3.06, 2.93, z, { emissive: 0x402000, sharp: true });
+    this.cyl(0.09, 0.05, C.frame, 'cabine', cab, 2.0, 2.95, 0, 'y');
+    this.cyl(0.075, 0.13, 0xf2a20c, 'cabine', cab, 2.0, 3.04, 0, 'y', { emissive: 0x402800, transparent: true, opacity: 0.92, r2: 0.06 });
     this.box(1.62, 0.12, 2.32, C.cabDark, 'cabine', cab, 2.35, 1.1, 0);
     // pare-brise (incliné vers l'arrière) et vitres latérales
     const ws = this.box(0.04, 0.78, 2.1, C.glass, 'cabine', cab, 3.17, 2.45, 0, { metalness: 0.3, roughness: 0.15 });
     ws.rotation.z = 0.2;
     for (const s of [-1, 1]) this.box(0.9, 0.7, 0.03, C.glass, 'cabine', cab, 2.55, 2.45, s * 1.16, { metalness: 0.3, roughness: 0.15 });
-    // rétroviseurs
-    for (const s of [-1, 1]) { this.box(0.04, 0.35, 0.18, C.black, 'cabine', cab, 3.15, 2.4, s * 1.45); this.box(0.3, 0.03, 0.03, C.black, 'cabine', cab, 3.05, 2.55, s * 1.3); }
+    // rétroviseurs : miroir principal et miroir convexe, sur 2 bras
+    for (const s of [-1, 1]) {
+      this.box(0.07, 0.38, 0.2, C.black, 'cabine', cab, 3.15, 2.4, s * 1.46, { r: 0.025 });
+      this.box(0.012, 0.32, 0.15, 0x9fb3c0, 'cabine', cab, 3.19, 2.4, s * 1.46, { metalness: 0.8, roughness: 0.1, sharp: true });
+      for (const y of [2.55, 2.25]) this.box(0.3, 0.025, 0.025, C.black, 'cabine', cab, 3.05, y, s * 1.3, { sharp: true });
+    }
     // volant (côté gauche) : colonne inclinée vers l'avant, volant perpendiculaire à la colonne
     const col = new THREE.Group(); col.position.set(2.85, 1.95, -0.48); col.rotation.z = -0.55; cab.add(col);
     this.cyl(0.03, 0.5, C.black, 'cabine', col, 0, -0.25, 0, 'y');
@@ -179,7 +262,7 @@ export class Truck {
     // cargaison : 2 paquets de blocs sur palette, bloqués et arrimés
     for (const x of [-2.0, -3.4]) {
       this.box(1.1, 0.12, 1.1, C.wood, 'plateau', g, x, 1.44, 0);
-      this.box(1.0, 0.75, 1.0, 0x9da3a6, 'plateau', g, x, 1.88, 0, { roughness: 0.95 });
+      this.box(1.0, 0.75, 1.0, 0x9da3a6, 'plateau', g, x, 1.88, 0, { roughness: 0.95, r: 0.02 });
       this.box(0.03, 0.02, 2.48, C.yellow, 'plateau', g, x, 2.27, 0, { shadow: false });
     }
     // marchepied et poignées d'accès (côté gauche, derrière la grue)
@@ -239,6 +322,13 @@ export class Truck {
     this.box(L1 + 0.2, 0.36, 0.32, C.crane, 'fleche1', b1, L1 / 2, 0, 0);
     for (const s of [-1, 1]) this.box(0.4, 0.5, 0.05, C.craneDark, 'fleche1', b1, L1, 0.02, s * 0.18);
     this.cyl(0.06, 0.42, C.steel, 'fleche1', b1, L1, 0, 0, 'z', { metalness: 0.7 });
+    // plaque de capacité (2 côtés de la flèche principale)
+    const r0 = this.chartRows[0] || [3, 7200];
+    const capTex = textTexture(['CAPACITÉ MAX.', `${String(r0[1]).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} kg à ${r0[0]} m`], { w: 512, h: 160, bg: '#f2b705', sizes: [52, 60] });
+    for (const s of [-1, 1]) {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.19), new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.6 }));
+      pl.position.set(L1 * 0.42, 0, s * 0.161); if (s < 0) pl.rotation.y = Math.PI; b1.add(pl); this.reg('fleche1', pl);
+    }
     // boyaux le long de la flèche principale
     this.box(L1 - 0.6, 0.04, 0.04, C.hose, 'boyaux', b1, L1 / 2, 0.06, 0.19, { shadow: false });
     this.box(L1 - 0.6, 0.04, 0.04, C.hose, 'boyaux', b1, L1 / 2, -0.04, 0.19, { shadow: false });
@@ -247,7 +337,12 @@ export class Truck {
     const OFF = 0.34;   // décalage de l'axe de la flèche secondaire
     this.box(L2 + 0.25, 0.3, 0.28, C.crane, 'fleche2', b2, L2 / 2 - 0.1, OFF, 0);
     for (const s of [-1, 1]) this.box(0.5, 0.5, 0.05, C.craneDark, 'fleche2', b2, 0.05, OFF * 0.5, s * 0.17);
-    this.box(L2 - 0.4, 0.04, 0.04, C.hose, 'boyaux', b2, L2 / 2, OFF + 0.05, 0.16, { shadow: false });
+    this.box(L2 - 0.4, 0.04, 0.04, C.hose, 'boyaux', b2, L2 / 2, OFF + 0.17, 0.07, { shadow: false });
+    // logo du SAE (couleurs) sur les 2 côtés de la flèche secondaire, sur une plaque blanche (lisible sur le rouge)
+    for (const s of [-1, 1]) {
+      this.box(1.42, 0.272, 0.008, 0xfbfaf7, 'fleche2', b2, 1.22, OFF, s * 0.143, { roughness: 0.5, sharp: true });
+      const d = decal(decalSae, 1.34, 201 / 1024, 1.22, OFF, s * 0.148, s > 0 ? 0 : Math.PI); b2.add(d); this.reg('fleche2', d);
+    }
     // rallonges télescopiques (sections emboîtées, de plus en plus minces)
     this.exts = [];
     for (let k = 0; k < N_EXT; k++) {
