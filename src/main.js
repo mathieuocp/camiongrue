@@ -545,7 +545,7 @@ class App {
     const D = DECKS[k], read = this.read[k];
     $('#' + k).innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
-        <span class="th-mini">${D.illus[s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <span class="th-mini">${D.illus[s.fig || s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
     </div>`;
@@ -562,7 +562,7 @@ class App {
     i = (i + n) % n;
     this.deckIdx[k] = i;
     const s = list[i], box = $('#slide-' + k);
-    const fig = `<figure class="th-fig">${DECKS[k].illus[s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`;
+    const fig = `<figure class="th-fig">${DECKS[k].illus[s.fig || s.t] || ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`;
     const tabs = s.tool ? `<div class="cg-figtabs" role="tablist"><button class="on" data-fig="img">Illustration</button><button data-fig="tool">${TOOL_NAMES[s.tool]}</button></div>` : '';
     box.classList.toggle('with-tool', !!s.tool);
     box.innerHTML = `<div class="cg-figcol">${tabs}<div class="cg-figbox">${fig}</div></div>
@@ -679,12 +679,22 @@ class App {
     box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Schéma fait pour la formation. Ce n'est pas une image de l'accident.">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
+        <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
         <div class="cg-q"><h4>${esc(c.q)}</h4><div class="quiz-a">${order.map((k) => `<button data-k="${k}">${esc(c.a[k])}</button>`).join('')}</div></div>
         <div class="cg-qe"></div>
         <div class="cg-slnav"><button data-case-step="-1">◀ Cas précédent</button><span>${i + 1} / ${ACCIDENTS.length}</span><button class="primary" data-case-step="1">Cas suivant ▶</button></div>
       </div>`;
     $$('#accidents [data-case]').forEach((b) => { const on = +b.dataset.case === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     box.querySelectorAll('[data-case-step]').forEach((b) => b.addEventListener('click', () => this.showCase((i + +b.dataset.caseStep + ACCIDENTS.length) % ACCIDENTS.length, true)));
+    // ordinateur : en 2 temps. Les faits d'abord, à la taille de lecture ; le bouton « Que fallait-il faire ? »
+    // met ensuite la question et ses réponses à la place du schéma (tiers gauche). Téléphone : question sous les faits.
+    const sideMode = () => innerWidth > 1000 && !document.body.classList.contains('phone-ui') && !document.body.classList.contains('sec-stack');
+    box.querySelector('.cg-ask').addEventListener('click', () => {
+      box.classList.add('cg-asked');
+      if (sideMode()) { const col = box.querySelector('.cg-figcol'); col.classList.add('cg-res'); col.appendChild(box.querySelector('.cg-q')); }
+      this.speakPage(c.q);
+      requestAnimationFrame(() => this.fitSlideText());
+    });
     const qa = box.querySelector('.quiz-a');
     qa.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       if (qa.classList.contains('answered')) return;
@@ -692,11 +702,10 @@ class App {
       qa.querySelectorAll('button').forEach((x) => { if (+x.dataset.k === c.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       qa.classList.add('answered');
-      // ordinateur : la réponse et les mesures prennent la place du schéma (tiers gauche) ; la page reste sur un écran
-      const side = innerWidth > 1000 && !document.body.classList.contains('phone-ui') && !document.body.classList.contains('sec-stack');
-      const host = side ? box.querySelector('.cg-figcol') : box.querySelector('.cg-qe');
-      if (side) { host.classList.add('cg-res'); host.insertAdjacentHTML('beforeend', '<div class="cg-qe"></div>'); }
-      (side ? host.querySelector('.cg-qe') : host).innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(c.e)}</div>
+      // ordinateur : l'explication et les mesures prennent la place des faits (à droite, taille de lecture) ;
+      // la question et la bonne réponse restent à gauche. Les faits reviennent avec la vignette du cas.
+      if (box.querySelector('.cg-figcol .cg-q')) box.classList.add('cg-done');
+      box.querySelector(':scope > .sec-text .cg-qe').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(c.e)}</div>
         <h4>Mesures de prévention</h4><ul class="cg-lessons">${c.lessons.map((l) => `<li>${strong(l)}</li>`).join('')}</ul>`;
       this.casesDone[c.id] = true; store.set('casesDone', this.casesDone);
       const th = $(`#accidents [data-case="${i}"]`); if (th) th.classList.add('read');
@@ -858,7 +867,7 @@ class App {
   }
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
   fitNav() {
-    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3'];
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight2b', 'nav-tight3'];   // 2b (camion, 8 entrées) : cases serrées, « Formation offerte par » et « En collaboration avec » gardés
     tiers.forEach((c) => B.toggle(c, false));
     if (!nav || nav.offsetParent === null) return;
     for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
