@@ -43,6 +43,7 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.8.4** : Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
 - **0.8.3** : Balisage québécois : cônes à bout arrondi avec deux bandes réfléchissantes, balises tubulaires orange (environ 1,2 m) autour des zones.
 - **0.8.2** : Menu : logos sans déformation ; numéro de version toujours visible sous les logos.
 - **0.8.1** : Narration : l'outil qui liste les phrases lit de nouveau les textes (les logos des modèles 3D le bloquaient) ; les enregistrements se refont après la fusion.
