@@ -44,6 +44,7 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 ## Journal des versions
 
 - **0.8.6** : Quiz de la section 1 : quel organisme fait respecter la LSST et ses règlements (CNESST).
+- **0.8.7** : Accueil : narration plus douce (« dommages importants et accidents graves ») qui présente chaque section. La pratique « Grue libre » devient **Opérer** (menu) : une mise en situation virtuelle pour appliquer les règles de sécurité, pas un cours de manœuvre (dit à l'accueil, dans la narration et dans la section). Les deux palettes de blocs du plateau du camion-grue sont maintenant de vraies charges : on peut les accrocher et décharger le camion (avant, « Accrocher » répondait « crochet trop loin »).
 - **0.8.5** : Sécurité : la CNESST a le mandat de faire respecter la LSST et ses règlements ; ses inspecteurs peuvent arrêter les travaux dangereux.
 - **0.8.4** : Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
 - **0.8.3** : Balisage québécois : cônes à bout arrondi avec deux bandes réfléchissantes, balises tubulaires orange (environ 1,2 m) autour des zones.

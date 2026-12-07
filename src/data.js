@@ -36,9 +36,9 @@ export const STEPS = [
     lead: "Objectif : réussir le quiz de révision avec 80 % ou plus, puis vérifier si vous êtes prêt pour la pratique.",
     voice: "Section 6 : la révision. Faites le quiz de révision. Ensuite, relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
-  { tab: 'grue', practice: true, title: 'Grue libre', icon: 'manette', goal: 'Manœuvrer la grue',
-    lead: 'Manœuvrez le camion-grue dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. Aucun point, aucun exercice imposé.',
-    voice: "Grue libre. Vous êtes au poste de commande, du côté gauche du camion. Sortez d'abord les stabilisateurs. Ensuite, placez le crochet au-dessus d'une charge, accrochez-la et levez-la. Surveillez la portée et le pourcentage de la capacité." },
+  { tab: 'grue', practice: true, title: 'Opérer la grue', icon: 'manette', goal: 'Appliquer les règles de sécurité',
+    lead: 'Mise en situation virtuelle : appliquez les règles de sécurité dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. Ce n\'est pas un cours de manœuvre : la grue virtuelle ne reproduit pas tous les comportements d\'une vraie grue.',
+    voice: "Opérer la grue. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion. Sortez d'abord les stabilisateurs. Ensuite, placez le crochet au-dessus d'une charge, accrochez-la et levez-la. Surveillez la portée et le pourcentage de la capacité." },
 ];
 export const THEORY_STEPS = 6;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
@@ -61,7 +61,7 @@ export const LEVELS = [
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'opération sécuritaire d'un camion-grue. Une charge suspendue, une flèche qui tourne et un camion mal stabilisé peuvent tuer. La formation présente les lois, des accidents réels, les règles de sécurité, les pièces du camion-grue en trois dimensions et les signaux à bras.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'opération sécuritaire d'un camion-grue. Une charge suspendue, une flèche en mouvement ou un camion mal stabilisé peuvent causer des dommages importants et des accidents graves. La formation présente les lois et les règles de sécurité nécessaires pour opérer sans danger. Elle présente aussi les pièces du camion-grue et les signaux à bras. Section 1 : les lois et les responsabilités. Vous apprenez vos obligations et celles de l'employeur, quand exercer le droit de refus et quelle qualification est exigée. Section 2 : les études d'accidents. Chaque cas vient d'un rapport d'enquête de la CNESST. Lisez ce qui s'est passé, puis choisissez la mesure qui aurait protégé le travailleur. Section 3 : la sécurité générale. Vous apprenez à lire le tableau de charge, à calculer un calage, à choisir la distance d'une ligne électrique et à décider si un levage est sécuritaire. Section 4 : les pièces du camion-grue et leurs mouvements. Section 5 : les signaux de communication. Section 6 : la révision. Relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue. La section Opérer est une mise en situation virtuelle. Vous y appliquez les règles de sécurité. Ce n'est pas un cours de manœuvre : la grue virtuelle ne reproduit pas tous les comportements d'une vraie grue.";
 
 // ------------------------------------------------------------------ Vignettes
 // t : titre ; w : mot de la vignette ; d : le risque (pourquoi) ; p : les règles (action) ;
@@ -595,6 +595,9 @@ export const FREE_LOADS = [
   { id: 'bac', n: 'Bac à rebuts', kg: 600, size: [1.4, 0.8, 1.0], at: [-7.3, 5.6], y: 1.2, kind: 'bac' },
   { id: 'poutre', n: 'Poutre d’acier', kg: 2400, size: [4.0, 0.35, 0.35], at: [-4.4, -4.6], kind: 'acier' },
   { id: 'beton', n: 'Bloc de béton', kg: 3000, size: [1.2, 1.0, 1.2], at: [2.0, 9.6], kind: 'beton' },
+  // cargaison du camion-grue : deux palettes de blocs sur le plateau (dessus du plateau : 1,38 m)
+  { id: 'plateau-av', n: 'Palette de blocs du plateau', kg: 900, size: [1.1, 0.88, 1.1], at: [-2.0, 0], y: 1.38, kind: 'blocs' },
+  { id: 'plateau-ar', n: 'Palette de blocs du plateau', kg: 900, size: [1.1, 0.88, 1.1], at: [-3.4, 0], y: 1.38, kind: 'blocs' },
 ];
 // Fautes notées des exercices (grave : 12 points ; conseil : 4 points ; au plus 3 fois par sujet)
 export const FREE_FAULTS = {

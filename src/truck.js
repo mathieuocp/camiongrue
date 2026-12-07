@@ -260,10 +260,11 @@ export class Truck {
     // pare-cargaison derrière la grue
     this.box(0.08, 0.9, 2.3, C.steel, 'plateau', g, 0.25, 1.85, 0, { metalness: 0.5 });
     // cargaison : 2 paquets de blocs sur palette, bloqués et arrimés
+    this.cargo = [];
     for (const x of [-2.0, -3.4]) {
-      this.box(1.1, 0.12, 1.1, C.wood, 'plateau', g, x, 1.44, 0);
-      this.box(1.0, 0.75, 1.0, 0x9da3a6, 'plateau', g, x, 1.88, 0, { roughness: 0.95, r: 0.02 });
-      this.box(0.03, 0.02, 2.48, C.yellow, 'plateau', g, x, 2.27, 0, { shadow: false });
+      this.cargo.push(this.box(1.1, 0.12, 1.1, C.wood, 'plateau', g, x, 1.44, 0));
+      this.cargo.push(this.box(1.0, 0.75, 1.0, 0x9da3a6, 'plateau', g, x, 1.88, 0, { roughness: 0.95, r: 0.02 }));
+      this.cargo.push(this.box(0.03, 0.02, 2.48, C.yellow, 'plateau', g, x, 2.27, 0, { shadow: false }));
     }
     // marchepied et poignées d'accès (côté gauche, derrière la grue)
     for (const s of [-1, 1]) {

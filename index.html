@@ -8,8 +8,8 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.6">
-<link rel="stylesheet" href="app/style.css?v=0.8.6">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.7">
+<link rel="stylesheet" href="app/style.css?v=0.8.7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -96,7 +96,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <button data-tab="signals" title="Signaux et communication"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
     <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
-    <button data-tab="grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-manette"/></svg></span><span class="step-n" aria-hidden="true"></span>Grue libre</button>
+    <button data-tab="grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-manette"/></svg></span><span class="step-n" aria-hidden="true"></span>Opérer</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
   </nav>
   <!-- Outils de présentation (bureau, iPad, téléviseur) : bas du menu, juste avant les logos (comme le chariot).
@@ -121,7 +121,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
-          <p class="lead">Un camion-grue instable, une surcharge ou une ligne électrique causent des accidents <b>graves</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique avec votre formateur.</p>
+          <p class="lead">Un camion-grue instable, une surcharge ou une ligne électrique causent des accidents <b>graves</b>. Cette formation présente les <b>lois</b>, des <b>accidents réels</b>, les <b>règles de sécurité</b>, les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique avec votre formateur. La section <b>Opérer</b> est une mise en situation virtuelle : vous y appliquez les règles de sécurité. Ce n'est pas un cours de manœuvre.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -217,7 +217,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div>
           <h3>Utilisation</h3>
           <p class="note">Diapositives : touchez une vignette, ou utilisez les flèches ← → du clavier. Modèle 3D : glissez pour tourner, molette ou pincement pour zoomer, touchez une pièce pour la nommer.</p>
-          <h3>Grue libre : commandes</h3>
+          <h3>Opérer la grue : commandes</h3>
           <table class="rules-table cg-keys">
             <tr><th>Mouvement</th><th>Clavier</th><th>Manette</th></tr>
             <tr><td>Stabilisateurs (sortir / rentrer)</td><td>S</td><td>bouton du haut (Y)</td></tr>
@@ -310,6 +310,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.8.6"></script>
+<script src="app/camion-grue.js?v=0.8.7"></script>
 </body>
 </html>
