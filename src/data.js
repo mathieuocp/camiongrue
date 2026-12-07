@@ -435,6 +435,7 @@ export const PARTS = [
 // Distracteurs : erreurs réelles et plausibles, choix de longueurs semblables.
 export const QUIZ = [
   // Étape 1
+  { s: 'theory', q: "Au Québec, quel organisme a le mandat de faire respecter la LSST et ses règlements ?", a: ["La CNESST", "La Régie du bâtiment du Québec", "Le ministère des Transports du Québec", "L'association patronale du secteur"], c: 0, e: "La CNESST a le mandat de faire respecter la LSST et ses règlements (RSST, CSTC). Ses inspecteurs visitent les lieux de travail. S'ils voient un danger, ils peuvent arrêter les travaux (LSST, art. 186)." },
   { s: 'theory', q: "Que doit faire l'employeur avant de vous confier le camion-grue ?",
     a: ["Vous informer des risques, vous former et vous superviser", "Vous remettre le manuel du fabricant pour que vous le lisiez seul", "Vérifier que votre permis de conduire est valide", "Vous faire signer une attestation de lecture"], c: 0,
     e: "Lire un manuel, signer un papier ou avoir un permis de conduire ne suffit pas. L'employeur doit informer, former, entraîner et superviser (LSST, art. 51, par. 9)." },
