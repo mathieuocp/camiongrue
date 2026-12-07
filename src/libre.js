@@ -11,13 +11,20 @@
 // sol ni les obstacles (le mouvement s'arrête, un message dit quoi faire) ; chaque contact est mémorisé (fenêtre
 // de pause) ; les commandes montent et reviennent en douceur (rampe des distributeurs) ; en pause, la voix se tait ;
 // la vue Orbite suit l'action (le camion et la charge restent dans le cadre).
+// Chantier (src/chantier.js) : zone balisée, ligne électrique, camion de livraison, plateforme, travailleur,
+// opérateur au poste. Caméras (src/libre-cam.js) : Caméraman, Poste, Crochet, Orbite, Dessus.
+// Exercices notés (src/libre-ex.js) : menu de cartes, étapes, cibles au sol, plan, fautes et bilan (100 points,
+// réussi à 70). Pratique libre : les missions courtes (FREE_MISSIONS), fautes comptées sans note.
 // Repère : x = avant du camion, y = hauteur, z = côté droit. Poste de commande du côté gauche (-z).
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, PAD_HELP } from './data.js';
+import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, PAD_HELP } from './data.js';
 import { findGamePad } from './gamepad.js';
 import { icon } from './phone-ui.js';
+import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.js';
+import { CraneCam, CAMS } from './libre-cam.js';
+import { exercises } from './libre-ex.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,7 +33,14 @@ const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
 const G = 9.81;
 const HOOK_H = 0.73;        // du haut du moufle au bas du crochet
 const HOOK_SADDLE = 0.66;   // du haut du moufle au fond du crochet (point d'accrochage des élingues)
-const DEPOT = { x: -0.6, z: 8.8, half: 1.6 };   // aire DÉPÔT peinte au sol (3,2 m de côté)
+const DEPOT = { x: SITE.depots.A.x, z: SITE.depots.A.z, half: SITE.depots.A.hx };   // aire DÉPÔT A peinte au sol
+const EXERCISES = exercises(FREE_LOADS);
+const COST = { grave: 12, tip: 4 };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// touches et boutons cités dans les consignes : {S} → touche S (clavier) ou « Stabilisateurs » (écran tactile)
+const KEYS = { S: ['S', 'Stabilisateurs'], P: ['P', 'Ranger la grue'], I: ['I', 'Inspection'], E: ['Espace', 'Accrocher'], H: ['H', 'Treuil ▼ Descendre'], Y: ['Y', 'Treuil ▲ Monter'], R: ['R', 'Flèche 2 ▲ Monter'], X: ['Échap', 'Arrêt'] };
+// plans du tour d'inspection (texte affiché et lu, position de la caméra, point visé)
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SLOW = 0.3;           // Maj tenue au clavier : vitesse lente
 const BOOM_R = 0.16;        // demi-épaisseur des flèches (contrôle des obstacles)
 const STEP = 1 / 120;       // pas fixe de la physique (s)
@@ -41,7 +55,6 @@ const AXES = [
   { k: 'ext', n: 'Rallonges', pos: 'Sortir', neg: 'Rentrer', keys: ['t', 'g'], kl: ['T', 'G'], v: 0.1, min: 0, max: 1, c: 'ral' },
   { k: 'drop', n: 'Treuil', pos: '▼ Descendre', neg: '▲ Monter', keys: ['h', 'y'], kl: ['H', 'Y'], v: 0.7, min: 0.25, max: 14, c: 'tr', flip: true },
 ];
-const CAMS = [['poste', 'Poste', '1', 'Vue du poste de commande, côté gauche du camion'], ['dessus', 'Dessus', '2', 'Vue de dessus, l\'avant du camion en haut'], ['orbite', 'Orbite', '3', 'Vue libre : glissez pour tourner autour du camion']];
 
 export class FreeCrane {
   constructor(app) {
@@ -50,21 +63,28 @@ export class FreeCrane {
     this.keys = new Set();
     this.hold = {};
     this.vel = {};
-    this.cam = 'orbite';
-    this.orbit = { yaw: -0.75, pitch: 0.42, dist: 19, target: new THREE.Vector3(-1, 1.6, 1.5) };
-    this.look = new THREE.Vector3(0, 2, 3);
+    this.cam = 'cameraman';
     this.pad = { prev: [] };
+    this.faults = {}; this.cond = {}; this.faultT = {};
+    this.ex = null; this.stepI = 0; this.done = false; this.time = 0;
+    this.wireD = 99; this.wireP = new THREE.Vector3();
     this.level = app.store.get('freeLevel', 'initiation') === 'normal' ? 'normal' : 'initiation';
     this.mi = 0;            // mission en cours (index dans FREE_MISSIONS)
     this.spoken = new Set();   // conseils déjà lus à voix haute pendant ce parcours
     this.hits = []; this.wasHit = {};   // contacts avec un obstacle (fenêtre de pause)
     this.buildLoads();
+    // chantier : les mains de l'opérateur sur les pommeaux de 2 leviers (rotation… : leviers 4 et 6 depuis l'avant)
+    const tr = app.truck, knob = (k) => { tr.root.updateMatrixWorld(true); return tr.levers[k].localToWorld(new THREE.Vector3(0, 0.4, 0)); };
+    this.site = buildSite(this.group, [knob(5), knob(3)]);
+    this.walker = this.site.walker;
+    this.cams = new CraneCam(this);
     this.buildUI();
     this.bindKeys();
     this.bindPointer();
     this.bindPad();
   }
   lvl() { return FREE_LEVELS[this.level]; }
+  set snap(v) { if (v) this.cams.snap = true; }   // vue placée tout de suite (tests)
 
   // manette : message à la connexion et au débranchement (un seul emplacement de message)
   bindPad() {
@@ -99,6 +119,13 @@ export class FreeCrane {
       } else if (L.kind === 'acier') {
         const st = M(0x5c6670, { m: 0.6, r: 0.5 });
         box(w, 0.04, d, st, o, 0, 0.02, 0); box(w, 0.04, d, st, o, 0, h - 0.02, 0); box(w, h - 0.08, 0.04, st, o, 0, h / 2, 0);
+      } else if (L.kind === 'bac') {
+        // bac à rebuts : tôle peinte, rebord, 4 oreilles de levage
+        const bm = M(0x2b7399, { r: 0.55, m: 0.3 });
+        box(w, 0.08, d, bm, o, 0, 0.04, 0);
+        for (const s of [-1, 1]) { box(w, h - 0.08, 0.05, bm, o, 0, h / 2, s * (d / 2 - 0.025)); box(0.05, h - 0.08, d, bm, o, s * (w / 2 - 0.025), h / 2, 0); }
+        box(w - 0.12, 0.3, d - 0.12, M(0x6d6a63, { r: 0.95 }), o, 0, 0.23, 0);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.08, 0.12, 0.08, M(0xf2b705), o, sx * (w / 2 - 0.08), h + 0.04, sz * (d / 2 - 0.08));
       } else {
         box(w, h, d, M(0xb7b4ad, { r: 0.95 }), o, 0, h / 2, 0);
         box(0.06, 0.25, 0.06, M(0x6d747b, { m: 0.5 }), o, 0, h + 0.1, 0);
@@ -108,15 +135,12 @@ export class FreeCrane {
       tag.position.set(0, h + 0.6, 0); o.add(tag); tag.userData.bill = true;
       g.add(o);
       // madriers sous la charge (calage au sol)
-      for (const s of [-1, 1]) box(0.1, 0.08, Math.max(d, 1) + 0.2, M(0x8a6a40), g, L.at[0] + s * w * 0.3, 0.04, L.at[1]);
+      if (!L.y) for (const s of [-1, 1]) box(0.1, 0.08, Math.max(d, 1) + 0.2, M(0x8a6a40), g, L.at[0] + s * w * 0.3, 0.04, L.at[1]);
       return { def: L, obj: o, tag, w, h, d, x: 0, y: 0, z: 0 };
     });
     // élingues : 4 brins du crochet aux coins de la charge
     const sm = new THREE.MeshStandardMaterial({ color: 0x2f7d32, roughness: 0.7 });
     this.slings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 6), sm); m.visible = false; g.add(m); return m; });
-    // aire de dépôt peinte au sol (repère)
-    const zone = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: this.zoneTex(), transparent: true }));
-    zone.rotation.x = -Math.PI / 2; zone.position.set(DEPOT.x, 0.012, DEPOT.z); g.add(zone);
     // repère (Initiation) : ligne verticale du crochet ou de la charge jusqu'au sol, cercle au sol
     const gm = new THREE.MeshBasicMaterial({ color: 0x1e516d, transparent: true, opacity: 0.55, depthWrite: false });
     this.guideLine = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 6), gm); g.add(this.guideLine);
@@ -142,14 +166,6 @@ export class FreeCrane {
     x.fillText(t, 128, 46);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
   }
-  zoneTex() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const x = c.getContext('2d');
-    x.strokeStyle = '#f2b705'; x.lineWidth = 14; x.strokeRect(10, 10, 236, 236);
-    x.fillStyle = '#f2b705'; x.font = '700 44px Barlow Condensed, Arial Narrow, sans-serif'; x.textAlign = 'center'; x.fillText('DÉPÔT', 128, 140);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-  }
-
   // ---------------------------------------------------------------- interface : poste de commande à l'écran
   buildUI() {
     const el = document.createElement('div');
@@ -159,19 +175,30 @@ export class FreeCrane {
       <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? 1 : -1}">${a.flip ? a.pos : a.neg}<kbd>${a.flip ? a.kl[0] : a.kl[1]}</kbd></button></div>`;
     el.innerHTML = `
       <div class="fr-info panel">
-        <div class="fr-head"><h3>Grue libre</h3><span class="fr-lvl" id="fr-lvl"></span>
-          <button type="button" class="fr-ico" data-fr="pause" title="Pause : niveau, aide de la manette, quitter" aria-label="Pause">${icon('pause')}</button></div>
+        <div class="fr-head"><h3 id="fr-title">Grue libre</h3><span class="fr-lvl" id="fr-lvl"></span>
+          <button type="button" class="fr-ico" data-fr="pause" title="Pause : bilan, niveau, exercices, quitter" aria-label="Pause">${icon('pause')}</button></div>
         <p class="fr-goal" id="fr-goal"></p>
+        <p class="fr-next" id="fr-next"></p>
         <p class="fr-msg" id="fr-msg" role="status" aria-live="polite"></p>
+        <div class="fr-acts"><button type="button" data-fr="inspect" id="fr-insp">Inspection<kbd>I</kbd></button><button type="button" data-fr="menu">Exercices</button></div>
         <p class="fr-hint" id="fr-hint">Glissez pour tourner la vue · molette ou pincement pour zoomer</p>
+      </div>
+      <div class="fr-menu hidden" id="fr-menu" role="dialog" aria-modal="true" aria-labelledby="fr-menu-t">
+        <div class="fr-menu-box panel"><h3 id="fr-menu-t">Exercices de la grue</h3>
+          <p class="fr-menu-p">Choisissez un exercice. Chaque faute retire des points : 70 points pour réussir. Les points jaunes au sol montrent où aller.</p>
+          <div class="fr-cards" id="fr-cards"></div></div>
+      </div>
+      <div class="fr-over panel hidden" id="fr-over" role="dialog" aria-modal="true" aria-labelledby="fr-over-t">
+        <h3 id="fr-over-t"></h3><p id="fr-over-p"></p><div class="fr-bilan" id="fr-over-b"></div>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="ex-again">${icon('replay')}Recommencer l'exercice</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="libre">Pratique libre</button></div>
       </div>
       <div class="fr-pause panel hidden" id="fr-pause" role="dialog" aria-modal="true" aria-labelledby="fr-pause-t">
         <h3 id="fr-pause-t">Pause</h3>
         <p class="fr-p-note">La grue est immobile.</p>
-        <div class="fr-p-hits" id="fr-hits"></div>
+        <div class="fr-bilan" id="fr-hits"></div>
         <div class="fr-p-lvl" role="radiogroup" aria-label="Niveau">${Object.entries(FREE_LEVELS).map(([k, l]) => `<button type="button" role="radio" data-lvl="${k}"><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
         <details class="fr-p-pad"><summary>Commandes de la manette</summary><dl>${PAD_HELP.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>
-        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
       </div>
       <div class="fr-gauge panel" aria-label="Limiteur de moment de charge">
         <div class="fr-row"><span>Portée</span><b id="fr-reach">–</b></div>
@@ -180,6 +207,7 @@ export class FreeCrane {
         <div class="fr-bar"><i id="fr-bar"></i><span class="fr-90"></span></div>
         <div class="fr-row fr-lim"><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b></div>
         <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
+        <canvas class="fr-map" id="fr-map" aria-label="Plan du chantier : camion-grue, zone balisée, ligne électrique, travailleur et prochains points"></canvas>
       </div>
       <div class="fr-pad panel" role="group" aria-label="Poste de commande de la grue">
         <div class="fr-grp fr-stb"><span class="fr-lab"><span class="fr-full">Stabilisateurs</span><span class="fr-short">Stabilis.</span></span>
@@ -190,7 +218,7 @@ export class FreeCrane {
           <button type="button" data-fr="stow" title="La grue revient seule en position de transport">Ranger la grue<kbd>P</kbd></button></div>
         <div class="fr-grp fr-ctl"><span class="fr-lab">Vue</span>
           <div class="fr-cams fr-cams-all">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
-          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : poste, dessus, orbite">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
+          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : caméraman, poste, crochet, orbite, dessus">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
       </div>
       <div class="fr-rotate panel" role="status"><b>Tournez votre appareil à l'horizontale</b><span>À l'horizontale, le poste de commande est sous la vue du camion-grue.</span></div>
 `;
@@ -200,6 +228,8 @@ export class FreeCrane {
       if (b) this.action(b.dataset.fr);
       const c = e.target.closest('[data-cam]');
       if (c) this.setCam(c.dataset.cam);
+      const x = e.target.closest('[data-ex]');
+      if (x) this.startEx(x.dataset.ex);
       const l = e.target.closest('[data-lvl]');
       if (l) this.setLevel(l.dataset.lvl);
     });
@@ -224,20 +254,22 @@ export class FreeCrane {
       this.slow = e.shiftKey;
       if (k === 'Pause') { this.action(this.paused ? 'resume' : 'pause'); return; }
       if (this.paused) { if (k === 'Escape') this.action('resume'); return; }
+      if (this.menuOpen()) return;
       if (KEYMAP[k]) { this.keys.add(k); e.preventDefault(); return; }
       if (e.repeat) return;
       if (k === 's') this.action(this.stabOutT() ? 'stab-in' : 'stab-out');
       else if (k === ' ') { e.preventDefault(); this.action('hook'); }
       else if (k === 'p') this.action('stow');
       else if (k === 'Escape') this.action('stop');
-      else if (k === '1' || k === '2' || k === '3') this.setCam(CAMS[+k - 1][0]);
+      else if (k >= '1' && k <= '5' && k.length === 1) this.setCam(CAMS[+k - 1][0]);
       else if (k === 'c') this.nextCam();
+      else if (k === 'i') this.action('inspect');
     });
     addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; this.keys.delete(k); this.slow = e.shiftKey; });
     addEventListener('blur', () => { this.keys.clear(); this.hold = {}; });
   }
 
-  // caméra en orbite : glisser = tourner, molette ou pincement = zoom
+  // vue : glisser = tourner (retour doux au plan après 4 s), molette ou pincement = zoom
   bindPointer() {
     const cv = this.app.renderer.domElement, pts = new Map();
     let pinch = 0;
@@ -248,20 +280,14 @@ export class FreeCrane {
       p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) {
         const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinch) { this.orbit.dist = clamp(this.orbit.dist * pinch / d, 6, 45); this.userZoom = true; }
+        if (pinch) this.cams.zoomBy(pinch / d);
         pinch = d; return;
       }
-      if (this.cam !== 'orbite') this.setCam('orbite', true);
-      this.orbit.yaw -= dx * 0.006; this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.005, 0.05, 1.4);
+      this.cams.drag(dx, dy);
     });
     const end = (e) => { pts.delete(e.pointerId); pinch = 0; };
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
-    cv.addEventListener('wheel', (e) => {
-      if (!this.on) return;
-      if (this.cam !== 'orbite') this.setCam('orbite', true);
-      this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 6, 45);
-      this.userZoom = true;
-    }, { passive: true });
+    cv.addEventListener('wheel', (e) => { if (this.on) this.cams.zoomBy(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: true });
   }
 
   // ---------------------------------------------------------------- entrée et sortie du mode
@@ -274,7 +300,7 @@ export class FreeCrane {
     document.body.classList.add('free-on');
     this.group.visible = true;
     const tr = this.app.truck;
-    if (!this.started) this.reset();
+    if (!this.started) { this.reset(); this.showMenu(); }
     else if (this.saved) {
       // retour dans la cour : la grue et les charges sont comme on les a laissées
       Object.assign(tr.state, this.saved); Object.assign(tr.target, this.saved); tr.update(0, 0);
@@ -283,7 +309,8 @@ export class FreeCrane {
     this.saved = null;
     tr.freeHook = true;
     this.syncLevel();
-    this.setCam(this.cam);
+    this.cams.snap = true;
+    this.setCam(this.cam, true);
     this.layoutKey = null;
   }
   exit() {
@@ -297,26 +324,162 @@ export class FreeCrane {
     this.saved = { ...tr.state };   // au retour : même état de la grue, des charges et du crochet
     tr.freeHook = false; tr.limit = 'off'; tr.leverTilt = null;
     tr.setTarget({ ...WORK });
+    const cam = this.app.camera; cam.up.set(0, 1, 0); cam.near = 0.05; cam.fov = this.app.explorer ? this.app.explorer.baseFov : 50; cam.updateProjectionMatrix();
   }
-  reset() {
+  // remise à neuf : camion en position de transport (stabilisateurs sortis si stab), charges à leur place
+  reset(stab = false) {
     this.started = true;
     const tr = this.app.truck;
-    Object.assign(tr.state, TRANSPORT); Object.assign(tr.target, TRANSPORT);
+    const st = { ...TRANSPORT, ...(stab ? { stabH: 1, stabV: 1 } : {}) };
+    Object.assign(tr.state, st); Object.assign(tr.target, st);
     tr.update(0, 0);
-    for (const L of this.loads) { L.x = L.def.at[0]; L.z = L.def.at[1]; L.y = 0; L.obj.position.set(L.x, L.y, L.z); }
+    for (const L of this.loads) { L.x = L.def.at[0]; L.z = L.def.at[1]; L.y = L.def.y || 0; L.obj.position.set(L.x, L.y, L.z); }
     this.load = null; this.loadRest = true;
     this.stowing = false;
     this.vel = {};
-    this.mi = 0; this.spoken.clear(); this.missionFlag = null;
+    this.mi = 0; this.spoken.clear(); this.missionFlag = null; this.limitFlag = null;
     this.hits = []; this.acc = 0; this.wasHit = {};
+    this.faults = {}; this.cond = {}; this.faultT = {}; this.time = 0;
+    this.inspected = false; this.done = false; this.stepI = 0;
+    this.walker.reset();
+    this.cams.tour = null;
+    $('#fr-over').classList.add('hidden');
+    this.hideMenu();
     if (this.paused) this.setPaused(false);
     const t = tr.tipW.clone();
     this.hk = { x: t.x, y: t.y - tr.state.drop, z: t.z, vx: 0, vz: 0, rest: false };
     this.syncSlings();
     this.showGoal();
-    this.msg(FREE_MSG.start, true);
+    this.msg(stab ? 'Stabilisateurs sortis, au sol. Vous pouvez utiliser la grue.' : FREE_MSG.start, !stab);
+  }
+  // ---------------------------------------------------------------- exercices
+  showMenu() {
+    const best = this.app.store.get('freeEx', {}) || {};
+    $('#fr-cards').innerHTML = EXERCISES.map((ex, i) => `<button type="button" class="fr-card" data-ex="${ex.id}">
+        <span class="fr-card-pic">${exercisePlanSVG(ex, FREE_LOADS)}<span class="fr-card-n">${i + 1}</span></span>
+        <b>${esc(ex.t)}</b><span class="fr-card-d">${esc(ex.d)}</span>
+        <span class="fr-card-m"><span class="tag">${ex.level}</span><span class="tag">${ex.dur}</span>${best[ex.id] !== undefined ? `<span class="tag best">Meilleur : ${best[ex.id]} / 100</span>` : ''}</span></button>`).join('')
+      + `<button type="button" class="fr-card fr-card-free" data-ex="libre"><span class="fr-card-pic"><span class="fr-card-big">${icon('play')}</span></span><b>Pratique libre</b><span class="fr-card-d">Toutes les charges, sans note. Cinq missions courtes, une à la fois.</span><span class="fr-card-m"><span class="tag">Sans limite</span></span></button>`;
+    $('#fr-menu').classList.remove('hidden');
+    document.body.classList.add('free-menu');
+    this.stopAll();
+    const b = $('#fr-cards .fr-card'); if (b) b.focus({ preventScroll: true });
+  }
+  hideMenu() { $('#fr-menu').classList.add('hidden'); document.body.classList.remove('free-menu'); }
+  startEx(id) {
+    this.hideMenu();
+    if (this.paused) this.setPaused(false);
+    const ex = EXERCISES.find((e) => e.id === id) || null;
+    this.ex = ex;
+    this.reset(!!(ex && ex.start && ex.start.stab));
+    this.cams.reset(); this.cam = 'cameraman'; this.setCam('cameraman', true);
+    if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d}`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
+  }
+  keyText(t, html = true) {
+    const touch = document.body.classList.contains('touch') || document.body.classList.contains('mobile');
+    return t.replace(/\{(\w)\}/g, (_, k) => {
+      const K = KEYS[k];
+      if (!K) return '';
+      if (!html) return '';
+      return touch ? `« ${K[1]} »` : `<kbd>${K[0]}</kbd>`;
+    }).replace(/\s+([.,])/g, '$1');
+  }
+  // étape en cours : consigne, prochaines cibles (2 au plus)
+  syncStep() {
+    const ex = this.ex, N = ex.steps.length, st = ex.steps[Math.min(this.stepI, N - 1)];
+    const html = this.done ? 'Exercice terminé.' : `<span class="fr-step">Étape ${this.stepI + 1} sur ${N}</span> ${this.keyText(esc(st.text))}`;
+    if (html !== this.goalHTML) { this.goalHTML = html; $('#fr-title').textContent = ex.t; $('#fr-goal').innerHTML = html; }
+    const T = [];
+    for (let k = this.stepI; k < N && T.length < 2 && !this.done; k++) {
+      const d = ex.steps[k].dest && ex.steps[k].dest(this);
+      if (d && !T.some((q) => q.label === d.label)) T.push(d);
+    }
+    this.targetList = T;
+    this.site.targets.set(T);
+    $('#fr-insp').classList.toggle('want', !this.done && /\{I\}/.test(st.text));
+  }
+  exercise() {
+    const ex = this.ex;
+    if (!ex || this.done || this.paused) return;
+    // le travailleur entre dans la zone quand la charge décolle (exercice « travailleur »)
+    if (ex.walker && this.load && !this.loadRest && this.walker.mode === 'patrol') this.walker.enter();
+    const st = ex.steps[this.stepI];
+    if (!st.check(this)) { this.syncStep(); return; }
+    this.stepI++;
+    if (this.stepI >= ex.steps.length) { this.finish(); return; }
+    this.syncStep();
+    const nx = ex.steps[this.stepI];
+    this.app.speakPage(this.keyText(nx.text, false));
+  }
+  score() {
+    let p = 100;
+    for (const f of Object.values(this.faults)) p -= (f.grave ? COST.grave : COST.tip) * Math.min(3, f.n);
+    return Math.max(0, p);
+  }
+  finish() {
+    this.done = true;
+    this.stopAll();
+    this.syncStep();
+    const sc = this.score(), best = this.app.store.get('freeEx', {}) || {};
+    const prev = best[this.ex.id];
+    if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('freeEx', best); }
+    const win = sc >= 70;
+    $('#fr-over').classList.toggle('win', win);
+    $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice terminé';
+    $('#fr-over-p').textContent = win ? 'Bon travail. Lisez le bilan : chaque faute retire des points.' : 'Moins de 70 points : recommencez l\'exercice. Lisez le bilan pour voir les fautes.';
+    $('#fr-over-b').innerHTML = this.summaryHTML();
+    $('#fr-over').classList.remove('hidden');
+    this.app.speakPage(`${$('#fr-over-t').textContent}. ${sc} points sur 100.`);
+  }
+  // fautes : comptées une fois par événement (délai de 3 s pour un même sujet)
+  fault(id) {
+    const F = FREE_FAULTS[id];
+    if (!F || (this.ex && this.ex.allow && this.ex.allow.includes(id)) || this.done) return;
+    const now = this.time;
+    if (this.faultT[id] !== undefined && now - this.faultT[id] < 3) return;
+    this.faultT[id] = now;
+    const f = this.faults[id] || (this.faults[id] = { n: 0, text: F.t, grave: !!F.grave });
+    f.n++;
+    if (F.m) this.msg(F.m, true, F.grave ? 'bad' : 'warn');
+  }
+  // avertissement (sans faute) : au plus une fois toutes les 8 s pour un même sujet
+  warn(id, t) {
+    this.warnT = this.warnT || {};
+    if (this.warnT[id] !== undefined && this.time - this.warnT[id] < 8) return;
+    this.warnT[id] = this.time;
+    this.msg(t, true, 'warn');
+  }
+  // condition continue (ligne, piéton…) : une faute quand elle devient vraie
+  rule(id, on) { if (on && !this.cond[id]) this.fault(id); this.cond[id] = on; }
+  summaryHTML() {
+    const F = Object.values(this.faults), grave = F.filter((f) => f.grave), tips = F.filter((f) => !f.grave);
+    const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
+    const ex = this.ex;
+    const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les fautes sont comptées, sans note.</p>';
+    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, chaque faute grave peut blesser ou tuer.</p>' : ''}`;
+  }
+  // inspection avant usage : la caméra fait le tour des points à vérifier
+  inspect() {
+    if (this.cams.tour) return;
+    const hook = () => { const h = this.hk; return V(h.x, h.y - 0.4, h.z); };
+    const shots = [
+      { text: 'Sol et calage : le sol est ferme et plat. Un madrier est sous chaque patin.', eye: V(2.8, 1.6, -4.8), look: V(0.95, 0.3, -2.4) },
+      { text: 'Stabilisateurs et vérins : aucune fuite, aucune fissure. Les goupilles sont en place.', eye: V(-1.6, 2.1, -6.2), look: V(-1.8, 0.8, -2.2) },
+      { text: 'Crochet, linguet et élingues : le linguet ferme le crochet. Les élingues n\'ont ni coupure ni nœud.', eye: () => hook().add(V(-1.6, 0.5, -2.2)), look: hook },
+      { text: 'Poste de commande : le limiteur et les témoins fonctionnent. Le tableau de charge est lisible.', eye: V(0.2, 2.3, -3.3), look: V(0.95, 1.65, -1.05) },
+      { text: 'Ligne électrique : repérez les fils. Toute la grue et la charge restent à plus de 3 m.', eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
+      { text: 'Zone de levage : elle est balisée. Personne n\'entre pendant le levage.', eye: V(16, 13, 17), look: V(-1, 0, 1) },
+    ];
+    this.stopAll();
+    this.cams.startTour(shots, 4.2, (sh) => { this.lastMsg = null; this.msg(sh.text); this.app.speakPage(sh.text); },
+      () => { this.inspected = true; this.msg('Inspection terminée. Notez tout défaut avant d\'utiliser la grue.'); });
   }
   showGoal() {
+    this.goalHTML = null;
+    if (this.ex) { this.syncStep(); return; }
+    $('#fr-title').textContent = 'Pratique libre';
+    this.targetList = []; this.site.targets.set([]);
+    $('#fr-insp').classList.remove('want');
     const m = FREE_MISSIONS[this.mi];
     $('#fr-goal').textContent = m ? m.t : 'Pratique libre : toutes les missions sont terminées.';
   }
@@ -346,18 +509,12 @@ export class FreeCrane {
     this.wasHit[what] = true;
     this.hits = this.hits || [];
     this.hits.push({ what, t: performance.now() });
+    this.fault(what === 'heurt' ? 'heurt' : 'contact');
   }
-  syncHits() {
-    const el = $('#fr-hits');
-    if (!el) return;
-    const H = this.hits || [];
-    const n = (w) => H.filter((h) => h.what === w).length;
-    el.innerHTML = H.length
-      ? `<b>Contacts depuis le début : ${H.length}</b><ul>${[['fleche', 'flèche contre un obstacle'], ['charge', 'charge contre un obstacle'], ['heurt', 'charge qui se balance contre un obstacle']].filter(([w]) => n(w)).map(([w, t]) => `<li>${n(w)} × ${t}</li>`).join('')}</ul><p>Dans un vrai levage, chaque contact peut faire tomber la charge ou briser la grue. Levez plus haut et allez plus lentement près des obstacles.</p>`
-      : '<b>Aucun contact avec un obstacle.</b>';
-  }
+  syncHits() { const el = $('#fr-hits'); if (el) el.innerHTML = this.summaryHTML(); }
   // mission en cours : vérifiée à chaque image ; réussite = message, puis mission suivante
   checkMission() {
+    if (this.ex) { this.exercise(); return; }
     const m = FREE_MISSIONS[this.mi];
     if (!m) return;
     if (this.missionFlag && this.missionFlag !== m.id) this.missionFlag = null;
@@ -383,20 +540,20 @@ export class FreeCrane {
     this.showGoal();
   }
 
-  msg(t, speak = false) {
+  msg(t, speak = false, level = '') {
     if (t === this.lastMsg) { this.msgT = 4; return; }
     this.lastMsg = t; this.msgT = 4;
     $('#fr-msg').textContent = t;
+    $('#fr-msg').className = `fr-msg ${level}`;
     $('#fr-msg').classList.remove('flash'); void $('#fr-msg').offsetWidth; $('#fr-msg').classList.add('flash');
     // un même conseil n'est lu qu'une fois par parcours
     if (speak && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(t); }
   }
 
-  setCam(k, silent = false) {
+  setCam(k) {
     this.cam = k;
+    this.cams.set(k);
     $$('#free [data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === k));
-    $('#fr-hint').style.display = k === 'orbite' ? '' : 'none';
-    if (!silent) this.snap = true;
   }
   nextCam() { const i = CAMS.findIndex(([k]) => k === this.cam); this.setCam(CAMS[(i + 1) % CAMS.length][0]); }
 
@@ -417,7 +574,9 @@ export class FreeCrane {
     let f = 0;
     const az = Math.abs(z);
     if (x > -4.9 && x < 0.25 && az < 1.22) f = 1.38;
-    if (tipOnly) return (az < 1.2 && x > 1.5 && x < 4.7) ? 2.4 : f;
+    // chantier : camion de livraison, plateforme B, poteaux
+    for (const b of SITE.boxes) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = Math.max(f, b.h);
+    if (tipOnly) return (az < 1.2 && x > 1.5 && x < 4.7) ? Math.max(f, 2.4) : f;
     if (boom) {
       // axe des flèches : plateau, cargaison, cabine, charges (sauf la charge accrochée) ; pas la colonne
       if (az < 0.55 && ((x > -2.55 && x < -1.45) || (x > -3.95 && x < -2.85))) f = 2.27;
@@ -486,6 +645,7 @@ export class FreeCrane {
     const tr = this.app.truck;
     if (a === 'stab-out') {
       if (this.stabOutT()) return;
+      if (this.ex && this.ex.id === 'inspection' && !this.inspected) this.fault('inspection');
       tr.setTarget({ stabH: 1, stabV: 1 }); this.msg(FREE_MSG.stabOut, true); return;
     }
     if (a === 'stab-in') {
@@ -500,11 +660,15 @@ export class FreeCrane {
       this.stowing = true; this.msg(FREE_MSG.stowing); return;
     }
     if (a === 'stop') { this.stopAll(); this.msg(FREE_MSG.stop); return; }
-    if (a === 'reset') { this.reset(); return; }
+    if (a === 'reset') { this.startEx(this.ex ? this.ex.id : 'libre'); return; }
     if (a === 'pause') { this.setPaused(true); return; }
     if (a === 'cam-next') { this.nextCam(); return; }
     if (a === 'resume') { this.setPaused(false); return; }
     if (a === 'quit') { this.setPaused(false); this.app.selectTab('home'); return; }
+    if (a === 'menu') { if (this.paused) this.setPaused(false); $('#fr-over').classList.add('hidden'); this.showMenu(); return; }
+    if (a === 'libre') { this.startEx('libre'); return; }
+    if (a === 'ex-again') { this.startEx(this.ex ? this.ex.id : 'libre'); return; }
+    if (a === 'inspect') { this.inspect(); return; }
     if (this.paused) return;
     if (a === 'hook') {
       if (this.load) {
@@ -543,6 +707,7 @@ export class FreeCrane {
       v[a.k] = x + kx * (this.slow ? SLOW : 1);
     }
     const gp = typeof navigator !== 'undefined' && navigator.getGamepads ? findGamePad() : null;
+    this.camYaw = 0;
     if (gp) {
       const dz = (x) => (Math.abs(x) < 0.15 ? 0 : x);
       const ax = gp.axes, B = (i) => (gp.buttons[i] ? gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0) : 0);
@@ -560,6 +725,7 @@ export class FreeCrane {
       if (hit(2)) this.action('stow');                                   // bouton X
       if (hit(3)) this.action(this.stabOutT() ? 'stab-in' : 'stab-out'); // bouton Y
       if (hit(8)) this.nextCam();                                        // bouton Affichage
+      this.camYaw = (now[5] ? 1 : 0) - (now[4] ? 1 : 0);                 // boutons supérieurs : tourner la vue
       this.pad.prev = now;
     }
     for (const k of Object.keys(v)) v[k] = clamp(v[k], -1, 1);
@@ -572,15 +738,22 @@ export class FreeCrane {
     const tr = this.app.truck, S = tr.state, T = tr.target;
     const inp = this.inputs();
     if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.layout(); return; }
+    this.time += dt;
+    // tour d'inspection, menu des exercices ou bilan ouverts : les commandes ne font rien
+    if (this.cams.tour || this.menuOpen()) for (const k of Object.keys(inp)) inp[k] = 0;
     // physique à pas fixe (1/120 s) : même comportement à 30, 60 ou 144 images par seconde
     this.acc = Math.min((this.acc || 0) + dt, 0.25);
     while (this.acc >= STEP) { this.acc -= STEP; this.step(inp, STEP); }
     const sg = (k) => Math.sign(this.vel[k] || 0);
     const stabMv = Math.abs(T.stabH - S.stabH) > 0.003 || Math.abs(T.stabV - S.stabV) > 0.003 ? 1 : 0;
+    this.stabMoving = !!stabMv;
     tr.leverTilt = this.stowing ? null : [sg('slew'), sg('a1'), -sg('a2'), sg('ext'), sg('drop'), stabMv];
     tr.update(0, 0);   // pose du modèle (les leviers suivent leverTilt dans la boucle principale)
     this.syncGuide();
+    this.walker.update(dt);
+    this.rules();
     this.checkMission();
+    this.site.targets.pulse(this.time);
     this.updateCam(dt);
     this.syncHud();
     this.layout();
@@ -622,10 +795,13 @@ export class FreeCrane {
           this.tried = { pct: Math.max(after.pct, before.pct), kg: after.lifted || before.lifted, t: 1.5 };
           const id = this.load && this.load.def.id;
           if ((id === 'poutre' && hanging) || id === 'beton') this.missionFlag = id;
+          if (id) this.limitFlag = id;
         }
         if (why) { this.vel[a.k] = 0; blocked = blocked || why; T[a.k] = S[a.k]; continue; }
         S[a.k] = cand[a.k]; T[a.k] = S[a.k];
       }
+      if (blocked === 'overload' || blocked === 'hold') this.fault('surcharge');
+      else if (blocked === 'side' || blocked === 'slack') this.fault('biais');
       if (blocked === 'stab') this.msg(FREE_MSG.stabFirst, true);
       else if (blocked === 'hold') this.msg(FREE_MSG.overloadHold, true);
       else if (blocked === 'slack') this.msg(FREE_MSG.slack, true);
@@ -714,37 +890,52 @@ export class FreeCrane {
     });
   }
 
+  // point suivi par les caméras : la charge accrochée (son centre) ou le crochet
+  focus() {
+    const L = this.load;
+    return L ? new THREE.Vector3(L.x, L.y + L.h / 2, L.z) : new THREE.Vector3(this.hk.x, this.hk.y - 0.4, this.hk.z);
+  }
+  menuOpen() { return !$('#fr-menu').classList.contains('hidden') || !$('#fr-over').classList.contains('hidden'); }
   updateCam(dt) {
-    const cam = this.app.camera, k = this.snap ? 1 : Math.min(1, dt * 4);
-    this.snap = false;
-    const focus = this.load ? new THREE.Vector3(this.load.x, this.load.y + this.load.h / 2, this.load.z) : new THREE.Vector3(this.hk.x, this.hk.y - 0.4, this.hk.z);
-    let pos, look;
-    if (this.cam === 'poste') {
-      // l'opérateur debout au poste de commande, côté gauche du camion, regarde la charge
-      pos = new THREE.Vector3(SLEW_X - 0.9, 2.7, -3.6);
-      look = focus.clone();
-      if (look.z < -0.5) look.z = -0.5;  // ne regarde pas derrière lui
-      if (Math.hypot(look.x - pos.x, look.z - pos.z) < 2) look.set(SLEW_X - 2, 1.2, 2);
-    } else if (this.cam === 'dessus') {
-      // vue de dessus, l'avant du camion en haut de l'écran
-      pos = new THREE.Vector3(-1.8, 27, 1.2); look = new THREE.Vector3(-1.2, 0, 1.2);
-    } else {
-      const o = this.orbit, t = o.target;
-      {
-        const want = new THREE.Vector3((SLEW_X + focus.x) / 2, clamp((2.2 + focus.y) / 2, 1.2, 4), focus.z / 2);
-        t.lerp(want, Math.min(1, dt * 1.5));
-        const span = Math.hypot(focus.x - SLEW_X, focus.z);
-        if (!this.userZoom) o.dist += (clamp(15 + span * 0.9, 15, 30) - o.dist) * Math.min(1, dt * 0.8);
-      }
-      pos = new THREE.Vector3(t.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, t.y + Math.sin(o.pitch) * o.dist, t.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
-      look = t.clone();
-    }
-    if (!this.camPos) { this.camPos = pos.clone(); this.look.copy(look); }
-    this.camPos.lerp(pos, k); this.look.lerp(look, this.cam === 'poste' ? Math.min(1, dt * 3) : k);
-    if (k === 1) this.look.copy(look);
-    cam.position.copy(this.camPos);
-    cam.lookAt(this.look);
+    this.tipW = this.tipOf(this.app.truck.state);
+    this.cams.update(dt);
+    const cam = this.app.camera;
     for (const L of this.loads) L.tag.quaternion.copy(cam.quaternion);
+  }
+  // règles notées : ligne électrique, personnes, cabine occupée, vitesse de la charge
+  rules() {
+    const tr = this.app.truck, S = tr.state, L = this.load, hang = L && !this.loadRest, h = this.hk;
+    // distance aux fils : flèches (quelques points), tête de flèche, crochet, haut de la charge
+    const tip = this.tipOf(S), B = tr.boomLocal(S), c = Math.cos(S.slew), sn = Math.sin(S.slew);
+    const pts = [tip, V(h.x, h.y, h.z)];
+    for (const [a, b, n] of [[B.p1, B.k, 3], [B.k, B.tip, 5]]) for (let i = 1; i <= n; i++) {
+      const u = i / n, px = a.x + (b.x - a.x) * u, py = a.y + (b.y - a.y) * u;
+      pts.push(V(SLEW_X - px * c, SLEW_Y + py, px * sn));
+    }
+    if (L) for (const dx of [-0.5, 0.5]) for (const dz of [-0.5, 0.5]) pts.push(V(L.x + dx * L.w, L.y + L.h, L.z + dz * L.d));
+    let best = 99, bp = pts[0];
+    for (const p of pts) { const d = wireDist(p); if (d < best) { best = d; bp = p; } }
+    this.wireD = best; this.wireP.copy(bp);
+    const near = best < SITE.line.min;
+    // fils en rouge à moins de 3 m, en jaune à moins de 4,5 m
+    const wm = this.site.wireMat, wc = near ? 0xd0201a : best < SITE.line.min + 1.5 ? 0xf2b705 : 0x24272b;
+    wm.color.setHex(wc); wm.emissive.setHex(near ? 0x8a0000 : best < SITE.line.min + 1.5 ? 0x5a4200 : 0x000000);
+    this.rule('ligne', near);
+    if (!near && best < SITE.line.min + 1.5) this.warn('ligne', 'Attention : la grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils.');
+    // personnes : charge suspendue près du travailleur ; mouvements pendant qu'il est dans la zone
+    const W = this.walker, f = this.focus();
+    // la grue bouge : un axe a changé depuis l'image précédente (commandes ou rangement automatique)
+    const prev = this.prevS || S, moving = AXES.some((a) => Math.abs(S[a.k] - prev[a.k]) > 1e-4);
+    this.prevS = { ...S };
+    const dW = hang ? Math.max(0, Math.hypot(W.x - L.x, W.z - L.z) - Math.max(L.w, L.d) / 2) : 99;
+    this.rule('pieton', dW < 3);
+    this.rule('pieton-mouv', W.inZone() && moving && Math.hypot(W.x - f.x, W.z - f.z) < 9);
+    if (W.inZone() && !this.cond.pieton && !this.cond['pieton-mouv']) this.warn('zone', 'Une personne est dans la zone de levage. Arrêtez les mouvements tant qu\'elle y est.');
+    // cabine occupée du camion de livraison
+    const C = SITE.delivery.cab;
+    this.rule('cabine', hang && L.x + L.w / 2 > C.x0 && L.x - L.w / 2 < C.x1 && L.z + L.d / 2 > C.z0 && L.z - L.d / 2 < C.z1);
+    // charge qui va trop vite (balancement)
+    this.rule('vitesse', hang && Math.hypot(h.vx, h.vz) > 1.1);
   }
 
   syncHud() {
@@ -770,6 +961,11 @@ export class FreeCrane {
     const out = this.stabOutT();
     $('#free [data-fr="stab-out"]').classList.toggle('on', out);
     $('#free .fr-pad').classList.toggle('locked', !this.stabReady());
+    // prochain point et plan
+    const t = this.targetList && this.targetList[0], nx = $('#fr-next');
+    if (t) { const f = this.focus(); nx.textContent = `Prochain point : ${t.label} · à ${fr(Math.hypot(f.x - t.x, f.z - t.z))} m`; } else nx.textContent = '';
+    if (!this.map) this.map = new Minimap($('#fr-map'));
+    if (this.map.c.offsetParent) this.map.draw(this);
   }
 
   // la vue 3D occupe l'espace à droite du menu (ou sous la barre du téléphone)

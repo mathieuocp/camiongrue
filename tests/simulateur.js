@@ -1,0 +1,171 @@
+// Test du simulateur de la grue (Playwright) : menu des exercices, 5 caméras, opérateur au poste,
+// exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), fautes notées (ligne électrique,
+// travailleur dans la zone), tour d'inspection, plan du chantier. Captures : tests/captures/simulateur-*.png
+// Usage : node tests/simulateur.js
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const URL = 'file://' + path.join(ROOT, 'index.html');
+const OUT = path.join(__dirname, 'captures');
+fs.mkdirSync(OUT, { recursive: true });
+
+let fails = 0;
+const fail = (m) => { fails++; console.error('✖ ' + m); };
+const ok = (m) => console.log('✔ ' + m);
+const check = (cond, m, info) => (cond ? ok(m) : fail(`${m}${info ? ' — ' + JSON.stringify(info) : ''}`));
+
+// pilote automatique (dans la page) : place la tête de flèche au-dessus d'un point, fait tourner la physique
+const HELPERS = `
+  window.__ap = {
+    f: app.free, S: app.truck.state,
+    run(n) { for (let i = 0; i < n; i++) this.f.update(1 / 30); },
+    solve(x, z, h) {
+      const f = this.f, s = Math.atan2(z, 0.95 - x);
+      let best = null, be = 1e9;
+      for (let a1 = -0.2; a1 <= 1.3; a1 += 0.05) for (let a2 = -2.7; a2 <= 0.3; a2 += 0.05) for (let ext = 0; ext <= 1; ext += 0.1) {
+        const st = { ...this.S, slew: s, a1, a2, ext }, t = f.tipOf(st), e = Math.hypot(t.x - x, t.z - z) + 0.15 * Math.abs(t.y - h);
+        if (e < be) { be = e; best = { slew: s, a1, a2, ext }; }
+      }
+      return best;
+    },
+    // va vers l'état st en n images (interpolation), la physique tourne à chaque image
+    move(st, n) {
+      const S = this.S, T = app.truck.target, a = { ...S };
+      for (let i = 1; i <= n; i++) {
+        for (const k in st) { S[k] = a[k] + (st[k] - a[k]) * i / n; T[k] = S[k]; }
+        this.f.update(1 / 30);
+      }
+    },
+    over(L) { const t = this.f.tipOf(this.S); return Math.hypot(t.x - L.x, t.z - L.z); },
+    hookTo(id) {
+      const f = this.f, L = f.loads.find((l) => l.def.id === id);
+      this.move({ drop: 0.6 }, 30);
+      this.move(this.solve(L.x, L.z, L.y + L.h + 4.5), 120);
+      const tip = f.tipOf(this.S);
+      this.move({ drop: tip.y - (L.y + L.h + 0.15 + 0.73) }, 60);
+      this.run(90);
+      f.action('hook');
+      this.run(2);
+      return f.load && f.load.def.id;
+    },
+    lift(dz = 0.6) { this.move({ drop: this.S.drop - dz }, 60); this.run(30); },
+    carry(x, z) { const f = this.f, tip = f.tipOf(this.S); this.move(this.solve(x, z, tip.y), 300); this.run(150); },
+    lower() { for (let i = 0; i < 400 && !this.f.loadRest; i++) { this.S.drop += 0.01; app.truck.target.drop = this.S.drop; this.f.update(1 / 30); } this.run(10); },
+  };`;
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1440, height: 810 } });
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto(URL);
+  await p.waitForFunction(() => window.app && app.mode, null, { timeout: 30000 });
+  await p.evaluate(() => app.selectTab('grue'));
+  await p.waitForTimeout(1200);
+  await p.evaluate(HELPERS);
+
+  // ---------------------------------------------------------------- menu
+  const menu = await p.evaluate(() => ({ open: !document.querySelector('#fr-menu').classList.contains('hidden'), cards: document.querySelectorAll('#fr-cards .fr-card').length, plans: document.querySelectorAll('#fr-cards svg.ex-plan').length }));
+  await p.screenshot({ path: path.join(OUT, 'simulateur-menu.png') });
+  check(menu.open && menu.cards === 7 && menu.plans === 6, 'menu des exercices : 6 exercices (avec plan) et la pratique libre', menu);
+
+  // ---------------------------------------------------------------- caméras
+  await p.evaluate(() => app.free.startEx('palette'));
+  const cams = await p.evaluate(() => {
+    const f = app.free, out = {};
+    Object.assign(__ap.S, { slew: 1.35, a1: 0.7, a2: -0.6, ext: 0.3, drop: 3 }); Object.assign(app.truck.target, __ap.S);
+    for (const c of ['cameraman', 'poste', 'crochet', 'orbite', 'dessus']) {
+      f.setCam(c); f.cams.blend = null; f.snap = true; __ap.run(60);
+      const p = app.camera.position;
+      out[c] = { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), head: f.site.operator.headG.visible, on: document.querySelector(`#free [data-cam="${c}"]`).classList.contains('on') };
+    }
+    return out;
+  });
+  const ks = Object.values(cams);
+  check(ks.every((c) => Number.isFinite(c.x + c.y + c.z) && c.on), '5 caméras : position valide, bouton actif', cams);
+  check(new Set(ks.map((c) => `${c.x}|${c.z}`)).size === 5, '5 caméras : 5 points de vue différents', cams);
+  check(cams.poste.z < -1.5 && cams.poste.y > 2 && !cams.poste.head, 'vue Poste : yeux de l\'opérateur, côté gauche (-z), tête masquée', cams.poste);
+  check(cams.dessus.y > 20, 'vue Dessus : au-dessus du chantier', cams.dessus);
+
+  // opérateur : les mains sur les pommeaux de 2 leviers
+  const op = await p.evaluate(() => {
+    const f = app.free, g = f.site.operator.g, V = app.camera.position.constructor;
+    g.updateMatrixWorld(true);
+    const hands = [];
+    g.traverse((o) => { if (o.isMesh && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius === 0.045) hands.push(o.getWorldPosition(new V())); });
+    const knobs = app.truck.levers.map((l) => l.localToWorld(new V(0, 0.4, 0)));
+    return hands.map((h) => Math.min(...knobs.map((k) => k.distanceTo(h))));
+  });
+  check(op.length === 2 && op.every((d) => d < 0.08), 'opérateur au poste : les 2 mains sur des pommeaux de leviers', op);
+
+  // ---------------------------------------------------------------- exercice « Palette au DÉPÔT A »
+  const ex = await p.evaluate(() => {
+    const f = app.free, out = {};
+    f.setCam('cameraman');
+    out.hook = __ap.hookTo('blocs'); out.s1 = f.stepI;
+    __ap.lift(0.6); out.s2 = f.stepI; out.y = f.load && +f.load.y.toFixed(2);
+    __ap.carry(-0.6, 8.8); out.s3 = f.stepI;
+    __ap.lower(); f.action('hook'); __ap.run(10);
+    out.done = f.done; out.score = f.score(); out.faults = Object.keys(f.faults);
+    out.over = !document.querySelector('#fr-over').classList.contains('hidden');
+    return out;
+  });
+  await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-bilan.png') });
+  check(ex.hook === 'blocs' && ex.s1 === 1, 'exercice Palette : palette accrochée, étape 2', ex);
+  check(ex.s2 === 2 && ex.y > 0.2, 'exercice Palette : palette levée de plus de 20 cm, étape 3', ex);
+  check(ex.s3 === 3, 'exercice Palette : palette au-dessus du DÉPÔT A, étape 4', ex);
+  check(ex.done && ex.over && ex.score >= 70, 'exercice Palette : terminé, bilan affiché, réussi (70 points ou plus)', ex);
+
+  // ---------------------------------------------------------------- ligne électrique (faute grave)
+  const ln = await p.evaluate(() => {
+    const f = app.free;
+    f.startEx('ligne');
+    __ap.move({ drop: 0.5 }, 20);
+    __ap.move(__ap.solve(-0.5, -9.2, 8.4), 150);
+    return { d: +f.wireD.toFixed(2), fault: !!f.faults.ligne, grave: f.faults.ligne && f.faults.ligne.grave, what: f.cams.what };
+  });
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-ligne.png') });
+  check(ln.d < 3 && ln.fault && ln.grave, 'ligne électrique : à moins de 3 m des fils = faute grave', ln);
+  check((ln.what || []).includes('ligne'), 'Caméraman : montre la ligne électrique quand la grue s\'en approche', ln);
+
+  // ---------------------------------------------------------------- travailleur dans la zone
+  const pd = await p.evaluate(() => {
+    const f = app.free, out = {};
+    f.startEx('pieton');
+    out.hook = __ap.hookTo('bac');
+    __ap.lift(0.6);
+    out.mode = f.walker.mode;
+    for (let i = 0; i < 900 && !f.walker.inZone(); i++) __ap.run(1);
+    __ap.run(60);
+    out.inZone = f.walker.inZone(); out.step = f.stepI;
+    // la grue bouge pendant que le travailleur est dans la zone : faute
+    const tip = f.tipOf(__ap.S); __ap.move(__ap.solve(-2, 9, tip.y), 90);
+    out.fault = !!f.faults['pieton-mouv']; out.what = f.cams.what;
+    return out;
+  });
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-pieton.png') });
+  check(pd.hook === 'bac' && pd.mode === 'enter' && pd.inZone && pd.step === 2, 'travailleur : il entre dans la zone quand la charge décolle ; étape « Arrêtez »', pd);
+  check(pd.fault, 'travailleur dans la zone : mouvement de la grue = faute', pd);
+
+  // ---------------------------------------------------------------- tour d'inspection
+  const ins = await p.evaluate(() => { const f = app.free; f.startEx('inspection'); f.action('inspect'); __ap.run(30); return { tour: !!f.cams.tour, msg: document.querySelector('#fr-msg').textContent }; });
+  await p.waitForTimeout(9500);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-inspection.png') });
+  const ins2 = await p.evaluate(() => { const f = app.free; __ap.run(800); return { done: f.inspected, step: f.stepI }; });
+  check(ins.tour && /calage/i.test(ins.msg), 'inspection : la caméra fait le tour, message du premier point (sol et calage)', ins);
+  check(ins2.done && ins2.step === 1, 'inspection : terminée, étape suivante (stabilisateurs)', ins2);
+
+  // plan du chantier dessiné
+  const map = await p.evaluate(() => { const c = document.querySelector('#fr-map'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return { w: c.width, n }; });
+  check(map.w > 50 && map.n > 1000, 'plan du chantier (minicarte) dessiné', map);
+
+  check(errs.length === 0, 'aucune erreur JavaScript', errs);
+  await b.close();
+  console.log(fails ? `\n${fails} échec(s)` : '\nTout est correct.');
+  process.exit(fails ? 1 : 0);
+})();

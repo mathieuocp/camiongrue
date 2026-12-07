@@ -196,24 +196,25 @@ class App {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 1.1;
     $('#app').appendChild(r.domElement);
     const s = this.scene = new THREE.Scene();
-    s.background = new THREE.Color(0xcfdbe4);
-    s.fog = new THREE.Fog(0xcfdbe4, 40, 100);
+    // éclairage du chariot : ciel gris-bleu, brouillard lointain, ombres nettes sur tout le chantier
+    s.background = new THREE.Color(0xc9d3dd);
+    s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
     const pm = new THREE.PMREMGenerator(r);
     s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    s.environmentIntensity = 0.6;
-    s.add(new THREE.HemisphereLight(0xffffff, 0x80848a, 1.0));
+    s.environmentIntensity = 0.8;
+    s.add(new THREE.HemisphereLight(0xffffff, 0x7a8088, 1.0));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
-    sun.position.set(8, 20, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 1, far: 60 });
-    sun.shadow.bias = -0.0006;
+    sun.position.set(14, 30, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 24, bottom: -24, near: 1, far: 80 });
+    sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
     s.add(sun);
     // sol : aire de travail en gravier, bande d'asphalte sous le camion
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0xb9b2a3, roughness: 0.95 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0xa79f8f, roughness: 0.95 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(40, 7), new THREE.MeshStandardMaterial({ color: 0x6d7074, roughness: 0.9 }));
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(40, 7), new THREE.MeshStandardMaterial({ color: 0x5f6266, roughness: 0.9 }));
     road.rotation.x = -Math.PI / 2; road.position.set(-1, 0.005, 0); road.receiveShadow = true; s.add(road);
     this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 200);
     this.camera.position.set(-14, 6, 12);

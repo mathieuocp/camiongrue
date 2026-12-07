@@ -589,10 +589,24 @@ export const NEXT_PATH = [
 // Axes du camion : x = avant, z = côté droit ; axe de rotation de la grue en x = 0,95.
 export const FREE_LOADS = [
   { id: 'blocs', n: 'Palette de blocs', kg: 900, size: [1.1, 0.9, 1.1], at: [1.4, 5.2], kind: 'blocs' },
-  { id: 'madriers', n: 'Paquet de madriers', kg: 1400, size: [3.0, 0.55, 0.9], at: [-3.2, 5.6], kind: 'bois' },
+  { id: 'madriers', n: 'Paquet de madriers', kg: 1400, size: [3.0, 0.55, 0.9], at: [-4.6, 5.6], y: 1.2, kind: 'bois' },
+  { id: 'bac', n: 'Bac à rebuts', kg: 600, size: [1.4, 0.8, 1.0], at: [-7.3, 5.6], y: 1.2, kind: 'bac' },
   { id: 'poutre', n: 'Poutre d’acier', kg: 2400, size: [4.0, 0.35, 0.35], at: [-4.4, -4.6], kind: 'acier' },
-  { id: 'beton', n: 'Bloc de béton', kg: 3000, size: [1.2, 1.0, 1.2], at: [3.6, 8.2], kind: 'beton' },
+  { id: 'beton', n: 'Bloc de béton', kg: 3000, size: [1.2, 1.0, 1.2], at: [2.0, 9.6], kind: 'beton' },
 ];
+// Fautes notées des exercices (grave : 12 points ; conseil : 4 points ; au plus 3 fois par sujet)
+export const FREE_FAULTS = {
+  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'Contact avec un obstacle. Arrêtez, levez la charge plus haut, puis repartez lentement.' },
+  heurt: { grave: true, t: 'La charge s’est balancée contre un obstacle.', m: 'La charge a frappé un obstacle. Arrêtez et laissez-la se stabiliser.' },
+  ligne: { grave: true, t: 'La grue ou la charge est entrée dans la distance d’approche (3 m) de la ligne électrique.', m: 'Danger : moins de 3 m de la ligne électrique. Arrêtez, puis éloignez la grue des fils.' },
+  pieton: { grave: true, t: 'Charge suspendue à moins de 3 m d’une personne.', m: 'Danger : la charge est près d’une personne. Arrêtez. Ne déplacez jamais une charge au-dessus ou près d’une personne.' },
+  cabine: { grave: true, t: 'Charge passée au-dessus de la cabine occupée du camion de livraison.', m: 'Danger : la charge passe au-dessus de la cabine. Le chauffeur est dedans. Passez à côté.' },
+  inspection: { grave: true, t: 'Stabilisateurs sortis avant l’inspection avant usage.', m: 'Faites d’abord l’inspection avant usage : touchez Inspection.' },
+  'pieton-mouv': { t: 'Mouvement de la grue pendant qu’une personne était dans la zone de levage.', m: 'Une personne est dans la zone de levage. Arrêtez tous les mouvements.' },
+  surcharge: { t: 'Le limiteur a bloqué un mouvement (surcharge).', m: '' },
+  vitesse: { t: 'Charge déplacée trop vite : elle se balance.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
+  biais: { t: 'Levage en biais : le câble n’était pas vertical.', m: '' },
+};
 // Messages de la grue libre (affichés et, si la narration est active, lus)
 export const FREE_MSG = {
   start: 'Sortez d’abord les stabilisateurs. Aucun mouvement de grue sans stabilisateurs.',
@@ -644,6 +658,7 @@ export const PAD_HELP = [
   ['Bouton du bas (A)', 'accrocher ou décrocher'],
   ['Bouton de gauche (X)', 'ranger la grue'],
   ['Bouton de droite (B)', 'arrêt'],
+  ['Bouton supérieur gauche (LB) / droit (RB)', 'tourner la vue'],
   ['Bouton Affichage ⧉', 'vue suivante'],
   ['Bouton Menu ☰', 'pause'],
 ];

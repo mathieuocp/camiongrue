@@ -32,13 +32,27 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 - Barre du haut : taille du texte (A− / A+), narration et texte de la narration, plein écran, outils.
 - Grue libre : maintenir un bouton du poste de commande pour faire le mouvement. Clavier : S stabilisateurs,
   ← → rotation, ↑ ↓ flèche principale, R F flèche secondaire, T G rallonges, Y H treuil, Espace accrocher,
-  P ranger la grue, Échap arrêt, 1 2 3 vues, Maj tenue = mouvement lent. Manette : manches, gâchettes,
+  P ranger la grue, Échap arrêt, 1 à 5 vues (C : vue suivante), I inspection, Maj tenue = mouvement lent. Manette : manches, gâchettes,
   bouton du bas (A), de droite (B), de gauche (X), du haut (Y), bouton Affichage ⧉, bouton Menu ☰ = pause.
   Niveaux Initiation (vitesses réduites, balancement amorti, repère sous le crochet) et Normal ; 5 missions
   courtes avec message de réussite ; bouton Pause (niveau, aide de la manette, Recommencer, Quitter).
+- Simulateur de la grue : menu de 6 exercices notés (cartes avec plan) et pratique libre ; vues Caméraman,
+  Poste, Crochet, Orbite, Dessus (glisser pour tourner, retour doux) ; plan du chantier ; bilan des fautes.
+  Test : `node tests/simulateur.js`.
 - Outils de l'animateur (roue dentée) : mode, narration, guide de séance, références, réglages.
 
 ## Journal des versions
+
+- **0.8.0** : Simulateur de la grue au niveau du chariot et du chargeur. Chantier : zone de levage balisée (cônes,
+  ruban, entrée), cercle peint de la portée maximale, ligne électrique à 8,6 m derrière le camion (fils jaunes à
+  moins de 4,5 m, rouges à moins de 3 m), camion de livraison avec chauffeur, plateforme B, DÉPÔT A et C, roulotte,
+  panneaux, travailleur en dossard ; opérateur au poste, debout sur un marchepied, mains sur les leviers.
+  Caméras : Caméraman (suit la charge et montre la cible, le travailleur, la ligne, les stabilisateurs), Poste,
+  Crochet, Orbite, Dessus ; fondu de 0,9 s ; glisser, molette ou boutons supérieurs de la manette pour tourner.
+  6 exercices notés (inspection et mise en place, palette, déchargement d'un camion, ligne électrique,
+  travailleur dans la zone, charge trop lourde) : étapes, 2 prochaines cibles au sol, plan du chantier, fautes
+  (contact, ligne, personne, cabine occupée, vitesse, surcharge, levage en biais), note sur 100, bilan.
+  Éclairage du chariot (ombres sur tout le chantier, sol plus foncé). Accueil : les cartes ne bougent plus.
 
 - **0.7.0** : Accueil : visite guidée lente du camion-grue en 3D (orbite d'un tour en 48 s, plans rapprochés de
   8 s : poste de commande et colonne, stabilisateur et calage, moufle et crochet, cabine ; transitions de 5 s,
