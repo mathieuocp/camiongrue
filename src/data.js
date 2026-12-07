@@ -654,16 +654,3 @@ export const FREE_LEVELS = {
   normal: { n: 'Normal', d: 'Vitesses du poste réel, balancement normal.', speed: 1, damp: 0.35 },
 };
 // Aide de la manette (noms français, marquage entre parenthèses)
-export const PAD_HELP = [
-  ['Manche gauche', 'rotation ← →, flèche principale ↑ ↓'],
-  ['Manche droit', 'flèche secondaire ↑ ↓, rallonges ← →'],
-  ['Gâchette gauche (LT)', 'treuil : monter'],
-  ['Gâchette droite (RT)', 'treuil : descendre'],
-  ['Bouton du haut (Y)', 'stabilisateurs'],
-  ['Bouton du bas (A)', 'accrocher ou décrocher'],
-  ['Bouton de gauche (X)', 'ranger la grue'],
-  ['Bouton de droite (B)', 'arrêt'],
-  ['Bouton supérieur gauche (LB) / droit (RB)', 'tourner la vue'],
-  ['Bouton Affichage ⧉', 'vue suivante'],
-  ['Bouton Menu ☰', 'pause'],
-];

@@ -14,8 +14,8 @@ import { SITE } from './chantier.js';
 
 export const CAMS = [
   ['cameraman', 'Caméra', '1', 'Caméraman : la caméra suit la charge et montre les points importants'],
-  ['poste', 'Poste', '2', 'Vue de l\'opérateur au poste de commande'],
-  ['crochet', 'Crochet', '3', 'Vue du crochet et de la charge, depuis la tête de flèche'],
+  ['crochet', 'Crochet', '2', 'Vue du crochet et de la charge, depuis la tête de flèche'],
+  ['poste', 'Poste', '3', 'Vue de l\'opérateur au poste de commande'],
   ['orbite', 'Orbite', '4', 'Vue libre : glissez pour tourner autour du camion'],
   ['dessus', 'Dessus', '5', 'Vue de dessus, l\'avant du camion en haut'],
 ];

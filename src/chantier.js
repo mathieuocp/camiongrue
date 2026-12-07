@@ -376,8 +376,12 @@ function planShapes() {
     truck: [[-5.3, -1.25], [4.9, 1.25]],
   };
 }
+// Plan de la pratique, comme celui du chariot élévateur : rapproché (environ 18 m de large), centré sur le
+// crochet. Mode « flèche » (par défaut) : le plan tourne pour que la flèche pointe toujours vers le haut, comme
+// un GPS ; mode « fixe » : l'avant du camion en haut. Prochaine cible : chemin pointillé et cible qui pulse ;
+// une cible hors du plan est posée sur le bord, dans sa direction.
 export class Minimap {
-  constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); }
+  constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); this.mode = 'boom'; this.th = 0; }
   // F : la grue libre (src/libre.js)
   draw(F) {
     const c = this.c, x = this.x;
@@ -385,44 +389,59 @@ export class Minimap {
     if (!W || !H) return;
     if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sc = Math.min(W / (VIEW.z1 - VIEW.z0), H / (VIEW.x1 - VIEW.x0));
-    const cz = (VIEW.z0 + VIEW.z1) / 2, cx = (VIEW.x0 + VIEW.x1) / 2;
-    const P = (wx, wz) => [W / 2 + (wz - cz) * sc, H / 2 - (wx - cx) * sc];
-    const rect = (x0, z0, x1, z1, fill, stroke) => { const [u0, v0] = P(x1, z0), [u1, v1] = P(x0, z1); x.fillStyle = fill; x.fillRect(u0, v0, u1 - u0, v1 - v0); if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.strokeRect(u0, v0, u1 - u0, v1 - v0); } };
+    const hk = F.hk || { x: SLEW_X, z: 0 }, fx = hk.x, fz = hk.z;
+    const sc = W / 18;
+    // orientation : direction colonne → crochet vers le haut (gardée si le crochet est près de la colonne)
+    if (this.mode === 'boom') {
+      const dx = hk.x - SLEW_X, dz = hk.z;
+      if (Math.hypot(dx, dz) > 0.6) this.th = -Math.PI / 2 - Math.atan2(-dx, dz);
+    } else this.th = 0;
+    const ct = Math.cos(this.th), st = Math.sin(this.th), cx = W / 2, cy = H * (this.mode === 'boom' ? 0.6 : 0.5);
+    const P = (wx, wz) => { const u = wz - fz, v = -(wx - fx); return [cx + (u * ct - v * st) * sc, cy + (u * st + v * ct) * sc]; };
+    const poly = (pts, fill, stroke, lw = 1, dash) => {
+      x.beginPath(); pts.forEach(([a, b], i) => { const [u, v] = P(a, b); if (i) x.lineTo(u, v); else x.moveTo(u, v); }); x.closePath();
+      if (fill) { x.fillStyle = fill; x.fill(); }
+      if (stroke) { x.setLineDash(dash || []); x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); x.setLineDash([]); }
+    };
+    const rect = (x0, z0, x1, z1, fill, stroke, lw, dash) => poly([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], fill, stroke, lw, dash);
     x.clearRect(0, 0, W, H);
     x.fillStyle = 'rgba(176,168,152,0.96)'; x.fillRect(0, 0, W, H);
     const S = planShapes(), Z = S.zone;
-    // zone balisée
-    { const [u0, v0] = P(Z.x1, Z.z0), [u1, v1] = P(Z.x0, Z.z1); x.setLineDash([4, 3]); x.strokeStyle = '#d0201a'; x.lineWidth = 1.5; x.strokeRect(u0, v0, u1 - u0, v1 - v0); x.setLineDash([]); }
-    // portée maximale
-    { const [u, v] = P(SLEW_X, 0); x.setLineDash([3, 3]); x.strokeStyle = '#c99a00'; x.lineWidth = 1; x.beginPath(); x.arc(u, v, SITE.reach * sc, 0, 7); x.stroke(); x.setLineDash([]); }
-    // ligne électrique
-    { const [u] = P(0, S.line.z); x.fillStyle = 'rgba(208,32,26,.16)'; x.fillRect(u, 0, S.line.min * sc, H); x.strokeStyle = '#d0201a'; x.lineWidth = 2; x.beginPath(); x.moveTo(u, 0); x.lineTo(u, H); x.stroke(); }
-    // aires
-    for (const d of Object.values(SITE.depots)) rect(d.x - d.hx, d.z - d.hz, d.x + d.hx, d.z + d.hz, d.y ? '#9da3a6' : 'rgba(242,183,5,.35)', '#c99a00');
+    rect(Z.x0, Z.z0, Z.x1, Z.z1, null, '#d0201a', 1.5, [5, 4]);                     // zone balisée
+    { const [u, v] = P(SLEW_X, 0); x.setLineDash([4, 4]); x.strokeStyle = '#c99a00'; x.lineWidth = 1.2; x.beginPath(); x.arc(u, v, SITE.reach * sc, 0, 7); x.stroke(); x.setLineDash([]); }
+    // ligne électrique et sa distance d'approche
+    rect(-60, S.line.z, 60, S.line.z + S.line.min, 'rgba(208,32,26,.16)');
+    { x.strokeStyle = '#d0201a'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(-60, S.line.z)); x.lineTo(...P(60, S.line.z)); x.stroke(); }
+    for (const d of Object.values(SITE.depots)) rect(d.x - d.hx, d.z - d.hz, d.x + d.hx, d.z + d.hz, d.y ? '#9da3a6' : 'rgba(242,183,5,.35)', '#c99a00', 1.2);
     rect(S.bed.x0, S.bed.z0, S.bed.x1, S.bed.z1, '#7c6a52');
     rect(S.cab.x0, S.cab.z0, S.cab.x1, S.cab.z1, '#2b7399');
-    // camion-grue
-    rect(S.truck[0][0], S.truck[0][1], S.truck[1][0], S.truck[1][1], '#c4313a', '#1d1f22');
-    // charges
-    for (const L of F.loads) rect(L.x - L.w / 2, L.z - L.d / 2, L.x + L.w / 2, L.z + L.d / 2, L === F.load ? '#1e516d' : '#5a6068');
-    // chemin vers les deux prochaines cibles
-    const hk = F.hk, T = F.targetList || [];
-    if (T.length && hk) {
-      x.setLineDash([4, 3]); x.strokeStyle = '#1e516d'; x.lineWidth = 2;
-      x.beginPath(); x.moveTo(...P(hk.x, hk.z)); for (const t of T) x.lineTo(...P(t.x, t.z)); x.stroke(); x.setLineDash([]);
-      T.forEach((t, k) => {
-        const [u, v] = P(t.x, t.z);
+    rect(S.truck[0][0], S.truck[0][1], S.truck[1][0], S.truck[1][1], '#c4313a', '#1d1f22', 1.2);
+    // avant du camion : petit triangle
+    poly([[S.truck[1][0] + 0.9, 0], [S.truck[1][0] - 0.2, -0.8], [S.truck[1][0] - 0.2, 0.8]], '#1d1f22');
+    for (const L of F.loads) rect(L.x - L.w / 2, L.z - L.d / 2, L.x + L.w / 2, L.z + L.d / 2, L === F.load ? '#1e516d' : '#5a6068', '#2a2e33', 0.8);
+    // flèche (de la colonne à la tête de flèche)
+    if (F.tipW) { x.strokeStyle = '#f2b705'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(SLEW_X, 0)); x.lineTo(...P(F.tipW.x, F.tipW.z)); x.stroke(); x.lineCap = 'butt'; }
+    // prochaine cible : chemin pointillé, cible qui pulse ; hors du plan : sur le bord
+    const T = F.targetList || [];
+    if (T.length) {
+      const [hu, hv] = P(fx, fz);
+      x.setLineDash([6, 4]); x.strokeStyle = 'rgba(0,150,190,.9)'; x.lineWidth = 2.2;
+      x.beginPath(); x.moveTo(hu, hv); for (const t of T) x.lineTo(...P(t.x, t.z)); x.stroke(); x.setLineDash([]);
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      T.slice().reverse().forEach((t, i) => {
+        const k = T.length - 1 - i;
+        let [u, v] = P(t.x, t.z);
+        const m = 12, out = u < m || u > W - m || v < m || v > H - m;
+        if (out) { const dx = u - hu, dy = v - hv, f = Math.min(Math.abs((dx > 0 ? W - m - hu : m - hu) / (dx || 1e-6)), Math.abs((dy > 0 ? H - m - hv : m - hv) / (dy || 1e-6))); u = hu + dx * f; v = hv + dy * f; }
+        if (!k) { x.strokeStyle = 'rgba(0,150,190,.9)'; x.lineWidth = 2; x.beginPath(); x.arc(u, v, 9 + 4 * pulse, 0, 7); x.stroke(); }
         x.fillStyle = k ? '#5a6068' : '#f2c200'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.2;
-        x.beginPath(); x.arc(u, v, 6.5, 0, 7); x.fill(); x.stroke();
-        x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 8px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(t.label ?? ''), u, v + 0.5);
+        x.beginPath(); x.arc(u, v, 7.5, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 9px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(t.label ?? ''), u, v + 0.5);
       });
     }
-    // flèche (de la colonne à la tête de flèche), crochet
-    if (F.tipW) { x.strokeStyle = '#f2b705'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(SLEW_X, 0)); x.lineTo(...P(F.tipW.x, F.tipW.z)); x.stroke(); }
-    if (hk) { const [u, v] = P(hk.x, hk.z); x.fillStyle = '#fff'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.5; x.beginPath(); x.arc(u, v, 3.6, 0, 7); x.fill(); x.stroke(); }
-    // travailleur
-    if (F.walker) { const [u, v] = P(F.walker.x, F.walker.z); x.fillStyle = '#ff7a00'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(u, v, 3.8, 0, 7); x.fill(); x.stroke(); }
+    // crochet (centre du plan)
+    { const [u, v] = P(fx, fz); x.fillStyle = '#fff'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.6; x.beginPath(); x.arc(u, v, 4.2, 0, 7); x.fill(); x.stroke(); }
+    if (F.walker) { const [u, v] = P(F.walker.x, F.walker.z); x.fillStyle = '#ff7a00'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(u, v, 4.2, 0, 7); x.fill(); x.stroke(); }
   }
 }
 // petit plan d'un exercice pour sa carte (SVG) : le chantier, les cibles numérotées
