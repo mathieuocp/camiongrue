@@ -548,3 +548,20 @@ body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
 .pad-map select { max-width: 100%; min-height: 32px; font: inherit; }
 .pad-map th[colspan] { text-align: left; padding-top: .6em; }
 #free .fr-p-pad .pad-map-box { max-height: 46vh; overflow: auto; margin-top: 6px; font-size: .9em; }
+
+/* Consignes (0.8.9) : « À faire maintenant » avec la commande de l'appareil actif (touche du clavier, ou pastille
+   et nom du bouton de la manette), comme au chariot élévateur ; le bouton à utiliser clignote au poste de commande */
+#free .fr-now { margin: 2px 0 6px; padding: 4px 8px; background: #fff7d6; border-left: 3px solid #f2c200; line-height: 1.4; font-weight: 600; color: #1d1f22; }
+#free .fr-now:empty { display: none; }
+#free .fr-now b { color: var(--sae-marine); }
+#free .fr-key { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 4px; font: 800 .9em 'Barlow', sans-serif; text-align: center; background: var(--sae-bleu-clair, #78b9d9); color: #111; border: 1px solid #2b7399; box-shadow: none; }
+#free .fr-chip { display: inline-grid; vertical-align: -0.3em; margin: 0 2px; }
+#free .fr-say { font-weight: 700; color: var(--sae-marine); }
+#free .fr-now .fr-key, #free .fr-now .fr-chip { animation: fr-key-pulse 1s ease-in-out infinite; }
+@keyframes fr-key-pulse { 50% { box-shadow: 0 0 0 3px rgba(242, 194, 0, .7); } }
+#free .fr-pad button.want { outline: 3px solid #f2c200; outline-offset: -2px; animation: fr-want 1.4s ease-in-out infinite; }
+body.fr-pad-dev #free .fr-pad button kbd, body.fr-pad-dev #free .fr-acts button kbd { font-weight: 800; color: var(--sae-marine); }
+@media (prefers-reduced-motion: reduce) { #free .fr-now .fr-key, #free .fr-now .fr-chip, #free .fr-pad button.want { animation: none; } }
+body.fr-pad-dev #free .fr-pad .fr-stop kbd, body.fr-pad-dev #free .fr-pad .fr-hold.on kbd { color: #fff; }
+/* téléphone à l'horizontale : le niveau est dans la pause ; la consigne garde la largeur du panneau */
+@media (max-height: 500px) { #free .fr-lvl { display: none; } #free .fr-info { padding-right: 58px; } #free .fr-now { margin: 2px 0; padding: 2px 6px; } }

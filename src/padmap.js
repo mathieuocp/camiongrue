@@ -35,12 +35,12 @@ export const PAD_BUTTONS = {
 };
 export const PAD_ACTIONS = {
   hook: 'Accrocher · décrocher', stop: 'Arrêt', stow: 'Ranger la grue', stab: 'Stabilisateurs (sortir · rentrer)',
-  cam: 'Vue suivante', camL: 'Tourner la vue à gauche (maintenir)', camR: 'Tourner la vue à droite (maintenir)', pause: 'Pause',
+  inspect: 'Inspection avant usage', cam: 'Vue suivante', camL: 'Tourner la vue à gauche (maintenir)', camR: 'Tourner la vue à droite (maintenir)', pause: 'Pause',
 };
 // tirer vers vous = monter (comme la levée du chariot élévateur et du chargeur) ; manche à gauche = rotation à gauche
 export const PAD_DEFAULT = {
   moves: { slew: ['lx', false], a1: ['ly', false], a2: ['ry', false], ext: ['rx', false], drop: ['trig', false] },
-  buttons: { hook: 'a', stop: 'b', stow: 'x', stab: 'y', cam: 'view', camL: 'lb', camR: 'rb', pause: 'menu' },
+  buttons: { hook: 'a', stop: 'b', stow: 'x', stab: 'y', inspect: 'up', cam: 'view', camL: 'lb', camR: 'rb', pause: 'menu' },
 };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -50,6 +50,14 @@ export function padMap() {
   const s = load(), m = clone(PAD_DEFAULT);
   for (const k of Object.keys(PAD_MOVES)) { const v = s.moves && s.moves[k]; if (v && PAD_INPUTS[v[0]]) m.moves[k] = [v[0], !!v[1]]; }
   for (const k of Object.keys(PAD_ACTIONS)) { const v = s.buttons && s.buttons[k]; if (PAD_BUTTONS[v]) m.buttons[k] = v; }
+  // fonction ajoutée après l'enregistrement (ex. Inspection) : son bouton par défaut, sinon le premier bouton libre
+  for (const k of Object.keys(PAD_ACTIONS)) {
+    if (s.buttons && PAD_BUTTONS[s.buttons[k]]) continue;
+    if (Object.keys(m.buttons).some((o) => o !== k && m.buttons[o] === m.buttons[k])) {
+      const used = new Set(Object.entries(m.buttons).filter(([o]) => o !== k).map(([, b]) => b));
+      m.buttons[k] = Object.keys(PAD_BUTTONS).find((b) => !used.has(b)) || m.buttons[k];
+    }
+  }
   // une commande par mouvement et un bouton par fonction : sinon, disposition par défaut
   const mi = Object.values(m.moves).map((v) => v[0]), bi = Object.values(m.buttons);
   map = new Set(mi).size === mi.length && new Set(bi).size === bi.length ? m : clone(PAD_DEFAULT);
@@ -92,6 +100,25 @@ export const buttonIndex = (action) => PAD_BUTTONS[padMap().buttons[action]].idx
 export function moveText(move) {
   const [inp, inv] = padMap().moves[move], I = PAD_INPUTS[inp], M = PAD_MOVES[move];
   return { input: I.n, how: `${I.pos} = ${inv ? M.neg : M.pos} ; ${I.neg} = ${inv ? M.pos : M.neg}` };
+}
+
+// Consignes : commande de la manette à utiliser (pastille + nom français, marquage entre parenthèses)
+const MARK = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', view: '⧉', menu: '☰', ls: 'L3', rs: 'R3', up: '↑', down: '↓', left: '←', right: '→' };
+const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+// bouton d'une fonction : { mark, cls, say }
+export function padButtonCmd(action) {
+  const id = padMap().buttons[action], B = PAD_BUTTONS[id];
+  const cls = /^[abxy]$/.test(id) ? `pb pb-face pb-${id}` : /^[lr]b$/.test(id) ? 'pb pb-bump' : 'pb pb-misc';
+  return { mark: MARK[id], cls, say: low(B.n) };
+}
+// commande d'un mouvement : dir = 'pos' | 'neg' (sens du mouvement dans PAD_MOVES), ou null pour les deux sens
+export function padMoveCmd(move, dir) {
+  const [inp, inv] = padMap().moves[move], I = PAD_INPUTS[inp];
+  const side = dir ? ((dir === 'pos') !== inv ? 'pos' : 'neg') : null;
+  if (inp === 'trig') return side ? { mark: side === 'pos' ? 'RT' : 'LT', cls: 'pb pb-trig', say: I[side] } : { mark: 'LT RT', cls: 'pb pb-trig', say: 'gâchettes (LT · RT)' };
+  const s = inp[0] === 'l' ? 'gauche' : 'droit', vert = inp[1] === 'y';
+  const arrow = side ? (vert ? (side === 'pos' ? '↓' : '↑') : (side === 'pos' ? '→' : '←')) : (vert ? '↑↓' : '←→');
+  return { mark: inp[0] === 'l' ? 'G' : 'D', arrow, cls: 'pb pb-stick', say: side ? `manche ${s} ${I[side]}` : `manche ${s} ${vert ? '↑ ↓' : '← →'}` };
 }
 
 // Tableau de réglage (Outils et pause) : un menu par mouvement, une case Inverser, un menu par bouton

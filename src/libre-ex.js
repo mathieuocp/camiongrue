@@ -27,9 +27,9 @@ export function exercises(LOADS) {
       id: 'inspection', t: 'Inspection et mise en place', dur: '4 min', level: 'Débutant',
       d: 'Faites le tour du camion-grue avant de l’utiliser. Sortez les stabilisateurs, dépliez la grue, puis rangez-la.',
       steps: [
-        { text: 'Faites l’inspection avant usage : touchez Inspection {I}. La caméra montre les points à vérifier.', check: (F) => F.inspected },
+        { text: 'Faites l’inspection avant usage {I}. La caméra montre les points à vérifier.', check: (F) => F.inspected },
         { text: 'Sortez les stabilisateurs {S}. Les patins descendent sur le calage.', check: (F) => F.stabReady() },
-        { text: 'Dépliez la grue : montez la flèche secondaire {R}, puis placez le crochet au-dessus du point 1.', dest: at(3.0, 3.8, 1, 0.8), check: (F) => Math.hypot(F.hk.x - 3.0, F.hk.z - 3.8) < 0.8 },
+        { text: 'Dépliez la grue : montez la flèche secondaire {R}, puis placez le crochet au-dessus du point 1 (rotation {ROT}, rallonges {RAL}).', dest: at(3.0, 3.8, 1, 0.8), check: (F) => Math.hypot(F.hk.x - 3.0, F.hk.z - 3.8) < 0.8 },
         { text: 'Descendez le crochet {H} jusqu’à environ 1 m du sol, au-dessus du point 1.', dest: at(3.0, 3.8, 1, 0.8), check: (F) => Math.hypot(F.hk.x - 3.0, F.hk.z - 3.8) < 0.9 && F.hk.y - 0.73 < 1.3 },
         STOW,
       ],
@@ -38,9 +38,9 @@ export function exercises(LOADS) {
       id: 'palette', t: 'Palette au DÉPÔT A', dur: '4 min', level: 'Débutant', start: { stab: true },
       d: 'Accrochez la palette de blocs, levez-la de 30 cm pour l’essai, puis posez-la dans le DÉPÔT A.',
       steps: [
-        { text: 'Placez le crochet au-dessus de la palette de blocs (900 kg), au point 1. Descendez-le, puis accrochez la palette {E}.', dest: live('blocs', 1), check: hooked('blocs') },
+        { text: 'Placez le crochet au-dessus de la palette de blocs (900 kg), au point 1. Descendez-le {H}, puis accrochez la palette {E}.', dest: live('blocs', 1), check: hooked('blocs') },
         { text: 'Levez la palette d’environ 30 cm {Y}. Arrêtez. Vérifiez les élingues et le limiteur.', check: lifted('blocs', 0.2) },
-        { text: 'Amenez la palette au-dessus du DÉPÔT A (point 2). Gardez-la basse et à la verticale du crochet.', dest: atDepot('A', 2), check: (F) => hooked('blocs')(F) && over('blocs', 'A')(F) },
+        { text: 'Amenez la palette au-dessus du DÉPÔT A (point 2) : rotation {ROT}, rallonges {RAL}. Gardez-la basse et à la verticale du crochet.', dest: atDepot('A', 2), check: (F) => hooked('blocs')(F) && over('blocs', 'A')(F) },
         { text: 'Posez la palette dans le DÉPÔT A {H}, puis décrochez-la {E}.', dest: atDepot('A', 2), check: placed('blocs', 'A') },
       ],
     },
@@ -50,7 +50,7 @@ export function exercises(LOADS) {
       steps: [
         { text: 'Accrochez le paquet de madriers (1 400 kg) sur le camion de livraison, au point 1 {E}.', dest: live('madriers', 1), check: hooked('madriers') },
         { text: 'Levez les madriers d’environ 50 cm au-dessus du plateau {Y}.', check: lifted('madriers', 0.4) },
-        { text: 'Amenez les madriers au-dessus de la plateforme B (point 2). Ne passez pas au-dessus de la cabine du camion de livraison.', dest: atDepot('B', 2), check: (F) => hooked('madriers')(F) && over('madriers', 'B')(F) },
+        { text: 'Amenez les madriers au-dessus de la plateforme B (point 2) : rotation {ROT}, rallonges {RAL}. Ne passez pas au-dessus de la cabine du camion de livraison.', dest: atDepot('B', 2), check: (F) => hooked('madriers')(F) && over('madriers', 'B')(F) },
         { text: 'Posez les madriers sur la plateforme B {H}, puis décrochez-les {E}.', dest: atDepot('B', 2), check: placed('madriers', 'B') },
       ],
     },
@@ -60,7 +60,7 @@ export function exercises(LOADS) {
       steps: [
         { text: 'Regardez la ligne électrique derrière le camion : restez à plus de 3 m des fils. Accrochez la poutre d’acier (2 400 kg), au point 1 {E}.', dest: live('poutre', 1), check: hooked('poutre') },
         { text: 'Levez la poutre d’environ 30 cm {Y}. Lisez le limiteur : la charge est près de la capacité.', check: lifted('poutre', 0.2) },
-        { text: 'Amenez la poutre au-dessus du DÉPÔT C (point 2). Gardez la flèche basse, loin des fils.', dest: atDepot('C', 2), check: (F) => hooked('poutre')(F) && over('poutre', 'C')(F) },
+        { text: 'Amenez la poutre au-dessus du DÉPÔT C (point 2) : rotation {ROT}, rallonges {RAL}. Gardez la flèche basse, loin des fils.', dest: atDepot('C', 2), check: (F) => hooked('poutre')(F) && over('poutre', 'C')(F) },
         { text: 'Posez la poutre dans le DÉPÔT C {H}, puis décrochez-la {E}.', dest: atDepot('C', 2), check: placed('poutre', 'C') },
       ],
     },
@@ -69,7 +69,7 @@ export function exercises(LOADS) {
       d: 'Pendant le levage, un travailleur entre dans la zone balisée. Arrêtez les mouvements. Reprenez quand il est sorti.',
       steps: [
         { text: 'Accrochez le bac à rebuts (600 kg) sur le camion de livraison, au point 1 {E}.', dest: live('bac', 1), check: hooked('bac') },
-        { text: 'Levez le bac {Y}, puis amenez-le vers le DÉPÔT A (point 2). Surveillez la zone de levage.', dest: atDepot('A', 2), check: (F) => F.walker.mode === 'enter' && F.walker.inZone() },
+        { text: 'Levez le bac {Y}, puis amenez-le vers le DÉPÔT A (point 2) : rotation {ROT}. Surveillez la zone de levage.', dest: atDepot('A', 2), check: (F) => F.walker.mode === 'enter' && F.walker.inZone() },
         { text: 'Un travailleur entre dans la zone. Arrêtez tous les mouvements {X}. Attendez qu’il sorte de la zone.', check: (F) => F.walker.mode === 'out' && !F.walker.inZone() },
         { text: 'Le travailleur est sorti. Posez le bac dans le DÉPÔT A {H}, puis décrochez-le {E}.', dest: atDepot('A', 2), check: placed('bac', 'A') },
       ],
