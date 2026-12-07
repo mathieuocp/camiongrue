@@ -589,3 +589,30 @@ body.free-on.mobile #free #hud #hud-bl { top: 6px; left: 6px; bottom: auto; }
 #hud #ctrl-body .crow.hl kbd.hl { background: var(--accent, #78b9d9); color: #111; border-color: #2b7399; animation: guide-pulse 1s ease-in-out infinite; }
 #hud #ctrl-body .crow.on { background: rgba(120, 185, 217, .3); }
 @media (prefers-reduced-motion: reduce) { #hud #ctrl-body .crow.hl kbd.hl { animation: none; } }
+
+/* Console du bas (comme le tableau de bord #hud-dash du chariot) : voyants-boutons, rotation, portée, charge.
+   Sur ordinateur seulement ; sur écran tactile, le poste de commande à l'écran (.fr-pad) la remplace. */
+#free #hud #hud-dash .dv-stop { color: #ff8a80; }
+#free #hud #hud-dash .dv-stop:hover { background: rgba(255, 90, 78, .18); }
+#free #hud #hud-dash .dv.want { outline: 3px solid #78B9D9; outline-offset: 3px; border-radius: 6px; background: rgba(120, 185, 217, .22); animation: dv-todo .9s ease-in-out infinite; }
+#free #hud #hud-dash .dd-slew { display: flex; align-items: center; gap: 8px; }
+#free #hud #hud-dash .dd-slew svg { width: 46px; height: 46px; overflow: visible; }
+#free #hud #hud-dash .dd-slew .s-truck { fill: rgba(120, 185, 217, .18); stroke: #dce2e8; stroke-width: 1.4; }
+#free #hud #hud-dash .dd-slew .s-cab { fill: rgba(220, 226, 232, .35); }
+#free #hud #hud-dash .dd-slew .s-boom { stroke: #f5b800; stroke-width: 3.2; stroke-linecap: round; }
+#free #hud #hud-dash .dd-slew .s-tip { fill: #f5b800; stroke: #23272b; stroke-width: 1; }
+#free #hud #hud-dash .dd-slew .s-base { fill: #2b3036; stroke: #dce2e8; stroke-width: 1.4; }
+#free #hud #hud-dash .dd-slew .dd-g { min-width: 92px; }
+#free #hud #hud-dash .dd-slew .dd-g b { white-space: nowrap; }
+#free #hud #hud-dash .dd-fbar i.vert { background: #34d07a; }
+#free #hud #hud-dash .dd-fbar i.jaune { background: #ffb300; }
+#free #hud #hud-dash .dd-fbar i.rouge { background: #ff5a4e; }
+#free #hud #hud-dash .dd-pct { font-family: var(--hud-num, inherit); font-size: 12px; letter-spacing: 0; text-transform: none; }
+#free #hud #hud-dash .dd-pct.jaune { color: #ffb300; }
+#free #hud #hud-dash .dd-pct.rouge { color: #ff6b5e; }
+#free #hud #hud-dash .dd-g b { white-space: nowrap; }
+body.free-paused #free #hud #hud-dash { opacity: .5; pointer-events: none; }
+#free #hud #hud-dash { zoom: calc(var(--ui-scale, 1) * var(--dash-k, 1)); gap: 10px; }
+#free #hud #hud-dash .dd-g { min-width: 0; }
+#free #hud #hud-dash .dd-fork .dd-g { min-width: 58px; }
+#free .fr-pad button { overflow: hidden; text-overflow: ellipsis; }

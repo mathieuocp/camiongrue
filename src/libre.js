@@ -238,6 +238,24 @@ export class FreeCrane {
           <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
           <div class="fr-row fr-st"><span>Grue</span><b id="fr-state">Rangée</b></div>
         </div>
+        <div id="hud-dash" class="panel" role="group" aria-label="Console de la grue">
+          <div class="dv dv-btn" id="dv-stab" role="button" tabindex="0" data-fr="stab" title="Stabilisateurs : cliquer pour sortir ou rentrer (S)"><svg viewBox="0 0 24 24"><path d="M3 9h18M6 9v7M18 9v7M3.5 19h5M15.5 19h5M6 16v3M18 16v3"/></svg><span>Stabilis.</span></div>
+          <div class="dv dv-btn" id="dv-hook" role="button" tabindex="0" data-fr="hook" title="Crochet : cliquer pour accrocher ou décrocher la charge (Espace)"><svg viewBox="0 0 24 24"><path d="M12 2v7"/><path d="M12 9a1.5 1.5 0 0 1 0 0v3.5"/><path d="M12 12.5v3a3.5 3.5 0 1 1-6.2-2.2"/><circle cx="12" cy="9" r="1.6"/></svg><span id="dv-hook-t">Crochet</span></div>
+          <div class="dv dv-btn" id="dv-stow" role="button" tabindex="0" data-fr="stow" title="Ranger la grue : elle revient seule en position de transport (P)"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17v-4h9l3 4M7 13l8-6"/><path d="M15 4v3h3"/></svg><span>Ranger</span></div>
+          <div class="dv" id="dv-lim" title="Limiteur de moment de charge : vert = moins de 90 % ; jaune = 90 à 100 % ; rouge = mouvement bloqué"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M5.5 16h13"/></svg><span>Limiteur</span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-slew" title="Rotation de la grue, vue de dessus : l'avant du camion est en haut ; droite et gauche = côtés du camion.">
+            <svg viewBox="-20 -20 40 40" aria-hidden="true"><rect class="s-truck" x="-5.5" y="-18" width="11" height="36" rx="2"/><rect class="s-cab" x="-5.5" y="-18" width="11" height="7" rx="2"/><g id="dd-slew-g"><path class="s-boom" d="M0 -8V-25"/><circle class="s-tip" cy="-25" r="2.8"/></g><circle class="s-base" cy="-8" r="3"/></svg>
+            <div class="dd-g"><small>Rotation</small><b id="dd-slew">0°</b></div>
+          </div>
+          <div class="dd-sep"></div>
+          <div class="dd-g"><small>Portée</small><b id="dd-reach">–</b></div>
+          <div class="dd-g" title="Hauteur du crochet au-dessus du sol"><small>Hauteur</small><b id="dd-hk">–</b></div>
+          <div class="dd-sep"></div>
+          <div class="dd-fork" title="Charge au crochet en % de la capacité du tableau de charge à cette portée ; trait rouge : 90 %"><div class="dd-fbar"><i id="dd-pbar"></i><em style="bottom:90%"></em></div><div class="dd-g"><small>Charge</small><b id="dd-load">0 kg</b><small id="dd-pct" class="dd-pct">–</small></div></div>
+          <div class="dd-sep"></div>
+          <div class="dv dv-btn dv-stop" id="dv-stop" role="button" tabindex="0" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent (Échap)"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M8 12h8"/></svg><span>Arrêt</span></div>
+        </div>
       </div>
       <div class="fr-menu hidden" id="fr-menu" role="dialog" aria-modal="true" aria-labelledby="fr-menu-t">
         <div class="fr-menu-box panel"><h3 id="fr-menu-t">Exercices de la grue</h3>
@@ -262,7 +280,7 @@ export class FreeCrane {
         ${AXES.map(grp).join('')}
         <div class="fr-grp fr-hk"><span class="fr-lab">Crochet</span>
           <button type="button" data-fr="hook" id="fr-hook">Accrocher<kbd>Espace</kbd></button>
-          <button type="button" data-fr="stow" title="La grue revient seule en position de transport">Ranger la grue<kbd>P</kbd></button></div>
+          <button type="button" data-fr="stow" title="Ranger la grue : elle revient seule en position de transport">Ranger<kbd>P</kbd></button></div>
         <div class="fr-grp fr-ctl"><span class="fr-lab">Vue</span>
           <div class="fr-cams fr-cams-all">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
           <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : caméraman, crochet, poste">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
@@ -293,6 +311,8 @@ export class FreeCrane {
       };
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);
     });
+    // console : Entrée active un voyant-bouton (comme le chariot)
+    el.addEventListener('keydown', (e) => { const d = e.target.closest('.dv-btn'); if (d && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); this.action(d.dataset.fr); } });
     el.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-ax]')) e.preventDefault(); });
     this.initDrawers();
   }
@@ -496,7 +516,7 @@ export class FreeCrane {
       if (!C) continue;
       if (C.ax) out.push(...$$(`#free [data-ax="${C.ax[0]}"]${C.ax[1] ? `[data-dir="${C.ax[1]}"]` : ''}`));
       else {
-        const sel = { stab: `${this.stabOutT() ? '[data-fr="stab-in"]' : '[data-fr="stab-out"]'}, #ctrl-body [data-fr="stab"]`, stow: '[data-fr="stow"]', inspect: '[data-fr="inspect"]', hook: '[data-fr="hook"]', stop: '[data-fr="stop"]' }[C.btn];
+        const sel = { stab: `${this.stabOutT() ? '[data-fr="stab-in"]' : '[data-fr="stab-out"]'}, #ctrl-body [data-fr="stab"], #hud-dash [data-fr="stab"]`, stow: '[data-fr="stow"]', inspect: '[data-fr="inspect"]', hook: '[data-fr="hook"]', stop: '[data-fr="stop"]' }[C.btn];
         if (sel) out.push(...$$(sel.split(', ').map((x) => `#free ${x}`).join(', ')));
       }
     }
@@ -1261,6 +1281,24 @@ export class FreeCrane {
     if (hk.firstChild.nodeValue !== hl) hk.firstChild.nodeValue = hl;
     const out = this.stabOutT();
     $('#free [data-fr="stab-out"]').classList.toggle('on', out);
+    // console du bas (comme le tableau de bord du chariot) : voyants et mesures
+    const dv = (id, c) => { const e = $('#' + id); for (const k of ['ok', 'amber', 'bad']) e.classList.toggle(k, c === k); };
+    dv('dv-stab', sH > 0.99 && sV > 0.99 ? 'ok' : sH > 0.01 ? 'amber' : '');
+    dv('dv-hook', this.load ? 'ok' : '');
+    dv('dv-stow', this.stowing ? 'amber' : stow ? 'ok' : '');
+    dv('dv-lim', { vert: 'ok', jaune: 'amber', rouge: 'bad' }[lim] || '');
+    const ht = this.load ? 'Décrocher' : 'Crochet';
+    if ($('#dv-hook-t').textContent !== ht) $('#dv-hook-t').textContent = ht;
+    const deg = Math.round(S.slew * 180 / Math.PI), sd = ((deg % 360) + 540) % 360 - 180;
+    $('#dd-slew-g').setAttribute('transform', `rotate(${180 - sd} 0 -8)`);
+    const st2 = stow ? 'Rangée' : sd === 0 ? '0°' : `${Math.abs(sd)}° ${sd > 0 ? 'droite' : 'gauche'}`;
+    if ($('#dd-slew').textContent !== st2) $('#dd-slew').textContent = st2;
+    $('#dd-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
+    $('#dd-hk').textContent = `${fr(Math.max(0, this.hk.y))} m`;
+    $('#dd-load').textContent = this.load ? kg(ev.lifted) : '0 kg';
+    $('#dd-pct').textContent = stow ? '–' : `${pct} %`;
+    $('#dd-pct').className = `dd-pct ${lim}`;
+    const pb = $('#dd-pbar'); pb.style.height = `${Math.min(100, ev.pct * 100)}%`; pb.className = lim;
     $('#free .fr-pad').classList.toggle('locked', !this.stabReady());
     // prochain point et plan
     const t = this.targetList && this.targetList[0], nx = $('#fr-next');
@@ -1308,6 +1346,17 @@ export class FreeCrane {
         const nat = body.scrollHeight;
         body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
       }
+    }
+    // console du bas : centrée entre l'État de la grue et le plan ; réduite si l'espace manque
+    const dash = $('#hud-dash');
+    if (vis(dash)) {
+      dash.style.left = ''; dash.style.setProperty('--dash-k', 1);
+      const z = zoomOf(dash), d = dash.getBoundingClientRect();
+      const L = vis(bl) && bl.getBoundingClientRect().top < d.bottom ? bl.getBoundingClientRect().right + 10 : hud.left + 12;
+      const R = vis(map) && map.getBoundingClientRect().top < d.bottom ? map.getBoundingClientRect().left - 10 : hud.right - 12;
+      const k = Math.min(1, (R - L) / d.width);
+      if (k < 1) { dash.style.setProperty('--dash-k', k.toFixed(3)); }
+      dash.style.left = `${((L + R) / 2 - hud.left) / (z * k)}px`;
     }
     if (vis(cm)) {
       const z = zoomOf(cm);
