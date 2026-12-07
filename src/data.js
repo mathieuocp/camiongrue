@@ -145,7 +145,7 @@ export const SAFETY = [
     d: "La **zone de danger** est l'espace que la flèche, le crochet et la charge peuvent atteindre. Une charge peut **glisser** et tomber. Une personne dessous peut **mourir**.",
     p: [
       "Portez vos ÉPI : **casque**, **bottes**, **gants**, **lunettes** et **dossard** haute visibilité.",
-      "**Délimitez la zone** avec des cônes ou un ruban. Personne n'y entre **sans votre accord**.",
+      "**Délimitez la zone** avec des cônes, des balises ou un ruban. Personne n'y entre **sans votre accord**.",
       "Ne passez **jamais** une charge au-dessus d'une personne (CSTC, section 3.10). Personne sur le **plateau** pendant le déchargement.",
       "Ne levez **jamais une personne** avec le crochet, sur la charge ou sur la fourche.",
       "Pas de traction **de côté**, pas de charge **retenue au sol**. Levez de **quelques centimètres**, vérifiez, puis continuez.",
