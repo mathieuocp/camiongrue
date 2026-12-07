@@ -1,6 +1,6 @@
 // Grue libre : le chantier autour du camion-grue (même style que la cour du chargeur et l'entrepôt du chariot).
 // Repère du camion : x = avant, y = hauteur, z = côté droit ; colonne de la grue en (SLEW_X, 0, 0).
-// - zone de levage balisée (cônes et ruban), avec une entrée du côté de la roulotte ;
+// - zone de levage balisée (balises tubulaires et ruban), avec une entrée du côté de la roulotte ;
 // - cercle peint de la portée maximale ; aires DÉPÔT A (sol), plateforme B (dalle surélevée), DÉPÔT C (sol) ;
 // - camion de livraison (chauffeur dans la cabine), avec des charges sur son plateau ;
 // - ligne électrique derrière le camion (poteaux, 3 fils à 8,6 m) ; panneaux (zone, ligne, ÉPI) ;
@@ -9,6 +9,7 @@
 // - cibles au sol des exercices (seulement les deux prochaines) et plan du chantier (minicarte).
 // Les boîtes d'obstacles (SITE.boxes) servent à la physique : la flèche et la charge ne les traversent pas.
 import * as THREE from 'three';
+import { baliseQC } from './signalisation-qc.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { SLEW_X } from './truck.js';
 import { addFace } from './face.js';
@@ -262,9 +263,9 @@ export class Targets {
 export function buildSite(parent, hands) {
   const g = new THREE.Group(); parent.add(g);
   const out = { group: g };
-  // ---- zone de levage balisée : cônes tous les 2,5 m environ, ruban rouge et blanc entre les cônes
-  const Z = SITE.zone, cone = new THREE.ConeGeometry(0.17, 0.7, 16), coneM = M(0xff6a00, { r: 0.6 }), bandM = M(0xffffff, { e: 0x777777 });
-  const baseG = new THREE.BoxGeometry(0.36, 0.04, 0.36), baseM = M(0x1d1f22);
+  // ---- zone de levage balisée : balises tous les 2,5 m environ, ruban rouge et blanc entre les balises
+  // balises tubulaires orange (modèle québécois, src/signalisation-qc.js)
+  const Z = SITE.zone;
   const rc = document.createElement('canvas'); rc.width = 64; rc.height = 8;
   { const x = rc.getContext('2d'); for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#d0201a'; x.fillRect(i * 16, 0, 16, 8); } }
   const ribbonTex = new THREE.CanvasTexture(rc); ribbonTex.wrapS = THREE.RepeatWrapping; ribbonTex.colorSpace = THREE.SRGBColorSpace;
@@ -280,11 +281,9 @@ export function buildSite(parent, hands) {
   const gate = (x, z) => Math.abs(z - Z.z1) < 0.01 && x > Z.gate[0] + 0.01 && x < Z.gate[1] - 0.01;
   const pts = posts.filter(([x, z]) => !gate(x, z));
   for (const [x, z] of pts) {
-    const c = new THREE.Mesh(cone, coneM); c.position.set(x, 0.39, z); c.castShadow = true; g.add(c);
-    const b = new THREE.Mesh(baseG, baseM); b.position.set(x, 0.02, z); g.add(b);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.12, 16), bandM); s.position.set(x, 0.42, z); g.add(s);
+    const b = baliseQC(); b.position.set(x, 0, z); g.add(b);
   }
-  // ruban : entre les cônes voisins (pas dans l'entrée)
+  // ruban : entre les balises voisines (pas dans l'entrée)
   for (let i = 0; i < posts.length; i++) {
     const [ax, az] = posts[i], [bx, bz] = posts[(i + 1) % posts.length];
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
@@ -292,7 +291,7 @@ export function buildSite(parent, hands) {
     const len = Math.hypot(bx - ax, bz - az);
     const t = ribbonTex.clone(); t.repeat.set(len * 2, 1); t.needsUpdate = true;
     const r = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.08), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.7 }));
-    r.position.set(mx, 0.7, mz); r.rotation.y = -Math.atan2(bz - az, bx - ax); g.add(r);
+    r.position.set(mx, 0.95, mz); r.rotation.y = -Math.atan2(bz - az, bx - ax); g.add(r);
   }
   // ---- cercle peint de la portée maximale (tirets jaunes autour de la colonne)
   {
