@@ -14,6 +14,7 @@ import { Narrator, NARR_RATES } from './narrator.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
 import { icon } from './phone-ui.js';
+import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
@@ -799,6 +800,7 @@ class App {
       }
     }
     const S = this.settings, save = () => store.set('settings', S);
+    this.refreshPad();
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); this.fitHome(); save(); requestAnimationFrame(() => this.fitSlideText()); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
@@ -844,6 +846,20 @@ class App {
   }
   // Taille de l'interface (comme le chariot) : en automatique, 150 % sur les écrans de 1800 px et plus
   // (téléviseur), 85 % sous 1300 px ou sur écran tactile, sinon 90 %.
+  // Manette : tableau de réglage (Outils) et colonne Manette du tableau des commandes, selon la disposition
+  refreshPad() {
+    const box = document.getElementById('pad-map');
+    if (box) { box.innerHTML = padMapHTML(); bindPadMap(box, () => this.refreshPad()); }
+    const M = padMap(), low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    document.querySelectorAll('[data-pad]').forEach((td) => {
+      const [kind, ids] = td.dataset.pad.split(':');
+      td.textContent = ids.split(',').map((id) => {
+        if (kind === 'm') { const t = moveText(id); return `${low(t.input)} (${t.how})`; }
+        return low(PAD_BUTTONS[M.buttons[id]].n);
+      }).join(' / ');
+    });
+  }
+
   applyLook() {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);

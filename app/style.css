@@ -490,7 +490,11 @@ body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
 #free .fr-acts button.want { background: #f2c200; border-color: #1d1f22; color: #1d1f22; animation: fr-want 1.4s ease-in-out infinite; }
 @keyframes fr-want { 50% { box-shadow: 0 0 0 4px rgba(242, 194, 0, .45); } }
 @media (prefers-reduced-motion: reduce) { #free .fr-acts button.want { animation: none; } }
-#free .fr-map { display: block; width: 100%; height: 150px; margin-top: 6px; border: 1px solid var(--line); }
+#free .fr-map { display: block; width: 100%; height: 190px; margin-top: 4px; border: 1px solid var(--line); border-radius: 4px; }
+#free .fr-map-head { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#free .map-orient { display: inline-flex; gap: 3px; }
+#free .map-ori { display: grid; place-items: center; width: 26px; height: 22px; min-height: 0; padding: 0; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: #1e516d; cursor: pointer; }
+#free .map-ori.on { background: rgba(120,185,217,.3); border-color: #4590b7; }
 #free .fr-menu { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(10, 14, 19, .5); pointer-events: auto; }
 #free .fr-menu.hidden { display: none; }
 #free .fr-menu-box { position: relative; width: min(1180px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 16px 18px; }
@@ -525,7 +529,7 @@ body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
 @media (max-height: 500px) {
   #free .fr-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   #free .fr-card-d, #free .fr-menu-p { display: none; }
-  #free .fr-map, #free .fr-acts [data-fr="menu"] { display: none; }
+  #free .fr-map, #free .fr-map-head, #free .fr-acts [data-fr="menu"] { display: none; }
   #free .fr-acts { margin-top: 2px; }
   #free .fr-acts button { min-height: 32px; padding: 2px 8px; }
   #free .fr-acts button:not(.want) { display: none; }
@@ -538,3 +542,9 @@ body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
 /* numéro de version, toujours visible au bas du menu (le titre du haut se cache quand le menu est serré) */
 #side-nav .nav-foot .nf-ver { display: block; margin-top: 4px; text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: none; opacity: .75; }
 body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
+
+/* Manette : configuration (Outils et pause de la pratique) */
+.pad-map td small { display: block; color: var(--muted); font-size: .85em; }
+.pad-map select { max-width: 100%; min-height: 32px; font: inherit; }
+.pad-map th[colspan] { text-align: left; padding-top: .6em; }
+#free .fr-p-pad .pad-map-box { max-height: 46vh; overflow: auto; margin-top: 6px; font-size: .9em; }

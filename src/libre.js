@@ -19,7 +19,8 @@
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, PAD_HELP } from './data.js';
+import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS } from './data.js';
+import { padMap, PAD_MOVES, inputValue, buttonIndex, padMapHTML, bindPadMap } from './padmap.js';
 import { findGamePad } from './gamepad.js';
 import { icon } from './phone-ui.js';
 import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.js';
@@ -197,7 +198,7 @@ export class FreeCrane {
         <p class="fr-p-note">La grue est immobile.</p>
         <div class="fr-bilan" id="fr-hits"></div>
         <div class="fr-p-lvl" role="radiogroup" aria-label="Niveau">${Object.entries(FREE_LEVELS).map(([k, l]) => `<button type="button" role="radio" data-lvl="${k}"><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
-        <details class="fr-p-pad"><summary>Commandes de la manette</summary><dl>${PAD_HELP.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>
+        <details class="fr-p-pad"><summary>Manette : configuration</summary><div class="pad-map-box" id="fr-pad-map"></div></details>
         <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
       </div>
       <div class="fr-gauge panel" aria-label="Limiteur de moment de charge">
@@ -207,6 +208,7 @@ export class FreeCrane {
         <div class="fr-bar"><i id="fr-bar"></i><span class="fr-90"></span></div>
         <div class="fr-row fr-lim"><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b></div>
         <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
+        <div class="fr-map-head"><span>Plan</span><span class="map-orient" role="group" aria-label="Orientation du plan"><button type="button" class="map-ori on" data-fr="map-boom" aria-pressed="true" title="Le plan tourne avec la grue : la flèche pointe toujours vers le haut."><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M10 2 L17 17 L10 13 L3 17 Z" fill="#f5b800" stroke="#7a5a00"/></svg></button><button type="button" class="map-ori" data-fr="map-fixe" aria-pressed="false" title="Plan fixe : l'avant du camion en haut."><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5 L13 10 H7 Z" fill="currentColor"/></svg></button></span></div>
         <canvas class="fr-map" id="fr-map" aria-label="Plan du chantier : camion-grue, zone balisée, ligne électrique, travailleur et prochains points"></canvas>
       </div>
       <div class="fr-pad panel" role="group" aria-label="Poste de commande de la grue">
@@ -218,7 +220,7 @@ export class FreeCrane {
           <button type="button" data-fr="stow" title="La grue revient seule en position de transport">Ranger la grue<kbd>P</kbd></button></div>
         <div class="fr-grp fr-ctl"><span class="fr-lab">Vue</span>
           <div class="fr-cams fr-cams-all">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
-          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : caméraman, poste, crochet, orbite, dessus">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
+          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : caméraman, crochet, poste">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
       </div>
       <div class="fr-rotate panel" role="status"><b>Tournez votre appareil à l'horizontale</b><span>À l'horizontale, le poste de commande est sous la vue du camion-grue.</span></div>
 `;
@@ -493,7 +495,15 @@ export class FreeCrane {
     $('#fr-lvl').textContent = this.lvl().n;
     $$('#free [data-lvl]').forEach((b) => { const on = b.dataset.lvl === this.level; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
   }
+  // plan : tourne avec la flèche (comme un GPS) ou fixe ; choix mémorisé
+  setMapMode(mode) {
+    if (!this.map) this.map = new Minimap($('#fr-map'));
+    this.map.mode = mode;
+    document.querySelectorAll('#free .map-ori').forEach((b) => { const on = b.dataset.fr === 'map-' + mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    try { localStorage.setItem('camiongrue.plan', mode); } catch { /* stockage indisponible */ }
+  }
   setPaused(on) {
+    if (on) { const box = document.getElementById('fr-pad-map'); if (box) { box.innerHTML = padMapHTML(); bindPadMap(box, () => { box.innerHTML = padMapHTML(); if (this.app.refreshPad) this.app.refreshPad(); }); } }
     this.paused = on;
     if (on) this.stopAll();
     const nr = this.app.narrator;
@@ -557,7 +567,9 @@ export class FreeCrane {
     this.cams.set(k);
     $$('#free [data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === k));
   }
-  nextCam() { const i = CAMS.findIndex(([k]) => k === this.cam); this.setCam(CAMS[(i + 1) % CAMS.length][0]); }
+  // vue suivante (bouton Vue, touche C, manette) : les trois vues de travail, comme au chariot élévateur ;
+  // Orbite et Dessus restent sur leurs boutons et sur les touches 4 et 5
+  nextCam() { const W = ['cameraman', 'crochet', 'poste'], i = W.indexOf(this.cam); this.setCam(W[(i + 1) % W.length]); }
 
   // ---------------------------------------------------------------- géométrie
   stabOutT() { const T = this.app.truck.target; return T.stabH > 0.99 && T.stabV > 0.99; }
@@ -669,6 +681,7 @@ export class FreeCrane {
     if (a === 'libre') { this.startEx('libre'); return; }
     if (a === 'ex-again') { this.startEx(this.ex ? this.ex.id : 'libre'); return; }
     if (a === 'inspect') { this.inspect(); return; }
+    if (a === 'map-boom' || a === 'map-fixe') { this.setMapMode(a === 'map-fixe' ? 'fixe' : 'boom'); return; }
     if (this.paused) return;
     if (a === 'hook') {
       if (this.load) {
@@ -709,23 +722,19 @@ export class FreeCrane {
     const gp = typeof navigator !== 'undefined' && navigator.getGamepads ? findGamePad() : null;
     this.camYaw = 0;
     if (gp) {
-      const dz = (x) => (Math.abs(x) < 0.15 ? 0 : x);
-      const ax = gp.axes, B = (i) => (gp.buttons[i] ? gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0) : 0);
-      v.slew += -dz(ax[0] || 0);           // manche gauche ← → : rotation (← = gauche)
-      v.a1 += -dz(ax[1] || 0);             // manche gauche ↑ ↓ : flèche principale
-      v.a2 += -dz(ax[3] || 0);             // manche droit ↑ ↓ : flèche secondaire
-      v.ext += dz(ax[2] || 0);             // manche droit → : sortir les rallonges
-      v.drop += dz(B(7)) - dz(B(6));       // gâchette droite : descendre ; gâchette gauche : monter
+      // mouvements : commande choisie dans la disposition (Outils ou pause), sens inversable
+      const M = padMap();
+      for (const [k, [inp, inv]] of Object.entries(M.moves)) { const x = inputValue(gp, inp) * (PAD_MOVES[k].sign || 1); v[k] += inv ? -x : x; }
       const prev = this.pad.prev, now = gp.buttons.map((b) => !!(b && b.pressed));
-      const hit = (i) => now[i] && !prev[i];
-      if (hit(9)) this.action(this.paused ? 'resume' : 'pause');           // bouton Menu ☰
+      const I = (a) => buttonIndex(a), hit = (a) => now[I(a)] && !prev[I(a)];
+      if (hit('pause')) this.action(this.paused ? 'resume' : 'pause');
       if (this.paused) { this.pad.prev = now; for (const k of Object.keys(v)) v[k] = 0; return v; }
-      if (hit(0)) this.action('hook');                                   // bouton A
-      if (hit(1)) this.action('stop');                                   // bouton B
-      if (hit(2)) this.action('stow');                                   // bouton X
-      if (hit(3)) this.action(this.stabOutT() ? 'stab-in' : 'stab-out'); // bouton Y
-      if (hit(8)) this.nextCam();                                        // bouton Affichage
-      this.camYaw = (now[5] ? 1 : 0) - (now[4] ? 1 : 0);                 // boutons supérieurs : tourner la vue
+      if (hit('hook')) this.action('hook');
+      if (hit('stop')) this.action('stop');
+      if (hit('stow')) this.action('stow');
+      if (hit('stab')) this.action(this.stabOutT() ? 'stab-in' : 'stab-out');
+      if (hit('cam')) this.nextCam();
+      this.camYaw = (now[I('camR')] ? 1 : 0) - (now[I('camL')] ? 1 : 0);
       this.pad.prev = now;
     }
     for (const k of Object.keys(v)) v[k] = clamp(v[k], -1, 1);
@@ -964,7 +973,7 @@ export class FreeCrane {
     // prochain point et plan
     const t = this.targetList && this.targetList[0], nx = $('#fr-next');
     if (t) { const f = this.focus(); nx.textContent = `Prochain point : ${t.label} · à ${fr(Math.hypot(f.x - t.x, f.z - t.z))} m`; } else nx.textContent = '';
-    if (!this.map) this.map = new Minimap($('#fr-map'));
+    if (!this.map) { let m = 'boom'; try { if (localStorage.getItem('camiongrue.plan') === 'fixe') m = 'fixe'; } catch { /* stockage indisponible */ } this.setMapMode(m); }
     if (this.map.c.offsetParent) this.map.draw(this);
   }
 
