@@ -8,8 +8,8 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.7.0">
-<link rel="stylesheet" href="app/style.css?v=0.7.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.0">
+<link rel="stylesheet" href="app/style.css?v=0.8.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -228,7 +228,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td>Accrocher / décrocher</td><td>Espace</td><td>bouton du bas (A)</td></tr>
             <tr><td>Ranger la grue</td><td>P</td><td>bouton de gauche (X)</td></tr>
             <tr><td>Arrêt</td><td>Échap</td><td>bouton de droite (B)</td></tr>
-            <tr><td>Vue (poste, dessus, orbite)</td><td>1 2 3, ou C</td><td>bouton Affichage ⧉</td></tr>
+            <tr><td>Vue (caméraman, poste, crochet, orbite, dessus)</td><td>1 2 3 4 5, ou C</td><td>bouton Affichage ⧉</td></tr>
+            <tr><td>Tourner la vue (retour doux après 4 s)</td><td>glisser avec la souris ; molette = zoom</td><td>bouton supérieur gauche (LB) / droit (RB)</td></tr>
+            <tr><td>Inspection avant usage (tour de la caméra)</td><td>I, ou bouton Inspection</td><td>—</td></tr>
             <tr><td>Mouvement lent (placement précis)</td><td>Maj, tenue avec la touche du mouvement</td><td>manche ou gâchette poussé à moitié</td></tr>
             <tr><td>Pause</td><td>Pause, ou bouton Pause à l'écran</td><td>bouton Menu ☰</td></tr>
           </table>
@@ -307,6 +309,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.7.0"></script>
+<script src="app/camion-grue.js?v=0.8.0"></script>
 </body>
 </html>
