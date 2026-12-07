@@ -189,25 +189,8 @@ body.phone-ui .menu-main:has(#tab-safety.active), body.phone-ui .menu-main:has(#
 /* ---------------- Pratique : grue libre (src/libre.js) ---------------- */
 #free { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; font-size: calc(15px * var(--ui-scale, 1)); }
 #free.hidden { display: none; }
-#free .panel { pointer-events: auto; position: absolute; background: rgba(255, 255, 255, .95); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); box-shadow: 0 6px 18px rgba(30, 81, 109, .16); padding: 10px 14px; box-sizing: border-box; }
-#free .fr-info { left: 12px; top: 12px; width: min(420px, 44%); }
-#free .fr-info h3 { margin: 0 0 4px; font-family: 'Barlow Condensed', sans-serif; font-size: 1.35em; text-transform: uppercase; letter-spacing: .03em; color: var(--sae-marine); }
-#free .fr-msg { margin: 0; line-height: 1.35; min-height: 2.7em; }
-#free .fr-msg.flash { animation: fr-flash .9s ease-out; }
-@keyframes fr-flash { from { background: rgba(120, 185, 217, .45); } to { background: transparent; } }
-#free .fr-gauge { right: 12px; top: 12px; width: 270px; display: grid; gap: 4px; }
-#free .fr-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-#free .fr-row span { color: var(--muted); font-size: .9em; }
-#free .fr-row b { font-variant-numeric: tabular-nums; }
-#free .fr-bar { position: relative; height: 12px; background: #e7e9ec; border: 1px solid var(--line); margin: 4px 0 2px; }
-#free .fr-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #1f9d55; }
-#free .fr-bar i.jaune { background: #f5b800; } #free .fr-bar i.rouge { background: #d0201a; } #free .fr-bar i.off { background: transparent; }
-#free .fr-bar .fr-90 { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 2px; background: var(--sae-marine); }
-#free .fr-lim { justify-content: flex-start; align-items: center; }
-#free .fr-lamp { width: 16px; height: 16px; border-radius: 50%; background: #c9cdd2; border: 2px solid #16181b; flex: none; }
-#free .fr-lamp.vert { background: #1f9d55; } #free .fr-lamp.jaune { background: #f5b800; } #free .fr-lamp.rouge { background: #d0201a; animation: fr-blink .6s steps(2) infinite; }
+#free > .panel, #free .fr-menu-box { pointer-events: auto; position: absolute; background: rgba(255, 255, 255, .95); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); box-shadow: 0 6px 18px rgba(30, 81, 109, .16); padding: 10px 14px; box-sizing: border-box; }
 @keyframes fr-blink { 50% { opacity: .35; } }
-#free .fr-st b.ok { color: #1f7a45; } #free .fr-st b.no { color: #b3261e; }
 #free .fr-pad { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; padding: 8px 10px; overflow-x: auto; }
 #free .fr-grp { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 0; border-left: 5px solid var(--sae-gris); padding-left: 6px; }
 #free .fr-grp.fr-rot { border-left-color: #6a4c93; } #free .fr-grp.fr-f1 { border-left-color: #c0392b; } #free .fr-grp.fr-f2 { border-left-color: #e67e22; }
@@ -224,7 +207,6 @@ body.phone-ui .menu-main:has(#tab-safety.active), body.phone-ui .menu-main:has(#
 #free .fr-cams { display: flex; gap: 4px; }
 #free .fr-short { display: none; }
 #free .fr-cams button { flex: 1; }
-#free .fr-hint { margin: 4px 0 0; color: var(--muted); font-size: .8em; }
 #free .fr-cam1 { display: none; }
 body.touch #free .fr-pad button kbd, body.mobile #free .fr-pad button kbd { display: none; }
 body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bottom: 6px; }
@@ -240,12 +222,7 @@ body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bott
 /* téléphone à l'horizontale : commandes compactes, une seule rangée, panneaux réduits */
 @media (max-height: 500px) {
   #free { font-size: 12px; }
-  #free .panel { padding: 5px 8px; border-top-width: 3px; }
-  #free .fr-info { width: 40%; }
-  #free .fr-info h3 { display: none; }
-  #free .fr-msg { min-height: 0; font-size: 1em; }
-  #free .fr-gauge { width: 190px; gap: 1px; }
-  #free .fr-gauge .fr-st, #free .fr-hint { display: none; }
+  #free > .panel { padding: 5px 8px; border-top-width: 3px; }
   #free .fr-pad { flex-wrap: nowrap; gap: 4px; padding: 4px 6px; left: max(6px, env(safe-area-inset-left, 0px)); right: max(6px, env(safe-area-inset-right, 0px)); bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
   #free .fr-grp { flex: 1 1 0; gap: 3px; padding-left: 4px; border-left-width: 3px; }
   #free .fr-grp.fr-ctl { flex: 1.9 1 0; }
@@ -255,8 +232,6 @@ body.touch #free .fr-pad button, body.mobile #free .fr-pad button { padding-bott
   #free .fr-lab { font-size: 9px; }
 }
 @media (max-width: 800px) and (orientation: portrait) {
-  #free .fr-info { width: auto; right: 12px; }
-  #free .fr-gauge, #free .fr-pad, #free .fr-hint { display: none; }
   #free .fr-rotate.panel { display: grid; }
 }
 #free .fr-rotate { display: none; left: 12px; right: 12px; bottom: 24px; gap: 6px; text-align: center; font-size: 1.1em; }
@@ -275,13 +250,6 @@ body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fix
 body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
 
 /* Grue libre (0.4.0) : en-tête avec niveau et pause, mission en cours, fenêtre de pause */
-#free .fr-head { display: flex; align-items: center; gap: 8px; }
-#free .fr-head h3 { margin: 0; flex: 1; }
-#free .fr-lvl { font-size: .8em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--sae-bleu); border: 1px solid var(--sae-bleu-clair, #78b9d9); padding: 1px 6px; }
-#free .fr-ico { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; background: #fff; border: 1px solid var(--sae-bleu); color: var(--sae-marine); }
-#free .fr-ico .i { width: 22px; height: 22px; }
-#free .fr-goal { margin: 4px 0 6px; padding-left: 8px; border-left: 3px solid var(--sae-rouge, #c4313a); font-weight: 600; line-height: 1.3; color: var(--sae-marine); }
-#free .fr-goal:empty { display: none; }
 #free .fr-pause { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; z-index: 3; display: grid; gap: 10px; padding: 16px 18px; }
 #free .fr-pause.hidden { display: none; }
 #free .fr-pause h3 { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 1.5em; text-transform: uppercase; color: var(--sae-marine); }
@@ -322,11 +290,6 @@ body.touch #free .fr-grp.fr-tr, body.phone-ui #free .fr-grp.fr-tr { order: 8; }
 body.touch #free .fr-grp.fr-stb, body.phone-ui #free .fr-grp.fr-stb { margin-left: 10px; }
 body.touch #free .fr-grp.fr-f2, body.phone-ui #free .fr-grp.fr-f2 { margin-left: 10px; }
 @media (max-height: 500px) {
-  #free .fr-goal { margin: 2px 0; font-size: .95em; }
-  #free .fr-head h3 { display: none; }
-  #free .fr-head { justify-content: flex-end; position: absolute; right: 0; top: 0; }
-  #free .fr-info { padding-right: 104px; min-height: 46px; }
-  #free .fr-ico { min-width: 44px; min-height: 44px; }
   body.touch #free .fr-pad button, body.phone-ui #free .fr-pad button { min-height: 44px; font-size: 12px; }
   #free .fr-pad { overflow: hidden; }
   #free .fr-pad [data-fr="reset"], #free .fr-cams-all { display: none; }
@@ -478,23 +441,7 @@ body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
 }
 
 /* Grue libre : exercices (menu de cartes, étape, prochain point, plan, bilan) */
-#free .fr-next { margin: 0 0 4px; font-size: .9em; font-weight: 700; color: var(--sae-bleu); }
-#free .fr-next:empty { display: none; }
-#free .fr-step { display: inline-block; margin-right: 4px; padding: 0 6px; background: var(--sae-marine); color: #fff; font-size: .85em; font-weight: 700; }
-#free .fr-goal kbd { font-size: .85em; }
-#free .fr-msg.bad { color: #b3261e; font-weight: 700; }
-#free .fr-msg.warn { color: #8a5a00; font-weight: 600; }
-#free .fr-acts { display: flex; gap: 6px; margin-top: 6px; }
-#free .fr-acts button { position: relative; min-height: 36px; padding: 4px 10px; font-weight: 700; background: #fff; }
-#free .fr-acts button kbd { margin-left: 6px; font: 600 10px/1 'Barlow', sans-serif; color: var(--muted); background: none; border: 0; box-shadow: none; padding: 0; }
-#free .fr-acts button.want { background: #f2c200; border-color: #1d1f22; color: #1d1f22; animation: fr-want 1.4s ease-in-out infinite; }
 @keyframes fr-want { 50% { box-shadow: 0 0 0 4px rgba(242, 194, 0, .45); } }
-@media (prefers-reduced-motion: reduce) { #free .fr-acts button.want { animation: none; } }
-#free .fr-map { display: block; width: 100%; height: 190px; margin-top: 4px; border: 1px solid var(--line); border-radius: 4px; }
-#free .fr-map-head { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-#free .map-orient { display: inline-flex; gap: 3px; }
-#free .map-ori { display: grid; place-items: center; width: 26px; height: 22px; min-height: 0; padding: 0; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: #1e516d; cursor: pointer; }
-#free .map-ori.on { background: rgba(120,185,217,.3); border-color: #4590b7; }
 #free .fr-menu { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(10, 14, 19, .5); pointer-events: auto; }
 #free .fr-menu.hidden { display: none; }
 #free .fr-menu-box { position: relative; width: min(1180px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 16px 18px; }
@@ -529,10 +476,6 @@ body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
 @media (max-height: 500px) {
   #free .fr-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   #free .fr-card-d, #free .fr-menu-p { display: none; }
-  #free .fr-map, #free .fr-map-head, #free .fr-acts [data-fr="menu"] { display: none; }
-  #free .fr-acts { margin-top: 2px; }
-  #free .fr-acts button { min-height: 32px; padding: 2px 8px; }
-  #free .fr-acts button:not(.want) { display: none; }
 }
 @media (max-width: 560px) { #free .fr-cards { grid-template-columns: 1fr 1fr; } #free .fr-card-d { display: none; } }
 /* 5 vues : boutons plus serrés */
@@ -551,17 +494,98 @@ body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
 
 /* Consignes (0.8.9) : « À faire maintenant » avec la commande de l'appareil actif (touche du clavier, ou pastille
    et nom du bouton de la manette), comme au chariot élévateur ; le bouton à utiliser clignote au poste de commande */
-#free .fr-now { margin: 2px 0 6px; padding: 4px 8px; background: #fff7d6; border-left: 3px solid #f2c200; line-height: 1.4; font-weight: 600; color: #1d1f22; }
-#free .fr-now:empty { display: none; }
-#free .fr-now b { color: var(--sae-marine); }
-#free .fr-key { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 4px; font: 800 .9em 'Barlow', sans-serif; text-align: center; background: var(--sae-bleu-clair, #78b9d9); color: #111; border: 1px solid #2b7399; box-shadow: none; }
-#free .fr-chip { display: inline-grid; vertical-align: -0.3em; margin: 0 2px; }
-#free .fr-say { font-weight: 700; color: var(--sae-marine); }
-#free .fr-now .fr-key, #free .fr-now .fr-chip { animation: fr-key-pulse 1s ease-in-out infinite; }
-@keyframes fr-key-pulse { 50% { box-shadow: 0 0 0 3px rgba(242, 194, 0, .7); } }
 #free .fr-pad button.want { outline: 3px solid #f2c200; outline-offset: -2px; animation: fr-want 1.4s ease-in-out infinite; }
-body.fr-pad-dev #free .fr-pad button kbd, body.fr-pad-dev #free .fr-acts button kbd { font-weight: 800; color: var(--sae-marine); }
-@media (prefers-reduced-motion: reduce) { #free .fr-now .fr-key, #free .fr-now .fr-chip, #free .fr-pad button.want { animation: none; } }
 body.fr-pad-dev #free .fr-pad .fr-stop kbd, body.fr-pad-dev #free .fr-pad .fr-hold.on kbd { color: #fff; }
 /* téléphone à l'horizontale : le niveau est dans la pause ; la consigne garde la largeur du panneau */
-@media (max-height: 500px) { #free .fr-lvl { display: none; } #free .fr-info { padding-right: 58px; } #free .fr-now { margin: 2px 0; padding: 2px 6px; } }
+
+
+/* ===== Opérer (0.9.0) : écran de conduite du chariot élévateur =====
+   Panneaux #hud du chariot (style-chariot.css : fond sombre translucide, titre à barre bleue) : Communication,
+   Évaluation, Commandes, Plan, État de la grue. Le menu de gauche est caché pendant la pratique (body.in-play).
+   Ordinateur : le panneau Commandes remplace le poste de commande à l'écran ; tactile : poste à l'écran en bas. */
+#free #hud { z-index: 1; font-size: 14px; }
+#free .fr-menu, #free .fr-pause, #free .fr-over { z-index: 20; }
+body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
+#free #hud .panel { pointer-events: auto; }
+/* Communication */
+#hud #hud-steps.comm .ptitle .fr-lvl { margin-left: 0; }
+#hud .fr-lvl:not(:empty) { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid rgba(120, 185, 217, .55); border-radius: 999px; font-size: 10px; line-height: 1.5; letter-spacing: .06em; color: #a9d6ee; text-transform: uppercase; vertical-align: 1px; }
+#hud #fr-now { font-size: 19px; font-weight: 700; line-height: 1.3; margin: 2px 0 0; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+#hud #fr-sub, #hud #fr-next { font-size: 13px; line-height: 1.3; color: #a9d6ee; margin-top: 4px; }
+#hud #fr-sub b { color: #dce2e8; }
+#hud #fr-next { font-weight: 700; }
+#hud #fr-sub:empty, #hud #fr-next:empty, #hud #fr-msg:empty { display: none; }
+#hud #comm-live:not(:has(#fr-msg:not(:empty))) { display: none; }
+#hud #fr-msg { margin: 0; }
+#hud .fr-key { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 4px; font: 800 .9em 'Barlow', sans-serif; line-height: 1.35; text-align: center; background: var(--accent, #78b9d9); color: #111; border: 1px solid #2b7399; text-shadow: none; }
+#hud .fr-chip { display: inline-grid; vertical-align: -0.2em; margin: 0 3px; text-shadow: none; }
+#hud .fr-say { font-weight: 700; color: #a9d6ee; }
+#hud #fr-now .fr-key, #hud #fr-now .fr-chip { animation: guide-pulse 1s ease-in-out infinite; }
+#hud #fr-goal .fr-key, #hud #fr-sub .fr-key, #hud #comm-log .fr-key, #hud #fr-msg .fr-key { background: rgba(255, 255, 255, .12); color: #e9eef3; border-color: rgba(255, 255, 255, .25); }
+/* Évaluation */
+#hud #score.fr-bad { color: #ff8a80; text-shadow: none; }
+#hud #hud-tr .fr-acts { margin-top: 6px; }
+#hud #hud-tr .fr-acts .icon-btn { flex: 1 1 0; justify-content: center; min-height: 36px; }
+#hud #hud-tr .fr-acts .icon-btn.want { border-color: #f2c200; box-shadow: 0 0 0 2px rgba(242, 194, 0, .55); animation: guide-pulse 1s ease-in-out infinite; }
+#hud #fr-mute.off { color: var(--muted); }
+/* Commandes : chaque touche est aussi un bouton (souris) */
+#hud #ctrl-body .crow { gap: 8px; padding: 1px 6px; font-size: 13px; line-height: 1.35; }
+#hud #ctrl-body .cks { display: inline-flex; gap: 4px; align-items: center; }
+#hud #ctrl-body .ck { display: inline-flex; align-items: center; gap: 2px; padding: 0; margin: 0; min-height: 0; background: none; border: 0; border-radius: 6px; color: inherit; font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+#hud #ctrl-body span.ck { cursor: default; }
+#hud #ctrl-body .ck kbd { min-width: 1.7em; text-align: center; font-size: 12px; padding: 1px 6px; }
+#hud #ctrl-body button.ck:hover kbd { background: #3a4a5c; }
+#hud #ctrl-body .ck.on kbd, #hud #ctrl-body .ck:active kbd { background: var(--accent, #78b9d9); color: #111; }
+#hud #ctrl-body .ck small { font-size: 11px; color: var(--text-2); }
+#hud #ctrl-body .ck .pb.hl { animation: guide-pulse 1s ease-in-out infinite; outline: 2px solid #a9d6ee; outline-offset: 1px; }
+#hud #ctrl-body .ctrl-mouse { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; font-size: 12px; color: var(--text-2); }
+#hud #ctrl-body .ctrl-mouse .i { flex: none; width: 15px; height: 15px; margin-top: 1px; }
+/* Plan */
+#hud #map-panel .ptitle .map-orient { display: inline-flex; gap: 3px; margin-left: auto; }
+#hud #map-panel .map-ori { display: grid; place-items: center; width: 28px; height: 24px; min-height: 0; padding: 0; border-radius: 6px; color: #dce2e8; }
+#hud #map-panel .map-ori.on { background: rgba(120, 185, 217, .3); border-color: #78b9d9; }
+#hud #map-panel .fr-map { display: block; width: 100%; height: 170px; border-radius: 8px; }
+#free #hud #hud-bl .drawer-btn { margin-left: auto; }
+/* État de la grue (limiteur de moment de charge) */
+#hud #hud-bl.fr-gauge { width: 280px; display: flex; flex-direction: column; gap: 4px; }
+#hud #hud-bl .fr-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13px; color: var(--muted); }
+#hud #hud-bl .fr-row b { font-family: var(--hud-num); font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+#hud #hud-bl .fr-bar { position: relative; height: 8px; margin: 4px 0 2px; background: rgba(255, 255, 255, .1); border-radius: 999px; }
+#hud #hud-bl .fr-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: #34d07a; box-shadow: 0 0 8px currentColor; color: #34d07a; }
+#hud #hud-bl .fr-bar i.jaune { background: #ffb300; color: #ffb300; } #hud #hud-bl .fr-bar i.rouge { background: #ff5a4e; color: #ff5a4e; } #hud #hud-bl .fr-bar i.off { background: transparent; box-shadow: none; }
+#hud #hud-bl .fr-bar .fr-90 { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 2px; background: #a9d6ee; }
+#hud #hud-bl .fr-lim { justify-content: flex-start; align-items: center; }
+#hud #hud-bl .fr-lim b { font-size: 16px; }
+#hud #hud-bl .fr-lamp { width: 14px; height: 14px; border-radius: 50%; background: #59636f; border: 1px solid rgba(0, 0, 0, .5); flex: none; }
+#hud #hud-bl .fr-lamp.vert { background: #34d07a; box-shadow: 0 0 8px #34d07a; } #hud #hud-bl .fr-lamp.jaune { background: #ffb300; box-shadow: 0 0 8px #ffb300; }
+#hud #hud-bl .fr-lamp.rouge { background: #ff5a4e; box-shadow: 0 0 10px #ff5a4e; animation: fr-blink .6s steps(2) infinite; }
+#hud #hud-bl .fr-st b { font-family: inherit; font-size: 14px; }
+#hud #hud-bl .fr-st b.ok { color: #8df0b5; } #hud #hud-bl .fr-st b.no { color: #ff8a80; }
+#hud #hud-bl.collapsed { width: auto; }
+/* Poste de commande à l'écran (tactile) : même allure sombre que les commandes tactiles du chariot */
+#free .fr-pad.panel { background: rgba(14, 20, 28, .78); border: 1px solid rgba(255, 255, 255, .1); border-top: 2px solid rgba(120, 185, 217, .85); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); backdrop-filter: blur(8px); color: #e9eef3; }
+#free .fr-pad .fr-lab { color: #9fb3c3; }
+#free .fr-pad button { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: #e9eef3; border-radius: 10px; }
+#free .fr-pad button kbd { color: #9fb3c3; }
+#free .fr-pad button.on, #free .fr-pad .fr-hold:active { background: var(--accent, #78b9d9); color: #111; border-color: #a9d6ee; }
+#free .fr-cams button.on, #free .fr-pad button.on:not(.fr-hold) { background: rgba(120, 185, 217, .3); color: #fff; border-color: #78b9d9; box-shadow: inset 0 -3px 0 #78b9d9; }
+#free .fr-pad .fr-stop { background: #c62a22; border-color: #ff8a80; color: #fff; }
+#free .fr-pad .fr-grp { border-left-width: 3px; }
+#free .fr-pad .fr-grp.fr-stb { border-left-color: #9fb3c3; }
+@media (prefers-reduced-motion: reduce) { #hud #fr-now .fr-key, #hud #fr-now .fr-chip, #free .fr-pad button.want, #hud #ctrl-body .ck .pb.hl, #hud #hud-tr .fr-acts .icon-btn.want { animation: none; } }
+/* tactile : panneaux au-dessus du poste de commande à l'écran */
+body.free-on.touch:not(.mobile) #free #hud #hud-bl { top: auto; left: 12px; bottom: calc((var(--fr-pad-h, 0px) + 22px) / var(--ui-scale, 1)); }
+body.free-on.touch:not(.mobile) #free #hud #map-panel { display: block; top: auto; right: 12px; bottom: calc((var(--fr-pad-h, 0px) + 22px) / var(--ui-scale, 1)); width: 260px; }
+body.free-on.touch:not(.mobile) #free #hud #map-panel .fr-map { height: 150px; }
+body.free-on.mobile #free #hud #hud-bl { top: 6px; left: 6px; bottom: auto; }
+/* téléphone à la verticale : message plein écran, comme le chariot */
+@media (max-width: 800px) and (orientation: portrait) {
+  #free #hud, #free .fr-pad { display: none !important; }
+  #free .fr-rotate.panel { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px;
+    text-align: center; background: rgba(12, 16, 22, .94); color: #fff; font-size: 18px; line-height: 1.4; border: 0; box-shadow: none; }
+  #free .fr-rotate b { font-size: 1.2em; }
+}
+#hud #ctrl-body .crow.hl { background: rgba(120, 185, 217, .22); box-shadow: inset 3px 0 0 #a9d6ee; }
+#hud #ctrl-body .crow.hl kbd.hl { background: var(--accent, #78b9d9); color: #111; border-color: #2b7399; animation: guide-pulse 1s ease-in-out infinite; }
+#hud #ctrl-body .crow.on { background: rgba(120, 185, 217, .3); }
+@media (prefers-reduced-motion: reduce) { #hud #ctrl-body .crow.hl kbd.hl { animation: none; } }
