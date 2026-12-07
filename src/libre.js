@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
 import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS } from './data.js';
-import { padMap, PAD_MOVES, inputValue, buttonIndex, padMapHTML, bindPadMap } from './padmap.js';
+import { padMap, PAD_MOVES, inputValue, buttonIndex, padMapHTML, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
 import { icon } from './phone-ui.js';
 import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.js';
@@ -38,8 +38,18 @@ const DEPOT = { x: SITE.depots.A.x, z: SITE.depots.A.z, half: SITE.depots.A.hx }
 const EXERCISES = exercises(FREE_LOADS);
 const COST = { grave: 12, tip: 4 };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-// touches et boutons cités dans les consignes : {S} → touche S (clavier) ou « Stabilisateurs » (écran tactile)
-const KEYS = { S: ['S', 'Stabilisateurs'], P: ['P', 'Ranger la grue'], I: ['I', 'Inspection'], E: ['Espace', 'Accrocher'], H: ['H', 'Treuil ▼ Descendre'], Y: ['Y', 'Treuil ▲ Monter'], R: ['R', 'Flèche 2 ▲ Monter'], X: ['Échap', 'Arrêt'] };
+// Commandes citées dans les consignes et les messages : {S}, {H}… (comme « (B) » au chariot élévateur).
+// Affichage selon l'appareil : touche du clavier, pastille et nom du bouton ou du manche de la manette
+// (disposition choisie, src/padmap.js), rien sur l'écran tactile (le bouton à l'écran clignote).
+// btn : fonction de la manette ; ax : [mouvement, sens du bouton à l'écran (1, -1 ; 0 = les deux sens)].
+const CMD = {
+  S: { btn: 'stab', kb: ['S'] }, P: { btn: 'stow', kb: ['P'] }, I: { btn: 'inspect', kb: ['I'] },
+  E: { btn: 'hook', kb: ['Espace'] }, X: { btn: 'stop', kb: ['Échap'] },
+  H: { ax: ['drop', 1] }, Y: { ax: ['drop', -1] }, R: { ax: ['a2', 1] }, F: { ax: ['a2', -1] },
+  U: { ax: ['a1', 1] }, D: { ax: ['a1', -1] }, T: { ax: ['ext', 1] }, G: { ax: ['ext', -1] },
+  ROT: { ax: ['slew', 0] }, F1: { ax: ['a1', 0] }, F2: { ax: ['a2', 0] }, RAL: { ax: ['ext', 0] }, TR: { ax: ['drop', 0] },
+};
+const TOKEN = /\s*\{(\w+)\}/g;
 // plans du tour d'inspection (texte affiché et lu, position de la caméra, point visé)
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SLOW = 0.3;           // Maj tenue au clavier : vitesse lente
@@ -179,6 +189,7 @@ export class FreeCrane {
         <div class="fr-head"><h3 id="fr-title">Opérer la grue</h3><span class="fr-lvl" id="fr-lvl"></span>
           <button type="button" class="fr-ico" data-fr="pause" title="Pause : bilan, niveau, exercices, quitter" aria-label="Pause">${icon('pause')}</button></div>
         <p class="fr-goal" id="fr-goal"></p>
+        <p class="fr-now" id="fr-now" aria-live="polite"></p>
         <p class="fr-next" id="fr-next"></p>
         <p class="fr-msg" id="fr-msg" role="status" aria-live="polite"></p>
         <div class="fr-acts"><button type="button" data-fr="inspect" id="fr-insp">Inspection<kbd>I</kbd></button><button type="button" data-fr="menu">Exercices</button></div>
@@ -379,20 +390,113 @@ export class FreeCrane {
     this.cams.reset(); this.cam = 'cameraman'; this.setCam('cameraman', true);
     if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d}`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
   }
-  keyText(t, html = true) {
-    const touch = document.body.classList.contains('touch') || document.body.classList.contains('mobile');
-    return t.replace(/\{(\w)\}/g, (_, k) => {
-      const K = KEYS[k];
-      if (!K) return '';
-      if (!html) return '';
-      return touch ? `« ${K[1]} »` : `<kbd>${K[0]}</kbd>`;
-    }).replace(/\s+([.,])/g, '$1');
+  // appareil utilisé : manette branchée, écran tactile ou clavier
+  device() {
+    if (typeof navigator !== 'undefined' && navigator.getGamepads && findGamePad()) return 'pad';
+    const b = document.body.classList;
+    return b.contains('touch') || b.contains('mobile') ? 'touch' : 'kb';
+  }
+  // texte d'une consigne : {S}… remplacés par la commande de l'appareil (html = false : texte lu, sans commande)
+  keyText(t, html = true, dev = this.device()) {
+    const out = (html ? esc(t) : t).replace(TOKEN, (m, k) => {
+      const C = CMD[k];
+      if (!C || !html || dev === 'touch') return '';
+      if (dev === 'kb') {
+        const keys = C.kb || (() => { const a = AXES.find((x) => x.k === C.ax[0]), d = C.ax[1]; return d ? [a.kl[d > 0 ? 0 : 1]] : a.kl; })();
+        return ' ' + keys.map((x) => `<kbd class="fr-key">${x}</kbd>`).join(' ');
+      }
+      const P = C.btn ? padButtonCmd(C.btn) : padMoveCmd(C.ax[0], C.ax[1] ? (C.ax[1] * (PAD_MOVES[C.ax[0]].sign || 1) > 0 ? 'pos' : 'neg') : null);
+      return ` : <span class="${P.cls} fr-chip" title="${esc(P.say)}">${P.mark}</span> <span class="fr-say">${esc(P.say)}</span>`;
+    });
+    return out.replace(/\s+([.,])/g, '$1').replace(/ : :/g, ' :');
+  }
+  // boutons du poste de commande à l'écran qui correspondent aux commandes d'un texte
+  cmdEls(t) {
+    const out = [];
+    for (const [, k] of String(t).matchAll(/\{(\w+)\}/g)) {
+      const C = CMD[k];
+      if (!C) continue;
+      if (C.ax) out.push(...$$(`#free .fr-hold[data-ax="${C.ax[0]}"]${C.ax[1] ? `[data-dir="${C.ax[1]}"]` : ''}`));
+      else {
+        const sel = { stab: this.stabOutT() ? '[data-fr="stab-in"]' : '[data-fr="stab-out"]', stow: '[data-fr="stow"]', inspect: '#fr-insp', hook: '#fr-hook', stop: '.fr-stop' }[C.btn];
+        const e = sel && $(`#free ${sel}`); if (e) out.push(e);
+      }
+    }
+    return out;
+  }
+  // touches et boutons du poste de commande : clavier ou manette (disposition choisie)
+  syncPanelKeys(dev) {
+    const key = dev + '|' + JSON.stringify(padMap());
+    if (key === this.panelKey) return;
+    this.panelKey = key;
+    const pad = dev === 'pad';
+    const mv = (k, d) => { const P = padMoveCmd(k, d * (PAD_MOVES[k].sign || 1) > 0 ? 'pos' : 'neg'); return P.arrow ? `${P.mark} ${P.arrow}` : P.mark; };
+    $$('#free .fr-pad kbd, #free .fr-acts kbd').forEach((kb) => {
+      if (kb.dataset.kb === undefined) kb.dataset.kb = kb.textContent;
+      const b = kb.parentElement;
+      let t = kb.dataset.kb;
+      if (pad) {
+        const f = b.dataset.fr, A = { 'stab-out': 'stab', 'stab-in': 'stab', stow: 'stow', hook: 'hook', stop: 'stop', inspect: 'inspect' }[f];
+        t = b.dataset.ax ? mv(b.dataset.ax, +b.dataset.dir) : A ? padButtonCmd(A).mark : '';
+        kb.title = b.dataset.ax ? padMoveCmd(b.dataset.ax, +b.dataset.dir * (PAD_MOVES[b.dataset.ax].sign || 1) > 0 ? 'pos' : 'neg').say : A ? padButtonCmd(A).say : '';
+      } else kb.removeAttribute('title');
+      kb.textContent = t;
+    });
+    document.body.classList.toggle('fr-pad-dev', pad);
+  }
+  // consigne « à faire maintenant » selon l'état de la grue (complète l'étape ou la mission en cours)
+  nowHint() {
+    if (this.done || this.cams.tour || this.paused || this.menuOpen()) return '';
+    const st = this.ex ? this.ex.steps[this.stepI] : null, m = this.ex ? null : FREE_MISSIONS[this.mi];
+    const text = st ? st.text : m ? m.t : '';
+    if (!text) return '';
+    if (/\{I\}/.test(text) && !this.inspected) return '';
+    if (!this.stabOutT()) return /\{S\}/.test(text) ? '' : 'Sortez les stabilisateurs {S}.';
+    if (!this.stabReady()) return 'Attendez : les stabilisateurs sortent, puis descendent sur le calage.';
+    const h = this.hk, L = this.load;
+    const dest = st && st.dest ? st.dest(this) : (m && (m.id === 'palette' || m.id === 'madriers') ? { x: DEPOT.x, z: DEPOT.z, r: DEPOT.half, label: 'DÉPÔT' } : null);
+    const wantsHook = m ? m.id !== 'ranger' : /\{E\}/.test(text) && !/décroch/i.test(text);
+    if (!L) {
+      if (!wantsHook) return '';
+      let best = null, bd = 1e9;
+      for (const C of this.loads) { const d = Math.hypot(h.x - C.x, h.z - C.z); if (d < bd) { bd = d; best = C; } }
+      if (best && bd < 0.7) {
+        const dy = h.y - HOOK_H - (best.y + best.h);
+        if (dy > -0.25 && dy < 0.9) return this.app.truck.state.drop < 0.9 ? 'Câble trop court : levez la flèche secondaire {R}, puis descendez le crochet {H}.' : 'Le crochet est sur la charge : accrochez-la {E}.';
+        return 'Le crochet est au-dessus de la charge : descendez-le {H}.';
+      }
+      return 'Placez le crochet au-dessus de la charge : rotation {ROT}, flèche principale {F1}, rallonges {RAL}.';
+    }
+    const over = dest && Math.hypot(L.x - dest.x, L.z - dest.z) < (dest.r || 1) + 0.3;
+    if (this.loadRest) {
+      if (over) return 'La charge est posée : décrochez-la {E}.';
+      if (/Levez|Amenez|lever/.test(text)) return 'Levez la charge avec le treuil {Y}.';
+      return '';
+    }
+    if (over) return /Posez|posez/.test(text) ? 'Descendez la charge {H}.' : '';
+    if (dest) return `Amenez la charge au point ${dest.label} : rotation {ROT}, flèche principale {F1}, rallonges {RAL}.`;
+    return '';
+  }
+  // panneau de communication : consigne (étape ou mission) et « à faire maintenant », avec la commande de
+  // l'appareil actif ; les boutons à utiliser clignotent sur le poste de commande
+  syncGuideText() {
+    const dev = this.device();
+    this.syncPanelKeys(dev);
+    const now = this.nowHint(), key = dev + '|' + JSON.stringify(padMap()) + '|' + now + '|' + (this.goalRaw || '') + '|' + this.stabOutT();
+    if (key === this.nowKey) return;
+    this.nowKey = key;
+    const el = $('#fr-now');
+    el.innerHTML = now ? `<b>À faire maintenant :</b> ${this.keyText(now, true, dev)}` : '';
+    if (this.goalRaw !== undefined) $('#fr-goal').innerHTML = this.goalPre + this.keyText(this.goalRaw, true, dev);
+    if (this.lastMsg) $('#fr-msg').innerHTML = this.keyText(this.lastMsg, true, dev);
+    $$('#free .want').forEach((b) => b.classList.remove('want'));
+    for (const b of this.cmdEls((now || '') + ' ' + (this.done ? '' : this.goalRaw || ''))) b.classList.add('want');
   }
   // étape en cours : consigne, prochaines cibles (2 au plus)
   syncStep() {
     const ex = this.ex, N = ex.steps.length, st = ex.steps[Math.min(this.stepI, N - 1)];
-    const html = this.done ? 'Exercice terminé.' : `<span class="fr-step">Étape ${this.stepI + 1} sur ${N}</span> ${this.keyText(esc(st.text))}`;
-    if (html !== this.goalHTML) { this.goalHTML = html; $('#fr-title').textContent = ex.t; $('#fr-goal').innerHTML = html; }
+    const raw = this.done ? 'Exercice terminé.' : st.text, pre = this.done ? '' : `<span class="fr-step">Étape ${this.stepI + 1} sur ${N}</span> `;
+    if (pre + raw !== this.goalHTML) { this.goalHTML = pre + raw; this.goalRaw = raw; this.goalPre = pre; this.nowKey = null; $('#fr-title').textContent = ex.t; $('#fr-goal').innerHTML = pre + this.keyText(raw); }
     const T = [];
     for (let k = this.stepI; k < N && T.length < 2 && !this.done; k++) {
       const d = ex.steps[k].dest && ex.steps[k].dest(this);
@@ -400,7 +504,6 @@ export class FreeCrane {
     }
     this.targetList = T;
     this.site.targets.set(T);
-    $('#fr-insp').classList.toggle('want', !this.done && /\{I\}/.test(st.text));
   }
   exercise() {
     const ex = this.ex;
@@ -476,16 +579,18 @@ export class FreeCrane {
     ];
     this.stopAll();
     this.cams.startTour(shots, 4.2, (sh) => { this.lastMsg = null; this.msg(sh.text); this.app.speakPage(sh.text); },
-      () => { this.inspected = true; this.msg('Inspection terminée. Notez tout défaut avant d\'utiliser la grue.'); });
+      () => { this.inspected = true; this.msg('Inspection terminée. Notez tout défaut avant d\'utiliser la grue.'); this.nowKey = null; });
   }
   showGoal() {
     this.goalHTML = null;
     if (this.ex) { this.syncStep(); return; }
     $('#fr-title').textContent = 'Pratique libre';
     this.targetList = []; this.site.targets.set([]);
-    $('#fr-insp').classList.remove('want');
     const m = FREE_MISSIONS[this.mi];
-    $('#fr-goal').textContent = m ? m.t : 'Pratique libre : toutes les missions sont terminées.';
+    this.goalRaw = m ? m.t.replace(/^Mission \d : (.)/, (x, c) => c.toUpperCase()) : 'Pratique libre : toutes les missions sont terminées.';
+    this.goalPre = m ? `<span class="fr-step">Mission ${this.mi + 1} sur ${FREE_MISSIONS.length}</span> ` : '';
+    this.nowKey = null;
+    $('#fr-goal').innerHTML = this.goalPre + this.keyText(this.goalRaw);
   }
   setLevel(k) {
     if (!FREE_LEVELS[k]) return;
@@ -555,11 +660,11 @@ export class FreeCrane {
   msg(t, speak = false, level = '') {
     if (t === this.lastMsg) { this.msgT = 4; return; }
     this.lastMsg = t; this.msgT = 4;
-    $('#fr-msg').textContent = t;
+    $('#fr-msg').innerHTML = this.keyText(t);
     $('#fr-msg').className = `fr-msg ${level}`;
     $('#fr-msg').classList.remove('flash'); void $('#fr-msg').offsetWidth; $('#fr-msg').classList.add('flash');
     // un même conseil n'est lu qu'une fois par parcours
-    if (speak && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(t); }
+    if (speak && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(this.keyText(t, false)); }
   }
 
   setCam(k) {
@@ -733,6 +838,7 @@ export class FreeCrane {
       if (hit('stop')) this.action('stop');
       if (hit('stow')) this.action('stow');
       if (hit('stab')) this.action(this.stabOutT() ? 'stab-in' : 'stab-out');
+      if (hit('inspect')) this.action('inspect');
       if (hit('cam')) this.nextCam();
       this.camYaw = (now[I('camR')] ? 1 : 0) - (now[I('camL')] ? 1 : 0);
       this.pad.prev = now;
@@ -746,7 +852,7 @@ export class FreeCrane {
     if (!this.on) return;
     const tr = this.app.truck, S = tr.state, T = tr.target;
     const inp = this.inputs();
-    if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.layout(); return; }
+    if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.syncGuideText(); this.layout(); return; }
     this.time += dt;
     // tour d'inspection, menu des exercices ou bilan ouverts : les commandes ne font rien
     if (this.cams.tour || this.menuOpen()) for (const k of Object.keys(inp)) inp[k] = 0;
@@ -762,6 +868,7 @@ export class FreeCrane {
     this.walker.update(dt);
     this.rules();
     this.checkMission();
+    this.syncGuideText();
     this.site.targets.pulse(this.time);
     this.updateCam(dt);
     this.syncHud();
@@ -778,7 +885,7 @@ export class FreeCrane {
     if (this.stowing) {
       tr.setTarget({ slew: TRANSPORT.slew, a1: TRANSPORT.a1, a2: TRANSPORT.a2, ext: 0, drop: Math.min(S.drop, 1.2) });
       if (Math.abs(S.ext) < 0.005 && Math.abs(S.slew) < 0.005) tr.setTarget({ drop: TRANSPORT.drop });
-      if (this.stowed() && Math.abs(S.drop - TRANSPORT.drop) < 0.01) { this.stowing = false; this.msg('Grue rangée. Vous pouvez rentrer les stabilisateurs.'); }
+      if (this.stowed() && Math.abs(S.drop - TRANSPORT.drop) < 0.01) { this.stowing = false; this.msg('Grue rangée. Vous pouvez rentrer les stabilisateurs {S}.'); }
     } else {
       // mouvements proportionnels, avec rampe (distributeurs proportionnels)
       let blocked = null;
@@ -966,7 +1073,8 @@ export class FreeCrane {
     const sH = S.stabH, sV = S.stabV;
     $('#fr-stab').textContent = sH > 0.99 && sV > 0.99 ? 'Sortis, au sol' : sH < 0.01 ? 'Rentrés' : 'En mouvement';
     $('#fr-stab').className = sH > 0.99 && sV > 0.99 ? 'ok' : 'no';
-    $('#fr-hook').innerHTML = `${this.load ? 'Décrocher' : 'Accrocher'}<kbd>Espace</kbd>`;
+    const hk = $('#fr-hook'), hl = this.load ? 'Décrocher' : 'Accrocher';
+    if (hk.firstChild.nodeValue !== hl) hk.firstChild.nodeValue = hl;
     const out = this.stabOutT();
     $('#free [data-fr="stab-out"]').classList.toggle('on', out);
     $('#free .fr-pad').classList.toggle('locked', !this.stabReady());
