@@ -43,6 +43,7 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
 
 ## Journal des versions
 
+- **0.8.1** : Narration : l'outil qui liste les phrases lit de nouveau les textes (les logos des modèles 3D le bloquaient) ; les enregistrements se refont après la fusion.
 - **0.8.0** : Simulateur de la grue au niveau du chariot et du chargeur. Chantier : zone de levage balisée (cônes,
   ruban, entrée), cercle peint de la portée maximale, ligne électrique à 8,6 m derrière le camion (fils jaunes à
   moins de 4,5 m, rouges à moins de 3 m), camion de livraison avec chauffeur, plateforme B, DÉPÔT A et C, roulotte,

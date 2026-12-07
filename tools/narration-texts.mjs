@@ -1,9 +1,12 @@
 // Liste des phrases dites par la narration, avec leur clé d'enregistrement (assets/voix/<clé>.mp3).
 // Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
 // Doit suivre les appels à speakPage() de src/main.js, src/explore.js et src/libre.js.
-import { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, FREE_MISSIONS, SIGNAL_RULES, RADIO } from '../src/data.js';
-import { partVoice } from '../src/explore.js';
-import { clean, forVoice, voiceKey } from '../src/voice-text.js';
+import { register } from 'node:module';
+// les modèles 3D importent des images (logos) : Node les remplace par une chaîne vide
+register('./images-vides.mjs', import.meta.url);
+const { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, FREE_MISSIONS, SIGNAL_RULES, RADIO } = await import('../src/data.js');
+const { partVoice } = await import('../src/explore.js');
+const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 
 const slide = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 const texts = [
