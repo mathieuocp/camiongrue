@@ -175,7 +175,7 @@ export class FreeCrane {
       <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? 1 : -1}">${a.flip ? a.pos : a.neg}<kbd>${a.flip ? a.kl[0] : a.kl[1]}</kbd></button></div>`;
     el.innerHTML = `
       <div class="fr-info panel">
-        <div class="fr-head"><h3 id="fr-title">Grue libre</h3><span class="fr-lvl" id="fr-lvl"></span>
+        <div class="fr-head"><h3 id="fr-title">Opérer la grue</h3><span class="fr-lvl" id="fr-lvl"></span>
           <button type="button" class="fr-ico" data-fr="pause" title="Pause : bilan, niveau, exercices, quitter" aria-label="Pause">${icon('pause')}</button></div>
         <p class="fr-goal" id="fr-goal"></p>
         <p class="fr-next" id="fr-next"></p>
@@ -299,6 +299,7 @@ export class FreeCrane {
     $('#free').classList.remove('hidden');
     document.body.classList.add('free-on');
     this.group.visible = true;
+    for (const m of this.app.truck.cargo || []) m.visible = false;
     const tr = this.app.truck;
     if (!this.started) { this.reset(); this.showMenu(); }
     else if (this.saved) {
@@ -318,6 +319,7 @@ export class FreeCrane {
     $('#free').classList.add('hidden');
     document.body.classList.remove('free-on');
     this.group.visible = false;
+    for (const m of this.app.truck.cargo || []) m.visible = true;
     this.keys.clear(); this.hold = {}; this.vel = {}; this.stowing = false;
     if (this.paused) this.setPaused(false);
     const tr = this.app.truck;
@@ -579,13 +581,11 @@ export class FreeCrane {
     if (tipOnly) return (az < 1.2 && x > 1.5 && x < 4.7) ? Math.max(f, 2.4) : f;
     if (boom) {
       // axe des flèches : plateau, cargaison, cabine, charges (sauf la charge accrochée) ; pas la colonne
-      if (az < 0.55 && ((x > -2.55 && x < -1.45) || (x > -3.95 && x < -2.85))) f = 2.27;
-      if (az < 1.2 && x > 1.5 && x < 3.2) f = 2.95;
+        if (az < 1.2 && x > 1.5 && x < 3.2) f = 2.95;
       if (az < 1.2 && x >= 3.2 && x < 4.7) f = 1.9;
       for (const L of this.loads) if (L !== skip && Math.abs(x - L.x) < L.w / 2 + 0.1 && Math.abs(z - L.z) < L.d / 2 + 0.1) f = Math.max(f, L.y + L.h);
       return f;
     }
-    if (az < 0.55 && ((x > -2.55 && x < -1.45) || (x > -3.95 && x < -2.85))) f = 2.27;
     if (az < 1.2 && x > 1.5 && x < 3.2) f = 2.95;
     if (az < 1.2 && x >= 3.2 && x < 4.7) f = 1.9;
     if (az < 0.5 && x > 0.45 && x < 1.45) f = Math.max(f, 2.3);
