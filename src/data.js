@@ -71,6 +71,7 @@ export const THEORY = [
     t: 'Pourquoi cette formation', w: 'Formation',
     d: "Un camion-grue lève des charges de plusieurs tonnes au-dessus du sol. Une erreur peut **renverser** le camion, faire **tomber** la charge, **écraser** ou **électrocuter** une personne.",
     p: [
+      "Au Québec, la **CNESST** a le mandat de faire respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** dangereux (LSST, art. 186).",
       "L'employeur doit vous **former** et vous **superviser** avant de vous confier le camion-grue (LSST, art. 51, par. 9).",
       "Cette formation donne la **théorie**. La pratique se fait sur le camion-grue, avec votre formateur.",
       "Le **manuel du fabricant** donne les limites de votre grue. Gardez-le dans le camion.",
