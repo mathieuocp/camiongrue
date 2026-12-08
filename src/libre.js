@@ -26,6 +26,7 @@ import { icon } from './phone-ui.js';
 import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.js';
 import { CraneCam, CAMS } from './libre-cam.js';
 import { exercises } from './libre-ex.js';
+import { CraneStatus } from './libre-etat.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -237,6 +238,7 @@ export class FreeCrane {
           <div class="fr-row fr-lim"><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b></div>
           <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
           <div class="fr-row fr-st"><span>Grue</span><b id="fr-state">Rangée</b></div>
+          <canvas id="fr-etat" class="fr-etat" role="img" aria-label="Schéma : flèche et rallonges sorties avec la capacité de chaque palier ; poids sur chacun des 4 stabilisateurs, triangle de stabilité et centre de gravité"></canvas>
         </div>
         <div id="hud-dash" class="panel" role="group" aria-label="Console de la grue">
           <div class="dv dv-btn" id="dv-stab" role="button" tabindex="0" data-fr="stab" title="Stabilisateurs : cliquer pour sortir ou rentrer (S)"><svg viewBox="0 0 24 24"><path d="M3 9h18M6 9v7M18 9v7M3.5 19h5M15.5 19h5M6 16v3M18 16v3"/></svg><span>Stabilis.</span></div>
@@ -1287,6 +1289,9 @@ export class FreeCrane {
     dv('dv-hook', this.load ? 'ok' : '');
     dv('dv-stow', this.stowing ? 'amber' : stow ? 'ok' : '');
     dv('dv-lim', { vert: 'ok', jaune: 'amber', rouge: 'bad' }[lim] || '');
+    // schéma : flèche et rallonges, poids sur les stabilisateurs
+    if (!this.etat) this.etat = new CraneStatus($('#fr-etat'));
+    this.etat.draw(S, ev, { stabOut: sH > 0.99 && sV > 0.99, stow, lim });
     const ht = this.load ? 'Décrocher' : 'Crochet';
     if ($('#dv-hook-t').textContent !== ht) $('#dv-hook-t').textContent = ht;
     const deg = Math.round(S.slew * 180 / Math.PI), sd = ((deg % 360) + 540) % 360 - 180;

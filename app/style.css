@@ -556,6 +556,8 @@ body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
 #hud #hud-bl .fr-bar .fr-90 { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 2px; background: #a9d6ee; }
 #hud #hud-bl .fr-lim { justify-content: flex-start; align-items: center; }
 #hud #hud-bl .fr-lim b { font-size: 16px; }
+#hud #hud-bl .fr-etat { display: block; width: 100%; height: clamp(190px, 34vh, 300px); margin-top: 6px; color: var(--text); border-top: 1px solid var(--line, rgba(0,0,0,.12)); }
+#hud #hud-bl.collapsed .fr-etat { display: none; }
 #hud #hud-bl .fr-lamp { width: 14px; height: 14px; border-radius: 50%; background: #59636f; border: 1px solid rgba(0, 0, 0, .5); flex: none; }
 #hud #hud-bl .fr-lamp.vert { background: #34d07a; box-shadow: 0 0 8px #34d07a; } #hud #hud-bl .fr-lamp.jaune { background: #ffb300; box-shadow: 0 0 8px #ffb300; }
 #hud #hud-bl .fr-lamp.rouge { background: #ff5a4e; box-shadow: 0 0 10px #ff5a4e; animation: fr-blink .6s steps(2) infinite; }

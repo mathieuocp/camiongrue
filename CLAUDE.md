@@ -27,6 +27,10 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/libre.js` : pratique « Grue libre » (cour, charges `FREE_LOADS`, poste de commande à l'écran, clavier,
   manette `src/gamepad.js` copiée du chariot, limiteur, pendule de la charge, vues poste / dessus / orbite).
   Rotation : `slew` positif = antihoraire vue de dessus = vers la **gauche** de l'opérateur qui regarde la charge.
+- `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
+  rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de
+  capacité du poste dans truck.js) ; poids sur les 4 stabilisateurs (`STAB_PADS`, masses `STAB_MASS`) avec le
+  triangle de stabilité colonne → stabilisateurs arrière. Répartition approximative, pour la formation.
 - Caméra des vues (explore.js) : yaw 0 = côté droit (+z), π/2 = avant, π = côté gauche, −π/2 = arrière. Cadrage
   (`src/cadrage.js`, même logique dans les 4 formations) : le point visé (centre de rotation et du zoom) est le
   centre de la pièce, projeté au centre de la partie de la vue que les panneaux ne couvrent pas (`setViewOffset`) ;
