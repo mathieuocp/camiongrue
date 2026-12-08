@@ -9,6 +9,7 @@
 //   l'horizontale, rad), a2 (angle de la flèche secondaire par rapport à la principale, rad, négatif = pliée
 //   vers le bas), ext 0..1 (rallonges), drop (longueur de câble sous la poulie, m).
 import * as THREE from 'three';
+import { EXT_STAGES } from './data.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Logos intégrés au paquet (data URL) : WebGL refuse les images chargées depuis file://
@@ -42,6 +43,8 @@ const L2 = 2.3;                     // longueur de la flèche secondaire, rallon
 const EXT = 6.2;                    // course totale des rallonges (4 rallonges de 1,55 m)
 const N_EXT = 4;                    // nombre de rallonges
 const STAB_OUT = 1.55;              // course horizontale de chaque bras stabilisateur
+// position des patins, stabilisateurs sortis : avant (à la colonne de la grue), arrière, demi-largeur
+export const STAB_PADS = { xf: 0.95, xr: -4.6, zw: 1.32 + STAB_OUT };
 // Transport : flèche principale levée, flèche secondaire repliée vers le bas ; hauteur totale ≈ 4,2 m
 export const TRANSPORT = { stabH: 0, stabV: 0, slew: 0, a1: 1.15, a2: -2.72, ext: 0, drop: 0.25 };
 export const WORK = { stabH: 1, stabV: 1, slew: 1.25, a1: 0.75, a2: -0.55, ext: 0.5, drop: 3.6 };
@@ -64,23 +67,40 @@ export function textTexture(lines, { w = 512, h = 256, bg = '#fbfaf7', fg = '#16
   return tex;
 }
 
-// Tableau de charge dessiné (texture) : portées et capacités
-function chartTexture(rows) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 320;
-  const g = c.getContext('2d');
-  g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, 512, 320);
-  g.strokeStyle = '#16181b'; g.lineWidth = 6; g.strokeRect(3, 3, 506, 314);
-  g.fillStyle = '#16181b'; g.font = '700 40px Barlow Condensed, Arial Narrow, sans-serif'; g.textAlign = 'center';
-  g.fillText('TABLEAU DE CHARGE', 256, 46);
-  g.font = '600 26px Barlow Condensed, Arial Narrow, sans-serif';
-  const cols = rows.length, w = 470 / cols;
-  rows.forEach(([m, kg], i) => {
-    const x = 21 + i * w;
-    g.strokeStyle = '#16181b'; g.lineWidth = 2; g.strokeRect(x, 80, w, 200);
-    g.save(); g.translate(x + w / 2, 180); g.rotate(-Math.PI / 2);
-    g.fillText(`${m} m : ${kg} kg`, 0, 8); g.restore();
+// Plaque de capacité du poste de commande (texture) : la flèche et ses 4 rallonges, avec la portée maximale
+// et la capacité de chaque palier (EXT_STAGES). Plus il y a de rallonges sorties, plus la capacité diminue.
+function chartTexture() {
+  const c = document.createElement('canvas'); c.width = 768; c.height = 480;
+  const g = c.getContext('2d'), F = (s, w = 700) => `${w} ${s}px Barlow Condensed, Arial Narrow, sans-serif`;
+  g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, 768, 480);
+  g.strokeStyle = '#16181b'; g.lineWidth = 8; g.strokeRect(4, 4, 760, 472);
+  g.fillStyle = '#f2b705'; g.fillRect(8, 8, 752, 66);
+  g.fillStyle = '#16181b'; g.font = F(50); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('PLAQUE DE CAPACITÉ', 384, 42);
+  const rMax = EXT_STAGES[EXT_STAGES.length - 1].r, X = (r) => 70 + (r / rMax) * 640, yB = 150;
+  // colonne, partie fixe, rallonges
+  g.fillStyle = '#8e2a20'; g.fillRect(X(0) - 8, yB - 6, 16, 70);
+  EXT_STAGES.forEach((st, i) => {
+    const a = i ? EXT_STAGES[i - 1].r : 0, h = i ? 26 - i * 3 : 30;
+    g.fillStyle = i % 2 ? '#d4503f' : '#c0392b'; g.fillRect(X(a), yB - h / 2, X(st.r) - X(a), h);
+    g.strokeStyle = '#16181b'; g.lineWidth = 2; g.strokeRect(X(a), yB - h / 2, X(st.r) - X(a), h);
+    g.beginPath(); g.moveTo(X(st.r), yB + 20); g.lineTo(X(st.r), yB + 40); g.stroke();
   });
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  // tableau : rallonges sorties, portée maximale, capacité
+  const y0 = 222, rh = 50, cols = [['RALLONGES', 175], ['PORTÉE MAX.', 400], ['CAPACITÉ', 615]];
+  g.font = F(30); cols.forEach(([t, x]) => g.fillText(t, x, y0));
+  EXT_STAGES.forEach((st, i) => {
+    const y = y0 + 40 + i * rh * 0.82;
+    if (i % 2 === 0) { g.fillStyle = 'rgba(22,24,27,.07)'; g.fillRect(40, y - 20, 688, 40); }
+    g.fillStyle = '#16181b'; g.font = F(34, 600);
+    g.fillText(st.n === 0 ? 'Aucune' : String(st.n), 175, y);
+    g.fillText(`${String(st.r).replace('.', ',')} m`, 400, y);
+    g.font = F(36, 800);
+    g.fillText(`${st.kg.toLocaleString('fr-CA')} kg`, 615, y);
+  });
+  g.font = F(22, 600); g.fillStyle = '#444';
+  g.fillText('Stabilisateurs sortis au complet · Exemple de formation', 384, 462);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
 }
 
 export class Truck {
@@ -411,7 +431,7 @@ export class Truck {
       this.lights[k].userData.col = col;
     });
     // tableau de charge (plaque face à l'opérateur)
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), new THREE.MeshStandardMaterial({ map: chartTexture(this.chartRows.filter((_, i) => i % 2 === 0)), roughness: 0.7 }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), new THREE.MeshStandardMaterial({ map: chartTexture(), roughness: 0.7 }));
     plate.position.set(0.15, 1.75, 0.0); plate.rotation.y = Math.PI; p.add(plate); this.reg('tableau', plate);
     this.box(0.54, 0.35, 0.02, C.grey, 'tableau', p, 0.15, 1.75, 0.015);
     this.box(0.04, 0.3, 0.04, C.frame, 'tableau', p, 0.15, 1.5, 0.02);

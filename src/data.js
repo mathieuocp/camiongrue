@@ -37,8 +37,8 @@ export const STEPS = [
     voice: "Section 6 : la révision. Faites le quiz de révision. Ensuite, relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
   { tab: 'grue', practice: true, title: 'Opérer la grue', icon: 'manette', goal: 'Appliquer les règles de sécurité',
-    lead: 'Mise en situation virtuelle : appliquez les règles de sécurité dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. Ce n\'est pas un cours de manœuvre : la grue virtuelle ne reproduit pas tous les comportements d\'une vraie grue.',
-    voice: "Opérer la grue. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion. Sortez d'abord les stabilisateurs. Ensuite, placez le crochet au-dessus d'une charge, accrochez-la et levez-la. Surveillez la portée et le pourcentage de la capacité." },
+    lead: 'Mise en situation virtuelle : appliquez les règles de sécurité dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. La vue Caméraman montre la grue de l\'extérieur, comme l\'opérateur qui la commande avec une télécommande portée sur lui. Ce n\'est pas un cours de manœuvre : la grue virtuelle ne reproduit pas tous les comportements d\'une vraie grue.',
+    voice: "Opérer la grue. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion. Sortez d'abord les stabilisateurs. Ensuite, placez le crochet au-dessus d'une charge, accrochez-la et levez-la. Surveillez la portée et le pourcentage de la capacité. La vue Caméraman montre la grue de l'extérieur. Elle ressemble au travail avec une télécommande : plusieurs camions-grues se commandent à distance, avec une télécommande que l'opérateur porte sur lui." },
 ];
 export const THEORY_STEPS = 6;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
@@ -262,6 +262,16 @@ export function capacityAt(r) {
   const row = LOAD_CHART.rows.find(([m]) => m >= r - 1e-6);
   return row ? row[1] : 0;
 }
+// Plaque de capacité du poste de commande : portée maximale (flèches à l'horizontale) et capacité selon le
+// nombre de rallonges sorties. Portées tirées du modèle 3D (flèches 4,6 m ; 4 rallonges de 1,55 m).
+// Chaque rallonge sortie allonge la portée : la charge permise diminue.
+export const EXT_STAGES = [0, 1, 2, 3, 4].map((n) => {
+  const r = Math.round((4.62 + n * 1.55) * 10) / 10;
+  return { n, r, kg: capacityAt(r) };
+});
+// Masses de l'exemple (schéma « Poids sur les stabilisateurs ») : camion porteur (centre de gravité en x,
+// repère du camion), colonne et flèches de la grue. Valeurs de formation, pas celles d'un vrai camion-grue.
+export const STAB_MASS = { truck: 9000, truckX: -1.0, column: 900, boom: 1100 };
 
 // ------------------------------------------------------------------ Études d'accidents (CNESST)
 // Résumés de rapports d'enquête publics de la CNESST. q : question ; a : choix (c = bonne réponse) ;
@@ -424,7 +434,7 @@ export const PARTS = [
   { id: 'urgence', g: 5, s: true, n: "Bouton d'arrêt d'urgence", d: "Le bouton rouge arrête tous les mouvements de la grue.", r: "Faites l'essai chaque jour. En cas de doute, appuyez." },
   { id: 'limiteur', g: 5, s: true, n: 'Limiteur de moment de charge', d: "Le limiteur mesure la force dans la grue. Près de la capacité maximale, il bloque les mouvements qui augmentent la surcharge.", r: "Ne contournez jamais le limiteur. Témoin rouge : faites seulement les mouvements qui réduisent la charge." },
   { id: 'temoins', g: 5, s: true, n: 'Témoins lumineux', d: "Les témoins vert, jaune et rouge montrent la charge par rapport à la capacité.", r: "Témoin jaune : ralentissez et vérifiez la portée. Témoin rouge : arrêtez d'augmenter la charge." },
-  { id: 'tableau', g: 5, s: true, n: 'Tableau de charge', d: "Le tableau de charge donne la capacité de la grue pour chaque portée.", r: "Le tableau doit être en place et lisible. Lisez la capacité à la portée réelle." },
+  { id: 'tableau', g: 5, s: true, n: 'Tableau de charge', d: "Le tableau de charge donne la capacité de la grue pour chaque portée. Chaque rallonge sortie allonge la portée : la capacité diminue.", r: "Le tableau doit être en place et lisible. Lisez la capacité à la portée réelle." },
   { id: 'reservoir', g: 5, s: false, n: 'Réservoir hydraulique', d: "Le réservoir contient l'huile de la grue. Une pompe entraînée par le moteur du camion envoie l'huile aux vérins.", r: "Vérifiez le niveau d'huile chaque jour, grue rangée." },
 ];
 
