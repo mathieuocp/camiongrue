@@ -5,7 +5,7 @@ offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon d
 Contenu : lois et responsabilités, études d'accidents (rapports CNESST), sécurité générale avec outils
 (tableau de charge, calage, lignes électriques), pièces du camion-grue en 3D avec mouvements, signaux à bras
 et radio, quiz, révision. Site statique publié par GitHub Pages depuis `main`.
-Structure et style copiés du **simulateur de chariot élévateur** (`mathieuocp/simulateur-chariot-elevateur`) :
+Structure et style copiés du **simulateur de chariot élévateur** (`mathieuocp/chariotelevateur`) :
 en cas de doute sur une interface, faire comme le chariot.
 Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
 
