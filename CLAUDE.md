@@ -76,6 +76,24 @@ Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après c
 `tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()`.
 `forVoice` (`src/voice-text.js`) ne lit pas les références entre parenthèses (LSST, CSA…).
 
+## Images d'abord (consigne du propriétaire, prioritaire)
+
+Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
+le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
+enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
+
+- **L'image remplace le texte** partout où elle peut le faire : interface, fiches, consignes, commandes,
+  bilans. Le texte reste pour ce qui ne se dessine pas (articles de loi, normes, définitions).
+- **Une image qui démontre** quelque chose : la situation, le geste, la pièce, le bon et le mauvais
+  exemple. Jamais un logo générique ni une icône décorative.
+- **Commandes** : montrer le dessin de la commande (manette, clavier, pupitre) avec la fonction dessinée
+  sur chaque bouton. Pas de noms de touches dans une phrase.
+- **À l'écran, seulement l'essentiel** : pas de remplissage, pas de mots superflus (« Aide du
+  simulateur », « Voici… »), pas de notes de programmeur ni de reprise des consignes du propriétaire.
+  Le titre d'une fiche = le titre de ce qu'elle montre.
+- Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
+  de ses mots ?
+
 ## Ton et rédaction (français du Québec)
 
 Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`.
