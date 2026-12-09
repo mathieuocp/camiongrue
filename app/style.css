@@ -618,3 +618,8 @@ body.free-paused #free #hud #hud-dash { opacity: .5; pointer-events: none; }
 #free #hud #hud-dash .dd-g { min-width: 0; }
 #free #hud #hud-dash .dd-fork .dd-g { min-width: 58px; }
 #free .fr-pad button { overflow: hidden; text-overflow: ellipsis; }
+
+/* Taille du texte (A− / A+) : le menu de gauche ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %,
+   puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
+body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
+body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }

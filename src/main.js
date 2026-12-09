@@ -34,6 +34,7 @@ const store = {
 const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 // paliers des boutons A− / A+ (taille de toute l'interface), comme le simulateur de chariot élévateur
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus, comme le chariot
+const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
@@ -615,7 +616,7 @@ class App {
       const key = `${innerWidth}x${innerHeight}@${k}`;
       if (DECKS[d] && (!this.secFit[d] || this.secFit[d].key !== key)) {
         const keep = t.innerHTML, list = DECKS[d].list;
-        const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+        const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); } return z; };
         const each = () => Math.min(...list.map((x, i) => { t.innerHTML = this.slideText(x, i, list.length); return need(); }));
         tab.classList.remove('sec-tight');
         let tight = false, z = each();
@@ -628,9 +629,9 @@ class App {
       if (DECKS[d]) { tab.classList.toggle('sec-tight', this.secFit[d].tight); z = this.secFit[d].z; }
       else tab.classList.remove('sec-tight');
       setAll(z);
-      while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+      while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); }
       // autres sections (accidents, signaux) : vignettes aplaties si le texte devient trop petit
-      if (!DECKS[d] && z < 0.8) { tab.classList.add('sec-tight'); z = 1; setAll(z); while (!fits() && z > 0.62) { z -= 0.04; setAll(z); } }
+      if (!DECKS[d] && z < 0.8) { tab.classList.add('sec-tight'); z = 1; setAll(z); while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); } }
       if (d !== 'accidents') sl.classList.add('sec-hug');
     }
   }
@@ -860,6 +861,15 @@ class App {
     });
   }
 
+  // taille réelle (px à l'écran) des titres du menu de gauche : plancher du texte des pages
+  navTextPx() {
+    const b = $('#side-nav .tabs button[data-tab]');
+    if (!b || b.offsetParent === null) return 0;
+    return parseFloat(getComputedStyle(b).fontSize) * (b.currentCSSZoom || this.navScale || 1);
+  }
+  // plus petite réduction du texte d'une fiche : jamais sous la taille du menu (sinon, la fiche défile)
+  slideZMin() { return Math.max(0.62, this.navTextPx() / (18 * (this.uiScale || 1))); }
+
   applyLook() {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
@@ -872,6 +882,9 @@ class App {
     R.setProperty('--ui-scale', k);
     R.setProperty('--hud-scale', Math.min(k, 1.15));   // grue libre : panneaux plafonnés à 115 %
     R.setProperty('--page-scale', k);                  // menu de gauche : taille de la page
+    // menu de gauche : 100 % jusqu'à 115 % (plus petit si l'écran l'exige), puis une seule taille à 130 % et 150 %
+    this.navScale = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
+    R.setProperty('--nav-scale', this.navScale);
     document.body.classList.toggle('big-ui', k > 1.01);
     document.body.classList.toggle('ui-xl', k >= 1.29);
     document.body.classList.toggle('ui-xxl', k >= 1.45);
@@ -920,7 +933,7 @@ class App {
     if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     const fits = () => main.scrollHeight <= main.clientHeight + 1;
     if (fits()) return;
-    let lo = 0.6, hi = 1;
+    let lo = Math.min(1, (this.navScale || 1) / (this.uiScale || 1)), hi = 1;   // jamais plus petit que le menu
     for (let n = 0; n < 7; n++) { const z = (lo + hi) / 2; home.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
     home.style.zoom = String(lo);
   }
