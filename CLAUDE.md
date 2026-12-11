@@ -50,6 +50,17 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Ordre sécuritaire des mouvements (respecté par `explore.js`) : stabilisateurs sortis avant la grue ; grue
   rangée avant de rentrer les stabilisateurs.
 
+## Signature de la formation du chariot (consigne du propriétaire)
+
+Guide à suivre : `docs/signature-formation.md` du dépôt du chariot (mathieuocp/chariotelevateur), liste à cocher en
+7 parties (A à G). Le camion-grue vient en 3e, après le pont roulant (mathieuocp/pontsroulants, déjà converti : s'en
+servir comme modèle). En cas de doute sur une interface, faire comme le chariot.
+- Apparences : **Nuit** par défaut, Classique et Claire (réglages, `settings.lookChosen`) ; `app/theme-clair.css` et
+  `app/theme-nuit.css` sont des copies exactes du chariot (`npm run style:sync`). Les cases propres au camion-grue
+  ont leur version Nuit à la fin de `app/style.css`. Toute modification de style se vérifie dans les trois.
+- Menu escamotable en rail étroit (`#nav-fold`, `setNavRail`, choix mémorisé `navRail`).
+- Section 2 : « Prévention », comme le chariot.
+
 ## Règles de contenu
 
 - **Aucune image des PowerPoint de l'enseignant** : ils servent seulement de plan des sujets. Toutes les
