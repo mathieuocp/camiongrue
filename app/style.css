@@ -626,3 +626,19 @@ body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) 
 
 /* logo du SAE : ramène à la page des formations */
 a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
+
+/* ---------------- apparence Nuit : pièces propres au camion-grue ----------------
+   app/theme-nuit.css (copie du chariot) couvre les classes du chariot. Ici : les cases blanches et les titres
+   marine du camion-grue (catalogue 3D, outils, simulateur). Les dessins gardent leur fond blanc. */
+body.theme-nuit #xp-label, body.theme-nuit #xp-home, body.theme-nuit .xa-btns button[data-anim="transport"] { background: var(--n-card); color: var(--n-blue); border-color: var(--n-blue); }
+body.theme-nuit .cg-pad, body.theme-nuit #free .fr-card, body.theme-nuit #free .fr-p-lvl button { background: var(--n-card); color: var(--text); }
+body.theme-nuit .xp-anim, body.theme-nuit #free > .panel, body.theme-nuit #free .fr-menu-box { background: var(--panel); color: var(--text); }
+body.theme-nuit #free .fr-card-pic { background: var(--n-card-2); }
+body.theme-nuit .cg-figtabs button.on, body.theme-nuit .cg-chart caption, body.theme-nuit .cg-chart th, body.theme-nuit .cg-case h4,
+body.theme-nuit .cg-radio dt, body.theme-nuit #free .fr-pause h3, body.theme-nuit #free .fr-menu-box h3, body.theme-nuit #free .fr-over h3,
+body.theme-nuit #free .fr-card-big, body.theme-nuit #free .fr-card b, body.theme-nuit #free .fr-card .tag, body.theme-nuit #free .fr-bilan h4,
+body.theme-nuit #free .fr-score b { color: var(--n-blue); }
+body.theme-nuit #free .fr-card .tag.best { background: var(--n-marine); color: #fff; border-color: var(--n-blue); }
+body.theme-nuit #free .fr-card-d { color: var(--text-2); }
+body.theme-nuit .cg-lamp.jaune b { color: #ffd35a; }
+body.theme-nuit #free .fr-bilan ul.bad li { color: var(--bad-ink); }
