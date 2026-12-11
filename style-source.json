@@ -1,13 +1,13 @@
 {
   "repo": "mathieuocp/chariotelevateur",
   "branch": "main",
-  "commit": "d2b71b762b5a55a29a62efcbcee4f129d53ff504",
-  "checkedAt": "2026-12-11T03:34:29.783Z",
+  "commit": "762c6d573678c06434d476181ca69892a6cba895",
+  "checkedAt": "2026-12-11T18:54:14.254Z",
   "files": [
     {
       "src": "app/style.css",
       "dest": "app/style-chariot.css",
-      "sha256": "16f0bfa1c33df5a54c391a5d0381fffb2aee084cfae34d86d2157ba925e4bb37"
+      "sha256": "0d1e4b4e02f5e65cb6405f978e0eb465e749e3332a6d621eb041642ab39e26e0"
     },
     {
       "src": "assets/logo-pavillon-avenir.png",
@@ -20,6 +20,106 @@
     {
       "src": "assets/logo-css-kamouraska-riviere-du-loup.png",
       "dest": "assets/logo-css-kamouraska-riviere-du-loup.png"
+    },
+    {
+      "src": "app/theme-clair.css",
+      "dest": "app/theme-clair.css",
+      "sha256": "4becc61848bb4dab2e77e61889e6b5b64d1d586ef2394db321e917b9bd23a942"
+    },
+    {
+      "src": "app/theme-nuit.css",
+      "dest": "app/theme-nuit.css",
+      "sha256": "f78428dcf1f6398e63a5645bfe3bdafa5236307f92a708e51543103d56a0eb1b"
+    },
+    {
+      "src": "assets/logo-sae.webp",
+      "dest": "assets/logo-sae.webp",
+      "sha256": ""
+    },
+    {
+      "src": "assets/logo-pavillon-avenir-fonce.webp",
+      "dest": "assets/logo-pavillon-avenir-fonce.webp",
+      "sha256": ""
+    },
+    {
+      "src": "assets/logo-css-kamouraska-riviere-du-loup.webp",
+      "dest": "assets/logo-css-kamouraska-riviere-du-loup.webp",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/OFL.txt",
+      "dest": "assets/polices/OFL.txt",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-400-latin-ext.woff2",
+      "dest": "assets/polices/barlow-400-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-400-latin.woff2",
+      "dest": "assets/polices/barlow-400-latin.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-500-latin-ext.woff2",
+      "dest": "assets/polices/barlow-500-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-500-latin.woff2",
+      "dest": "assets/polices/barlow-500-latin.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-600-latin-ext.woff2",
+      "dest": "assets/polices/barlow-600-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-600-latin.woff2",
+      "dest": "assets/polices/barlow-600-latin.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-700-latin-ext.woff2",
+      "dest": "assets/polices/barlow-700-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-700-latin.woff2",
+      "dest": "assets/polices/barlow-700-latin.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-condensed-500-latin-ext.woff2",
+      "dest": "assets/polices/barlow-condensed-500-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-condensed-500-latin.woff2",
+      "dest": "assets/polices/barlow-condensed-500-latin.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-condensed-600-latin-ext.woff2",
+      "dest": "assets/polices/barlow-condensed-600-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-condensed-600-latin.woff2",
+      "dest": "assets/polices/barlow-condensed-600-latin.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-condensed-700-latin-ext.woff2",
+      "dest": "assets/polices/barlow-condensed-700-latin-ext.woff2",
+      "sha256": ""
+    },
+    {
+      "src": "assets/polices/barlow-condensed-700-latin.woff2",
+      "dest": "assets/polices/barlow-condensed-700-latin.woff2",
+      "sha256": ""
     }
   ]
 }
