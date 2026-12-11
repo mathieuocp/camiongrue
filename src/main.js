@@ -135,7 +135,9 @@ const TOOL_NAMES = { tableau: 'Calculer la capacité', calage: 'Calculer le cala
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, look: 'nuit' }, store.get('settings', {}));
+    // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée (comme le chariot)
+    if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
@@ -268,7 +270,7 @@ class App {
       const el = $('#xp-view').getBoundingClientRect();
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
-      r.setClearColor(0xe9e4da, 1); r.clear();
+      r.setClearColor(this.paperHex(), 1); r.clear();
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
@@ -278,7 +280,7 @@ class App {
       // grue libre : la vue occupe l'espace à droite du menu (ou sous la barre du téléphone)
       if (this.camera.view && this.camera.view.enabled) { this.camera.clearViewOffset(); this.camera.fov = this.explorer.baseFov; this.camera.updateProjectionMatrix(); }
       const v = this.free.viewRect(), H = innerHeight;
-      r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H); r.setClearColor(0xe9e4da, 1); r.clear();
+      r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H); r.setClearColor(this.paperHex(), 1); r.clear();
       const asp = v.width / Math.max(1, v.height);
       if (Math.abs(this.camera.aspect - asp) > 1e-4) { this.camera.aspect = asp; this.camera.updateProjectionMatrix(); }
       r.setViewport(v.left, 0, v.width, v.height); r.setScissor(v.left, 0, v.width, v.height); r.setScissorTest(true);
@@ -802,6 +804,10 @@ class App {
     }
     const S = this.settings, save = () => store.set('settings', S);
     this.refreshPad();
+    $('#opt-look').value = S.look;
+    $('#opt-look').onchange = (e) => { S.look = e.target.value; S.lookChosen = true; save(); this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); };
+    $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
+    this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); this.fitHome(); save(); requestAnimationFrame(() => this.fitSlideText()); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
@@ -870,8 +876,16 @@ class App {
   // plus petite réduction du texte d'une fiche : jamais sous la taille du menu (sinon, la fiche défile)
   slideZMin() { return Math.max(0.62, this.navTextPx() / (18 * (this.uiScale || 1))); }
 
+  // marges des vues 3D : papier beige, ou fond de l'apparence Nuit
+  paperHex() { return document.body.classList.contains('theme-nuit') ? 0x12161c : 0xe9e4da; }
+
+  // Apparence : Nuit (par défaut), Classique ou Claire (app/theme-nuit.css, app/theme-clair.css), comme le chariot
   applyLook() {
+    const look = this.settings.look;
     document.body.classList.add('theme-cahier');
+    document.body.classList.toggle('theme-clair', look === 'clair');
+    document.body.classList.toggle('theme-nuit', look === 'nuit');
+    document.documentElement.style.colorScheme = look === 'nuit' ? 'dark' : '';
     let k = parseFloat(this.settings.scale);
     if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -898,6 +912,21 @@ class App {
       $('#nav-tools .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
     }
   }
+  // Menu de gauche escamotable : rentré, il reste un rail étroit avec les dessins des sections (infobulle = nom).
+  // Le même bouton, au même endroit (coin haut gauche), le ressort. Choix mémorisé sur le poste (comme le chariot).
+  setNavRail(on, save = true) {
+    document.body.classList.toggle('nav-rail', on);
+    const btn = $('#nav-fold'), lbl = on ? 'Ouvrir le menu' : 'Rentrer le menu';
+    btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', lbl); btn.title = lbl;
+    $$('#side-nav .tabs button[data-tab]').forEach((t) => {
+      if (!t.title) t.title = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+    });
+    if (!save) return;
+    store.set('navRail', on);
+    clearTimeout(this.railT);
+    this.railT = setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+  }
+
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
   fitNav() {
     const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight2b', 'nav-tight3'];   // 2b (camion, 8 entrées) : cases serrées, « Formation offerte par » et « En collaboration avec » gardés
