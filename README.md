@@ -37,7 +37,9 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
   bouton du bas (A), de droite (B), de gauche (X), du haut (Y), bouton Affichage ⧉, bouton Menu ☰ = pause.
   Niveaux Initiation (vitesses réduites, balancement amorti, repère sous le crochet) et Normal ; 5 missions
   courtes avec message de réussite ; bouton Pause (niveau, aide de la manette, Recommencer, Quitter).
-- Simulateur de la grue : menu de 6 exercices notés (cartes avec plan) et pratique libre ; vues Caméraman,
+- Simulateur de la grue : visite guidée de l'écran au premier exercice (5 étapes, comme le chariot ; se revoit
+  depuis la Pause) ;
+  menu de 6 exercices notés (cartes avec plan) et pratique libre ; vues Caméraman,
   Poste, Crochet, Orbite, Dessus (glisser pour tourner, retour doux) ; plan du chantier ; bilan des fautes.
   Test : `node tests/simulateur.js`.
 - Outils de l'animateur (roue dentée) : mode, narration, guide de séance, références, réglages.

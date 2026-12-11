@@ -30,6 +30,7 @@ const ok = (m) => console.log('✔ ' + m);
   for (const [tag, opt] of SCREENS) {
     const ctx = await b.newContext(opt);
     const p = await ctx.newPage();
+    await p.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));   // visite guidée du simulateur : pas pendant les tests
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|fonts\.g/.test(m.text())) errs.push(m.text()); });
@@ -153,6 +154,21 @@ const ok = (m) => console.log('✔ ' + m);
     if (!fr.hooked || !fr.stillDown) fail(`${tag} : grue libre : le bloc de béton doit s'accrocher, puis le limiteur doit refuser le levage (${JSON.stringify(fr)})`);
     await p.waitForTimeout(300);
     await p.screenshot({ path: path.join(OUT, `${tag}-grue-surcharge.png`) });
+    // visite guidée de l'écran du simulateur : s'ouvre, grue immobile, au plus 6 étapes, se ferme
+    const vt = await p.evaluate(() => {
+      const f = app.free, t = app.tour;
+      f.startEx('libre');
+      // téléphone à la verticale : « Tournez votre appareil », aucun panneau à l'écran ; la visite attend
+      const shown = t.rects(['#hud-steps', '#ctrl-card', '#hud-bl', '#hud-dash', '#hud-tr', '#map-panel', '#free .fr-pad']).length;
+      t.open();
+      const r = { shown, on: t.on, n: t.list ? t.list.length : 0, paused: f.paused, card: !!document.querySelector('#tour:not(.hidden) .tour-card') };
+      for (let i = 0; i < 8 && t.on; i++) t.go(1);
+      r.closed = !t.on && !f.paused;
+      return r;
+    });
+    if (!vt.shown) { if (vt.on) fail(`${tag} : visite guidée du simulateur : ouverte sans panneau à l'écran`); else ok(`${tag} : visite guidée du simulateur : aucun panneau à l'écran, pas de visite`); }
+    else if (!vt.on || !vt.card || vt.n < 1 || vt.n > 6 || !vt.paused || !vt.closed) fail(`${tag} : visite guidée du simulateur (${JSON.stringify(vt)})`);
+    else ok(`visite guidée du simulateur : ${vt.n} étapes`);
     if (errs.length) fail(`${tag} : erreurs de la page :\n  ${errs.join('\n  ')}`);
     await ctx.close();
   }

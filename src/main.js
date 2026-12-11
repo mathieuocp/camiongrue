@@ -15,6 +15,7 @@ import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
 import { icon } from './phone-ui.js';
 import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
+import { GuidedTour } from './tour.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
@@ -147,6 +148,7 @@ class App {
     // Démarrage en deux temps : l'interface (menus, accueil) d'abord, puis la 3D après la première image.
     // Toute action de l'utilisateur termine la préparation de la 3D avant d'être traitée (ensure3D).
     this.narrator = new Narrator();
+    this.tour = new GuidedTour(this, store);   // visite guidée de l'écran du simulateur (src/tour.js)
     this.narrator.setEnabled(true);
     this.bindUI();
     this.applyLook();

@@ -6,6 +6,7 @@ import { register } from 'node:module';
 register('./images-vides.mjs', import.meta.url);
 const { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, hookedLoad, FREE_MISSIONS, SIGNAL_RULES, RADIO } = await import('../src/data.js');
 const { partVoice } = await import('../src/explore.js');
+const { tourTexts } = await import('../src/tour.js');
 const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 
 const slide = (s) => [s.t + '.', s.d, ...s.p].join(' ');
@@ -25,6 +26,7 @@ const texts = [
   ...PARTS.map(partVoice),
   ...Object.values(FREE_MSG),
   ...FREE_LOADS.map(hookedLoad),
+  ...tourTexts(),   // visite guidée de l'écran du simulateur
 ].filter(Boolean);
 
 const seen = new Map();

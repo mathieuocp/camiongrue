@@ -274,7 +274,7 @@ export class FreeCrane {
         <div class="fr-bilan" id="fr-hits"></div>
         <div class="fr-p-lvl" role="radiogroup" aria-label="Niveau">${Object.entries(FREE_LEVELS).map(([k, l]) => `<button type="button" role="radio" data-lvl="${k}"><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
         <details class="fr-p-pad"><summary>Manette : configuration</summary><div class="pad-map-box" id="fr-pad-map"></div></details>
-        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="tour">Visite guidée de l'écran</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
       </div>
       <div class="fr-pad panel" role="group" aria-label="Poste de commande de la grue">
         <div class="fr-grp fr-stb"><span class="fr-lab"><span class="fr-full">Stabilisateurs</span><span class="fr-short">Stabilis.</span></span>
@@ -424,6 +424,7 @@ export class FreeCrane {
     this.layoutKey = null;
   }
   exit() {
+    if (this.app.tour && this.app.tour.on) this.app.tour.close();
     this.on = false;
     $('#free').classList.add('hidden');
     document.body.classList.remove('free-on', 'in-play', 'free-ex');
@@ -489,6 +490,8 @@ export class FreeCrane {
     this.reset(!!(ex && ex.start && ex.start.stab));
     this.cams.reset(); this.cam = 'cameraman'; this.setCam('cameraman', true);
     if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d}`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
+    // premier exercice : visite guidée de l'écran (une fois ; « Ne plus afficher » mémorisé)
+    if (this.app.tour) requestAnimationFrame(() => requestAnimationFrame(() => this.app.tour.auto()));
   }
   // appareil utilisé : manette branchée, écran tactile ou clavier
   device() {
@@ -965,6 +968,7 @@ export class FreeCrane {
     if (a === 'stop') { this.stopAll(); this.msg(FREE_MSG.stop); return; }
     if (a === 'reset') { this.startEx(this.ex ? this.ex.id : 'libre'); return; }
     if (a === 'pause') { this.setPaused(true); return; }
+    if (a === 'tour') { this.setPaused(false); if (this.app.tour) this.app.tour.open(); return; }
     if (a === 'cam-next') { this.nextCam(); return; }
     if (a === 'resume') { this.setPaused(false); return; }
     if (a === 'quit') { this.setPaused(false); this.app.selectTab('home'); return; }

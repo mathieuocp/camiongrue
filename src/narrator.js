@@ -70,16 +70,20 @@ export class Narrator {
     const t = clean(text);
     if (!t) return;
     if (interrupt) this.stop();
+    this.segCb = null;
     if (this.current) { this.pending = t; return; }
     this.start(t);
   }
 
   // Lit plusieurs textes à la suite (intro de la page, puis son contenu) ; coupe ce qui se disait
-  sayAll(texts) {
+  // onSeg (visite guidée) : appelé au début de chaque texte, avec son rang dans texts
+  sayAll(texts, onSeg) {
     if (!this.enabled) return;
-    const list = texts.map((x) => clean(x)).filter(Boolean);
+    const idx = [], list = [];
+    texts.forEach((x, i) => { const t = clean(x); if (t) { list.push(t); idx.push(i); } });
     if (!list.length) return;
     this.stop();
+    if (onSeg) { this.segCb = onSeg; this.segIdx = idx; this.segN = 0; }
     this.queue = list.slice(1);
     this.start(list[0]);
   }
@@ -96,6 +100,7 @@ export class Narrator {
     const token = {};
     this.current = token;
     this.paused = false;
+    if (this.segCb) this.segCb(this.segIdx[this.segN++]);
     this.changed();
     const done = () => {
       if (this.current !== token) return;
@@ -141,6 +146,7 @@ export class Narrator {
     const was = !!this.current;
     this.pending = null;
     this.queue = [];
+    this.segCb = null;
     this.current = null;
     this.paused = false;
     if (this.synth) this.synth.cancel();
