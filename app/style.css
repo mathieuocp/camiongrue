@@ -642,3 +642,7 @@ body.theme-nuit #free .fr-card .tag.best { background: var(--n-marine); color: #
 body.theme-nuit #free .fr-card-d { color: var(--text-2); }
 body.theme-nuit .cg-lamp.jaune b { color: #ffd35a; }
 body.theme-nuit #free .fr-bilan ul.bad li { color: var(--bad-ink); }
+
+/* Sécurité : 15 vignettes (5 sur les lois, 10 sur la sécurité générale) et le quiz. La rangée garde des vignettes
+   lisibles et défile si elle est plus large que l’écran, comme la rangée du chariot. */
+body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); overflow-x: auto; scrollbar-width: thin; }

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Opération sécuritaire d'un camion-grue</title>
-<meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue (grue articulée) : lois et responsabilités, prévention (cas réels), sécurité générale, pièces en 3D, signaux à bras, quiz et révision. En français, avec narration.">
+<meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue (grue articulée) : sécurité (lois et règles), pièces en 3D, prévention (cas réels), signaux à bras, révision et simulateur. En français, avec narration.">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.19">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.20">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.8.19">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.19">
-<link rel="stylesheet" href="app/style.css?v=0.8.19">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.8.20">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.20">
+<link rel="stylesheet" href="app/style.css?v=0.8.20">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -94,14 +94,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
     <button type="button" class="nav-reset" data-act="reset-all" title="Recommencer la formation : remettre toute la progression à zéro (sections, vignettes, accidents, pièces, quiz, liste « Suis-je prêt ? »)" aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <button data-tab="theory" title="Lois et responsabilités"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-loi"/></svg></span><span class="step-n">1</span>Lois</button>
-    <button data-tab="accidents" title="Prévention"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">2</span>Prévention</button>
-    <button data-tab="safety" title="Sécurité générale"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">3</span>Sécurité</button>
-    <button data-tab="discover" title="Le camion-grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">4</span>Le camion</button>
-    <button data-tab="signals" title="Signaux et communication"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
-    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
+    <button data-tab="safety"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
+    <button data-tab="discover" title="Le camion-grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">2</span>Camion-grue</button>
+    <button data-tab="accidents"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">3</span>Prévention</button>
+    <button data-tab="signals" title="Signaux et communication"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">4</span>Signaux</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">5</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
-    <button data-tab="grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-manette"/></svg></span><span class="step-n" aria-hidden="true"></span>Opérer</button>
+    <button data-tab="grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-manette"/></svg></span><span class="step-n" aria-hidden="true"></span>Simulateur</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
   </nav>
   <!-- Outils de présentation (bureau, iPad, téléviseur) : bas du menu, juste avant les logos (comme le chariot).
@@ -126,7 +125,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
-          <p class="lead">Un camion-grue mal stabilisé, une surcharge ou un contact électrique peuvent provoquer un <b>basculement</b>, une <b>chute de charge</b> ou une <b>décharge</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique avec votre formateur. La section <b>Opérer</b> est une mise en situation virtuelle : vous y appliquez les règles de sécurité. Ce n'est pas un cours de manœuvre.</p>
+          <p class="lead">Un camion-grue mal stabilisé, une surcharge ou un contact électrique peuvent provoquer un <b>basculement</b>, une <b>chute de charge</b> ou une <b>décharge</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique avec votre formateur. La section <b>Simulateur</b> est une mise en situation virtuelle : vous y appliquez les règles de sécurité. Ce n'est pas un cours de manœuvre.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -139,10 +138,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <figure class="home-fig" id="home-fig"></figure>
       </div>
       <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation pratique sur le camion-grue ni le manuel du fabricant. Le contenu s'appuie sur la LSST, le RSST, le CSTC et les règles de la CCQ. Il s'appuie aussi sur les normes CSA Z150, CSA Z150.3, ASME B30.5 et ASME B30.22, et sur des rapports d'enquête de la CNESST. Validez ce contenu avec la politique de votre&nbsp;établissement et les textes officiels.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/camiongrue" target="_blank" rel="noopener">Code source</a></p></div>
-    </section>
-    <section id="tab-theory" class="tab">
-      <header class="sec-head"></header>
-      <div id="theory"></div>
     </section>
     <section id="tab-accidents" class="tab">
       <header class="sec-head"></header>
@@ -188,13 +183,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Lois et responsabilités</td><td>Expliquer ses obligations</td><td>15 min</td><td>Présenter une vignette à la fois. Demander des exemples du milieu : qui fait quoi, quand refuser et quelle qualification exiger. Faire le quiz de la section.</td></tr>
-          <tr><td>2. Prévention</td><td>Relier cause et prévention</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
-          <tr><td>3. Sécurité générale</td><td>Décider si le levage est sûr</td><td>75 min</td><td>Faire décrire l'illustration avant de lire le texte. Utiliser les outils (tableau de charge, calage, lignes électriques) avec des cas réels. Faire mimer la sortie après un contact électrique : saut pieds joints, puis petits pas.</td></tr>
-          <tr><td>4. Le camion-grue</td><td>Nommer les pièces</td><td>20 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
-          <tr><td>5. Signaux</td><td>Guider l'opérateur</td><td>30 min</td><td>Faire les signaux debout, en groupe. Un élève signale, un autre nomme le geste. Jouer le dialogue radio.</td></tr>
-          <tr><td>Pratique : grue libre</td><td>Manœuvrer dans l'ordre sécuritaire</td><td>15 min</td><td>Au téléviseur, un élève manœuvre, le groupe donne les signaux. Faire sortir les stabilisateurs d'abord. Faire lever la poutre, puis essayer le bloc de béton : le limiteur bloque. Demander pourquoi.</td></tr>
-          <tr><td>6. Révision</td><td>Vérifier ses acquis</td><td>20 min</td><td>Quiz de révision, avec un scénario intégré : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Présenter les règles d'or et « Suis-je prêt ? ».</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>90 min</td><td>Commencer par les fiches des lois : demander des exemples du milieu (qui fait quoi, quand refuser, quelle qualification exiger). Ensuite, faire décrire l'illustration avant de lire le texte. Utiliser les outils (tableau de charge, calage, lignes électriques) avec des cas réels. Faire mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Faire le quiz de la section.</td></tr>
+          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td>20 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
+          <tr><td>4. Signaux</td><td>Guider l'opérateur</td><td>30 min</td><td>Faire les signaux debout, en groupe. Un élève signale, un autre nomme le geste. Jouer le dialogue radio.</td></tr>
+          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td>20 min</td><td>Quiz de révision, avec un scénario intégré : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Présenter les règles d'or et « Suis-je prêt ? ».</td></tr>
+          <tr><td>Simulateur</td><td>Appliquer les règles</td><td>15 min</td><td>Au téléviseur, un élève manœuvre, le groupe donne les signaux. Faire sortir les stabilisateurs d'abord. Faire lever la poutre, puis essayer le bloc de béton : le limiteur bloque. Demander pourquoi.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Références</summary>
@@ -225,7 +219,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div>
           <h3>Utilisation</h3>
           <p class="note">Diapositives : touchez une vignette, ou utilisez les flèches ← → du clavier. Modèle 3D : glissez pour tourner, molette ou pincement pour zoomer, touchez une pièce pour la nommer.</p>
-          <h3>Opérer la grue : commandes</h3>
+          <h3>Simulateur : commandes</h3>
           <table class="rules-table cg-keys">
             <tr><th>Mouvement</th><th>Clavier</th><th>Manette</th></tr>
             <tr><td>Stabilisateurs (sortir / rentrer)</td><td>S</td><td data-pad="b:stab">bouton du haut (Y)</td></tr>
@@ -319,6 +313,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.8.19"></script>
+<script src="app/camion-grue.js?v=0.8.20"></script>
 </body>
 </html>

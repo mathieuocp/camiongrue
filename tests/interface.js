@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(__dirname, 'captures');
 fs.mkdirSync(OUT, { recursive: true });
-const TABS = ['home', 'theory', 'accidents', 'safety', 'discover', 'signals', 'synth', 'grue', 'help'];
+const TABS = ['home', 'safety', 'discover', 'accidents', 'signals', 'synth', 'grue', 'help'];
 const SCREENS = [
   ['tele', { viewport: { width: 1920, height: 1080 } }],
   ['bureau', { viewport: { width: 1366, height: 768 } }],
