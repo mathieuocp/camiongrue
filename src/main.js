@@ -39,8 +39,8 @@ const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
 const DECKS = {
-  theory: { list: THEORY, illus: THEORY_ILLUS, quiz: 'theory' },
-  safety: { list: SAFETY, illus: SAFETY_ILLUS, quiz: 'safety' },
+  // Sécurité : les fiches des lois et responsabilités d'abord (comme le cadre légal du chariot), puis la sécurité générale
+  safety: { list: [...THEORY, ...SAFETY], illus: { ...THEORY_ILLUS, ...SAFETY_ILLUS }, quiz: 'safety' },
 };
 // Sol (outil « calage ») : capacités portantes indicatives, en N/cm²
 const SOILS = [
@@ -141,7 +141,7 @@ class App {
     this.store = store;
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
-    this.read = { theory: store.get('read-theory', {}) || {}, safety: store.get('read-safety', {}) || {} };
+    this.read = { safety: { ...(store.get('read-theory', {}) || {}), ...(store.get('read-safety', {}) || {}) } };   // read-theory : ancienne section Lois
     this.casesDone = store.get('casesDone', {}) || {};
     this.deckIdx = {};
     // Démarrage en deux temps : l'interface (menus, accueil) d'abord, puis la 3D après la première image.
@@ -378,10 +378,9 @@ class App {
     const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][s.t]);
     // « Je connais déjà » : le quiz réussi suffit pour terminer l'étape
     if (this.settings.level === 'connais') {
-      const q = { theory: 'theoryQuiz', accidents: 'accidentsQuiz', safety: 'safetyQuiz', discover: 'partsQuiz', signals: 'signalsQuiz', synth: 'review' }[tab];
+      const q = { accidents: 'accidentsQuiz', safety: 'safetyQuiz', discover: 'partsQuiz', signals: 'signalsQuiz', synth: 'review' }[tab];
       if (q && p[q]) return { done: true, text: '' };
     }
-    if (tab === 'theory') return { done: read('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de la section' };
     if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
     if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et réussir le quiz de la section' };
     if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
@@ -437,9 +436,9 @@ class App {
   levelGo() {
     const lv = this.settings.level;
     if (!lv) this.setLevel('decouvre');
-    if (lv === 'connais') this.startQuiz('theory', 'theory');
+    if (lv === 'connais') this.startQuiz('safety', 'safety');
     else if (lv === 'experimente') this.startQuiz('review', 'synth');
-    else this.selectTab('theory');
+    else this.selectTab('safety');
   }
 
   // ------------------------------------------------------------- texte de la narration (bouton document)
@@ -535,7 +534,6 @@ class App {
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
     }
     $$('[data-reset]').forEach((b) => b.addEventListener('click', () => this.resetDeck(b.dataset.reset)));
-    this.buildDeck('theory');
     this.buildDeck('safety');
     this.buildAccidents();
     this.buildSignals();
@@ -573,6 +571,9 @@ class App {
     box.innerHTML = `<div class="cg-figcol">${tabs}<div class="cg-figbox">${fig}</div></div>
       <div class="sec-text">${this.slideText(s, i, n)}</div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    // rangée de vignettes plus large que l'écran (Sécurité : lois et sécurité générale) : la vignette en cours reste visible
+    const cur = $(`#${k} .sec-thumb.on`), strip = cur && cur.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth + 1) { const r = cur.getBoundingClientRect(), R = strip.getBoundingClientRect(); strip.scrollBy({ left: (r.left + r.width / 2) - (R.left + R.width / 2), behavior: 'smooth' }); }
     box.querySelectorAll('[data-step-slide]').forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, i + +b.dataset.stepSlide); }));
     box.querySelectorAll('[data-fig]').forEach((b) => b.addEventListener('click', () => {
       box.querySelectorAll('[data-fig]').forEach((x) => x.classList.toggle('on', x === b));
@@ -996,7 +997,7 @@ class App {
       case 'reset-progress':
         this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); this.secFit = {};
         this.casesDone = {}; store.set('casesDone', {}); $$('#accidents [data-case]').forEach((b) => b.classList.remove('read'));
-        for (const k of Object.keys(DECKS)) { this.read[k] = {}; store.set('read-' + k, {}); $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read')); }
+        store.set('read-theory', {}); for (const k of Object.keys(DECKS)) { this.read[k] = {}; store.set('read-' + k, {}); $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read')); }
         store.set('ready', {}); this.buildSynth();
         store.set('partsSeen', []);
         if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
@@ -1010,7 +1011,8 @@ class App {
     const norm = SIGNALS.filter((g) => g.src === 'norme');
     const sigQ = () => norm.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(norm.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     const caseQ = () => ACCIDENTS.map((c) => ({ q: `${c.title} : ${c.q.charAt(0).toLowerCase()}${c.q.slice(1)}`, a: c.a, c: c.c, e: c.e }));
-    if (kind === 'theory' || kind === 'safety') return QUIZ.filter((q) => q.s === kind);
+    // Sécurité : 3 questions sur les lois et 7 sur la sécurité générale
+    if (kind === 'safety') return [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 3), ...shuffle(QUIZ.filter((q) => q.s === 'safety')).slice(0, 7)];
     if (kind === 'signals') return [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ()).slice(0, 7)];
     if (kind === 'accidents') return caseQ();
     // Révision (10 questions) : le scénario intégré, au moins 1 question sur les lignes électriques et 1 sur la capacité
@@ -1040,8 +1042,8 @@ class App {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
-      if (ok) this.progressSet({ theory: 'theoryQuiz', safety: 'safetyQuiz', review: 'review', signals: 'signalsQuiz', accidents: 'accidentsQuiz' }[this.quizKind]);
-      const nextSt = this.nextSection({ theory: 'theory', safety: 'safety', review: 'synth', signals: 'signals', accidents: 'accidents' }[this.quizKind]);
+      if (ok) this.progressSet({ safety: 'safetyQuiz', review: 'review', signals: 'signalsQuiz', accidents: 'accidentsQuiz' }[this.quizKind]);
+      const nextSt = this.nextSection({ safety: 'safety', review: 'synth', signals: 'signals', accidents: 'accidents' }[this.quizKind]);
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
         <p>${ok ? (nextSt ? 'Objectif atteint. Passez à la section suivante.' : 'Objectif atteint.') : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>

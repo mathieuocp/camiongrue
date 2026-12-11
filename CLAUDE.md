@@ -2,9 +2,9 @@
 
 Formation interactive « Opération sécuritaire d'un camion-grue » (grue à flèche articulée sur camion porteur),
 offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
-Contenu : lois et responsabilités, études d'accidents (rapports CNESST), sécurité générale avec outils
-(tableau de charge, calage, lignes électriques), pièces du camion-grue en 3D avec mouvements, signaux à bras
-et radio, quiz, révision. Site statique publié par GitHub Pages depuis `main`.
+Contenu, en 5 sections dans l'ordre du chariot : 1 Sécurité (fiches des lois et responsabilités, puis sécurité générale
+avec outils : tableau de charge, calage, lignes électriques), 2 Le camion-grue (pièces en 3D avec mouvements),
+3 Prévention (rapports CNESST), 4 Signaux (signaux à bras et radio), 5 Révision ; puis le Simulateur. Site statique publié par GitHub Pages depuis `main`.
 Structure et style copiés du **simulateur de chariot élévateur** (`mathieuocp/chariotelevateur`) :
 en cas de doute sur une interface, faire comme le chariot.
 Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
@@ -59,7 +59,10 @@ servir comme modèle). En cas de doute sur une interface, faire comme le chariot
   `app/theme-nuit.css` sont des copies exactes du chariot (`npm run style:sync`). Les cases propres au camion-grue
   ont leur version Nuit à la fin de `app/style.css`. Toute modification de style se vérifie dans les trois.
 - Menu escamotable en rail étroit (`#nav-fold`, `setNavRail`, choix mémorisé `navRail`).
-- Section 2 : « Prévention », comme le chariot.
+- Sections : 5, choisies par le propriétaire (le chariot en a 4 ; Signaux est propre au camion-grue). Noms courts au
+  menu : Sécurité, Camion-grue, Prévention, Signaux, Révision, Simulateur. Les identifiants internes restent
+  (`safety`, `discover`, `accidents`, `signals`, `synth`, `grue`) ; la section `theory` n'existe plus.
+- Partout où le guide et le chariot donnent la réponse, suivre le chariot sans demander (consigne du propriétaire).
 
 ## Règles de contenu
 
