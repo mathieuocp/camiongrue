@@ -37,6 +37,7 @@ const settle = `(() => { const e = app.explorer; Object.assign(app.truck.state, 
   for (const [tag, opt] of SCREENS) {
     const ctx = await b.newContext(opt);
     const p = await ctx.newPage();
+    await p.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));   // visite guidée du simulateur : pas pendant les tests
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(URL);

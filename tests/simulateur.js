@@ -58,6 +58,7 @@ const HELPERS = `
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1440, height: 810 } });
+  await p.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));   // visite guidée du simulateur : pas pendant les tests
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(URL);
