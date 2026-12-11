@@ -4,7 +4,7 @@
 import { register } from 'node:module';
 // les modèles 3D importent des images (logos) : Node les remplace par une chaîne vide
 register('./images-vides.mjs', import.meta.url);
-const { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, FREE_MISSIONS, SIGNAL_RULES, RADIO } = await import('../src/data.js');
+const { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, hookedLoad, FREE_MISSIONS, SIGNAL_RULES, RADIO } = await import('../src/data.js');
 const { partVoice } = await import('../src/explore.js');
 const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 
@@ -24,7 +24,7 @@ const texts = [
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
   ...Object.values(FREE_MSG),
-  ...FREE_LOADS.map((L) => `${L.n} : ${L.kg.toLocaleString('fr-CA')} kg. ${FREE_MSG.hooked}`),
+  ...FREE_LOADS.map(hookedLoad),
 ].filter(Boolean);
 
 const seen = new Map();
