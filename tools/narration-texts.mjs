@@ -9,12 +9,13 @@ const { partVoice } = await import('../src/explore.js');
 const { tourTexts } = await import('../src/tour.js');
 const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 
-const slide = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+// vignettes : une partie par point (src/main.js, slideVoice), puis la fin de page dite
+const slide = (s) => [`${s.t}. ${s.d}`, ...s.p, 'Appuyez sur Suivant pour continuer.'];
 const texts = [
   WELCOME_VOICE,
   ...STEPS.map((s) => s.voice),
-  ...THEORY.map(slide),
-  ...SAFETY.map(slide),
+  ...THEORY.flatMap(slide),
+  ...SAFETY.flatMap(slide),
   ...ACCIDENTS.flatMap((c) => [`${c.title}. ${c.facts.join(' ')} ${c.q}`, `${c.e} ${c.lessons.join(' ')}`]),
   ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
   ['Règles des signaux.', ...SIGNAL_RULES].join(' '),   // vignettes Règles et Radio de la section Signaux (showSignal)

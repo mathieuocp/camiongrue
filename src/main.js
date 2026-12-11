@@ -32,7 +32,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('camiongrue-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('camiongrue-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
-const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
+// voix d'une vignette : une partie par point (le point lu est encadré), puis la fin de page dite (comme le chariot)
+const SLIDE_NEXT = 'Appuyez sur Suivant pour continuer.';
+const slideVoice = (s) => [`${s.t}. ${s.d}`, ...s.p, SLIDE_NEXT];
 // paliers des boutons A− / A+ (taille de toute l'interface), comme le simulateur de chariot élévateur
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus, comme le chariot
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
@@ -526,9 +528,18 @@ class App {
   }
 
   // narration des pages (option) : la voix lit la page affichée
-  speakPage(text) {
+  speakPage(text, onitem = null) {
     if (!this.settings.narrSlides || !text) return;
-    this.narrator.sayAll([text]);
+    this.narrator.sayAll(Array.isArray(text) ? text : [text], onitem);
+  }
+  // vignette lue : le point lu (le risque, puis chaque règle) est encadré pendant la lecture ; -1 : fin
+  speakSlide(k, s) {
+    this.speakPage(slideVoice(s), (i) => {
+      const box = $(`#slide-${k} .sec-text`);
+      if (!box) return;
+      const items = [box.querySelector('.th-danger'), ...box.querySelectorAll('ul > li')];
+      items.forEach((el, n) => el && el.classList.toggle('reading', n === i));
+    });
   }
   syncVoiceBtn() {
     const b = $('#voice-btn');
@@ -605,7 +616,7 @@ class App {
     }));
     this.markRead(k, s);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.deckUser) this.speakPage(slideVoice(s));
+    if (this.deckUser) this.speakSlide(k, s);
   }
   slideText(s, i, n) {
     return `<h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>
