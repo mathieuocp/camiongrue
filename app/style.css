@@ -646,3 +646,7 @@ body.theme-nuit #free .fr-bilan ul.bad li { color: var(--bad-ink); }
 /* Sécurité : 15 vignettes (5 sur les lois, 10 sur la sécurité générale) et le quiz. La rangée garde des vignettes
    lisibles et défile si elle est plus large que l’écran, comme la rangée du chariot. */
 body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); overflow-x: auto; scrollbar-width: thin; }
+
+/* Sécurité : point lu par la narration (comme le chariot, où la section s'appelle #theory) ; fond et trait bleus,
+   sans changer la taille du texte (les vignettes du camion-grue sont ajustées sans ascenseur) */
+#safety .sec-text .reading { background: rgba(120, 185, 217, .2); box-shadow: inset 4px 0 0 var(--sae-bleu, #2B7399); border-radius: 3px; transition: background .2s ease; }

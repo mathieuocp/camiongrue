@@ -70,13 +70,15 @@ export class Narrator {
     const t = clean(text);
     if (!t) return;
     if (interrupt) this.stop();
-    this.segCb = null;
+    if (!this.current) this.segEnd();
     if (this.current) { this.pending = t; return; }
     this.start(t);
   }
 
   // Lit plusieurs textes à la suite (intro de la page, puis son contenu) ; coupe ce qui se disait
-  // onSeg (visite guidée) : appelé au début de chaque texte, avec son rang dans texts
+  // fin de la lecture suivie (point lu, visite guidée) : le repère s'éteint
+  segEnd() { const cb = this.segCb; this.segCb = null; if (cb) cb(-1); }
+  // onSeg (visite guidée, point lu d'une vignette) : appelé au début de chaque texte, avec son rang dans texts ; -1 à la fin
   sayAll(texts, onSeg) {
     if (!this.enabled) return;
     const idx = [], list = [];
@@ -105,7 +107,7 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else this.changed();
+      if (this.pending) { const n = this.pending; this.pending = null; this.segEnd(); this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else { this.segEnd(); this.changed(); }
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -146,7 +148,7 @@ export class Narrator {
     const was = !!this.current;
     this.pending = null;
     this.queue = [];
-    this.segCb = null;
+    this.segEnd();
     this.current = null;
     this.paused = false;
     if (this.synth) this.synth.cancel();
