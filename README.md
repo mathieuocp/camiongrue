@@ -16,8 +16,10 @@ Site : <https://mathieuocp.github.io/camiongrue/>
 | 5. Révision | Quiz de révision avec un scénario intégré, 10 règles d'or, « Suis-je prêt ? », suite de la formation. | 20 min |
 | Simulateur | Le camion-grue dans une cour, avec 4 charges. Poste de commande à l'écran (souris, toucher), clavier et manette : stabilisateurs, rotation, flèches, rallonges, treuil, crochet. Portée, capacité et limiteur de moment de charge ; ordre sécuritaire imposé. | 15 min |
 
-À l'accueil, **Votre expérience** adapte le chemin : Je découvre (étapes dans l'ordre), Je connais déjà (quiz
-d'abord), Je suis expérimenté (quiz de révision d'abord ; réussi, il ouvre tout), Je suis enseignant (tout ouvert).
+À l'accueil, **Votre expérience** adapte le chemin, comme le chariot : Je découvre (sections dans l'ordre) ou
+J'utilise déjà (un test sur toute la matière, puis le quiz des pièces ; les notions manquées sont marquées
+« À revoir » et le simulateur s'ouvre quand elles sont revues). Un quiz ne bloque jamais : une question manquée
+ajoute la notion à revoir. Le bouton de l'accueil reprend à la première section pas terminée.
 Deux modes (bouton en haut à droite) : **En classe** (toutes les étapes ouvertes) et **Individuel** (chaque
 étape s'ouvre quand la précédente est terminée). Narration vocale optionnelle (voix fr-CA préenregistrée).
 Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.

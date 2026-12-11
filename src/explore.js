@@ -551,9 +551,9 @@ export class Explorer {
     const Q = this.quiz;
     if (Q.k >= Q.pool.length) {
       const pct = Math.round((Q.good / Q.pool.length) * 100);
-      if (pct >= 80) this.app.progressSet('partsQuiz');
-      $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
-        <h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
+      this.app.progressSet('partsQuiz');   // un quiz ne bloque jamais (comme le chariot)
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz des pièces' : 'Quiz en classe'} · Identification des pièces</div>
+        <h2>${this.app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
         <p class="quiz-verdict ${pct >= 80 ? 'good' : 'bad'}">${pct >= 80 ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
         <div class="modal-actions"><button id="xq-again">Recommencer</button><button id="xq-end" class="primary">Terminer</button></div>`;
       $('#xq-again').onclick = () => this.startQuiz();
@@ -565,7 +565,7 @@ export class Explorer {
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
     const opts = shuffle([p, ...shuffle(PARTS.filter((x) => x !== p && x.id !== 'camion')).slice(0, 3)]);
-    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz des pièces' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
       <p class="xq-q">Quelle est la pièce allumée en bleu ?</p>
       <div class="xq-opts quiz-a">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.n)}</button>`).join('')}</div><div id="xq-fb"></div>`;
     $$('#xq-body [data-xq]').forEach((b) => b.addEventListener('click', () => {
