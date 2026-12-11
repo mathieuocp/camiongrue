@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Opération sécuritaire d'un camion-grue</title>
-<meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue (grue articulée) : lois et responsabilités, études d'accidents, sécurité générale, pièces en 3D, signaux à bras, quiz et révision. En français, avec narration.">
+<meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue (grue articulée) : lois et responsabilités, prévention (cas réels), sécurité générale, pièces en 3D, signaux à bras, quiz et révision. En français, avec narration.">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.16">
-<link rel="stylesheet" href="app/style.css?v=0.8.16">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.17">
+<link rel="stylesheet" href="app/style.css?v=0.8.17">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -90,7 +90,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <button type="button" class="nav-reset" data-act="reset-all" title="Recommencer la formation : remettre toute la progression à zéro (sections, vignettes, accidents, pièces, quiz, liste « Suis-je prêt ? »)" aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <button data-tab="theory" title="Lois et responsabilités"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-loi"/></svg></span><span class="step-n">1</span>Lois</button>
-    <button data-tab="accidents" title="Études de cas terrain"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">2</span>Accidents</button>
+    <button data-tab="accidents" title="Prévention"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-enquete"/></svg></span><span class="step-n">2</span>Prévention</button>
     <button data-tab="safety" title="Sécurité générale"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">3</span>Sécurité</button>
     <button data-tab="discover" title="Le camion-grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">4</span>Le camion</button>
     <button data-tab="signals" title="Signaux et communication"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-signaux"/></svg></span><span class="step-n">5</span>Signaux</button>
@@ -184,7 +184,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
           <tr><td>1. Lois et responsabilités</td><td>Expliquer ses obligations</td><td>15 min</td><td>Présenter une vignette à la fois. Demander des exemples du milieu : qui fait quoi, quand refuser et quelle qualification exiger. Faire le quiz de la section.</td></tr>
-          <tr><td>2. Études de cas terrain</td><td>Relier cause et prévention</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
+          <tr><td>2. Prévention</td><td>Relier cause et prévention</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
           <tr><td>3. Sécurité générale</td><td>Décider si le levage est sûr</td><td>75 min</td><td>Faire décrire l'illustration avant de lire le texte. Utiliser les outils (tableau de charge, calage, lignes électriques) avec des cas réels. Faire mimer la sortie après un contact électrique : saut pieds joints, puis petits pas.</td></tr>
           <tr><td>4. Le camion-grue</td><td>Nommer les pièces</td><td>20 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
           <tr><td>5. Signaux</td><td>Guider l'opérateur</td><td>30 min</td><td>Faire les signaux debout, en groupe. Un élève signale, un autre nomme le geste. Jouer le dialogue radio.</td></tr>
@@ -311,6 +311,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.8.16"></script>
+<script src="app/camion-grue.js?v=0.8.17"></script>
 </body>
 </html>
