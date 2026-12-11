@@ -19,7 +19,7 @@
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS } from './data.js';
+import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS } from './data.js';
 import { padMap, PAD_MOVES, inputValue, buttonIndex, padMapHTML, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
 import { icon } from './phone-ui.js';
@@ -753,7 +753,7 @@ export class FreeCrane {
       { text: 'Stabilisateurs et vérins : aucune fuite, aucune fissure. Les goupilles sont en place.', eye: V(-1.6, 2.1, -6.2), look: V(-1.8, 0.8, -2.2) },
       { text: 'Crochet, linguet et élingues : le linguet ferme le crochet. Les élingues n\'ont ni coupure ni nœud.', eye: () => hook().add(V(-1.6, 0.5, -2.2)), look: hook },
       { text: 'Poste de commande : le limiteur et les témoins fonctionnent. Le tableau de charge est lisible.', eye: V(0.2, 2.3, -3.3), look: V(0.95, 1.65, -1.05) },
-      { text: 'Ligne électrique : repérez les fils. Toute la grue et la charge restent à plus de 3 m.', eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
+      { text: 'Ligne électrique : repérez les fils. Gardez toute la grue et la charge à plus de 3 mètres.', eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
       { text: 'Zone de levage : elle est balisée. Personne n\'entre pendant le levage.', eye: V(16, 13, 17), look: V(-1, 0, 1) },
     ];
     this.stopAll();
@@ -991,7 +991,7 @@ export class FreeCrane {
       this.load = best; this.loadRest = true;
       this.sling = Math.max(0.6 + HOOK_SADDLE, h.y - (best.y + best.h));
       this.syncSlings();
-      this.msg(`${best.def.n} : ${kg(best.def.kg)}. ${FREE_MSG.hooked}`, true);
+      this.msg(hookedLoad(best.def), true);
     }
   }
   stopAll() {
