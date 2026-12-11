@@ -10,7 +10,7 @@ Site : <https://mathieuocp.github.io/camiongrue/>
 | Étape | Contenu | Durée |
 |---|---|---|
 | 1. Lois et responsabilités | Formation obligatoire et diligence raisonnable, obligations du travailleur et de l'employeur, qualification au Québec (CCQ sur un chantier, autorisation de l'employeur ailleurs), droit de refus, règlements et normes. Quiz. | 15 min |
-| 2. Études d'accidents | Accidents tirés de rapports d'enquête de la CNESST : faits, question « quelle mesure aurait protégé le travailleur ? », mesures de prévention. Quiz. | 25 min |
+| 2. Prévention | Accidents tirés de rapports d'enquête de la CNESST : faits, question « quelle mesure aurait protégé le travailleur ? », mesures de prévention. Quiz. | 25 min |
 | 3. Sécurité générale | 10 vignettes : planification (et vent), zone de danger et personnes (gestes interdits), lignes électriques (et limiteur de portée), contact avec une ligne (que faire), stabilisateurs et calage, capacité et limiteur, élingues, position de l'opérateur et dépôt, plateau (accès et arrimage), inspection et entretien. Outils : capacité au tableau de charge, surface de calage, distance des lignes électriques. Quiz. | 75 min |
 | 4. Le camion-grue | Modèle 3D : 29 pièces nommées (fonction et règle de sécurité), mouvements (stabilisateurs, rotation, flèches, rallonges, crochet, transport) avec portée, capacité et témoins du limiteur. Quiz « nommer la pièce ». | 20 min |
 | 5. Signaux | 14 signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3), règles des signaux, guidage par radio. Quiz des signaux. | 30 min |
