@@ -295,7 +295,7 @@ export const ACCIDENTS = [
     ],
     c: 0,
     e: "Une erreur de levier arrive vite, même à basse vitesse, et la main n'a pas le temps d'atteindre l'arrêt d'urgence. Une méthode où la charge s'éloigne toujours de vous protège, même en cas d'erreur.",
-    lessons: ["Déplacez toujours la charge en l’éloignant de vous et gardez un chemin de fuite derrière vous.", "Apprenez le sens de chaque levier à vide, avant le levage."],
+    lessons: ["Déplacez toujours la charge en l’éloignant de vous et gardez un chemin de fuite derrière vous.", "Apprenez le sens de chaque levier à vide, avant de lever une charge."],
   },
   {
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
@@ -336,8 +336,8 @@ export const ACCIDENTS = [
       "Utiliser la télécommande pour rester plus loin du camion",
     ],
     c: 0,
-    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. C'est donc la position du camion, choisie avant le levage, qui vous protège.",
-    lessons: ["Placez le camion-grue hors de portée des lignes, même flèche toute déployée.", "Avant le levage, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, restez sur le camion-grue sans toucher le sol. Faites reculer tout le monde à 10 m et ne laissez personne toucher le camion."],
+    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. C'est donc la position du camion, choisie avant de lever, qui vous protège.",
+    lessons: ["Placez le camion-grue hors de portée des lignes, même flèche toute déployée.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, restez sur le camion-grue sans toucher le sol. Faites reculer tout le monde à 10 m et ne laissez personne toucher le camion."],
   },
   {
     id: 'balancier', ref: 'Rapport d’enquête de la CNESST (Pronex Excavation)', year: null, place: 'Chargement de barges',
@@ -392,7 +392,7 @@ export const RADIO = {
     "Utilisez un **canal réservé** au levage. Nommez la grue au début de chaque message.",
     "Donnez des consignes **courtes et précises** : le mouvement, le sens et la distance.",
     "Quand le grutier ne voit pas la charge, parlez **sans arrêt**. S'il ne vous entend plus, il **arrête** tout de suite.",
-    "Avant le levage, décrivez le **trajet** du point de prise au point de dépôt.",
+    "Avant de lever, décrivez le **trajet** du point de prise au point de dépôt.",
   ],
   example: [
     ['Avant', "Grue 2, levez le paquet à 4 mètres, rotation vers la droite, puis dépôt à côté du tas de gravier. Je vous guide jusqu'au dépôt."],
@@ -532,7 +532,7 @@ export const QUIZ = [
     a: ["Le paquet est centré, et retenu s'il peut glisser", "La fourche est inclinée vers l'avant pour mieux voir", "Le paquet dépasse les fourches pour mieux s'équilibrer", "Le paquet est plus haut que large pour moins de portée"], c: 0,
     e: "Un paquet décentré ou incliné glisse des fourches. Gardez la fourche de niveau, centrez le paquet et retenez les articles qui peuvent glisser." },
   { s: 'safety', r: 'Zone de danger et personnes', q: "Un collègue veut monter sur la charge pour la guider jusqu'au toit. Que répondez-vous ?",
-    a: ["Non : la grue lève seulement du matériel", "Oui, s'il attache son harnais au crochet", "Oui, si la charge est stable et le levage lent", "Oui, s'il se tient aux élingues et au crochet"], c: 0,
+    a: ["Non : la grue lève seulement du matériel", "Oui, s'il attache son harnais au crochet", "Oui, si la charge est stable et monte lentement", "Oui, s'il se tient aux élingues et au crochet"], c: 0,
     e: "La grue et ses accessoires lèvent du matériel, pas des personnes. Une nacelle est permise seulement si le fabricant et la loi l’autorisent. Guidez plutôt la charge du sol, avec un câble de guidage." },
   { s: 'safety', r: "Position de l'opérateur et dépôt", q: "Le crochet se trouve 2 m à côté de la charge. Pouvez-vous tirer la charge avec la grue ?",
     a: ["Non : je place d'abord le crochet au-dessus", "Oui, si je tire lentement avec le treuil", "Oui, si la charge est sous la moitié de la capacité", "Oui, si je tire avec les rallonges"], c: 0,
@@ -684,7 +684,7 @@ export const FREE_MISSIONS = [
   { id: 'palette', t: 'Mission 1 : posez la palette de blocs de 900 kg dans l’aire DÉPÔT.', ok: 'Mission 1 terminée : la palette est posée dans le DÉPÔT.' },
   { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers de 1 400 kg dans l’aire DÉPÔT.', ok: 'Mission 2 terminée : les madriers sont posés dans le DÉPÔT.' },
   { id: 'poutre', t: 'Mission 3 : accrochez la poutre d’acier {E}, qui pèse 2 400 kg. Levez-la {Y}, puis essayez de l’amener au DÉPÔT.', ok: 'Mission 3 terminée. À environ 9 m, la capacité est de 2 350 kg : la poutre de 2 400 kg dépasse cette capacité. Posez la poutre plus près du camion-grue.' },
-  { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}, qui pèse 3 000 kg. Essayez de le lever {Y} en regardant le témoin du limiteur de moment de charge.', ok: 'Mission 4 terminée. Le limiteur de moment de charge bloque le levage. Le bloc de 3 000 kg dépasse la capacité à cette portée. Décrochez le bloc.' },
+  { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}, qui pèse 3 000 kg. Essayez de le lever {Y} en regardant le témoin du limiteur de moment de charge.', ok: 'Mission 4 terminée. Le limiteur de moment de charge empêche de lever le bloc. Ce bloc de 3 000 kg dépasse la capacité à cette portée. Décrochez-le.' },
   { id: 'ranger', t: 'Mission 5 : décrochez la charge {E} et rangez la grue {P}, puis rentrez les stabilisateurs {S}.', ok: 'Mission 5 terminée : le camion est prêt à rouler, et les cinq missions sont faites.' },
 ];
 // Niveaux de la grue libre

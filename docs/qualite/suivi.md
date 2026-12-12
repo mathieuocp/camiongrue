@@ -58,6 +58,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après le balayage (extraction complète, textes coupés aux balises) | 2026-12-12 | 727 | 1 231 | 9,6 | 35,6 | | | | | | | |
 | Tour 2 (critique, `docs/qualite/critiques/tour-2.md`) | 2026-12-12 | 727 | 1 231 | 9,6 | 35,6 | 8,5 | 8,5 | 8 | 8,5 | 7,5 | 8 | 84,6 |
 | Après les corrections du tour 2 (33 points, D1 révisée, D19 à D21) | 2026-12-12 | 727 | 1 250 | 9,6 | 36,1 | | | | | | | |
+| Après la passe A3 (« avant le levage » → « avant de lever ») | 2026-12-12 | 727 | 1 249 | 9,6 | 36,2 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -288,9 +289,9 @@ Partie A en plus (A2, A5) : phrases de plus de 20 mots ramenées à 0 (`THEORY[4
 références) ; négations remplacées par la forme positive quand le sens le permet (« garde la flèche loin de la ligne »,
 « elle reste loin de vous », « réduisez la portée », « la charge s'éloigne toujours de lui »…) ; interdictions absolues gardées
 (« Ne descendez jamais par les marches », « Ne laissez jamais personne sous une charge »). Parenthèses longues d'`index.html`
-réécrites. A3 (4,7) reste : termes du métier (capacité, levage, calage) et états visibles (D15).
+réécrites. Passe A3 : « avant le levage » → « avant de lever » (cas, radio, signaux d'usage), « le levage lent » → « monte lentement », mission 4 « empêche de lever le bloc » ; dans l'étape de l'exercice du limiteur, « bloque le levage » reste (le mot « lever » y déclencherait l'aide « Levez la charge », `libre.js`, `hint`) et « Respectez le blocage » devient « Laissez le bloc au sol ». A3 (4,8) reste bas : termes du métier (capacité, levage, calage, mouvement) et états visibles (D15).
 
-Mesures : A = 35,6 → **36,1** (A1 8,0 · A2 8,0 · A3 4,7 · A4 8,0 · A5 7,3) ; 727 textes, 1 250 phrases, 9,6 mots, 0 phrase de plus
+Mesures : A = 35,6 → **36,2** (A1 8,0 · A2 8,0 · A3 4,8 · A4 8,0 · A5 7,3) ; 727 textes, 1 249 phrases, 9,6 mots, 0 phrase de plus
 de 20 mots. Balayage : 66 signalés sur l'extraction mesurée (libellés extraits à part), **7 sur `--tout`**, tous des exclusions
 connues (clé interne `SAFETY[7].id`, fragments de gabarits, code, règle de prononciation) : aucun texte réel manquant.
 Tests : `npm run build`, `tools/narration-texts.mjs` (301 phrases, sans erreur), `test:interface` et `test:simulateur` réussis ;

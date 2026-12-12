@@ -787,7 +787,7 @@ class App {
     const c = this.sigCards.find((x) => x.id === id), g = c.g;
     $$('#signals [data-sig]').forEach((x) => { const on = x.dataset.sig === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
     const text = g
-      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec le grutier avant le levage.</p>' : ''}`
+      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec le grutier avant de lever.</p>' : ''}`
       : `<h3>${esc(c.t)}</h3><ul>${c.list.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>${c.radio ? `<h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl>` : ''}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}`;
     $('#sig-slide').innerHTML = `<figure class="th-fig">${c.art}</figure><div class="sec-text">${text}</div>`;
     this.sigSeen[id] = true; store.set('sigSeen', this.sigSeen);
