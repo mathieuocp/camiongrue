@@ -61,7 +61,7 @@ export const LEVELS = [
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'opération sécuritaire d'un camion-grue. Un camion-grue déplace des charges de plusieurs tonnes. Une erreur peut causer un renversement, une chute de charge ou un contact électrique. Cette formation vous donne les règles pour travailler en sécurité. Section 1 : la sécurité. Vous voyez vos obligations et celles de l'employeur. Vous apprenez à lire le tableau de charge, à calculer un calage et à respecter la distance des lignes électriques. Section 2 : les pièces du camion-grue et leurs mouvements. Section 3 : la prévention, avec des cas réels de la CNESST. Section 4 : les signaux et la communication. Section 5 : la révision. Enfin, le simulateur vous permet d'appliquer les règles de sécurité. Ce n'est pas un cours de manœuvre : la grue virtuelle ne réagit pas toujours comme une vraie grue. Bonne formation.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'opération sécuritaire d'un camion-grue. Un camion-grue déplace des charges de plusieurs tonnes. Il demande un appui stable, une charge bien retenue et une flèche loin des lignes électriques. Cette formation vous donne les règles pour travailler en sécurité. Section 1 : la sécurité. Vous voyez vos obligations et celles de l'employeur. Vous apprenez à lire le tableau de charge, à calculer un calage et à respecter la distance des lignes électriques. Section 2 : les pièces du camion-grue et leurs mouvements. Section 3 : la prévention, avec des cas réels de la CNESST. Section 4 : les signaux et la communication. Section 5 : la révision. Enfin, le simulateur vous permet d'appliquer les règles de sécurité. Ce n'est pas un cours de manœuvre : la grue virtuelle ne réagit pas toujours comme une vraie grue. Bonne formation.";
 
 // ------------------------------------------------------------------ Vignettes
 // t : titre ; w : mot de la vignette ; d : le risque (pourquoi) ; p : les règles (action) ;
@@ -142,7 +142,7 @@ export const SAFETY = [
     d: "La **zone de danger** couvre tout l'espace que la flèche, le crochet et la charge peuvent atteindre. Une charge qui **glisse** tombe de tout son poids.",
     p: [
       "Portez votre équipement de protection : **casque**, **bottes**, **gants**, **lunettes** et **dossard**.",
-      "**Délimitez la zone**. Personne n'y entre **sans votre accord**.",
+      "**Délimitez la zone**. Une personne y entre seulement **avec votre accord**.",
       "Dirigez la charge **à l'écart des personnes** (CSTC, section 3.10). La grue lève **seulement du matériel**.",
       "Placez le crochet **à la verticale** de la charge. Soulevez de **quelques centimètres** et vérifiez l'équilibre.",
       "Gardez la charge **sous votre surveillance**. Rangez la grue **avant de déplacer** le camion-grue.",
@@ -180,7 +180,7 @@ export const SAFETY = [
     p: [
       "Sortez d'abord les bras **au complet**, des **2 côtés**. Ensuite, **descendez** les vérins.",
       "Restez **loin des stabilisateurs**. Mettez le camion-grue **de niveau**.",
-      "Évitez le **remblai frais**, les tranchées et les fossés. Restez **loin du bord**.",
+      "Choisissez un **sol ferme**, loin des remblais frais, des tranchées et des fossés. Restez **loin du bord**.",
       "Placez un **calage** sous chaque patin. Sa surface : la **force sur le patin** divisée par la **capacité du sol**.",
     ],
     img: "Le bras sort à l'horizontale, puis le vérin descend sur le patin et le calage.",
@@ -238,7 +238,7 @@ export const SAFETY = [
     p: [
       "Chaque jour, essayez les **commandes**, l'**arrêt d'urgence** et le **limiteur**. Vérifiez les boyaux, les vérins, le crochet et le **linguet**.",
       "Remplissez la **fiche d'inspection**. Une défectuosité ? Mettez la grue **hors service** et avisez votre supérieur immédiat.",
-      "Cherchez les fuites avec un **carton**, jamais avec la main. Huile sous la peau : allez à l’**hôpital** tout de suite.",
+      "Cherchez les fuites avec un **carton**, les mains à distance. Huile sous la peau : allez à l’**hôpital** tout de suite.",
       "Une **personne qualifiée** fait l'inspection **annuelle** (CSA Z150.3). Le **registre** reste avec la grue.",
     ],
     img: "Points de l'inspection quotidienne, du crochet aux stabilisateurs.",
@@ -249,7 +249,7 @@ export const SAFETY = [
 // Exemple pour la formation, cohérent avec le modèle 3D. Ce n'est pas le tableau d'une vraie grue.
 export const LOAD_CHART = {
   title: 'Exemple de tableau de charge',
-  note: 'Exemple pour la formation. Stabilisateurs sortis au complet des 2 côtés. N’utilisez jamais ce tableau sur une vraie grue.',
+  note: 'Exemple pour la formation. Stabilisateurs sortis au complet des 2 côtés. Sur une vraie grue, utilisez le tableau de charge de cette grue.',
   rows: [[3, 7200], [4, 5600], [5, 4500], [6, 3700], [7, 3150], [8, 2700], [9, 2350], [10, 2050], [11, 1800]],
 };
 // capacité à la portée r : celle de la portée du tableau égale ou plus grande (jamais de moyenne)
@@ -274,7 +274,7 @@ export const STAB_MASS = { truck: 9000, truckX: -1.0, column: 900, boom: 1100 };
 export const ACCIDENTS = [
   {
     id: 'poste', ref: 'Rapport d’enquête de la CNESST EN004136', year: 2016, place: 'Amos',
-    title: 'Opérateur coincé à son poste de commande',
+    title: 'Chargement d’une roue, au poste de commande',
     facts: [
       "Un travailleur charge une grande **roue de moissonneuse-batteuse** avec un camion-grue. Il est au **poste de commande**, sur le côté du camion.",
       "Il actionne un **levier** qui ramène la charge **vers lui**. La flèche continue sa course.",
@@ -282,7 +282,7 @@ export const ACCIDENTS = [
     ],
     q: 'Quelle mesure aurait protégé ce travailleur ?',
     a: [
-      "Placer le poste et la charge pour que la charge ne vienne jamais vers lui",
+      "Placer le poste et la charge pour que la charge s'éloigne toujours de lui",
       "Actionner les leviers plus lentement quand la charge est près de lui",
       "Garder une main sur l'arrêt d'urgence pendant tout le mouvement de la grue",
       "Demander à un collègue de guider la roue avec les mains",
@@ -293,11 +293,11 @@ export const ACCIDENTS = [
   },
   {
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
-    title: 'Paquet tombé des fourches sur un travailleur',
+    title: 'Déchargement de matériaux avec une fourche',
     facts: [
       "Un camion-grue livre des **matériaux de construction**. La grue lève un paquet avec une **fourche à palettes**.",
       "Un travailleur reste **debout sur le plateau**, sous le trajet de la charge.",
-      "À environ **7,9 m** de hauteur, le paquet **tombe des fourches** et frappe le travailleur, avec des conséquences fatales.",
+      "À environ **7,9 m** de hauteur, le paquet **tombe des fourches** et frappe le travailleur.",
     ],
     q: 'Quelle règle aurait permis d’éviter cet événement ?',
     a: [
@@ -314,10 +314,10 @@ export const ACCIDENTS = [
     // Faits tirés du communiqué de la CNESST et du rapport ED004204 (RAP1242925). Le rapport complet n'a pas pu
     // être lu ici : faire valider les faits par le formateur.
     id: 'ligne', ref: 'Rapport d’enquête de la CNESST EN004204', year: 2018, place: 'La Rédemption',
-    title: 'Contact avec une ligne électrique pendant une livraison',
+    title: 'Livraison près de lignes électriques',
     facts: [
       "Un opérateur livre des **matériaux** à un chantier résidentiel. Il décharge **directement sous des lignes électriques** sous tension.",
-      "La flèche **touche une ligne**. Le **courant** traverse le camion-grue et atteint l'opérateur, avec des conséquences fatales.",
+      "La flèche **touche une ligne**. Le **courant** traverse le camion-grue et atteint l'opérateur.",
       "La CNESST relève un manque de **supervision** et de **formation** pour le travail près des lignes.",
     ],
     q: 'Quelle mesure aurait protégé ce travailleur ?',
@@ -333,7 +333,7 @@ export const ACCIDENTS = [
   },
   {
     id: 'balancier', ref: 'Rapport d’enquête de la CNESST (Pronex Excavation)', year: null, place: 'Chargement de barges',
-    title: 'Charge en balancier contre le châssis de la grue',
+    title: 'Chargement de barges avec 2 machines',
     facts: [
       "Deux travailleurs chargent des barges. Ils utilisent **en même temps** une grue mobile et une **chargeuse sur roues**.",
       "Le **moufle n'est pas à la verticale** du centre de gravité. Au levage, la barge part en **balancier**.",
@@ -497,7 +497,7 @@ export const QUIZ = [
     a: ["Elle diminue, car la portée augmente", "Elle augmente, car la flèche est plus longue", "Elle reste la même, car la charge est la même", "Elle diminue seulement au-delà de 10 m"], c: 0,
     e: "Comme un poids tenu bras tendu : plus la charge est loin, plus elle pèse sur la grue. Vérifiez la capacité à la portée réelle." },
   { s: 'safety', r: 'Inspection et entretien', q: "Comment cherchez-vous une fuite sur un boyau hydraulique ?",
-    a: ["Avec un carton, jamais avec la main", "Avec la main, avec des gants épais", "Avec un chiffon passé sur le boyau", "Avec les doigts, pompe arrêtée"], c: 0,
+    a: ["Avec un carton, les mains à distance", "Avec la main, avec des gants épais", "Avec un chiffon passé sur le boyau", "Avec les doigts, pompe arrêtée"], c: 0,
     e: "Un jet très fin perce la peau, même à travers un gant. La pression peut rester quand la pompe est arrêtée. Utilisez un carton." },
   { s: 'safety', r: 'Plateau : accès et arrimage', q: "Comment montez-vous sur le plateau ?",
     a: ["Par le marchepied, avec 3 points d'appui", "Par le pneu arrière, avec les 2 mains", "Par le stabilisateur sorti, en vous tenant", "Par le marchepied, un outil dans la main"], c: 0,
@@ -524,7 +524,7 @@ export const QUIZ = [
     a: ["Le paquet est centré, et retenu s'il peut glisser", "La fourche est inclinée vers l'avant pour mieux voir", "Le paquet dépasse les fourches pour mieux s'équilibrer", "Le paquet est plus haut que large pour moins de portée"], c: 0,
     e: "Un paquet décentré ou incliné glisse des fourches. Gardez la fourche de niveau, centrez le paquet et retenez les articles qui peuvent glisser." },
   { s: 'safety', r: 'Zone de danger et personnes', q: "Un collègue veut monter sur la charge pour la guider jusqu'au toit. Que répondez-vous ?",
-    a: ["Non : la grue ne lève jamais une personne", "Oui, s'il attache son harnais au crochet", "Oui, si la charge est stable et le levage lent", "Oui, s'il se tient aux élingues et au crochet"], c: 0,
+    a: ["Non : la grue lève seulement du matériel", "Oui, s'il attache son harnais au crochet", "Oui, si la charge est stable et le levage lent", "Oui, s'il se tient aux élingues et au crochet"], c: 0,
     e: "La grue et ses accessoires ne servent pas à lever des personnes. Une nacelle est permise seulement si le fabricant et la loi l’autorisent. Guidez plutôt la charge du sol, avec un câble de guidage." },
   { s: 'safety', r: "Position de l'opérateur et dépôt", q: "La charge est à 2 m de la verticale du crochet. Pouvez-vous la tirer avec la grue ?",
     a: ["Non : je place d'abord le crochet au-dessus", "Oui, si je tire lentement avec le treuil", "Oui, si la charge est sous la moitié de la capacité", "Oui, si je tire avec les rallonges"], c: 0,

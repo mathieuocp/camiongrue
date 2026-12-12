@@ -107,6 +107,33 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
   `#side-nav` prend `--ui-scale: var(--nav-scale)` (`app/style.css`) ; `navTextPx()` et `slideZMin()` donnent le plancher
   de `fitHome()` et de l'ajustement des fiches.
 
+## Écriture des textes (consigne du propriétaire, commune aux 4 formations)
+
+Mêmes règles que le chariot élévateur (`mathieuocp/chariotelevateur`, CLAUDE.md, « Écriture des textes ») : les 4 formations
+du SAE (chariot élévateur, pont roulant, camion-grue, chargeur sur roues) suivent ces règles. Si elles changent dans
+un dépôt, les reporter dans les 3 autres.
+
+- **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la manœuvre. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
+- **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
+- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève », « instructeur », « apprenant », « animateur »).
+- **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
+- **Ton neutre ou légèrement bienveillant** : les phrases techniques restent neutres et exactes ; les autres (accueil, transitions, rétroaction, bilans) sont tournées de façon positive, sans excès (pas de « Bravo ! »).
+- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive. On parle de jugement, d'observation et de bonnes habitudes de travail (pas de « bons réflexes »).
+- **Formulation positive** : dire quoi faire, pas seulement quoi éviter. « Cherchez les fuites avec un carton, les mains à distance », pas « jamais avec la main ». Éviter « jamais », « ne… pas » et la double négation quand une consigne d'action dit la même chose.
+- **Aucun ton de reproche** : pas de petits mots qui jugent la personne (« quand même », « encore », « pourtant »). On décrit ce qui se passe.
+- **Pas de nominalisation** : un verbe plutôt qu'un nom abstrait.
+- **Titres = le bon geste ou la situation de travail**, jamais l'accident ou la faute. Ici, les cas de la section Prévention ont pour titre la situation de travail (« Livraison près de lignes électriques ») : le titre ne donne pas la réponse de la question du cas.
+- **Structure geste – risque – geste** : ouvrir sur le bon geste, montrer le risque sans s'y attarder, conclure sur le geste à l'impératif.
+- **Écrire directement en français du Québec**, jamais en traduisant de l'anglais (pas de calques : « faire du sens », « opérer une grue »).
+- **Une idée par phrase** (environ 9 mots en moyenne).
+- **Le sujet est l'objet visible**, pas le concept : « le patin s'enfonce », pas « la capacité portante est dépassée ».
+- **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
+- **Le geste à la fin, à l'impératif, en une phrase** : « Rentrez les rallonges. »
+- **Le chiffre reste attaché à la grandeur qu'il mesure**. Les valeurs et les références légales ne changent pas sans vérification.
+- **Pas d'abréviation ni de symbole dans une phrase dite**. À l'écran, les unités restent abrégées (kg, m) et « art. » pour les articles de loi.
+- **Le vocabulaire du métier reste** : flèche, colonne, vérin, rallonges, moufle, linguet, patin, calage, limiteur de moment de charge. Simplifier ne veut pas dire appauvrir.
+- **À l'écran, seulement l'essentiel** : les images démontrent, le texte reste court. La question à se poser : qu'est-ce que la personne voit, et que doit-elle faire ?
+
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
 Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
@@ -127,11 +154,8 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 
 ## Ton et rédaction (français du Québec)
 
-Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`.
+Pour tout texte destiné au participant : `/ste100-writer` et `/formation-ecran`.
 - Professionnel, bref ; vouvoiement ; le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`).
-- **Ton neutre ou légèrement bienveillant** (consigne du propriétaire) : les phrases techniques restent neutres et
-  exactes ; les autres (accueil, transitions, rétroaction, bilans) sont tournées de façon positive, sans excès :
-  pas de « Bravo ! », pas de reproche (« Moins de 70 points. Lisez le bilan, puis faites l'exercice de nouveau. »).
 - Légendes : elles expliquent ce que l'image montre.
 - **Loi 101** : noms de touches et de commandes en français.
 

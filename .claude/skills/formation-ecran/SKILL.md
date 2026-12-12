@@ -1,6 +1,6 @@
 ---
 name: formation-ecran
-description: Démarrer et mener un projet de formation interactive ou de documentation pédagogique affichée à l'écran (TVI, téléviseur de classe, iPad, iPhone) pour la formation professionnelle au Québec. À utiliser au début de tout nouveau projet de ce type (cours, simulateur, fiches, diaporama, livre en ligne) et chaque fois qu'on rédige ou met en page un texte destiné à l'apprenant. Donne les règles de rédaction, de mise en page, la méthode de travail et les vérifications apprises sur le simulateur de chariot élévateur du Pavillon-de-l'Avenir.
+description: Démarrer et mener un projet de formation interactive ou de documentation pédagogique affichée à l'écran (TVI, téléviseur de classe, iPad, iPhone) pour la formation professionnelle au Québec. À utiliser au début de tout nouveau projet de ce type (cours, simulateur, fiches, diaporama, livre en ligne) et chaque fois qu'on rédige ou met en page un texte destiné au participant. Donne les règles de rédaction, de mise en page, la méthode de travail et les vérifications apprises sur le simulateur de chariot élévateur du Pavillon-de-l'Avenir.
 ---
 
 # Formation à l'écran — règles de création
@@ -10,7 +10,7 @@ Appliquer ces règles **dès le premier jet** : elles évitent la plupart des al
 
 ## 1. Avant d'écrire une ligne : fixer le cadre (poser ces questions une seule fois)
 
-1. **Public et contexte** : qui lit (élèves de FP, adultes, langue seconde ?), où (TVI en classe à 3–4 m,
+1. **Public et contexte** : qui lit (participants adultes, langue seconde ?), où (TVI en classe à 3–4 m,
    iPad, téléphone), en groupe ou seul.
 2. **Compétence visée** : le numéro et l'énoncé de la compétence du programme (MEQ), les critères de
    performance. Si aucun code officiel n'existe, le dire, ne pas en inventer.
@@ -35,6 +35,11 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 - Vérifier à 100 % et à 150 %, sur un grand écran (1920 × 1080) et un petit portable (1366 × 768) :
   mesurer la taille réelle du texte (taille de police × zoom) du menu et des pages.
 - Style du menu : simple, carré, clair, sans effet à la mode (l'instructeur le veut ainsi).
+
+## 1 quater. Écriture des textes (consigne du propriétaire)
+
+Voir la section « Écriture des textes » du `CLAUDE.md` du projet : règles communes aux 4 formations du SAE
+(registre, ton neutre ou légèrement bienveillant, mots doux, formulation positive, titres, phrases, oral).
 
 ## 1 bis. Images d'abord (consigne du propriétaire, prioritaire)
 

@@ -558,3 +558,41 @@ Seuls les textes modifiés sont listés. Les valeurs techniques, les référence
 
 - Avant : Dans un vrai levage, chaque faute grave peut blesser ou tuer.
 - Après : Dans un vrai levage, une faute grave peut causer une blessure grave ou mortelle.
+
+## Règles d'écriture communes aux 4 formations (reprises du chariot élévateur)
+
+**Titres des cas de prévention : la situation de travail, ni l'accident ni la réponse**
+
+- Opérateur coincé à son poste de commande → Chargement d’une roue, au poste de commande
+- Paquet tombé des fourches sur un travailleur → Déchargement de matériaux avec une fourche
+- Contact avec une ligne électrique pendant une livraison → Livraison près de lignes électriques
+- Charge en balancier contre le châssis de la grue → Chargement de barges avec 2 machines
+
+**Aucun mot alarmiste**
+
+- « …frappe le travailleur, avec des conséquences fatales. » → « …frappe le travailleur. »
+- « …atteint l'opérateur, avec des conséquences fatales. » → « …atteint l'opérateur. »
+- Bilan : « …une faute grave peut causer une blessure grave ou mortelle. » → « …une faute grave met une personne en danger. »
+- Accueil (page et narration) : « Une erreur peut causer un basculement, une chute de charge ou un contact électrique. » → « Il demande un appui stable, une charge bien retenue et une flèche loin des lignes électriques. »
+- Légende des cas : « Ce n'est pas une image de l'accident. » → « Schéma fait pour la formation, à partir du rapport d'enquête. »
+- « accidents » → « cas de prévention » (bouton Recommencer, message de progression, infobulle du quiz).
+
+**Formulation positive (dire quoi faire)**
+
+- « Cherchez les fuites avec un carton, jamais avec la main. » → « …avec un carton, les mains à distance. » (fiche et quiz)
+- « N’utilisez jamais ce tableau sur une vraie grue. » → « Sur une vraie grue, utilisez le tableau de charge de cette grue. »
+- « …pour que la charge ne vienne jamais vers lui » → « …pour que la charge s'éloigne toujours de lui » (réponse et dessin)
+- « Non : la grue ne lève jamais une personne » → « Non : la grue lève seulement du matériel »
+- « Évitez le remblai frais, les tranchées et les fossés. » → « Choisissez un sol ferme, loin des remblais frais, des tranchées et des fossés. »
+- « Personne n'y entre sans votre accord. » → « Une personne y entre seulement avec votre accord. »
+
+**Aucun ton de reproche**
+
+- Outil de calage : « Placez quand même un calage… » → « Placez aussi un calage… »
+
+**« Formateur » et « participant »**
+
+- « Outils de l'animateur » → « Outils du formateur »
+- « En classe : l'enseignant présente… » → « En classe : le formateur pilote la séance. Toutes les sections sont accessibles dans l'ordre de son choix. »
+- « Individuel : l'élève progresse seul… » → « Individuel : le participant progresse à son rythme. Chaque section s'ouvre une fois la précédente terminée. »
+- Guide de séance : « élève » → « participant » ; « Comment l'animer » → « Comment la présenter ».

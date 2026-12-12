@@ -245,7 +245,7 @@ export const SAFETY_ILLUS = {
       + `<rect x="${x - 8}" y="52" width="16" height="5" fill="${GRY}"/><circle cx="${x}" cy="66" r="5" fill="${VEST}" stroke="${INK}"/><circle cx="${x}" cy="66" r="2.5" fill="${YEL}"/>`
       + (good ? `<path d="M${x} 39 L${x + 46} 70" stroke="${CRANE}" stroke-width="4"/><rect x="${x + 40}" y="68" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${arrow(x, 74, x, 102, { c: GRN })}${txt(x, 116, 'Chemin libre', { anchor: 'middle', size: 6.5, weight: 700, fill: GRN })}${ok(x + 30, 98)}`
         : `<path d="M${x} 39 L${x - 10} 74" stroke="${CRANE}" stroke-width="4"/><rect x="${x - 18}" y="72" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${arrow(x - 24, 70, x - 9, 68, { c: RED })}<rect x="${x - 40}" y="80" width="80" height="6" fill="${GRY}"/>${txt(x, 100, 'Mur derrière', { anchor: 'middle', size: 6.5, weight: 700, fill: RED })}${no(x + 30, 98)}`)).join('')
-    + txt(120, 145, 'La charge ne vient jamais vers vous', { anchor: 'middle', size: 7, upper: false, weight: 700 })
+    + txt(120, 145, 'La charge s’éloigne toujours de vous', { anchor: 'middle', size: 7, upper: false, weight: 700 })
   ),
   'Personne sous la charge': (() => {
     const t = truck(2, 134, 10, { a1: 0.85, a2: -0.25, len2: 5.2, drop: 1.4, load: [1.4, 0.8, '#9da3a6'] });

@@ -745,7 +745,7 @@ export class FreeCrane {
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
     const ex = this.ex;
     const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les fautes sont comptées, sans note.</p>';
-    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, une faute grave peut causer une blessure grave ou mortelle.</p>' : ''}`;
+    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, une faute grave met une personne en danger.</p>' : ''}`;
   }
   // inspection avant usage : la caméra fait le tour des points à vérifier
   inspect() {

@@ -112,7 +112,7 @@ const TOOLS = {
       $('#c-res').innerHTML = `<div class="calc-key"><span>Calcul</span><b>${(F * 1000).toLocaleString('fr-CA')} N ÷ ${q} N/cm²</b></div>
         <div class="calc-key"><span>Surface de calage</span><b>${Math.round(area).toLocaleString('fr-CA')} cm²</b></div>
         <div class="calc-key"><span>Calage carré</span><b>${Math.round(side)} cm × ${Math.round(side)} cm</b></div>
-        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez quand même un calage pour protéger la surface.'}</b></p>`;
+        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez aussi un calage pour protéger la surface.'}</b></p>`;
     };
     el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
   },
@@ -392,7 +392,7 @@ class App {
       const st = stepOf(tab);
       if (st && st.n) return { done: true, text: '' };
     }
-    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
+    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque cas' };
     if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et faire le quiz de la section' };
     if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et faire le quiz des pièces' };
     if (tab === 'signals') return { done: !!p.signalsQuiz, text: 'faire le quiz des signaux' };
@@ -479,7 +479,7 @@ class App {
     if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
     if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); }
     if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
-    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils de l\'animateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
+    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils du formateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
     return { title, sections: sec };
   }
   openNarrSheet() {
@@ -710,7 +710,7 @@ class App {
     $('#accidents').innerHTML = `<div class="sec-deck">
       <div class="sec-strip cg-cases" role="tablist">${ACCIDENTS.map((c, i) => `<button class="sec-thumb${this.casesDone[c.id] ? ' read' : ''}" role="tab" data-case="${i}" title="${esc(c.title)}">
         <span class="th-mini">${CASE_ILLUS[c.id] || ''}</span><span class="th-word">Cas ${i + 1}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="accidents" data-from="accidents" title="Quiz des accidents"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+        <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="accidents" data-from="accidents" title="Quiz de la prévention"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide cg-case" id="case-slide"></div></div>`;
     $$('#accidents [data-case]').forEach((b) => b.addEventListener('click', () => this.showCase(+b.dataset.case, true)));
     this.showCase(0);
@@ -719,7 +719,7 @@ class App {
     const c = ACCIDENTS[i], box = $('#case-slide');
     this.caseIdx = i;
     const order = shuffle(c.a.map((_, k) => k));
-    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Schéma fait pour la formation. Ce n'est pas une image de l'accident.">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure></div>
+    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Schéma fait pour la formation, à partir du rapport d'enquête.">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma fait pour la formation, à partir du rapport d'enquête.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
         <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
@@ -867,7 +867,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       b.innerHTML = `${ic}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      b.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      b.title = this.settings.student ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       b.classList.toggle('student', !!this.settings.student);
     }
     this.syncSteps();
@@ -1024,7 +1024,7 @@ class App {
       case 'help-back': { const f = this.helpFrom || { tab: 'home' }; this.selectTab(f.tab === 'help' ? 'home' : f.tab); break; }
       case 'reset-all':
         // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
-        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, vignettes, accidents, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, vignettes, cas de prévention, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
           this.uiAct('reset-progress');
           this.setNavOpen(false); this.selectTab('home');
         }
@@ -1036,7 +1036,7 @@ class App {
         store.set('ready', {}); this.buildSynth();
         store.set('partsSeen', []);
         if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
-        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, accidents, pièces, quiz et « Suis-je prêt ? ».'); break;
+        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, cas de prévention, pièces, quiz et « Suis-je prêt ? ».'); break;
       default: break;
     }
   }
