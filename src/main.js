@@ -565,7 +565,7 @@ class App {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head || st.practice) continue;
       const num = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
     }

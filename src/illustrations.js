@@ -106,7 +106,7 @@ export const THEORY_ILLUS = {
     + doc(14, 30, 60, 80, 'LSST · CSTC', 'Loi et règlements') + num(14, 30, 1)
     + doc(90, 30, 60, 80, 'CSA · ASME', 'Normes') + num(90, 30, 2)
     + doc(166, 30, 60, 80, 'Manuel', 'Fabricant') + num(166, 30, 3)
-    + txt(120, 148, 'Respectez les 3 sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
+    + txt(120, 148, 'Respectez les trois sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
   ),
   'Vos obligations': (() => {
     const t = truck(10, 130, 11, { a1: 0.75, a2: -0.6, drop: 3, load: [1.6, 1.0] });

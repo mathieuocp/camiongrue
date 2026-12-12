@@ -11,7 +11,7 @@
 //   node tools/qualite/extraire.mjs --libelles   → libellés seulement (titres, étiquettes, cellules courtes)
 //   node tools/qualite/extraire.mjs --tout       → les deux
 import { register } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 register('../images-vides.mjs', import.meta.url);
 const D = await import('../../src/data.js');
 const { tourSteps } = await import('../../src/tour.js');
@@ -46,7 +46,8 @@ for (const s of D.STEPS) {
   add(`data:STEPS.${s.tab}.lead`, s.lead);
   add(`data:STEPS.${s.tab}.voice`, s.voice);
 }
-for (const l of D.LEVELS.filter((x) => !x.hidden)) {
+for (const l of D.LEVELS) {
+  lib(`data:LEVELS.${l.id}.t`, l.t);
   add(`data:LEVELS.${l.id}.d`, l.d);
   add(`data:LEVELS.${l.id}.path`, l.path);
 }
@@ -61,6 +62,7 @@ D.THEORY.forEach(fiche('THEORY'));
 D.SAFETY.forEach(fiche('SAFETY'));
 add('data:LOAD_CHART.note', D.LOAD_CHART.note);
 for (const c of D.ACCIDENTS) {
+  lib(`data:ACCIDENTS.${c.id}.ref`, c.ref);
   add(`data:ACCIDENTS.${c.id}.facts`, `${ponct(c.title)} ${c.facts.join(' ')}`);
   add(`data:ACCIDENTS.${c.id}.q`, c.q);
   c.a.forEach((a, j) => add(`data:ACCIDENTS.${c.id}.a${j}`, ponct(a)));
@@ -112,29 +114,64 @@ for (const ex of exercises(D.FREE_LOADS)) {
 }
 
 // ---------------------------------------------------------------- chaînes rédigées du code (lecture du source)
-// Une chaîne littérale est retenue si elle ressemble à une phrase : majuscule (ou ✔ ✖ ⚠) au début, au moins 4 mots,
-// une ponctuation finale. Les balises sont retirées, les ${…} remplacés par « X ».
-const SRC = ['main.js', 'libre.js', 'explore.js', 'phone-ui.js', 'libre-etat.js', 'libre-cam.js', 'tour.js'];
-const lit = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
-for (const f of SRC) {
-  const src = readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
-  const lignes = src.split('\n');
-  lignes.forEach((ligne, n) => {
-    if (/^\s*\/\//.test(ligne)) return;
-    for (const m of ligne.matchAll(lit)) {
-      let s = (m[1] ?? m[2] ?? m[3] ?? '').replace(/\\'/g, "'").replace(/\\n/g, ' ');
-      if (/<svg|<path|viewBox|stroke=|d="M/.test(s)) {
-        // garder seulement le texte entre balises
-        s = s.replace(/<svg[\s\S]*?<\/svg>/g, ' ');
-      }
-      s = s.replace(/\$\{[^}]*\}/g, 'X').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-      // plusieurs phrases séparées par des balises : on garde le tout
-      if (!/^[«A-ZÀ-ÖØ-Þ✔✖⚠]/.test(s)) continue;
-      if (s.split(' ').length < 4 || !/[.!?:]$|[a-zé]$/.test(s)) { if (/^[A-ZÀ-Ö][a-zà-ÿ’' ]{2,40}$/.test(s)) lib(`${f}:${n + 1}`, s); continue; }
-      if (/^(Error|Erreur interne)|querySelector|=>|function|\$\{|^M[\d.]|\dpx /.test(s)) continue;
-      add(`${f}:${n + 1}`, s);
+// Tous les fichiers de src/ (sauf ceux lus par import ci-dessus). Un petit lecteur saute les commentaires et
+// les expressions régulières, garde chaque chaîne littérale, la coupe aux balises et aux ${…}. Un morceau qui
+// ressemble à une phrase (majuscule, ✔ ✖ ⚠ ou « au début, au moins 4 mots, ponctuation finale) est mesuré ;
+// tout autre morceau rédigé (libellé, infobulle, étiquette de schéma) est extrait comme libellé.
+const PAR_IMPORT = new Set(['data.js', 'tour.js', 'libre-ex.js', 'voice-text.js']);   // lus par import ; voice-text : règles de prononciation, rien d'affiché
+function litterales(src) {
+  const out = []; let i = 0, ligne = 1; const n = src.length;
+  let prev = '';   // dernier caractère significatif (pour distinguer / division de / regex)
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') { ligne++; i++; continue; }
+    if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '/' && src[i + 1] === '*') { const j = src.indexOf('*/', i + 2); ligne += (src.slice(i, j).match(/\n/g) || []).length; i = j + 2; continue; }
+    if (c === '/' && /[(,=:[!&|?{};+\-*%<>~^]|^$|return$/.test(prev)) {   // expression régulière
+      i++; let cls = false;
+      while (i < n && (cls || src[i] !== '/')) { if (src[i] === '\\') i++; else if (src[i] === '[') cls = true; else if (src[i] === ']') cls = false; else if (src[i] === '\n') break; i++; }
+      i++; prev = 'x'; continue;
     }
-  });
+    if (c === '"' || c === "'" || c === '`') {
+      const l0 = ligne; let j = i + 1, txt = '', prof = 0; const morceaux = [];
+      while (j < n) {
+        const d = src[j];
+        if (d === '\\') { txt += src[j + 1] === 'n' ? ' ' : src[j + 1]; j += 2; continue; }
+        if (d === '\n') ligne++;
+        if (c === '`' && d === '$' && src[j + 1] === '{') {   // ${ … } : coupe, puis lit les chaînes de l'expression
+          morceaux.push(txt); txt = ''; let k = j + 2; prof = 1;
+          while (k < n && prof) { if (src[k] === '{') prof++; else if (src[k] === '}') prof--; k++; }
+          for (const x of litterales(src.slice(j + 2, k - 1))) out.push({ ligne: ligne + x.ligne - 1, s: x.s });
+          j = k; continue;
+        }
+        if (d === c) break;
+        txt += d; j++;
+      }
+      morceaux.push(txt);
+      for (const m of morceaux) {
+        for (const p of m.split(/<[^>]+>/)) out.push({ ligne: l0, s: p });
+        // attributs lus par le participant (infobulle, lecteur d'écran)
+        for (const a of m.matchAll(/(?:title|aria-label|alt|placeholder)="([^"]+)"/g)) out.push({ ligne: l0, s: a[1] });
+      }
+      i = j + 1; prev = 'x'; continue;
+    }
+    if (!/\s/.test(c)) prev = /[\w$]/.test(c) ? (/return$/.test(src.slice(Math.max(0, i - 5), i + 1)) ? 'return' : 'x') : c;
+    i++;
+  }
+  return out;
+}
+const CODE = /^[\w.#\[\]=:>~ -]*$|function|=>|\bvar\b|\bconst\b|\dpx\b|rgba?\(|querySelector|\.js\b|https?:\/\/|^[a-z-]+( [a-z-]+)*$|^[MLHVCZmlhvcz0-9 .,-]+$/;
+for (const f of readdirSync(new URL('../../src/', import.meta.url)).filter((x) => x.endsWith('.js') && !PAR_IMPORT.has(x)).sort()) {
+  const src = readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
+  for (const { ligne, s: brut } of litterales(src)) {
+    const s = brut.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    if (s.length < 4 || !/[a-zà-ÿ]{2}/.test(s) || CODE.test(s)) continue;
+    if (/^(Error|Erreur interne)|querySelector|^#|^\.|^data-|^[a-z]+:[a-z]/.test(s)) continue;
+    if (/="|[<>]|^["'\/),:;$%&|]|\\[dbws]|\(\?|^\(|sans-serif|^\d+(\.\d+)?"/.test(s)) continue;   // fragments de balises, de CSS ou d'expressions régulières
+    const mots = s.split(' ').length;
+    if (mots >= 4 && /^[«A-ZÀ-ÖØ-Þ✔✖⚠↺]/.test(s) && /[.!?:»…]$/.test(s)) add(`${f}:${ligne}`, s);
+    else if (/^[«A-ZÀ-ÖØ-Þ✔✖⚠↺(0-9]/.test(s) || mots >= 3) lib(`${f}:${ligne}`, s);
+  }
 }
 
 // ---------------------------------------------------------------- index.html : texte visible
@@ -147,6 +184,14 @@ for (const f of SRC) {
   for (const m of h.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/g)) {
     const c = m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     if (c && c.split(' ').length < 4) lib(`index.html:${ligneDe(h, m.index)} td`, c);
+  }
+  // tout autre texte visible (nœuds de texte, options, infobulles, textes de remplacement) : libellés
+  {
+    const sans = h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, (x) => '\n'.repeat((x.match(/\n/g) || []).length));
+    for (const m of sans.matchAll(/>([^<>]+)<|(?:title|aria-label|placeholder|alt)="([^"]+)"/g)) {
+      const t = (m[1] ?? m[2]).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+      if (t.length >= 4 && /[a-zà-ÿ]{2}/.test(t)) lib(`index.html:${ligneDe(sans, m.index)}`, t);
+    }
   }
   // tableau des touches et listes déroulantes : libellés, pas des phrases (lus ci-dessus)
   h = h.replace(/<table class="rules-table cg-keys">[\s\S]*?<\/table>/, '').replace(/<select[\s\S]*?<\/select>/g, '');

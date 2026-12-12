@@ -241,8 +241,8 @@ export class FreeCrane {
           <canvas id="fr-etat" class="fr-etat" role="img" aria-label="Schéma : flèche et rallonges sorties avec la capacité de chaque palier ; poids sur chacun des quatre stabilisateurs, triangle de stabilité et centre de gravité"></canvas>
         </div>
         <div id="hud-dash" class="panel" role="group" aria-label="Console de la grue">
-          <div class="dv dv-btn" id="dv-stab" role="button" tabindex="0" data-fr="stab" title="Stabilisateurs : cliquer pour sortir ou rentrer (S)"><svg viewBox="0 0 24 24"><path d="M3 9h18M6 9v7M18 9v7M3.5 19h5M15.5 19h5M6 16v3M18 16v3"/></svg><span>Stabilis.</span></div>
-          <div class="dv dv-btn" id="dv-hook" role="button" tabindex="0" data-fr="hook" title="Crochet : cliquer pour accrocher ou décrocher la charge (Espace)"><svg viewBox="0 0 24 24"><path d="M12 2v7"/><path d="M12 9a1.5 1.5 0 0 1 0 0v3.5"/><path d="M12 12.5v3a3.5 3.5 0 1 1-6.2-2.2"/><circle cx="12" cy="9" r="1.6"/></svg><span id="dv-hook-t">Crochet</span></div>
+          <div class="dv dv-btn" id="dv-stab" role="button" tabindex="0" data-fr="stab" title="Stabilisateurs : cliquez pour sortir ou rentrer (S)"><svg viewBox="0 0 24 24"><path d="M3 9h18M6 9v7M18 9v7M3.5 19h5M15.5 19h5M6 16v3M18 16v3"/></svg><span>Stabilis.</span></div>
+          <div class="dv dv-btn" id="dv-hook" role="button" tabindex="0" data-fr="hook" title="Crochet : cliquez pour accrocher ou décrocher la charge (Espace)"><svg viewBox="0 0 24 24"><path d="M12 2v7"/><path d="M12 9a1.5 1.5 0 0 1 0 0v3.5"/><path d="M12 12.5v3a3.5 3.5 0 1 1-6.2-2.2"/><circle cx="12" cy="9" r="1.6"/></svg><span id="dv-hook-t">Crochet</span></div>
           <div class="dv dv-btn" id="dv-stow" role="button" tabindex="0" data-fr="stow" title="Ranger la grue : elle revient seule en position de transport (P)"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17v-4h9l3 4M7 13l8-6"/><path d="M15 4v3h3"/></svg><span>Ranger</span></div>
           <div class="dv" id="dv-lim" title="Limiteur de moment de charge : vert = moins de 90 % ; jaune = 90 à 100 % ; rouge = mouvement bloqué"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M5.5 16h13"/></svg><span>Limiteur</span></div>
           <div class="dd-sep"></div>
@@ -745,7 +745,7 @@ export class FreeCrane {
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
     const ex = this.ex;
     const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les fautes sont comptées, sans note.</p>';
-    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, chaque faute grave peut blesser ou tuer.</p>' : ''}`;
+    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, une faute grave peut causer un renversement, une électrisation ou la chute de la charge.</p>' : ''}`;
   }
   // inspection avant usage : la caméra fait le tour des points à vérifier
   inspect() {
