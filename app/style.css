@@ -111,11 +111,62 @@ body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 .cg-refs li { margin-bottom: 6px; line-height: 1.4; }
 
 /* ---------------- illustrations propres au camion-grue ---------------- */
-.th-svg .cg-sweep { animation: cg-sweep 7s ease-in-out infinite; }
-.th-svg .cg-fall { animation: cg-fall 4s ease-in infinite; }
-@keyframes cg-sweep { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-58deg); } }
+/* Étude de cas « fourches » : la charge glisse des fourches (jouée une fois, comme les fiches) */
+.th-svg .cg-fall { animation: cg-fall 4s ease-in 1; }
 @keyframes cg-fall { 0%, 35% { transform: translateY(0); opacity: 1; } 75% { transform: translateY(46px); opacity: 1; } 90%, 100% { transform: translateY(46px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .th-svg .cg-sweep, .th-svg .cg-fall { animation: none; } }
+/* Scènes des illustrations de la Sécurité (comme le chariot, demandes 162 et 168) : la figure porte data-pt = point lu
+   (src/illustrations.js, sc()). Le dessin reste immobile 3 s, puis la scène du point joue une fois (runIllus, src/main.js) ;
+   toucher l'image la rejoue. Chaque animation finit sur le dessin de base : « Figer les animations » montre le repos. */
+.th-fig[data-tap] .th-svg { cursor: pointer; }
+.th-svg [data-show] { display: none; }
+.th-svg [data-on] { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .4s; }
+.th-fig[data-pt="0"] .th-svg [data-show~="0"] { display: inline; }
+.th-fig[data-pt="0"] .th-svg [data-hide~="0"] { display: none; }
+.th-fig[data-pt="0"] .th-svg [data-on~="0"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="0"] .th-svg:has([data-on~="0"]) [data-on]:not([data-on~="0"]) { opacity: .3; }
+.th-fig[data-pt="0"] .th-svg [data-a~="0"] { animation: var(--a0); }
+.th-fig[data-pt="1"] .th-svg [data-show~="1"] { display: inline; }
+.th-fig[data-pt="1"] .th-svg [data-hide~="1"] { display: none; }
+.th-fig[data-pt="1"] .th-svg [data-on~="1"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="1"] .th-svg:has([data-on~="1"]) [data-on]:not([data-on~="1"]) { opacity: .3; }
+.th-fig[data-pt="1"] .th-svg [data-a~="1"] { animation: var(--a1); }
+.th-fig[data-pt="2"] .th-svg [data-show~="2"] { display: inline; }
+.th-fig[data-pt="2"] .th-svg [data-hide~="2"] { display: none; }
+.th-fig[data-pt="2"] .th-svg [data-on~="2"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="2"] .th-svg:has([data-on~="2"]) [data-on]:not([data-on~="2"]) { opacity: .3; }
+.th-fig[data-pt="2"] .th-svg [data-a~="2"] { animation: var(--a2); }
+.th-fig[data-pt="3"] .th-svg [data-show~="3"] { display: inline; }
+.th-fig[data-pt="3"] .th-svg [data-hide~="3"] { display: none; }
+.th-fig[data-pt="3"] .th-svg [data-on~="3"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="3"] .th-svg:has([data-on~="3"]) [data-on]:not([data-on~="3"]) { opacity: .3; }
+.th-fig[data-pt="3"] .th-svg [data-a~="3"] { animation: var(--a3); }
+.th-fig[data-pt="4"] .th-svg [data-show~="4"] { display: inline; }
+.th-fig[data-pt="4"] .th-svg [data-hide~="4"] { display: none; }
+.th-fig[data-pt="4"] .th-svg [data-on~="4"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="4"] .th-svg:has([data-on~="4"]) [data-on]:not([data-on~="4"]) { opacity: .3; }
+.th-fig[data-pt="4"] .th-svg [data-a~="4"] { animation: var(--a4); }
+.th-fig[data-pt="5"] .th-svg [data-show~="5"] { display: inline; }
+.th-fig[data-pt="5"] .th-svg [data-hide~="5"] { display: none; }
+.th-fig[data-pt="5"] .th-svg [data-on~="5"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="5"] .th-svg:has([data-on~="5"]) [data-on]:not([data-on~="5"]) { opacity: .3; }
+.th-fig[data-pt="5"] .th-svg [data-a~="5"] { animation: var(--a5); }
+.th-fig[data-pt="6"] .th-svg [data-show~="6"] { display: inline; }
+.th-fig[data-pt="6"] .th-svg [data-hide~="6"] { display: none; }
+.th-fig[data-pt="6"] .th-svg [data-on~="6"] { animation: cg-pop 1.2s ease-in-out .2s; }
+.th-fig[data-pt="6"] .th-svg:has([data-on~="6"]) [data-on]:not([data-on~="6"]) { opacity: .3; }
+.th-fig[data-pt="6"] .th-svg [data-a~="6"] { animation: var(--a6); }
+@keyframes cg-pop { 0%, 100% { transform: none; } 40% { transform: scale(1.07); } }
+@keyframes cg-from { from { transform: translate(var(--fx, 0px), var(--fy, 0px)) rotate(var(--fr, 0deg)); opacity: var(--fo, 1); } }
+@keyframes cg-to { to { transform: translate(var(--fx, 0px), var(--fy, 0px)) rotate(var(--fr, 0deg)); } }
+@keyframes cg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cg-flash { 0%, 40%, 80%, 100% { opacity: 1; } 20%, 60% { opacity: .15; } }
+@keyframes cg-blinkin { 0% { opacity: 0; } 20%, 60%, 100% { opacity: 1; } 40%, 80% { opacity: .2; } }
+@keyframes cg-swing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(var(--sw, 8deg)); } 55% { transform: rotate(calc(var(--sw, 8deg) * -.7)); } 80% { transform: rotate(calc(var(--sw, 8deg) * .35)); } }
+@keyframes cg-rock { 0%, 100% { transform: rotate(0deg); } 35%, 60% { transform: rotate(var(--sw, -5deg)); } }
+@keyframes cg-grow { from { transform: scaleY(0); } }
+@keyframes cg-jump { 0% { transform: translate(var(--fx, 0px), var(--fy, 0px)); } 45% { transform: translate(calc(var(--fx, 0px) * .5), calc(var(--fy, 0px) - 14px)); } 100% { transform: none; } }
+@keyframes cg-sweep { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-58deg); } }
+@media (prefers-reduced-motion: reduce) { .th-svg * { animation: none !important; } }
 
 /* ---------------- modèle 3D : boutons de mouvement ---------------- */
 .xp-anim { position: absolute; z-index: 6; left: 50%; bottom: 52px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

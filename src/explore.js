@@ -30,9 +30,14 @@ const OVERVIEW = { yaw: 0.75, pitch: 0.3, fill: 0.76 };   // vue d'ensemble : pl
 // pièces du poste de commande : vues par l'opérateur debout du côté gauche du camion
 const POSTE = new Set(['poste', 'leviers', 'urgence', 'limiteur', 'temoins', 'tableau']);
 // angle de départ propre à certaines pièces (le lancer de rayon corrige ensuite si la pièce est masquée)
-const VIEW_HINT = { reservoir: { yaw: 0.3 } };
+const VIEW_HINT = { reservoir: { yaw: 0.3 }, leviers: { yaw: Math.PI - 0.5, pitch: 0.22 } };
 // pièces en 4 exemplaires (un à chaque coin) : le gros plan montre celle de l'avant gauche, du côté du poste
 const FOCUS = new Set(['stab', 'verinstab', 'patins', 'calage']);
+// Commande présentée avec son effet (comme le chariot, demande 164) : le gros plan des leviers réunit dans le même
+// cadre les leviers et les flèches qu'ils font bouger ; les flèches descendent, puis remontent (les leviers penchent
+// pendant le mouvement). LEVER_POSES : positions de la démonstration, toutes dans le cadre.
+const WITH = { leviers: ['fleche1'] };
+const LEVER_LOW = { a1: 0.25, a2: -0.05 };
 const EYE = 1.6;          // hauteur des yeux d'une personne debout (m)
 const PART_FILL = 0.5;    // la pièce occupe environ la moitié de la partie libre de la vue
 const TWEEN = 0.8;        // durée du déplacement de la caméra (s)
@@ -242,7 +247,9 @@ export class Explorer {
     const n = PARTS.length;
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.truck;
+    clearTimeout(this.leverT);
     if (p.anim && !document.body.classList.contains('xp-quiz')) this.anim(p.anim, true);
+    if (WITH[p.id] && !document.body.classList.contains('xp-quiz')) this.leverDemo();
     crane.highlight(p.id);
     // pièce choisie : vue « à hauteur d'humain » (gros plan) ; vue d'ensemble pour le camion entier
     this.viewMode = p.id === 'camion' ? 'iso' : 'proche';
@@ -292,6 +299,7 @@ export class Explorer {
     const tr = this.app.truck, keep = { ...tr.state };
     Object.assign(tr.state, tr.target); tr.update(0, 0);
     const b = this.viewBox(id);
+    if (WITH[id] && this.viewMode === 'proche') for (const pose of [LEVER_LOW, { a1: WORK.a1, a2: WORK.a2 }]) { Object.assign(tr.state, tr.target, pose); tr.update(0, 0); b.union(this.viewBox(id)); }
     if (id === 'camion') b.min.y = Math.max(0, b.min.y);
     Object.assign(tr.state, keep); tr.update(0, 0);
     return b;
@@ -306,6 +314,7 @@ export class Explorer {
   // boîte de la pièce telle que la vue la montre (un seul exemplaire en gros plan pour FOCUS)
   viewBox(id) {
     const tr = this.app.truck, all = tr.partBox(id);
+    if (WITH[id] && this.viewMode === 'proche') { for (const k of WITH[id]) all.union(tr.partBox(k)); return all; }
     if (!FOCUS.has(id) || this.viewMode !== 'proche' || all.isEmpty()) return all;
     const c = all.getCenter(new THREE.Vector3()), b = new THREE.Box3(), mb = new THREE.Box3(), mc = new THREE.Vector3();
     for (const m of tr.parts[id]) { mb.setFromObject(m).getCenter(mc); if (mc.z < c.z && mc.x > c.x) b.union(mb); }
@@ -381,6 +390,7 @@ export class Explorer {
   occluders(id) {
     const tr = this.app.truck, meshes = [], own = new Set(tr.parts[id] || []);
     if (POSTE.has(id)) for (const k of POSTE) for (const m of tr.parts[k] || []) own.add(m);
+    for (const k of (this.viewMode === 'proche' && WITH[id]) || []) for (const m of tr.parts[k] || []) own.add(m);
     for (const list of Object.values(tr.parts)) for (const m of list) if (m.isMesh) meshes.push(m);
     return { meshes, own };
   }
@@ -497,6 +507,18 @@ export class Explorer {
       <div class="xa-read"><span>Portée <b id="xa-reach">–</b></span><span>Capacité <b id="xa-cap">–</b></span><span class="xa-lim" id="xa-lim"></span></div><div class="xa-msg" id="xa-msg"></div>`;
     document.getElementById('explore').appendChild(el);
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { e.stopPropagation(); this.anim(b.dataset.anim); this.goal(true); } });
+  }
+  // leviers : les flèches descendent, puis remontent ; les leviers penchent dans le sens du mouvement
+  leverDemo() {
+    const tr = this.app.truck, msg = (t) => { const m = $('#xa-msg'); if (m) m.textContent = t; };
+    clearTimeout(this.leverT);
+    tr.setTarget({ stabH: 1, stabV: 1, ...LEVER_LOW });
+    msg('Le levier de la flèche penche : la flèche descend. Relâché, il revient au neutre et la flèche s’arrête.');
+    this.leverT = setTimeout(() => {
+      if (this.partId() !== 'leviers') return;
+      tr.setTarget({ a1: WORK.a1, a2: WORK.a2 });
+      msg('Le levier penche dans l’autre sens : la flèche monte.');
+    }, reducedMotion() ? 600 : 3200);
   }
   anim(k, auto = false) {
     const tr = this.app.truck, T = tr.target, msg = (t) => { $('#xa-msg').textContent = t; };
