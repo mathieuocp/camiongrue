@@ -140,6 +140,10 @@ const TOOL_NAMES = { tableau: 'Calculer la capacité', calage: 'Calculer le cala
 
 // ----------------------------------------------------------------- application
 class App {
+  // le mode courant ; chaque changement met à jour le zoom aux doigts (syncZoom)
+  get mode() { return this._mode; }
+  set mode(v) { this._mode = v; this.syncZoom(); }
+
   constructor() {
     this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, look: 'nuit' }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée (comme le chariot)
@@ -317,6 +321,15 @@ class App {
   syncNav() {
     document.body.classList.add('with-nav');
     document.body.classList.remove('in-play', 'demo');
+    this.syncZoom();
+  }
+  // accessibilité (demande 196 du chariot) : on peut agrandir les pages avec deux doigts, sauf pendant la
+  // conduite de la grue (le geste gênerait les commandes tactiles)
+  syncZoom() {
+    const driving = this._mode === 'free';
+    const vp = document.querySelector('meta[name="viewport"]');
+    const c = `width=device-width, initial-scale=1${driving ? ', maximum-scale=1, user-scalable=no' : ''}, viewport-fit=cover`;
+    if (vp && vp.content !== c) vp.content = c;
   }
   navWidth() {
     if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
@@ -884,7 +897,13 @@ class App {
   bindUI() {
     document.addEventListener('click', (e) => {
       const g = e.target.closest('[data-goto]');
-      if (g) { this.selectTab(g.dataset.goto); return; }
+      if (g) {
+        this.selectTab(g.dataset.goto);
+        // lien « Sources et licence » de l'accueil : ouvre la section des Outils du formateur
+        const src = g.classList.contains('lic-src') && $('#tab-help .set-src');
+        if (src) { src.open = true; requestAnimationFrame(() => src.scrollIntoView({ block: 'start' })); }
+        return;
+      }
       const t = e.target.closest('.tabs button[data-tab]');
       if (t) { this.selectTab(t.dataset.tab); return; }
       const a = e.target.closest('[data-act]');

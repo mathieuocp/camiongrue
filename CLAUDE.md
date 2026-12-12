@@ -131,6 +131,7 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 ## Ton et rédaction (français du Québec)
 
 Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`.
+- **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - Professionnel, bref ; vouvoiement ; le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`).
 - Légendes : elles expliquent ce que l'image montre.
 - **Loi 101** : noms de touches et de commandes en français.
