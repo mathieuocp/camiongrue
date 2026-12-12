@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — formation camion-grue (demande 152)
 
-**État : les 8 lots sont réécrits (premier passage). Prochaine étape : critique neuve (partie B), puis corrections.**
+**État : tour 1 critiqué (80,5 / 100, refusé : barrière « décisions communes »). ▶ Tour 1 — corrections en cours (section plus bas).**
 
 **Pour reprendre : lire `CLAUDE.md`, `docs/qualite/processus.md`, `docs/qualite/grille.md`, puis ce fichier,
 et reprendre au lot marqué ▶ sans refaire ce qui est coché.**
@@ -52,6 +52,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 7 | 2026-12-12 | 769 | 1278 | 9,0 | 33,8 | | | | | | | |
 | Après lot 8 (tous les lots réécrits) | 2026-12-12 | 770 | 1 225 | 9,5 | 33,4 | | | | | | | |
 | Fin du premier passage (lots 1 à 8, D1, retouches) | 2026-12-12 | 770 | 1 224 | 9,5 | 33,4 | | | | | | | |
+| Tour 1 (critique, `docs/qualite/critiques/tour-1.md`) | 2026-12-12 | 770 | 1 224 | 9,5 | 34,5 | 8 | 8 | 8,5 | 6,5 | 7,5 | 7,5 | 80,5 |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -115,23 +116,90 @@ Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, secti
 
 ## Points ouverts pour le propriétaire
 
-- **Titre de la formation** : « Opération sécuritaire d'un camion-grue » est un calque selon l'OQLF (« opérer » une machine).
-  Le titre reste tel quel (consigne de la direction) ; les phrases disent « utilisation sécuritaire ». Faut-il renommer la
-  formation « Utilisation sécuritaire d'un camion-grue » ?
-- **Nom de la personne qui commande la grue** : le projet dit « opérateur » (calque selon l'OQLF). La direction propose le
-  nom du métier. « Grutier » est le titre d'un certificat de la CCQ (chantiers) et pourrait laisser croire que ce certificat
-  est exigé partout ; le GDT donne « conducteur de grue sur camion ». En attendant, les textes disent « vous » ou
-  « la personne au poste de commande » quand c'est naturel, et gardent « opérateur » là où il faut un nom de rôle
-  (signaux : signaleur et opérateur). Quel terme retenir ?
+Tranchés par la direction (`decisions.md`) et retirés d'ici : titre de la formation (D10 : « Utilisation sécuritaire d'un
+camion-grue »), nom de la personne qui commande la grue (D11 : « grutier »), vue « Caméraman » (D12 : « Vue cinéma »),
+« pièces essentielles » (D8 : « pièces clés »), exercices du simulateur absents de la narration (D14 : à ajouter),
+titres des cas de prévention (D13 : titre = situation de travail, conforme).
+
 - **Cas « Paquet tombé des fourches »** : l'ancien texte disait que le paquet « heurte le travailleur au sol », alors que le
   fait précédent le place debout sur le plateau. Le nouveau texte dit « Le paquet atteint le travailleur dans sa chute ».
   À vérifier dans le rapport EN004130 : où se trouvait le travailleur ?
-- **Vue « Caméraman »** (simulateur) : la critique la signale comme anglicisme possible. L'OQLF propose « cadreur » ;
-  le nom de la vue est un libellé d'interface partagé avec les autres formations (`CAMS`, `libre-cam.js`). Garder
-  « Caméraman » ou passer à « Cadreur » partout ?
-- **Exercices notés du simulateur** (`libre-ex.js`) : leurs textes sont dits par `speakPage()`, mais
-  `tools/narration-texts.mjs` ne les liste pas ; ils sont donc lus par la voix de l'ordinateur, sans enregistrement.
-  Les ajouter à la liste ? (hors du mandat de rédaction ; aucun changement fait.)
-- **Titres des cas de prévention** : la règle « titre = le bon geste » donnerait la réponse avant la question. Les titres
-  nomment la situation de travail. Ajouter un sous-titre « Risque : … » demanderait un petit changement d'interface.
-- Tests après le lot 8 : `test:interface` et `test:simulateur` réussis ; `tools/narration-texts.mjs` tourne sans erreur.
+- **« Camion-flèche »** (critique n° 21) : terme de la CCQ à confirmer auprès d'elle (certificat ou activité partagée).
+
+## Tour 1 — corrections (critique du 12 décembre, 64 points)
+
+Source : `docs/qualite/critiques/tour-1.md`, section 4. États : à faire / fait / refusé (raison).
+
+| N° | Point (résumé) | État |
+|---|---|---|
+| 1 | D10 titre « Utilisation sécuritaire d'un camion-grue » partout | à faire |
+| 2 | D11 « opérateur » → « grutier » | à faire |
+| 3 | D12 « Caméraman » → « Vue cinéma » | à faire |
+| 4 | D8 « pièces clés » | à faire |
+| 5 | D14 textes dits ajoutés à narration-texts.mjs | à faire |
+| 6 | QUIZ[26] question à 30° (D1) | à faire |
+| 7 | QUIZ[29].a0 « la grue lève seulement du matériel » | à faire |
+| 8 | Règle du témoin rouge dite d'une seule façon | à faire |
+| 9 | « touche au » → « touche le » | à faire |
+| 10 | tour say1 virgule « touche S, » | à faire |
+| 11 | tour say2 virgule « touche Espace, » | à faire |
+| 12 | tour:4 say2 bouton Vue | à faire |
+| 13 | index.html:113 citation | à faire |
+| 14 | Guide du formateur à l'impératif (D2) | à faire |
+| 15 | Point final des missions palette, madriers | à faire |
+| 16 | « kilos » → « kg » à l'écran | à faire |
+| 17 | Nombres sans unité en lettres sous 10 | à faire |
+| 18 | FREE_MSG.padOff | à faire |
+| 19 | FREE_LEVELS.normal.d et index.html:150 | à faire |
+| 20 | FREE_MISSIONS.beton.t « témoin » | à faire |
+| 21 | « camion-flèche » : un seul terme, expliqué | à faire |
+| 22 | SAFETY[1].p2 crochet et fourche | à faire |
+| 23 | SAFETY[9].d « cèdent » | à faire |
+| 24 | SAFETY[5].p3 vert / jaune / rouge | à faire |
+| 25 | SAFETY[5].d « plus… plus » | à faire |
+| 26 | SAFETY[0].d improviser | à faire |
+| 27 | SAFETY[8].d chutes | à faire |
+| 28 | SAFETY[7].d ellipse | à faire |
+| 29 | ACCIDENTS.poste.facts | à faire |
+| 30 | ACCIDENTS.fourches.a0 | à faire |
+| 31 | ACCIDENTS.ligne.e | à faire |
+| 32 | ACCIDENTS.balancier.facts | à faire |
+| 33 | FREE_MSG.stop | à faire |
+| 34 | FREE_FAULTS.inspection.t | à faire |
+| 35 | FREE_FAULTS.vitesse.t | à faire |
+| 36 | PARTS.verin1.r | à faire |
+| 37 | PARTS.camion.r | à faire |
+| 38 | WELCOME_VOICE maîtrise | à faire |
+| 39 | STEPS.grue.lead positif | à faire |
+| 40 | main.js:600 calage | à faire |
+| 41 | libre.js:764 fin de l'inspection | à faire |
+| 42 | libre.js:755 madrier → calage | à faire |
+| 43 | QUIZ[14].q chiffre et grandeur | à faire |
+| 44 | QUIZ[36].e remblai « peut céder » | à faire |
+| 45 | Titres des fiches SAFETY = le bon geste | à faire |
+| 46 | Palonnier expliqué | à faire |
+| 47 | Remblai frais expliqué | à faire |
+| 48 | QUIZ[4].q sans sigle | à faire |
+| 49 | QUIZ[7].q | à faire |
+| 50 | THEORY[0].p3 personne qui dirige | à faire |
+| 51 | THEORY[0].p1 redite | à faire |
+| 52 | THEORY[0].d « Après une erreur » | à faire |
+| 53 | SAFETY[4].d « peut basculer » | à faire |
+| 54 | SAFETY[1].d charge qui glisse | à faire |
+| 55 | SAFETY[1].p4 deux règles | à faire |
+| 56 | SAFETY[4].p1 | à faire |
+| 57 | SAFETY[7].p3 toit | à faire |
+| 58 | Distance d'approche « trouver » | à faire |
+| 59 | libre-ex limiteur titre | à faire |
+| 60 | PARTS.boyaux.r | à faire |
+| 61 | main.js:617 légende des cas | à faire |
+| 62 | FREE_FAULTS.contact.m | à faire |
+| 63 | libre.js:643 clavier et souris | à faire |
+| 64 | forVoice 911 | à faire |
+
+Autres demandes de la direction (tour de correction) :
+
+| Point | État |
+|---|---|
+| Copier `grille.md`, `decisions.md` (D1 à D16), `references-oqlf.md`, `analyse.py` à jour du chariot | fait (A = 34,5 avec l'outil à jour) |
+| `extraire.mjs` lit aussi `COURSE_TITLE`, `goal`, `head`, `w` et les tableaux d'`index.html` | à faire |
