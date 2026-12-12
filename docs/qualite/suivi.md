@@ -31,8 +31,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | 4 | Le camion-grue (pièces) | `data.js` : `PARTS` ; `explore.js` (présentation, messages des mouvements) | réécrit |
 | 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | réécrit |
 | 6 | Signaux | `data.js` : `SIGNALS`, `SIGNAL_RULES`, `RADIO` ; `QUIZ` (`s: 'signals'`) | réécrit |
-| 7 | Révision | `data.js` : `GOLDEN_RULES`, `READY`, `NEXT_PATH`, `QUIZ` (`s: 'review'`) | ▶ en cours |
-| 8 | Simulateur | `data.js` : `FREE_MSG`, `FREE_FAULTS`, `HOOK_LIFT`, `FREE_MISSIONS`, `FREE_LEVELS` ; `libre-ex.js` ; `libre.js` (messages, inspection) ; `libre-cam.js` ; `tour.js` | à faire |
+| 7 | Révision | `data.js` : `GOLDEN_RULES`, `READY`, `NEXT_PATH`, `QUIZ` (`s: 'review'`) | réécrit |
+| 8 | Simulateur | `data.js` : `FREE_MSG`, `FREE_FAULTS`, `HOOK_LIFT`, `FREE_MISSIONS`, `FREE_LEVELS` ; `libre-ex.js` ; `libre.js` (messages, inspection) ; `libre-cam.js` ; `tour.js` | ▶ en cours |
 
 ## Notes
 
@@ -47,6 +47,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 4 | 2026-12-12 | 769 | 1 300 | 8,8 | 32,9 | | | | | | | |
 | Après lot 5 | 2026-12-12 | 769 | 1 292 | 8,9 | 33,3 | | | | | | | |
 | Après lot 6 | 2026-12-12 | 769 | 1 278 | 9,0 | 33,8 | | | | | | | |
+| Après lot 7 | 2026-12-12 | 769 | 1278 | 9,0 | 33,8 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -71,6 +72,7 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
 - Lot 4 : fiches de pièces selon le gabarit « Le/La [pièce] [verbe] [quoi] », puis le geste ; phrases sœurs fusionnées (« Les rallonges sortent de la flèche secondaire pour augmenter la portée ») ; « Le tableau doit être en place » → « Gardez le tableau en place ». Les noms de pièces (`n`) ne changent pas (quiz « nommer la pièce »).
 - Lot 5 : titres des cas = la situation de travail (« Décharger près de lignes électriques »), sans nommer l'événement. Le titre « bon geste » a été écarté ici : le titre s'affiche et se lit juste avant la question (et le quiz de placement l'y colle) ; il donnerait la réponse. Aucun sous-titre « Risque » ajouté (changement d'interface). « avec des conséquences fatales » et « violemment » retirés (défauts 3, 4) ; explication = le pourquoi, mesures de prévention = les gestes, sans redite (défauts 1, 2). Faits des rapports gardés.
 - Lot 6 : tous les signaux à bras sont décrits à l'impératif, comme une consigne au signaleur (avant : mélange de descriptions sans verbe d'action et d'impératifs). Les gestes eux-mêmes ne changent pas. Dialogue radio au vouvoiement (« Continuez », « Restez immobile »), « on lève » retiré.
+- Lot 7 : parcours « Et après ? » en phrases avec verbe ; explication du scénario de révision sans « On ne fait pas de moyenne » (règle dite au positif, la même que la fiche Capacité).
 ## Critique initiale (direction, 12 décembre) : les 15 défauts
 
 Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 4.

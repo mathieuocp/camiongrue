@@ -558,7 +558,7 @@ export const QUIZ = [
   // Révision : scénario intégré (toujours présent dans le quiz de révision)
   { s: 'review', k: 'scenario', q: "Scénario : le paquet pèse 2 200 kg. La fourche et le moufle pèsent 160 kg. La portée est de 8,5 m. Le tableau de charge indique 2 700 kg à 8 m et 2 350 kg à 9 m. Un patin doit se poser sur un remblai frais. Une ligne de 25 000 V passe à 6 m du dépôt. Que faites-vous ?",
     a: ["Je ne lève pas : je rapproche le camion sur un sol ferme", "Je lève : le paquet seul pèse moins que les 2 350 kg permis", "Je lève avec un calage plus large sous chaque patin", "Je lève : la moyenne des portées donne 2 525 kg"], c: 0,
-    e: "Il y a 3 erreurs à éviter. Le poids total est de 2 360 kg, ce qui dépasse 2 350 kg. On ne fait pas de moyenne entre 2 portées. Un remblai frais cède, même avec un calage. Rapprochez le camion-grue sur un sol ferme pour réduire la portée et augmenter la capacité. Ensuite, vérifiez que la flèche reste à plus de 3 m de la ligne." },
+    e: "Ce scénario contient trois pièges. Le poids total est de 2 360 kg, ce qui dépasse la capacité de 2 350 kg. Entre deux portées du tableau, la capacité se lit à la portée la plus grande, sans moyenne. Enfin, un remblai frais cède, même avec un calage. Rapprochez le camion-grue sur un sol ferme pour réduire la portée et augmenter la capacité. Vérifiez ensuite que la flèche reste à plus de 3 m de la ligne." },
 ];
 
 export const QUIZ_INVITE = "Vous avez vu toutes les vignettes de la section. Faites maintenant le quiz pour vérifier ce que vous avez retenu.";
@@ -575,7 +575,7 @@ export const GOLDEN_RULES = [
   { r: 'Gardez l’espace sous la charge et le plateau dégagés', art: { th: 'Personne sous la charge' } },
   { r: 'Déplacez toujours la charge en l’éloignant de vous', art: { th: "Position de l'opérateur" } },
   { r: 'Gardez toujours le limiteur de moment de charge actif', art: { th: 'Limiteur de moment de charge' } },
-  { r: 'Un seul signaleur ; arrêtez si le signal n’est pas clair', art: { sig: 'arret' } },
+  { r: 'Suivez un seul signaleur et arrêtez si le signal n’est pas clair', art: { sig: 'arret' } },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
 export const READY = [
@@ -589,10 +589,10 @@ export const READY = [
 ];
 
 export const NEXT_PATH = [
-  { t: 'Pratique supervisée', d: "Sur le camion-grue, avec votre formateur : inspection, installation, levages à vide, puis avec charge." },
+  { t: 'Pratique supervisée', d: "Sur le camion-grue, avec votre formateur, vous pratiquez l'inspection, l'installation et des levages à vide, puis avec charge." },
   { t: 'Évaluation', d: "Le formateur évalue l'inspection, l'installation, les manœuvres et la communication." },
-  { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur pour les camions-grues de son milieu de travail. Sur un chantier de construction, il faut aussi un certificat de compétence de la CCQ." },
-  { t: 'Mise à jour', d: "Formation de rappel selon la politique de l'employeur, une nouvelle grue ou un nouvel accessoire." },
+  { t: "Autorisation de l'employeur", d: "L'employeur vous autorise à utiliser les camions-grues de son milieu de travail. Sur un chantier de construction, la Commission de la construction du Québec exige aussi un certificat de compétence." },
+  { t: 'Mise à jour', d: "Suivez une formation de rappel selon la politique de l'employeur, ou à l'arrivée d'une nouvelle grue ou d'un nouvel accessoire." },
 ];
 
 // ------------------------------------------------------------------ Pratique : grue libre (src/libre.js)
