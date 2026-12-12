@@ -278,11 +278,12 @@ export const STAB_MASS = { truck: 9000, truckX: -1.0, column: 900, boom: 1100 };
 export const ACCIDENTS = [
   {
     id: 'poste', ref: 'Rapport d’enquête de la CNESST EN004136', year: 2016, place: 'Amos',
-    title: 'Opérateur coincé à son poste de commande',
+    // titre : la situation de travail, sans nommer l'événement ni donner la réponse (le titre précède la question)
+    title: 'Charger une pièce depuis le poste de commande',
     facts: [
       "Un travailleur charge une grande **roue de moissonneuse-batteuse** avec un camion-grue. La grue articulée porte un manipulateur.",
       "Il se tient au **poste de commande** de la grue, sur le côté du camion.",
-      "Sa main actionne un **levier** qui ramène le manipulateur **vers lui**. Le manipulateur le pousse contre le poste de commande. La flèche continue sa course.",
+      "Il actionne un **levier** qui ramène le manipulateur **vers lui**. Le manipulateur le pousse contre le poste de commande, et la flèche continue sa course.",
       "La **flèche articulée coince** le travailleur contre le poste de commande. La CNESST met en cause la **méthode de travail**.",
     ],
     q: 'Quelle mesure aurait protégé ce travailleur ?',
@@ -293,19 +294,19 @@ export const ACCIDENTS = [
       "Demander à un collègue de guider la roue avec les mains",
     ],
     c: 0,
-    e: "Une erreur de levier arrive vite, même à basse vitesse. La main n'a pas le temps d'atteindre l'arrêt d'urgence. Pour garder le contrôle, dirigez toujours la charge loin de vous et gardez un chemin de fuite dégagé.",
-    lessons: ["Déplacez toujours la charge en l’éloignant de vous.", "Gardez un chemin de fuite derrière vous.", "Apprenez le sens de chaque levier à vide, avant le levage."],
+    e: "Une erreur de levier arrive vite, même à basse vitesse, et la main n'a pas le temps d'atteindre l'arrêt d'urgence. Une méthode où la charge s'éloigne toujours de vous protège, même en cas d'erreur.",
+    lessons: ["Déplacez toujours la charge en l’éloignant de vous et gardez un chemin de fuite derrière vous.", "Apprenez le sens de chaque levier à vide, avant le levage."],
   },
   {
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
-    title: 'Paquet tombé des fourches sur un travailleur',
+    title: 'Décharger un paquet avec une fourche à palettes',
     facts: [
       "Un camion-grue livre des **matériaux de construction**. La grue articulée lève un paquet avec une **fourche à palettes**.",
       "Un travailleur reste **debout sur le plateau** du camion, sous le trajet de la charge.",
       "À environ **7,9 m** au-dessus du plateau, le paquet **tombe des fourches**.",
-      "Le paquet chute et heurte le travailleur au sol, avec des conséquences fatales. La CNESST rappelle que le plateau reste dans la **zone de chute** de la charge.",
+      "Le paquet atteint le travailleur dans sa chute. La CNESST rappelle que le plateau reste dans la **zone de chute** de la charge.",
     ],
-    q: 'Quelle règle aurait permis d’éviter cet événement ?',
+    q: 'Quelle règle aurait protégé ce travailleur ?',
     a: [
       "Faire descendre le travailleur : personne sur le plateau ni sous la charge",
       "Lever le paquet plus lentement pour qu'il reste stable sur la fourche",
@@ -313,19 +314,19 @@ export const ACCIDENTS = [
       "Passer le paquet assez haut pour qu'il reste loin du travailleur",
     ],
     c: 0,
-    e: "Une charge peut glisser des fourches à tout moment, même à basse vitesse. Plus elle est haute, plus l’impact au sol est fort. Gardez toute la zone sous la charge et le plateau complètement dégagés.",
-    lessons: ["Gardez le plateau dégagé de toute personne pendant le déchargement.", "Vérifiez que la charge est stable sur la fourche avant de monter.", "Levez de quelques centimètres et vérifiez l'équilibre."],
+    e: "Une charge peut glisser des fourches à tout moment, même à basse vitesse. Plus elle tombe de haut, plus sa chute est forte.",
+    lessons: ["Gardez le plateau et l'espace sous la charge dégagés de toute personne pendant le déchargement.", "Vérifiez que la charge est stable sur la fourche avant de monter.", "Levez de quelques centimètres et vérifiez l'équilibre."],
   },
   {
     // Faits tirés du communiqué de la CNESST et du rapport ED004204 (RAP1242925). Le rapport complet n'a pas pu
     // être lu ici : faire valider les faits par le formateur.
     id: 'ligne', ref: 'Rapport d’enquête de la CNESST EN004204', year: 2018, place: 'La Rédemption',
-    title: 'Contact avec une ligne électrique pendant une livraison',
+    title: 'Décharger près de lignes électriques',
     facts: [
       "Un opérateur livre des **matériaux de construction** à un chantier résidentiel avec un camion-grue.",
       "Il décharge le camion avec la grue articulée **directement sous des lignes électriques** sous tension.",
-      "La flèche **touche une ligne** d'Hydro-Québec. Le **courant** traverse le camion-grue et atteint l'opérateur, avec des conséquences fatales.",
-      "La CNESST met en cause le déchargement sous les lignes. La **supervision** et la **formation** pour travailler près des lignes sont insuffisantes.",
+      "La flèche **touche une ligne** d'Hydro-Québec, et le **courant** traverse le camion-grue jusqu'à l'opérateur.",
+      "La CNESST met en cause le déchargement sous les lignes. Elle relève aussi une **supervision** et une **formation** insuffisantes pour le travail près des lignes.",
     ],
     q: 'Quelle mesure aurait protégé ce travailleur ?',
     a: [
@@ -335,17 +336,17 @@ export const ACCIDENTS = [
       "Utiliser la télécommande pour rester plus loin du camion",
     ],
     c: 0,
-    e: "Un collègue, des gants ou une télécommande n'arrêtent pas le courant haute tension. Une seule erreur de mouvement suffit pour mettre le sol autour du camion-grue sous tension. Placez le camion-grue pour que la flèche reste hors de la distance d'approche. Sinon, demandez au distributeur de mettre la ligne hors tension.",
-    lessons: ["Placez le camion-grue hors de portée des lignes, même flèche toute déployée.", "Tension inconnue ou travail plus près : appelez le distributeur d'électricité avant le levage.", "Après un contact : restez au poste de commande. Faites reculer tout le monde à 10 m et gardez les mains loin du camion-grue."],
+    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. La protection vient donc de la position du camion, choisie avant le levage.",
+    lessons: ["Placez le camion-grue hors de portée des lignes, même flèche toute déployée.", "Si la tension est inconnue ou si le travail doit se faire plus près, appelez le distributeur d'électricité avant le levage : il peut mettre la ligne hors tension.", "Après un contact, restez au poste de commande. Faites reculer tout le monde à 10 m et gardez les mains loin du camion-grue."],
   },
   {
     id: 'balancier', ref: 'Rapport d’enquête de la CNESST (Pronex Excavation)', year: null, place: 'Chargement de barges',
-    title: 'Charge en balancier contre le châssis de la grue',
+    title: 'Lever une barge avec deux machines',
     facts: [
-      "Deux travailleurs doivent charger deux barges sur une remorque. Ils utilisent **en même temps** une grue mobile et une **chargeuse sur roues**.",
-      "La chargeuse soulève un peu la barge. Le travailleur monte sur la barge pour installer le **gréage** de la grue. Ensuite, il descend.",
-      "Le **moufle n'est pas à la verticale** du centre de gravité de la barge. La barge part en **balancier**.",
-      "La barge heurte violemment le travailleur contre le **châssis de la grue**. Le rapport relève aussi une grue défectueuse, un mauvais gréage et l'**absence de formation**.",
+      "Deux travailleurs chargent deux barges sur une remorque. Ils utilisent **en même temps** une grue mobile et une **chargeuse sur roues**.",
+      "La chargeuse soulève un peu la barge. Un travailleur monte alors sur la barge pour installer le **gréage** de la grue, puis il descend.",
+      "Le **moufle n'est pas à la verticale** du centre de gravité de la barge. Au levage, la barge part en **balancier**.",
+      "La barge coince le travailleur contre le **châssis de la grue**. Le rapport relève aussi une grue défectueuse, un mauvais gréage et l'**absence de formation**.",
     ],
     q: 'Quel principe de base explique le balancier ?',
     a: [
@@ -355,11 +356,10 @@ export const ACCIDENTS = [
       "La chargeuse a soulevé la barge trop vite pendant le levage de la grue",
     ],
     c: 0,
-    e: "Au décollage, la charge se déplace toujours sous le crochet. Si le crochet est décalé, la charge part de côté et balance vers les personnes. Placez le crochet à la verticale du centre de gravité avant de lever.",
-    lessons: ["Placez le crochet à la verticale du centre de gravité.", "Suivez une méthode écrite dès que 2 machines soulèvent une même charge.", "Restez hors du trajet possible de la charge."],
+    e: "Au décollage, la charge se déplace toujours sous le crochet. Si le crochet est décalé, la charge part de côté et balance vers les personnes.",
+    lessons: ["Placez le crochet à la verticale du centre de gravité avant de lever.", "Suivez une méthode écrite dès que deux machines soulèvent une même charge.", "Restez hors du trajet possible de la charge."],
   },
 ];
-
 // ------------------------------------------------------------------ Signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3)
 // src : 'norme' = signal normalisé ; 'usage' = usage courant, à confirmer avec l'employeur.
 export const SIGNALS = [

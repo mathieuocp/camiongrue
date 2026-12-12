@@ -3,6 +3,8 @@
 **Pour reprendre : lire `CLAUDE.md`, `docs/qualite/processus.md`, `docs/qualite/grille.md`, puis ce fichier,
 et reprendre au lot marqué ▶ sans refaire ce qui est coché.**
 
+Cible (demande 154) : **90 / 100**, aucun critère du jury sous **8 / 10**, aucune barrière.
+
 Branche : `claude/qualite-textes` (aucune pull request, aucune fusion avant le « oui » du propriétaire).
 
 Mesure :
@@ -27,8 +29,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | 2 | Sécurité : lois et responsabilités | `data.js` : `THEORY` ; `QUIZ` (`s: 'theory'`) | réécrit |
 | 3 | Sécurité : sécurité générale et outils | `data.js` : `SAFETY`, `LOAD_CHART.note` ; `QUIZ` (`s: 'safety'`) ; `main.js` : `TOOLS` (tableau, calage, lignes) | réécrit |
 | 4 | Le camion-grue (pièces) | `data.js` : `PARTS` ; `explore.js` (présentation, messages des mouvements) | réécrit |
-| 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | ▶ en cours |
-| 6 | Signaux | `data.js` : `SIGNALS`, `SIGNAL_RULES`, `RADIO` ; `QUIZ` (`s: 'signals'`) | à faire |
+| 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | réécrit |
+| 6 | Signaux | `data.js` : `SIGNALS`, `SIGNAL_RULES`, `RADIO` ; `QUIZ` (`s: 'signals'`) | ▶ en cours |
 | 7 | Révision | `data.js` : `GOLDEN_RULES`, `READY`, `NEXT_PATH`, `QUIZ` (`s: 'review'`) | à faire |
 | 8 | Simulateur | `data.js` : `FREE_MSG`, `FREE_FAULTS`, `HOOK_LIFT`, `FREE_MISSIONS`, `FREE_LEVELS` ; `libre-ex.js` ; `libre.js` (messages, inspection) ; `libre-cam.js` ; `tour.js` | à faire |
 
@@ -43,6 +45,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 2 | 2026-12-12 | 767 | 1 325 | 8,5 | 32,0 | | | | | | | |
 | Après lot 3 | 2026-12-12 | 769 | 1 309 | 8,8 | 32,6 | | | | | | | |
 | Après lot 4 | 2026-12-12 | 769 | 1 300 | 8,8 | 32,9 | | | | | | | |
+| Après lot 5 | 2026-12-12 | 769 | 1 292 | 8,9 | 33,3 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -65,17 +68,18 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
 - Défaut 14 (apostrophes droites et courbes mélangées) : refusé pour l'instant. Les deux formes sont correctes ; les uniformiser dans les chaînes JavaScript risque de casser le code pour un gain invisible à l'oreille. À reprendre avec un script vérifié si le propriétaire le demande.
 - Lot 3 : fiches de sécurité générale ramenées à 4 ou 5 points, chacun ouvert par un verbe ou un mot clé en gras ; « Entre deux portées du tableau, lisez la capacité de la portée la plus grande » (défaut 12, règle inchangée) ; « jamais avec la main » → « les mains à distance du boyau » ; « quand même » retiré de l'outil de calage ; « opérateur » → « la personne au poste de commande » dans les fiches. `forVoice` dit aussi degrés, newtons et « sur » pour ×. Les titres des fiches (`t`) ne changent pas : ils servent de clé aux illustrations et aux questions (`QUIZ[].r`).
 - Lot 4 : fiches de pièces selon le gabarit « Le/La [pièce] [verbe] [quoi] », puis le geste ; phrases sœurs fusionnées (« Les rallonges sortent de la flèche secondaire pour augmenter la portée ») ; « Le tableau doit être en place » → « Gardez le tableau en place ». Les noms de pièces (`n`) ne changent pas (quiz « nommer la pièce »).
+- Lot 5 : titres des cas = la situation de travail (« Décharger près de lignes électriques »), sans nommer l'événement. Le titre « bon geste » a été écarté ici : le titre s'affiche et se lit juste avant la question (et le quiz de placement l'y colle) ; il donnerait la réponse. Aucun sous-titre « Risque » ajouté (changement d'interface). « avec des conséquences fatales » et « violemment » retirés (défauts 3, 4) ; explication = le pourquoi, mesures de prévention = les gestes, sans redite (défauts 1, 2). Faits des rapports gardés.
 ## Critique initiale (direction, 12 décembre) : les 15 défauts
 
 Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 4.
 
 | # | Défaut | Traitement | État |
 |---|---|---|---|
-| 1 | Phrase répétée (cas balancier, explication) | lot 5 | à faire |
-| 2 | Triple redite (cas poste de commande) | lot 5 | à faire |
-| 3 | « avec des conséquences fatales » (2 cas) | lot 5 | à faire |
-| 4 | « heurte violemment » | lot 5 | à faire |
-| 5 | Titres des cas = accident | lot 5 : titre = le bon geste | à faire |
+| 1 | Phrase répétée (cas balancier, explication) | lot 5 | fait |
+| 2 | Triple redite (cas poste de commande) | lot 5 | fait |
+| 3 | « avec des conséquences fatales » (2 cas) | lot 5 | fait |
+| 4 | « heurte violemment » | lot 5 | fait |
+| 5 | Titres des cas = accident | lot 5 : titre = le bon geste | fait |
 | 6 | Calque « opération sécuritaire » | lot 1 : « utilisation sécuritaire » dans les phrases dites ; le **titre officiel** de la formation reste (consigne de la direction : ne pas renommer la formation) → point ouvert | fait (phrases) |
 | 7 | « pour travailler en maîtrise », « pour valider un levage » | lot 1 : « qui gardent le levage sous votre maîtrise » ; « valider » retiré | fait |
 | 8 | Infinitifs isolés (obligations de l'employeur) | lot 2 : mot clé en gras + phrase avec sujet | fait |
@@ -97,3 +101,6 @@ Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, secti
   est exigé partout ; le GDT donne « conducteur de grue sur camion ». En attendant, les textes disent « vous » ou
   « la personne au poste de commande » quand c'est naturel, et gardent « opérateur » là où il faut un nom de rôle
   (signaux : signaleur et opérateur). Quel terme retenir ?
+- **Cas « Paquet tombé des fourches »** : l'ancien texte disait que le paquet « heurte le travailleur au sol », alors que le
+  fait précédent le place debout sur le plateau. Le nouveau texte dit « Le paquet atteint le travailleur dans sa chute ».
+  À vérifier dans le rapport EN004130 : où se trouvait le travailleur ?
