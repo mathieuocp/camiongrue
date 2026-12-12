@@ -83,8 +83,8 @@ const TOOLS = {
       $('#t-res').innerHTML = `<div class="calc-key"><span>Charge totale</span><b>${kg(tot)}</b></div>
         <div class="calc-key"><span>Capacité à ${row ? row[0] : '–'} m</span><b>${cap ? kg(cap) : 'hors tableau'}</b></div>
         <div class="calc-key"><span>Utilisation</span><b>${cap ? Math.round(pct * 100) + ' %' : '–'}</b></div>
-        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Portée hors du tableau : ne levez pas.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ Près de la capacité : ralentissez. N\'augmentez pas la portée.' : '✔ Dans la capacité de la grue.'}</b></p>
-        ${row && row[0] !== r ? `<p class="note">Portée de ${fr(r, 2)} m : lisez la ligne de ${row[0]} m, la portée plus grande.</p>` : ''}`;
+        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Cette portée dépasse le tableau : ne levez pas la charge.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ La charge approche de la capacité : ralentissez et gardez la même portée.' : '✔ La charge est dans la capacité de la grue.'}</b></p>
+        ${row && row[0] !== r ? `<p class="note">Pour une portée de ${fr(r, 2)} m, lisez la ligne de ${row[0]} m : la portée plus grande du tableau.</p>` : ''}`;
     };
     el.addEventListener('input', upd); upd();
   },
@@ -94,13 +94,13 @@ const TOOLS = {
         <label>Force sur le patin (manuel du fabricant) <span><input type="range" id="c-f" min="20" max="200" step="5" value="60"><b id="c-f-t"></b></span></label>
         <label>Type de sol <span><select id="c-s">${SOILS.map(([n, v], i) => `<option value="${i}"${v === 20 ? ' selected' : ''}>${n}${v ? ` (${v} N/cm²)` : ''}</option>`).join('')}</select></span></label>
       </div><div class="cg-tout"><svg id="c-svg" class="cg-pad" viewBox="0 0 220 150" aria-hidden="true"></svg><div id="c-res" class="cg-res"></div></div>
-      <p class="note">Capacités du sol indicatives. En cas de doute, faites évaluer le sol par une personne compétente. La force sur le patin vient du fabricant de la grue.</p>`;
+      <p class="note">Les capacités du sol sont indicatives. En cas de doute, faites évaluer le sol par une personne compétente. Le fabricant de la grue donne la force sur le patin.</p>`;
     const upd = () => {
       const F = +$('#c-f').value, q = SOILS[+$('#c-s').value][1];
       $('#c-f-t').textContent = `${F} kN`;
       if (!q) {
         $('#c-svg').innerHTML = `<rect x="10" y="100" width="200" height="40" fill="#d9c9a6"/><path d="M60 40 L160 90 M160 40 L60 90" stroke="#c62828" stroke-width="10" stroke-linecap="round"/>`;
-        $('#c-res').innerHTML = `<p class="cg-lamp rouge"><i></i><b>✖ Ce sol peut céder. Ne placez pas de stabilisateur sur un remblai frais : déplacez le camion.</b></p>`;
+        $('#c-res').innerHTML = `<p class="cg-lamp rouge"><i></i><b>✖ Ce sol peut céder sous le patin. Déplacez le camion sur un sol ferme.</b></p>`;
         return;
       }
       const area = F * 1000 / q, side = Math.sqrt(area), pad = 40 * 40;
@@ -112,7 +112,7 @@ const TOOLS = {
       $('#c-res').innerHTML = `<div class="calc-key"><span>Calcul</span><b>${(F * 1000).toLocaleString('fr-CA')} N ÷ ${q} N/cm²</b></div>
         <div class="calc-key"><span>Surface de calage</span><b>${Math.round(area).toLocaleString('fr-CA')} cm²</b></div>
         <div class="calc-key"><span>Calage carré</span><b>${Math.round(side)} cm × ${Math.round(side)} cm</b></div>
-        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez quand même un calage pour protéger la surface.'}</b></p>`;
+        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez aussi un calage pour protéger la surface.'}</b></p>`;
     };
     el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
   },
@@ -122,13 +122,13 @@ const TOOLS = {
         <label>Tension de la ligne <span><select id="l-v">${LINES.map(([n], i) => `<option value="${i}">${n}</option>`).join('')}</select></span></label>
         <label>Distance entre la ligne et le point le plus proche que la grue peut atteindre (flèche, câble, charge) <span><input type="range" id="l-d" min="0" max="15" step="0.5" value="4"><b id="l-d-t"></b></span></label>
       </div><div class="cg-tout"><table class="cg-chart"><thead><tr><th>Tension</th><th>Distance minimale</th></tr></thead><tbody>${LINES.map(([n, d], i) => `<tr data-i="${i}"><td>${n}</td><td>${d} m</td></tr>`).join('')}</tbody></table><div id="l-res" class="cg-res"></div></div>
-      <p class="note">Code de sécurité pour les travaux de construction, art. 5.2.1. Tension inconnue : communiquez avec le distributeur d'électricité.</p>`;
+      <p class="note">Code de sécurité pour les travaux de construction, art. 5.2.1. Si la tension est inconnue, communiquez avec le distributeur d'électricité.</p>`;
     const upd = () => {
       const i = +$('#l-v').value, need = LINES[i][1], d = +$('#l-d').value, ok = d >= need;
       $('#l-d-t').textContent = `${fr(d)} m`;
       el.querySelectorAll('tr[data-i]').forEach((tr) => tr.classList.toggle('on', +tr.dataset.i === i));
       $('#l-res').innerHTML = `<div class="calc-key"><span>Distance minimale</span><b>${need} m</b></div><div class="calc-key"><span>Distance possible</span><b>${fr(d)} m</b></div>
-        <p class="cg-lamp ${ok ? 'vert' : 'rouge'}"><i></i><b>${ok ? '✔ La grue ne peut pas entrer dans la distance d\'approche.' : '✖ La grue peut entrer dans la distance d\'approche. Déplacez le camion, réglez le limiteur de portée ou faites mettre la ligne hors tension.'}</b></p>`;
+        <p class="cg-lamp ${ok ? 'vert' : 'rouge'}"><i></i><b>${ok ? '✔ La grue reste hors de la distance d\'approche.' : '✖ La grue peut entrer dans la distance d\'approche. Déplacez le camion, réglez le limiteur de portée ou faites mettre la ligne hors tension.'}</b></p>`;
     };
     el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
   },
