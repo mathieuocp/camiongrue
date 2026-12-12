@@ -327,11 +327,11 @@ export const SAFETY_ILLUS = {
       + txt(120, 153, 'Limite : manuel du fabricant', { anchor: 'middle', size: 7, upper: false, weight: 700 }));
   })(),
   'Limiteur de moment de charge': svg(
-    [['Vert', GRN, 'Dans la capacité'], ['Jaune', YEL, 'Vers 90 %'], ['Rouge', RED, 'Capacité atteinte']].map(([t, c, d], i) =>
+    [['Vert', GRN, 'Dans la capacité'], ['Jaune', YEL, 'Près de la capacité'], ['Rouge', RED, 'Capacité atteinte']].map(([t, c, d], i) =>
       `<circle class="${i === 2 ? 'th-blink' : ''}" cx="36" cy="${36 + i * 42}" r="13" fill="${c}" stroke="${INK}" stroke-width="1.2"/>` + txt(58, 34 + i * 42, t, { size: 9, weight: 800 }) + txt(58, 46 + i * 42, d, { size: 7, upper: false, fill: GRY })).join('')
     + `<rect x="150" y="22" width="78" height="112" fill="${WHT}" stroke="${INK}"/>` + txt(189, 36, 'Charge / capacité', { anchor: 'middle', size: 6, weight: 800 })
     + `<rect x="170" y="46" width="20" height="78" fill="#eee" stroke="${INK}" stroke-width=".7"/><rect x="170" y="54" width="20" height="70" fill="${YEL}"/><path d="M166 53.8 h28" stroke="${RED}" stroke-width="1.2"/>`
-    + txt(196, 57, '90 %', { size: 6.5, fill: RED, weight: 800, upper: false }) + txt(196, 49, '100 %', { size: 6.5, weight: 800, upper: false })
+    + txt(196, 49, '100 %', { size: 6.5, weight: 800, upper: false })
   ),
   // 0 : les colonnes montent, de la plus courte portée à la plus longue ; 1 : la portée réelle ; 2 : entre deux portées,
   // la plus longue ; 4 et 5 : les témoins du limiteur
@@ -405,7 +405,7 @@ export const SAFETY_ILLUS = {
       + txt(90, 153, 'Au sol, sur des madriers', { anchor: 'middle', size: 7, upper: false, weight: 700, fill: GRN }));
   })(),
   // 0 : un boyau fuit ; 1 : les points se marquent un à un ; 2 : la fiche se remplit ; 3 : le carton contre la fuite ;
-  // 4 : le registre de l'inspection annuelle
+  // 4 : le registre de l'inspection périodique
   'Inspection quotidienne': (() => {
     const t = truck(60, 120, 11, { a1: 0.8, a2: -0.45, len2: 4.6, drop: 2.4 });
     const pts = [[t.hook[0], t.hook[1] - 4, 1], [t.axis - 8, 92, 2], [t.axis - 31, 54, 3], [t.axis + 8, 104, 4], [64, 112, 5]];
@@ -421,7 +421,7 @@ export const SAFETY_ILLUS = {
       + txt(120, 139, '1 crochet · 2 vérins et boyaux · 3 flèches et axes', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
       + txt(120, 151, '4 commandes et arrêt d’urgence · 5 stabilisateurs', { anchor: 'middle', size: 6.2, upper: false, weight: 700 }));
   })(),
-  'Inspection périodique et annuelle': svg(
+  'Inspection périodique': svg(
     `<rect x="20" y="22" width="96" height="106" fill="${WHT}" stroke="${INK}"/>` + txt(68, 37, 'Registre', { anchor: 'middle', size: 8, weight: 800 })
     + [0, 1, 2, 3, 4, 5].map((i) => `<path d="M30 ${52 + i * 12} h52" stroke="${INK}" stroke-width=".5"/><path d="M90 ${48 + i * 12} l3 3 5 -5" stroke="${GRN}" stroke-width="1.3"/>`).join('')
     + `<circle cx="170" cy="68" r="30" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M191 89 l20 20" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`
