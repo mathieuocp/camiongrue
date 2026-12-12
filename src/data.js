@@ -20,24 +20,24 @@ export const STEPS = [
   // 5 sections dans l'ordre du chariot (Sécurité, la machine, Prévention, Révision), plus Signaux (propre au camion-grue).
   // Les lois et responsabilités sont les premières fiches de la section Sécurité (comme le cadre légal du chariot).
   { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 90,
-    lead: 'Objectif : connaître vos obligations et celles de l’employeur. Lire le tableau de charge, calculer un calage, choisir la distance d’une ligne électrique et décider si le levage est sécuritaire.',
-    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous allez aussi apprendre à lire le tableau de charge et à calculer un calage. Vous verrez comment choisir la distance d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre." },
+    lead: 'Objectif : connaître vos obligations et celles de l’employeur. Vous apprendrez aussi à lire le tableau de charge, à calculer un calage et à choisir la distance d’une ligne électrique. Vous pourrez alors décider si un levage est sécuritaire.',
+    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous apprendrez ensuite à lire le tableau de charge et à calculer un calage. Vous verrez aussi comment choisir la distance d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre." },
   { tab: 'discover', n: 2, title: 'Le camion-grue', icon: 'grue', goal: 'Connaître ses pièces', min: 20,
     lead: 'Objectif : nommer les pièces du camion-grue, dire à quoi elles servent et montrer leurs mouvements dans le bon ordre.',
-    voice: "Section 2 : le camion-grue. Choisissez une pièce dans la liste pour la voir s'allumer sur le modèle. Utilisez les boutons de mouvement pour sortir les stabilisateurs, tourner la grue, lever la flèche et descendre le crochet." },
+    voice: "Section 2 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Les boutons de mouvement sortent les stabilisateurs, tournent la grue, lèvent la flèche et descendent le crochet." },
   { tab: 'accidents', n: 3, title: 'Prévention', icon: 'enquete', goal: 'Retenir les bons gestes', min: 25,
     lead: 'Objectif : pour chaque situation réelle, choisir la mesure de prévention qui garde le travailleur en sécurité.',
-    voice: "Section 3 : la prévention. Chaque situation vient d'un rapport d'enquête de la CNESST. Observez ce qui s'est passé. Ensuite, choisissez la mesure qui aurait gardé le travailleur en sécurité." },
+    voice: "Section 3 : la prévention. Chaque situation vient d'un rapport d'enquête de la CNESST. Lisez d'abord ce qui s'est passé, puis choisissez la mesure qui aurait gardé le travailleur en sécurité." },
   { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Guider l’opérateur', min: 30,
     lead: 'Objectif : faire et reconnaître les signaux à bras normalisés, et guider l’opérateur par radio.',
-    voice: "Section 4 : les signaux et la communication. Touchez un signal pour voir le geste et lire sa description. Pratiquez le geste debout, avec le groupe. Ensuite, faites le quiz des signaux." },
+    voice: "Section 4 : les signaux et la communication. Touchez un signal pour voir le geste et lire sa description. Pratiquez ensuite le geste debout, avec le groupe, puis faites le quiz des signaux." },
   { tab: 'synth', n: 5, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 20,
-    lead: "Objectif : réussir le quiz de révision avec 80 % ou plus. Ensuite, vérifier si vous êtes prêt pour la pratique.",
-    voice: "Section 5 : la révision. Faites le quiz de révision. Ensuite, relisez les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
+    lead: "Objectif : réussir le quiz de révision avec une note de 80 % ou plus, puis vérifier si vous êtes prêt pour la pratique.",
+    voice: "Section 5 : la révision. Faites d'abord le quiz de révision. Relisez ensuite les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
   { tab: 'grue', practice: true, title: 'Simulateur', head: 'Opération sécuritaire d’un camion-grue', icon: 'manette', goal: 'Appliquer les règles',
-    lead: 'Mise en situation virtuelle : appliquez les règles de sécurité dans une cour. Sortez les stabilisateurs, levez une charge et déposez-la. La vue Caméraman montre le camion-grue de l’extérieur, comme avec une télécommande. Ce n’est pas un cours de manœuvre : la grue virtuelle ne réagit pas toujours comme une vraie grue.',
-    voice: "Simulateur d'opération sécuritaire. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion-grue. Sortez d'abord les stabilisateurs. Ensuite, placez le crochet au-dessus d'une charge, accrochez la charge et levez-la. Surveillez la portée et le pourcentage de la capacité. La vue Caméraman montre le camion-grue de l'extérieur. Elle ressemble au travail avec une télécommande portée par l'opérateur." },
+    lead: 'Dans cette mise en situation virtuelle, vous appliquez les règles de sécurité dans une cour. Vous sortez les stabilisateurs, puis vous levez une charge et vous la déposez. La vue Caméraman montre le camion-grue de l’extérieur, comme pendant un travail avec une télécommande. Ce simulateur n’est pas un cours de manœuvre : la grue virtuelle ne réagit pas toujours comme une vraie grue.',
+    voice: "Section Simulateur. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion-grue. Sortez d'abord les stabilisateurs. Placez ensuite le crochet au-dessus d'une charge, accrochez la charge et levez-la. Pendant le levage, surveillez la portée et le pourcentage de la capacité. La vue Caméraman montre le camion-grue de l'extérieur, comme pendant un travail avec une télécommande portée par l'opérateur." },
 ];
 export const THEORY_STEPS = 5;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
@@ -46,22 +46,22 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 // et l'accompagnement changent (comme le simulateur de chariot élévateur).
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le camion-grue, une section à la fois.',
-    path: 'Les sections dans l\'ordre. Chaque section s\'ouvre quand la précédente est terminée.',
+    path: 'Vous suivez les sections dans l\'ordre. Chaque section s\'ouvre quand la précédente est terminée.',
     start: 'Débuter la section 1' },
   { id: 'experimente', t: 'J\'utilise déjà', d: 'J\'utilise déjà un camion-grue.',
-    path: 'Un test sur toute la matière : 32 questions, puis les pièces du camion-grue. Ensuite, seulement les notions à revoir.',
+    path: 'Vous faites d\'abord un test de 32 questions sur toute la matière, puis le quiz des pièces. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   // anciens choix (postes qui les ont gardés en mémoire) : « Je connais déjà » suit « J'utilise déjà »
   { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '',
-    path: 'Un test sur toute la matière : 32 questions, puis les pièces du camion-grue. Ensuite, seulement les notions à revoir.',
+    path: 'Vous faites d\'abord un test de 32 questions sur toute la matière, puis le quiz des pièces. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
-    path: 'Toutes les sections sont ouvertes. Les outils du formateur sont dans le menu ⚙.',
+    path: 'Toutes les sections sont ouvertes. Les outils du formateur sont dans le menu des réglages.',
     start: 'Ouvrir la section 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'opération sécuritaire d'un camion-grue. Une charge suspendue, une flèche en mouvement ou un camion-grue mal stabilisé peuvent causer un basculement, une chute de charge ou un bris majeur. Cette formation présente les lois et les règles de sécurité pour travailler en maîtrise. Vous verrez aussi les pièces du camion-grue et les signaux à bras. Section 1 : la sécurité. Vous voyez vos obligations, celles de l'employeur, le droit de refus et la qualification exigée. Vous apprenez aussi à lire le tableau de charge et à calculer un calage. Vous choisissez la bonne distance d'une ligne électrique pour valider un levage. Section 2 : les pièces du camion-grue et leurs mouvements. Section 3 : la prévention. Chaque situation vient d'un rapport d'enquête de la CNESST. Vous observez ce qui s'est passé, puis vous choisissez le geste de prévention efficace. Section 4 : les signaux et la communication. Section 5 : la révision. Vous relisez les règles d'or et vous vérifiez si vous êtes prêt pour la pratique. Enfin, la section Simulateur est une mise en situation virtuelle. Vous y appliquez les règles de sécurité. Ce n'est pas un cours de manœuvre : la grue virtuelle ne réagit pas toujours comme une vraie grue.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, souvent près des personnes et des lignes électriques. Cette formation présente les règles qui gardent le levage sous votre maîtrise. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
 
 // ------------------------------------------------------------------ Vignettes
 // t : titre ; w : mot de la vignette ; d : le risque (pourquoi) ; p : les règles (action) ;

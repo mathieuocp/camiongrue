@@ -441,7 +441,7 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste complet pour tous.';
+    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau : le parcours s\'adapte à votre choix, mais le contenu reste complet pour tous.';
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep();
     if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
@@ -479,7 +479,7 @@ class App {
     if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
     if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); }
     if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
-    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils de l\'animateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
+    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils du formateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
     return { title, sections: sec };
   }
   openNarrSheet() {
@@ -719,7 +719,7 @@ class App {
     const c = ACCIDENTS[i], box = $('#case-slide');
     this.caseIdx = i;
     const order = shuffle(c.a.map((_, k) => k));
-    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Schéma fait pour la formation. Ce n'est pas une image de l'accident.">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure></div>
+    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma est fait pour la formation. Il ne montre pas l'événement réel.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma est fait pour la formation. Il ne montre pas l'événement réel.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
         <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
@@ -848,7 +848,7 @@ class App {
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix du Québec). La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en voix du Québec se créent à la publication.";
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     this.syncMode();
@@ -867,7 +867,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       b.innerHTML = `${ic}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      b.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      b.title = this.settings.student ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       b.classList.toggle('student', !!this.settings.student);
     }
     this.syncSteps();
@@ -1024,7 +1024,7 @@ class App {
       case 'help-back': { const f = this.helpFrom || { tab: 'home' }; this.selectTab(f.tab === 'help' ? 'home' : f.tab); break; }
       case 'reset-all':
         // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
-        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, vignettes, accidents, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+        if (window.confirm('Recommencer la formation ?\n\nToute la progression revient à zéro : sections consultées, vignettes, situations, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
           this.uiAct('reset-progress');
           this.setNavOpen(false); this.selectTab('home');
         }
@@ -1036,7 +1036,7 @@ class App {
         store.set('ready', {}); this.buildSynth();
         store.set('partsSeen', []);
         if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
-        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, accidents, pièces, quiz et « Suis-je prêt ? ».'); break;
+        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, situations, pièces, quiz et « Suis-je prêt ? ».'); break;
       default: break;
     }
   }
