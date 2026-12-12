@@ -197,8 +197,8 @@ export const SAFETY_ILLUS = {
     + sc(`<rect x="6" y="104" width="7" height="12" rx="1.5" fill="${INK}"/><rect x="7.5" y="106" width="4" height="5" fill="#cfe8d4"/>` + txt(10, 100, '911', { anchor: 'middle', size: 6.5, weight: 800, fill: RED, upper: false }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
     + sc(person(74, 136, 22), { show: 4, a: { 4: 'cg-jump 1.4s ease-out 1s both' }, v: '--fx:40px;--fy:-12px' })
     + sc(person(48, 136, 22), { show: 5, a: { 5: `cg-from 3s ${STEPS(6)} .3s both` }, v: '--fx:26px' })
-    + sc(arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, '10 m', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false }), { on: [2] })
-    + txt(120, 156, 'Zone interdite : 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
+    + sc(arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, 'Loin', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false }), { on: [2] })
+    + txt(120, 156, 'Restez loin · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
   ),
   // 0 : l'élingue à angle faible ; 1 : l'étiquette ; 2 : les deux angles ; 3 : l'inspection ; 4 : les coins de protection
   'Élingues et accessoires': svg(

@@ -168,12 +168,12 @@ export const SAFETY = [
     d: "Après un contact, le camion-grue, la charge et le sol autour restent **sous tension**. Le courant circule dans le sol et peut traverser toute personne qui touche le camion-grue ou marche à proximité.",
     p: [
       "**Si vous êtes sur le camion-grue, restez-y** sans toucher le sol. Une main sur le camion et un pied au sol font passer le courant par votre corps. Si la grue répond, éloignez la flèche de la ligne.",
-      "**Faites reculer tout le monde à au moins 10 m**. Le sol autour du camion-grue reste sous tension. Ne laissez personne s'approcher du camion ni le toucher. Avec une télécommande, restez vous aussi à cette distance.",
+      "**Faites reculer tout le monde loin du camion-grue, de la charge et des câbles**. Le sol autour du camion-grue reste sous tension. Ne laissez personne s'approcher du camion ni le toucher. Avec une télécommande, éloignez-vous aussi.",
       "**Appelez le 911 et Hydro-Québec**, puis attendez que la ligne soit **hors tension**.",
       "**Quittez le camion seulement en cas d'absolue nécessité**, par exemple un feu. Sautez alors **pieds joints**, loin de la machine. Ne descendez jamais par les marches : vous toucheriez la grue et le sol en même temps.",
       "**Éloignez-vous ensuite à petits pas**, les pieds rapprochés. Un grand pas fait passer le courant d'un pied à l'autre.",
     ],
-    img: "La personne aux commandes reste sur le camion-grue. Les autres personnes restent à au moins 10 m. En cas de feu, la personne saute pieds joints, puis s'éloigne à petits pas.",
+    img: "La personne aux commandes reste sur le camion-grue. Les autres personnes restent loin du camion-grue, de la charge et des câbles. En cas de feu, la personne saute pieds joints, puis s'éloigne à petits pas.",
   },
   {
     id: 'Stabilisateurs et calage', t: 'Stabiliser le camion sur un sol ferme', w: 'Stabilisateurs', fig: 'Stabilisateurs',
@@ -478,7 +478,7 @@ export const QUIZ = [
     a: ["Les mêmes distances que sur un chantier", "Aucune : la règle vaut seulement sur un chantier", "La moitié des distances d'un chantier", "La distance que le client vous indique"], c: 0,
     e: "Une ligne présente le même danger hors d'un chantier : respectez les mêmes distances. En cas de doute, appelez le distributeur d'électricité." },
   { s: 'safety', r: 'Contact avec une ligne électrique : que faire', k: 'elec', q: "La flèche touche une ligne électrique. Vous êtes sur le camion-grue et il n’y a pas de feu. Que faites-vous ?",
-    a: ["Je reste sur le camion et j'éloigne tout le monde à au moins 10 m", "Je descends vite par les marches et je cours loin du camion", "Je descends pour arrêter le moteur dans la cabine", "Je demande à un collègue de m'aider à descendre"], c: 0,
+    a: ["Je reste sur le camion et j'éloigne tout le monde du camion", "Je descends vite par les marches et je cours loin du camion", "Je descends pour arrêter le moteur dans la cabine", "Je demande à un collègue de m'aider à descendre"], c: 0,
     e: "Le camion-grue et le sol autour sont sous tension. Si vous touchez le camion et le sol en même temps, le courant traverse votre corps. Restez sur le camion et faites reculer tout le monde. Appelez ensuite le 911 et Hydro-Québec." },
   { s: 'safety', r: 'Contact avec une ligne électrique : que faire', k: 'elec', q: "Un feu commence sur le camion en contact avec une ligne. Comment quittez-vous le camion ?",
     a: ["Je saute pieds joints loin du camion, puis je pars à petits pas", "Je descends par les marches, avec trois points d'appui", "Je saute, puis je cours le plus vite possible", "Je tiens la poignée et je pose un pied au sol"], c: 0,
