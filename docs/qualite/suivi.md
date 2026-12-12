@@ -217,6 +217,8 @@ Source : `docs/qualite/critiques/tour-1.md`, section 4. États : à faire / fait
 | 63 | libre.js:643 clavier et souris | fait |
 | 64 | forVoice 911 | fait |
 
+Tests du tour de correction (dernière version) : `test:interface` et `test:simulateur` réussis ; `tools/narration-texts.mjs` sans erreur ; fiche de sécurité vérifiée à l'écran (1366 × 768, 1920 × 1080).
+
 Autres demandes de la direction (tour de correction) :
 
 | Point | État |
