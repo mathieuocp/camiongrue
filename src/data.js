@@ -337,7 +337,7 @@ export const ACCIDENTS = [
     ],
     c: 0,
     e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. C'est donc la position du camion, choisie avant de lever, qui vous protège.",
-    lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, ne touchez jamais le camion et le sol en même temps. Le courant passerait par votre corps.", "Faites reculer tout le monde à au moins 10 m du camion. Le sol autour reste sous tension."],
+    lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, ne touchez jamais le camion et le sol en même temps. Le courant passerait par votre corps.", "Faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Le sol autour reste sous tension."],
   },
   {
     id: 'balancier', ref: 'Rapport d’enquête de la CNESST (Pronex Excavation)', year: null, place: 'Chargement de barges',
@@ -479,7 +479,7 @@ export const QUIZ = [
     e: "Une ligne présente le même danger hors d'un chantier : respectez les mêmes distances. En cas de doute, appelez le distributeur d'électricité." },
   { s: 'safety', r: 'Contact avec une ligne électrique : que faire', k: 'elec', q: "La flèche touche une ligne électrique. Vous êtes sur le camion-grue et il n’y a pas de feu. Que faites-vous ?",
     a: ["Je reste sur le camion et j'éloigne tout le monde du camion", "Je descends vite par les marches et je cours loin du camion", "Je descends pour arrêter le moteur dans la cabine", "Je demande à un collègue de m'aider à descendre"], c: 0,
-    e: "Le camion-grue et le sol autour sont sous tension. Si vous touchez le camion et le sol en même temps, le courant traverse votre corps. Restez sur le camion et faites reculer tout le monde. Appelez ensuite le 911 et Hydro-Québec." },
+    e: "Le camion-grue et le sol autour sont sous tension. Si vous touchez le camion et le sol en même temps, le courant traverse votre corps. Restez sur le camion et faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Appelez ensuite le 911 et Hydro-Québec." },
   { s: 'safety', r: 'Contact avec une ligne électrique : que faire', k: 'elec', q: "Un feu commence sur le camion en contact avec une ligne. Comment quittez-vous le camion ?",
     a: ["Je saute pieds joints loin du camion, puis je pars à petits pas", "Je descends par les marches, avec trois points d'appui", "Je saute, puis je cours le plus vite possible", "Je tiens la poignée et je pose un pied au sol"], c: 0,
     e: "Si vous touchez le camion-grue et le sol en même temps, le courant passe par votre corps. Ne descendez donc jamais par les marches. Un grand pas fait le même effet, car la tension change d'un pied à l'autre. Sautez pieds joints loin du camion, puis éloignez-vous à petits pas." },
