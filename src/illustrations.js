@@ -142,7 +142,7 @@ export const SAFETY_ILLUS = {
     + lineContact()
     + ground(2, 238, 136) + person(24, 136, 26) + ok(34, 100)
     + arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, '10 m', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false })
-    + txt(120, 156, 'Personne à moins de 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
+    + txt(120, 156, 'Zone interdite : 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
   ),
   'Élingues et accessoires': svg(
     [[52, 26, 60, true, '60°'], [166, 70, 30, false, '30°']].map(([x, top, deg, good, lab]) => {
@@ -238,7 +238,7 @@ export const SAFETY_ILLUS = {
       const x = 26 + i * 33, h = kg / 7200 * 74;
       return `<rect x="${x}" y="${110 - h}" width="24" height="${h}" fill="${SAE}" opacity="${r2(1 - i * 0.1)}"/>` + txt(x + 12, 106 - h, `${kg}`, { anchor: 'middle', size: 6, weight: 800, upper: false }) + txt(x + 12, 120, `${m} m`, { anchor: 'middle', size: 6.5, upper: false });
     }).join('')
-    + arrow(40, 138, 200, 138, { c: INK }) + txt(120, 153, 'Portée plus grande : capacité plus petite', { anchor: 'middle', size: 7, upper: false, weight: 700 })
+    + arrow(40, 138, 200, 138, { c: INK }) + txt(120, 153, 'Portée plus longue : capacité plus faible', { anchor: 'middle', size: 7, upper: false, weight: 700 })
   ),
   'Position du grutier': svg(
     [[60, true], [180, false]].map(([x, good]) => `<rect x="${x - 40}" y="26" width="80" height="26" fill="#8a7458" stroke="${INK}"/><circle cx="${x}" cy="39" r="5" fill="${CRANE}" stroke="${INK}"/>`

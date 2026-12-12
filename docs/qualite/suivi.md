@@ -1,13 +1,13 @@
 # Suivi de la qualité des textes — formation camion-grue (demande 152)
 
-**État : tour 2 critiqué (84,6 / 100, refusé : B5 7,5, barrière 4). Tour 2 — corrections : les 33 points traités (section « Tour 2 — corrections », en fin de fichier). Prochaine étape : critique du tour 3.**
+**État : tour 3 critiqué (90,2 / 100, cible atteinte, aucune barrière). Tour 3 — corrections : 13 points faits, 1 refusé (section « Tour 3 — corrections », en fin de fichier). Publié (demande 154 : publier dès que la formation atteint le niveau).**
 
 **Pour reprendre : lire `CLAUDE.md`, `docs/qualite/processus.md`, `docs/qualite/grille.md`, puis ce fichier,
 et reprendre au lot marqué ▶ sans refaire ce qui est coché.**
 
 Cible (demande 154) : **90 / 100**, aucun critère du jury sous **8 / 10**, aucune barrière.
 
-Branche : `claude/qualite-textes` (aucune pull request, aucune fusion avant le « oui » du propriétaire).
+Branche : `claude/qualite-textes`. Demande 154 : la formation se publie dès qu'elle atteint la cible (pull request et fusion après le tour 3).
 
 Mesure :
 
@@ -59,6 +59,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Tour 2 (critique, `docs/qualite/critiques/tour-2.md`) | 2026-12-12 | 727 | 1 231 | 9,6 | 35,6 | 8,5 | 8,5 | 8 | 8,5 | 7,5 | 8 | 84,6 |
 | Après les corrections du tour 2 (33 points, D1 révisée, D19 à D21) | 2026-12-12 | 727 | 1 250 | 9,6 | 36,1 | | | | | | | |
 | Après la passe A3 (« avant le levage » → « avant de lever ») | 2026-12-12 | 727 | 1 249 | 9,6 | 36,2 | | | | | | | |
+| Tour 3 (critique, `docs/qualite/critiques/tour-3.md`) | 2026-12-12 | 727 | 1 249 | 9,6 | 36,2 | 9 | 9 | 9,5 | 9 | 8,5 | 9 | 90,2 |
+| Après les corrections du tour 3 (14 points : 13 faits, 1 refusé) | 2026-12-12 | 727 | 1 252 | 9,6 | 36,2 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -296,3 +298,32 @@ de 20 mots. Balayage : 66 signalés sur l'extraction mesurée (libellés extrait
 connues (clé interne `SAFETY[7].id`, fragments de gabarits, code, règle de prononciation) : aucun texte réel manquant.
 Tests : `npm run build`, `tools/narration-texts.mjs` (301 phrases, sans erreur), `test:interface` et `test:simulateur` réussis ;
 fiches « Contact » et « Capacité » vues à 1366 × 768 (150 %) et 1920 × 1080.
+
+## Tour 3 — corrections (critique du 12 décembre, 14 points)
+
+Source : `docs/qualite/critiques/tour-3.md`, section 6. Priorité 1 (1 à 5) et priorité 2 (6 à 10) avant la publication,
+puis la finition (11 à 14). Aucune valeur ni référence légale changée ; le « 10 m » reste (question ouverte au propriétaire,
+même valeur que le chargeur).
+
+| N° | Point | État |
+|---|---|---|
+| 1 | Contact : consigne impossible au poste latéral au sol | fait, sans consigne inventée (D21 : « sans jamais toucher la machine et le sol en même temps ») : `SAFETY[3].p0` « **Si vous êtes sur le camion-grue, restez-y** sans toucher le sol. » (raison gardée) ; `GOLDEN_RULES[5]` « Contact avec une ligne : ne touchez jamais le camion et le sol en même temps » ; `ACCIDENTS.ligne.lessons` « Après un contact, ne touchez jamais le camion et le sol en même temps. Le courant passerait par votre corps. » La question au formateur sur le poste latéral reste ouverte |
+| 2 | `ACCIDENTS.ligne.a0` « loin » vague | fait : « Placer le camion pour que la flèche, même toute déployée, reste hors de la distance d'approche » ; la leçon 1 dit la même règle (avant : « hors de portée des lignes ») |
+| 3 | `QUIZ[16]` question sur la machine | fait : « Que faites-vous ? » ; choix au « je » (« Je descends la charge avec le treuil », « Je sors les rallonges vers le dépôt », « J'abaisse la flèche vers le dépôt », « Je tourne la grue vers le dépôt ») ; explication : « Au rouge, la grue porte tout ce qu'elle peut lever à cette portée. Descendez la charge avec le treuil : elle descend à la verticale, sans s'éloigner du camion. Si vous sortez les rallonges ou abaissez la flèche, la portée augmente, et la surcharge aussi. Une fois la charge au sol, rapprochez le camion-grue ou allégez la charge. » « Zone de capacité » (non sourcée) retirée. Rouge à 100 % (`libre.js`, lampe) : concorde. Le quiz n'est pas dit (`narration-texts.mjs`) |
+| 4 | « 10 m » sans source | **refusé (gardé)** : valeur d'origine ; question ouverte au propriétaire (source à fournir ou « loin du camion-grue, de la charge et des câbles ») ; le chargeur garde la même valeur pour rester cohérent |
+| 5 | Schéma Contact « Personne à moins de 10 m » | fait : « Zone interdite : 10 m · feu : sauter pieds joints » (`illustrations.js`) |
+| 6 | `SAFETY[7].d` « un dépôt… cache » | fait : « Si vous **perdez le dépôt de vue**, vous perdez aussi de vue les personnes et les fils autour. » (sujet = vous ; sans négation ni passif, choisi plutôt que « vous ne voyez pas non plus ») |
+| 7 | `SAFETY[2].p1` « une fausse manœuvre garde » | fait : « Ainsi, même après une fausse manœuvre, la flèche reste hors de cette distance. » |
+| 8 | Phrase du calage en double | fait : `PARTS.patins.r` « Placez toujours un calage sous chaque patin. Sans calage, le patin peut s'enfoncer dans le sol. » |
+| 9 | « 10 m » dit de trois façons | fait : « à au moins 10 m » partout (`SAFETY[3].p1`, `.img`, `QUIZ[11].a0`, `ACCIDENTS.ligne.lessons`) ; valeur inchangée |
+| 10 | `SIGNALS.lentement` « monter… pour monter » | fait : « Par exemple, pour monter la charge lentement, faites le signal de montée d'une main et gardez l'autre main immobile. » |
+| 11 | Arrêt : « de l'avant vers l'arrière » | fait : « bougez-le d'avant en arrière, à l'horizontale » ; « bougez-les vite d'avant en arrière » (D6, va-et-vient) ; le schéma montre déjà une flèche dans les deux sens |
+| 12 | Référence « CNESST et Hydro-Québec » | fait : « CNESST, *Gréage et levage – Guide de sécurité* (p. 141 à 145) : travail près des lignes électriques et conduite à tenir après un contact. » (pages vérifiées dans `guide-greage-levage.txt`) |
+| 13 | « 30 centimètres » contre « quelques centimètres » | **refusé (gardé)** : le simulateur valide l'étape quand la charge monte d'au moins 0,2 m (`lifted('blocs', 0.2)`, `lifted('poutre', 0.2)`, `libre-ex.js`) ; « quelques centimètres » ferait arrêter le participant avant ce seuil. Les fiches et le quiz gardent « quelques centimètres » (vrai levage) |
+| 14 | Schéma Capacité | fait : « Portée plus longue : capacité plus faible » |
+
+Mesures : A = **36,2** (A1 8,0 · A2 8,0 · A3 4,9 · A4 8,0 · A5 7,3) ; 727 textes, 1 252 phrases, 9,6 mots, 0 phrase de plus de
+20 mots ; négations 29 (interdictions absolues « ne touchez jamais » ajoutées, « ne laissez personne » retiré de la leçon).
+Balayage sur `--tout` : 7 textes hors de l'extraction, les mêmes exclusions connues. `npm run build`, `tools/narration-texts.mjs`
+(sans erreur) et `test:interface` réussis. Captures (1366 × 768 à 150 %, 1920 × 1080) : fiches Électricité, Contact, Capacité,
+Position ; cas 3 avec la réponse et les quatre mesures ; signaux.
