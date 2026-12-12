@@ -129,6 +129,9 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 
 Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`.
 - Professionnel, bref ; vouvoiement ; le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`).
+- **Ton neutre ou légèrement bienveillant** (consigne du propriétaire) : les phrases techniques restent neutres et
+  exactes ; les autres (accueil, transitions, rétroaction, bilans) sont tournées de façon positive, sans excès :
+  pas de « Bravo ! », pas de reproche (« Moins de 70 points. Lisez le bilan, puis faites l'exercice de nouveau. »).
 - Légendes : elles expliquent ce que l'image montre.
 - **Loi 101** : noms de touches et de commandes en français.
 

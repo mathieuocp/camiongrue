@@ -705,7 +705,7 @@ export class FreeCrane {
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer l\'exercice';
     $('#fr-over').classList.toggle('win', win);
     $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice terminé';
-    $('#fr-over-p').textContent = win ? 'Bon travail. Lisez le bilan : chaque faute retire des points.' : 'Moins de 70 points : recommencez l\'exercice. Lisez le bilan pour voir les fautes.';
+    $('#fr-over-p').textContent = win ? 'Bon travail. Lisez le bilan pour voir les points à améliorer.' : 'Moins de 70 points. Lisez le bilan, puis faites l\'exercice de nouveau.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
     this.app.speakPage(`${$('#fr-over-t').textContent}. ${sc} points sur 100.`);
@@ -716,7 +716,7 @@ export class FreeCrane {
     $('#fr-over').classList.remove('win');
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer';
     $('#fr-over-t').textContent = 'Pratique libre terminée';
-    $('#fr-over-p').textContent = 'Lisez le bilan : il donne chaque faute et ce qu\'il faut faire.';
+    $('#fr-over-p').textContent = 'Lisez le bilan : il donne chaque faute et la bonne façon de faire.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
   }
@@ -745,7 +745,7 @@ export class FreeCrane {
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
     const ex = this.ex;
     const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les fautes sont comptées, sans note.</p>';
-    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, chaque faute grave peut blesser ou tuer.</p>' : ''}`;
+    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, une faute grave peut causer une blessure grave ou mortelle.</p>' : ''}`;
   }
   // inspection avant usage : la caméra fait le tour des points à vérifier
   inspect() {

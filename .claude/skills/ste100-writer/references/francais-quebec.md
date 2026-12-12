@@ -37,7 +37,7 @@ anglais ; ils servent seulement d'indication sur l'esprit (mot simple et concret
 
 ## Contraintes propres au cours (toujours en vigueur)
 
-- **Ton** : neutre, informatif, orienté prévention (*prévention*, *bonne pratique*, *pratique à
+- **Ton** : neutre ou légèrement bienveillant (voir CLAUDE.md), informatif, orienté prévention (*prévention*, *bonne pratique*, *pratique à
   risque*, plutôt que *accident*, *faute*). Pas de ton d'animateur : pas de « vous allez voir »,
   « voici », « on va », « voyons », « vient maintenant », « petit quiz », « bravo ».
 - **Le pourquoi, puis l'action** : une phrase descriptive (la cause), puis la consigne.

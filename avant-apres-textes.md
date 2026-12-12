@@ -537,3 +537,24 @@ Seuls les textes modifiés sont listés. Les valeurs techniques, les référence
 - Suivez une méthode écrite si 2 machines soulèvent une même charge.
 - Restez hors du trajet possible de la charge.
 
+## Simulateur — bilan de l'exercice (ton neutre ou légèrement bienveillant)
+
+**Exercice réussi**
+
+- Avant : Bon travail. Lisez le bilan : chaque faute retire des points.
+- Après : Bon travail. Lisez le bilan pour voir les points à améliorer.
+
+**Exercice terminé (moins de 70 points)**
+
+- Avant : Moins de 70 points : recommencez l'exercice. Lisez le bilan pour voir les fautes.
+- Après : Moins de 70 points. Lisez le bilan, puis faites l'exercice de nouveau.
+
+**Pratique libre terminée**
+
+- Avant : Lisez le bilan : il donne chaque faute et ce qu'il faut faire.
+- Après : Lisez le bilan : il donne chaque faute et la bonne façon de faire.
+
+**Note sous les fautes graves**
+
+- Avant : Dans un vrai levage, chaque faute grave peut blesser ou tuer.
+- Après : Dans un vrai levage, une faute grave peut causer une blessure grave ou mortelle.
