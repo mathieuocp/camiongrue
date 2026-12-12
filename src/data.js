@@ -363,41 +363,41 @@ export const ACCIDENTS = [
 // ------------------------------------------------------------------ Signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3)
 // src : 'norme' = signal normalisé ; 'usage' = usage courant, à confirmer avec l'employeur.
 export const SIGNALS = [
-  { id: 'principal', t: 'Treuil principal', d: "Tapez le dessus de votre tête avec le poing fermé. Ensuite, donnez le signal du mouvement.", src: 'norme' },
-  { id: 'auxiliaire', t: 'Treuil auxiliaire', d: "Tapez votre coude avec l'autre main. Ensuite, donnez le signal du mouvement.", src: 'norme' },
-  { id: 'monter', t: 'Monter la charge', d: "L'avant-bras est vertical, l'index pointe vers le haut. La main fait de petits cercles horizontaux.", src: 'norme' },
-  { id: 'descendre', t: 'Descendre la charge', d: "Le bras est tendu vers le bas, l'index pointe vers le sol. La main fait de petits cercles horizontaux.", src: 'norme' },
-  { id: 'lentement', t: 'Lentement', d: "Une main donne le signal du mouvement. L'autre main reste immobile devant la première. Exemple : monter lentement.", src: 'norme' },
-  { id: 'leverfleche', t: 'Lever la flèche', d: "Le bras est tendu, les doigts fermés. Le pouce pointe vers le haut.", src: 'norme' },
-  { id: 'baisserfleche', t: 'Abaisser la flèche', d: "Le bras est tendu, les doigts fermés. Le pouce pointe vers le bas.", src: 'norme' },
-  { id: 'rotation', t: 'Rotation', d: "Le bras est tendu à l'horizontale. L'index pointe dans le sens de la rotation. La charge va du côté que vous montrez.", src: 'norme' },
-  { id: 'sortir', t: 'Sortir les rallonges', d: "Les 2 poings sont devant le corps. Les pouces pointent vers l'extérieur.", src: 'norme' },
-  { id: 'rentrer', t: 'Rentrer les rallonges', d: "Les 2 poings sont devant le corps. Les pouces pointent l'un vers l'autre.", src: 'norme' },
-  { id: 'arret', t: 'Arrêt', d: "Le bras est tendu à l'horizontale, la paume vers le bas. Le bras bouge de l'avant vers l'arrière.", src: 'norme' },
-  { id: 'urgence', t: "Arrêt d'urgence", d: "Tendez les 2 bras à l'horizontale, paumes vers le bas. Bougez vite les bras de l'avant vers l'arrière. Toute personne peut donner ce signal.", src: 'norme' },
-  { id: 'tout', t: 'Tout arrêter', d: "Les mains sont jointes devant le corps. Tous les mouvements restent arrêtés jusqu'au prochain signal.", src: 'norme' },
-  { id: 'distance', t: 'Distance restante', d: "Placez vos mains face à face, devant votre corps. L'espace entre vos mains montre la distance qui reste entre la charge et l'objet.", src: 'usage' },
+  { id: 'principal', t: 'Treuil principal', d: "Tapez le dessus de votre tête avec le poing fermé, puis donnez le signal du mouvement.", src: 'norme' },
+  { id: 'auxiliaire', t: 'Treuil auxiliaire', d: "Tapez votre coude avec l'autre main, puis donnez le signal du mouvement.", src: 'norme' },
+  { id: 'monter', t: 'Monter la charge', d: "Levez l'avant-bras à la verticale, l'index pointé vers le haut. Faites de petits cercles horizontaux avec la main.", src: 'norme' },
+  { id: 'descendre', t: 'Descendre la charge', d: "Tendez le bras vers le bas, l'index pointé vers le sol. Faites de petits cercles horizontaux avec la main.", src: 'norme' },
+  { id: 'lentement', t: 'Lentement', d: "Donnez le signal du mouvement d'une main et gardez l'autre main immobile devant la première. Par exemple : monter lentement.", src: 'norme' },
+  { id: 'leverfleche', t: 'Lever la flèche', d: "Tendez le bras, les doigts fermés et le pouce pointé vers le haut.", src: 'norme' },
+  { id: 'baisserfleche', t: 'Abaisser la flèche', d: "Tendez le bras, les doigts fermés et le pouce pointé vers le bas.", src: 'norme' },
+  { id: 'rotation', t: 'Rotation', d: "Tendez le bras à l'horizontale et pointez l'index dans le sens de la rotation. La charge va du côté que vous montrez.", src: 'norme' },
+  { id: 'sortir', t: 'Sortir les rallonges', d: "Placez les deux poings devant le corps, les pouces pointés vers l'extérieur.", src: 'norme' },
+  { id: 'rentrer', t: 'Rentrer les rallonges', d: "Placez les deux poings devant le corps, les pouces pointés l'un vers l'autre.", src: 'norme' },
+  { id: 'arret', t: 'Arrêt', d: "Tendez le bras à l'horizontale, la paume vers le bas, et bougez-le de l'avant vers l'arrière.", src: 'norme' },
+  { id: 'urgence', t: "Arrêt d'urgence", d: "Tendez les deux bras à l'horizontale, paumes vers le bas, et bougez-les vite de l'avant vers l'arrière. Toute personne peut donner ce signal.", src: 'norme' },
+  { id: 'tout', t: 'Tout arrêter', d: "Joignez les mains devant le corps. Tous les mouvements restent arrêtés jusqu'au prochain signal.", src: 'norme' },
+  { id: 'distance', t: 'Distance restante', d: "Placez vos mains face à face devant votre corps. L'espace entre vos mains montre la distance qui reste entre la charge et l'objet.", src: 'usage' },
 ];
 
 export const SIGNAL_RULES = [
   "**Une seule personne** donne les signaux : le signaleur désigné. L'opérateur suit seulement ses signaux.",
-  "Le signaleur se place hors de la zone de danger. Il doit bien voir la charge et **être bien vu** de l'opérateur.",
-  "**Toute personne** peut donner l'**arrêt d'urgence**. L'opérateur arrête tout de suite.",
-  "Un signal n'est **pas clair** ? L'opérateur arrête le mouvement et attend un signal clair.",
-  "Donnez un **arrêt** entre deux mouvements. Exemple : lever la flèche, arrêt, puis rotation.",
+  "Le signaleur se place hors de la zone de danger, à un endroit où il voit la charge et où l'opérateur le **voit bien**.",
+  "**Toute personne** peut donner l'**arrêt d'urgence**, et l'opérateur arrête alors tout de suite.",
+  "Si un signal n'est **pas clair**, l'opérateur arrête le mouvement et attend un signal clair.",
+  "Donnez un **arrêt** entre deux mouvements, par exemple : lever la flèche, arrêt, puis rotation.",
 ];
 
 export const RADIO = {
   rules: [
     "Utilisez un **canal réservé** au levage. Nommez la grue au début de chaque message.",
-    "Donnez des consignes **courtes et précises** : le mouvement, le sens, la distance.",
-    "Si l'opérateur ne voit pas le mouvement, parlez **sans arrêt**. Si l'opérateur n'entend plus le signaleur, il **arrête** tout de suite.",
-    "Avant le levage, résumez le **trajet** : du point de prise au point de dépôt.",
+    "Donnez des consignes **courtes et précises** : le mouvement, le sens et la distance.",
+    "Quand l'opérateur ne voit pas le mouvement, parlez **sans arrêt**. S'il n'entend plus le signaleur, il **arrête** tout de suite.",
+    "Avant le levage, décrivez le **trajet** du point de prise au point de dépôt.",
   ],
   example: [
-    ['Avant', "Grue 2, on lève le paquet à 4 mètres, rotation vers la droite, puis dépôt à côté du tas de gravier. Je te guide jusqu'au dépôt."],
-    ['Pendant', "Rotation à droite. Continue. Continue. Arrêt."],
-    ['À l’arrivée', "Descends lentement. 2 mètres. 1 mètre. 50 centimètres. 10 centimètres. Arrêt. Ne bouge plus, je détache la charge."],
+    ['Avant', "Grue 2, levez le paquet à 4 mètres, rotation vers la droite, puis dépôt à côté du tas de gravier. Je vous guide jusqu'au dépôt."],
+    ['Pendant', "Rotation à droite. Continuez. Continuez. Arrêt."],
+    ['À l’arrivée', "Descendez lentement. 2 mètres. 1 mètre. 50 centimètres. 10 centimètres. Arrêt. Restez immobile, je détache la charge."],
   ],
 };
 
@@ -547,13 +547,13 @@ export const QUIZ = [
     e: "Un seul signaleur guide les mouvements. Par contre, toute personne qui voit un danger peut demander l'arrêt d'urgence. L'opérateur arrête alors tout de suite." },
   { s: 'signals', q: "Le signal n'est pas clair. Que fait l'opérateur ?",
     a: ["Il arrête et attend un signal clair", "Il fait le mouvement le plus probable", "Il finit le mouvement en cours, puis arrête", "Il klaxonne et continue lentement"], c: 0,
-    e: "Un mouvement deviné peut frapper le signaleur ou une autre personne. Sans signal clair, aucun mouvement." },
+    e: "Un mouvement deviné peut atteindre le signaleur ou une autre personne. L'opérateur bouge seulement sur un signal clair." },
   { s: 'signals', q: "Pendant un guidage par radio, l'opérateur n'entend plus le signaleur. Que fait-il ?",
     a: ["Il arrête tous les mouvements", "Il finit le mouvement, lentement", "Il continue s'il voit la charge", "Il rappelle et continue le mouvement"], c: 0,
-    e: "Le signaleur voit ce que l'opérateur ne voit pas : une personne, une ligne, un obstacle. Sans communication, aucun mouvement." },
+    e: "Le signaleur voit ce que l'opérateur ne voit pas : une personne, une ligne ou un obstacle. Quand la communication coupe, tous les mouvements s'arrêtent." },
   { s: 'signals', q: "Deux personnes vous donnent des signaux différents. Que faites-vous ?",
     a: ["J'arrête et je confirme qui est le signaleur", "Je suis le signal de la personne la plus proche", "Je suis le signal de mon supérieur immédiat", "Je fais le mouvement le plus sécuritaire"], c: 0,
-    e: "Une seule personne donne les signaux : le signaleur désigné. Deux signaux différents : arrêtez, puis confirmez qui guide le levage." },
+    e: "Une seule personne donne les signaux : le signaleur désigné. Si deux signaux se contredisent, arrêtez, puis confirmez qui guide le levage." },
 
   // Révision : scénario intégré (toujours présent dans le quiz de révision)
   { s: 'review', k: 'scenario', q: "Scénario : le paquet pèse 2 200 kg. La fourche et le moufle pèsent 160 kg. La portée est de 8,5 m. Le tableau de charge indique 2 700 kg à 8 m et 2 350 kg à 9 m. Un patin doit se poser sur un remblai frais. Une ligne de 25 000 V passe à 6 m du dépôt. Que faites-vous ?",
