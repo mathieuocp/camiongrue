@@ -240,7 +240,7 @@ export const SAFETY_ILLUS = {
     }).join('')
     + arrow(40, 138, 200, 138, { c: INK }) + txt(120, 153, 'Portée plus grande : capacité plus petite', { anchor: 'middle', size: 7, upper: false, weight: 700 })
   ),
-  "Position de l'opérateur": svg(
+  'Position du grutier': svg(
     [[60, true], [180, false]].map(([x, good]) => `<rect x="${x - 40}" y="26" width="80" height="26" fill="#8a7458" stroke="${INK}"/><circle cx="${x}" cy="39" r="5" fill="${CRANE}" stroke="${INK}"/>`
       + `<rect x="${x - 8}" y="52" width="16" height="5" fill="${GRY}"/><circle cx="${x}" cy="66" r="5" fill="${VEST}" stroke="${INK}"/><circle cx="${x}" cy="66" r="2.5" fill="${YEL}"/>`
       + (good ? `<path d="M${x} 39 L${x + 46} 70" stroke="${CRANE}" stroke-width="4"/><rect x="${x + 40}" y="68" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${arrow(x, 74, x, 102, { c: GRN })}${txt(x, 116, 'Chemin libre', { anchor: 'middle', size: 6.5, weight: 700, fill: GRN })}${ok(x + 30, 98)}`

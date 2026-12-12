@@ -1,7 +1,7 @@
 {
   "name": "formation-camion-grue",
   "version": "0.8.23",
-  "description": "Formation à l'opération sécuritaire d'un camion-grue (grue articulée), avec modèle 3D (Pavillon de l'Avenir, Service aux entreprises).",
+  "description": "Formation à l'utilisation sécuritaire d'un camion-grue (grue articulée), avec modèle 3D (Pavillon de l'Avenir, Service aux entreprises).",
   "private": true,
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.webp=dataurl --outfile=app/camion-grue.js",

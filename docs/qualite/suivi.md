@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — formation camion-grue (demande 152)
 
-**État : tour 1 critiqué (80,5 / 100, refusé : barrière « décisions communes »). ▶ Tour 1 — corrections en cours (section plus bas).**
+**État : tour 1 critiqué (80,5 / 100, refusé). Tour 1 — corrections : les 64 points traités (section plus bas). Prochaine étape : critique du tour 2.**
 
 **Pour reprendre : lire `CLAUDE.md`, `docs/qualite/processus.md`, `docs/qualite/grille.md`, puis ce fichier,
 et reprendre au lot marqué ▶ sans refaire ce qui est coché.**
@@ -53,6 +53,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 8 (tous les lots réécrits) | 2026-12-12 | 770 | 1 225 | 9,5 | 33,4 | | | | | | | |
 | Fin du premier passage (lots 1 à 8, D1, retouches) | 2026-12-12 | 770 | 1 224 | 9,5 | 33,4 | | | | | | | |
 | Tour 1 (critique, `docs/qualite/critiques/tour-1.md`) | 2026-12-12 | 770 | 1 224 | 9,5 | 34,5 | 8 | 8 | 8,5 | 6,5 | 7,5 | 7,5 | 80,5 |
+| Après les corrections du tour 1 | 2026-12-12 | 769 | 1 247 | 9,5 | 35,6 | | | | | | | |
+| Après la demande 157 (raison après chaque consigne des fiches) | 2026-12-12 | 769 | 1 275 | 9,5 | 35,5 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -80,6 +82,23 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
 - Lot 7 : parcours « Et après ? » en phrases avec verbe ; explication du scénario de révision sans « On ne fait pas de moyenne » (règle dite au positif, la même que la fiche Capacité).
 - Lot 8 : messages du simulateur en phrases complètes (« La charge est décrochée », « Le câble est trop court ») ; « Mission réussie » → « Mission N terminée » (défaut 13 : la mission 3 dit la capacité, puis le geste) ; « Danger : », « Attention : » retirés des messages ; « Aucun mouvement de grue sans stabilisateurs » → « la grue bouge seulement quand ils sont au sol » (défaut 9) ; visite guidée : « Voici… », « Ici, la caméra… », « Les touches à utiliser y sont » réécrits. Les mots que `libre.js` cherche dans les étapes (« Levez », « Amenez », « Posez », « décroch », « {E} ») et le préfixe « Mission N : » sont gardés.
 - Signalements gardés : (1) « passifs » : presque tous sont « être + état » qui décrivent ce que l'image montre (« Le câble est incliné », « La charge est posée »), pas des passifs ; (2) « nominalisations » : termes du métier (capacité, levage, calage, rotation, mouvement), à garder ; (3) « pièces essentielles » : nom de la catégorie ★ du catalogue, pas une emphase ; (4) « Opération sécuritaire » : titre officiel (point ouvert).
+- **Cas EN004130 (fourches), réglé avec le rapport** (`chariotelevateur/docs/sources/ed004130.txt`) : le travailleur commande
+  la grue avec une télécommande, **debout sur la plateforme, sous la charge** ; à 7,9 m, le paquet **accroche le mât** et chute
+  en partie sur lui (p. 11 du fichier, page 7 du rapport, déroulement) ; causes retenues : chute du paquet et position sous la
+  charge (p. 6, abrégé des causes) ; CSTC, art. 3.10.4 : aucun travailleur sous une charge (p. 16). Faits, bon choix et
+  explication du cas réécrits en conséquence. Point ouvert fermé.
+- **Demande 157 (décision du propriétaire, grille et CLAUDE.md du chariot)** : ton des guides de la CNESST, « vous » et impératif ;
+  chaque consigne importante suivie de sa raison technique ; risque nommé par son mot exact (renversement, coincement, rupture,
+  chute de la charge, électrisation), sans dramatiser ; « Ne… jamais » permis pour une interdiction absolue ; phrases jusqu'à
+  20 mots (consigne) ou 25 (description). Appliqué : les 10 fiches de sécurité repassées, une raison ajoutée à 33 consignes
+  (ex. « Protégez les arêtes vives avec des coins de protection. Une arête vive coupe l'élingue. ») ; « se renverser »,
+  « se rompre » dans les fiches. Nouvelle interdiction absolue citée : « Ne laissez jamais personne sous une charge suspendue
+  (CSTC, art. 3.10.4) » — texte de l'article cité dans le rapport EN004130 (`docs/sources/ed004130.txt`, p. 16 du fichier).
+  Raison des lignes électriques et de la sortie à pieds joints : guide *Gréage et levage* (p. 152 du fichier, « sauter pieds
+  joints… à petits pas ») ; limiteur de portée : *Fiche explicative des risques – grutier* (Grutier.txt, p. 8).
+- **D18** (cadenassage, RSST art. 195 à 207) : copiée dans `decisions.md` ; aucune référence au cadenassage ni aux art. 188.x
+  dans les textes du camion-grue (recherche « 188. », « cadenass ») : rien à changer.
+- Tour 1 : fiches de sécurité : le titre affiché (`t`) peut changer ; la clé de progression est `id` (ancien titre) quand il existe.
 - Décisions communes de la direction (`docs/qualite/decisions.md`, copié) :
   - **D1** angle des élingues : fiche Élingues et explication du quiz → « au moins 45° avec l'horizontale, idéalement 60° ;
     sous 45°, élingues plus longues ou palonnier ». « À 30°, chaque élingue porte toute la charge » reste comme explication.
@@ -121,9 +140,9 @@ camion-grue »), nom de la personne qui commande la grue (D11 : « grutier »), 
 « pièces essentielles » (D8 : « pièces clés »), exercices du simulateur absents de la narration (D14 : à ajouter),
 titres des cas de prévention (D13 : titre = situation de travail, conforme).
 
-- **Cas « Paquet tombé des fourches »** : l'ancien texte disait que le paquet « heurte le travailleur au sol », alors que le
-  fait précédent le place debout sur le plateau. Le nouveau texte dit « Le paquet atteint le travailleur dans sa chute ».
-  À vérifier dans le rapport EN004130 : où se trouvait le travailleur ?
+- **Palonnier ou poutre d'écartement (D1, pour la direction)** : le guide CNESST *Gréage et levage* (p. 99 du fichier,
+  p. 92 imprimée) dit que la **poutre d'écartement** évite les angles d'élingues trop aigus, et que le **palonnier** répartit
+  la charge. D1 dit « élingues plus longues ou un palonnier ». Le texte suit D1 et explique le palonnier sans trancher.
 - **« Camion-flèche »** (critique n° 21) : terme de la CCQ à confirmer auprès d'elle (certificat ou activité partagée).
 
 ## Tour 1 — corrections (critique du 12 décembre, 64 points)
@@ -132,74 +151,75 @@ Source : `docs/qualite/critiques/tour-1.md`, section 4. États : à faire / fait
 
 | N° | Point (résumé) | État |
 |---|---|---|
-| 1 | D10 titre « Utilisation sécuritaire d'un camion-grue » partout | à faire |
-| 2 | D11 « opérateur » → « grutier » | à faire |
-| 3 | D12 « Caméraman » → « Vue cinéma » | à faire |
-| 4 | D8 « pièces clés » | à faire |
-| 5 | D14 textes dits ajoutés à narration-texts.mjs | à faire |
-| 6 | QUIZ[26] question à 30° (D1) | à faire |
-| 7 | QUIZ[29].a0 « la grue lève seulement du matériel » | à faire |
-| 8 | Règle du témoin rouge dite d'une seule façon | à faire |
-| 9 | « touche au » → « touche le » | à faire |
-| 10 | tour say1 virgule « touche S, » | à faire |
-| 11 | tour say2 virgule « touche Espace, » | à faire |
-| 12 | tour:4 say2 bouton Vue | à faire |
-| 13 | index.html:113 citation | à faire |
-| 14 | Guide du formateur à l'impératif (D2) | à faire |
-| 15 | Point final des missions palette, madriers | à faire |
-| 16 | « kilos » → « kg » à l'écran | à faire |
-| 17 | Nombres sans unité en lettres sous 10 | à faire |
-| 18 | FREE_MSG.padOff | à faire |
-| 19 | FREE_LEVELS.normal.d et index.html:150 | à faire |
-| 20 | FREE_MISSIONS.beton.t « témoin » | à faire |
-| 21 | « camion-flèche » : un seul terme, expliqué | à faire |
-| 22 | SAFETY[1].p2 crochet et fourche | à faire |
-| 23 | SAFETY[9].d « cèdent » | à faire |
-| 24 | SAFETY[5].p3 vert / jaune / rouge | à faire |
-| 25 | SAFETY[5].d « plus… plus » | à faire |
-| 26 | SAFETY[0].d improviser | à faire |
-| 27 | SAFETY[8].d chutes | à faire |
-| 28 | SAFETY[7].d ellipse | à faire |
-| 29 | ACCIDENTS.poste.facts | à faire |
-| 30 | ACCIDENTS.fourches.a0 | à faire |
-| 31 | ACCIDENTS.ligne.e | à faire |
-| 32 | ACCIDENTS.balancier.facts | à faire |
-| 33 | FREE_MSG.stop | à faire |
-| 34 | FREE_FAULTS.inspection.t | à faire |
-| 35 | FREE_FAULTS.vitesse.t | à faire |
-| 36 | PARTS.verin1.r | à faire |
-| 37 | PARTS.camion.r | à faire |
-| 38 | WELCOME_VOICE maîtrise | à faire |
-| 39 | STEPS.grue.lead positif | à faire |
-| 40 | main.js:600 calage | à faire |
-| 41 | libre.js:764 fin de l'inspection | à faire |
-| 42 | libre.js:755 madrier → calage | à faire |
-| 43 | QUIZ[14].q chiffre et grandeur | à faire |
-| 44 | QUIZ[36].e remblai « peut céder » | à faire |
-| 45 | Titres des fiches SAFETY = le bon geste | à faire |
-| 46 | Palonnier expliqué | à faire |
-| 47 | Remblai frais expliqué | à faire |
-| 48 | QUIZ[4].q sans sigle | à faire |
-| 49 | QUIZ[7].q | à faire |
-| 50 | THEORY[0].p3 personne qui dirige | à faire |
-| 51 | THEORY[0].p1 redite | à faire |
-| 52 | THEORY[0].d « Après une erreur » | à faire |
-| 53 | SAFETY[4].d « peut basculer » | à faire |
-| 54 | SAFETY[1].d charge qui glisse | à faire |
-| 55 | SAFETY[1].p4 deux règles | à faire |
-| 56 | SAFETY[4].p1 | à faire |
-| 57 | SAFETY[7].p3 toit | à faire |
-| 58 | Distance d'approche « trouver » | à faire |
-| 59 | libre-ex limiteur titre | à faire |
-| 60 | PARTS.boyaux.r | à faire |
-| 61 | main.js:617 légende des cas | à faire |
-| 62 | FREE_FAULTS.contact.m | à faire |
-| 63 | libre.js:643 clavier et souris | à faire |
-| 64 | forVoice 911 | à faire |
+| 1 | D10 titre « Utilisation sécuritaire d'un camion-grue » partout | fait : `COURSE_TITLE`, `STEPS.grue.head`, `main.js` (téléphone), `index.html` (titre, en-tête, accueil, description), README, CLAUDE.md, package.json |
+| 2 | D11 « opérateur » → « grutier » | fait : 17 textes (signaux, radio, quiz, libre-cam, main.js, index.html, cas ligne → « travailleur »). Fiche `SAFETY[7]` : nouveau titre (n° 45) ; **id stable** = ancien titre (`id`, fonction `sheetKey` de `main.js`) : `QUIZ[].r`, coches « lue » et « À revoir » gardées ; clé d'illustration → « Position du grutier » (`illustrations.js`, `fig`, `GOLDEN_RULES[6].art.th`). « opérateur » reste seulement dans des commentaires de code et cette clé interne |
+| 3 | D12 « Caméraman » → « Vue cinéma » | fait : nom de la vue « Cinéma » (`CAMS`, menu, étiquette, infobulles), `STEPS.grue.lead/voice`, tableau des touches ; id interne `cameraman` gardé (choix mémorisé, tests) |
+| 4 | D8 « pièces clés » | fait : `QUIZ_INVITE_PARTS`, `READY[5]`, `main.js` (étape), `explore.js` (filtre « ★ Pièces clés », infobulle, progression, fiche) |
+| 5 | D14 textes dits ajoutés à narration-texts.mjs | fait : ajoutés : exercices (`${ex.t}. ${ex.d}` et chaque étape, même transformation que `keyText(t, false)`), `FREE_FAULTS[].m`, question seule des cas, visite d'inspection (`INSPECT_TOUR`, déplacée dans data.js), avertissements `lineNear` et `zoneWarn` (déplacés dans `FREE_MSG`), fin d'exercice (26 notes possibles, `exerciseEndVoice`). Résultat du test de placement : phrase fixe (`PLACEMENT_VOICE`), les nombres restent à l'écran. 301 textes |
+| 6 | QUIZ[26] question à 30° (D1) | fait (question « À cet angle, combien peuvent-elles porter ensemble ? » ; explication : « Sous 45°, changez le montage… », D1) |
+| 7 | QUIZ[29].a0 « la grue lève seulement du matériel » | fait |
+| 8 | Règle du témoin rouge dite d'une seule façon | fait : « Au rouge, seuls les mouvements qui rapprochent la charge du camion ou la descendent fonctionnent. » dans `SAFETY[5].p3`, `QUIZ[16].e`, `PARTS.limiteur.r`, `PARTS.temoins.r` ; `PARTS.limiteur.d` : « bloque les mouvements qui éloignent ou montent la charge ». Simulateur : `overload` → « Rapprochez la charge du camion {G} ou descendez-la {H} » ; `overloadHold` gardé (cas voulu de `libre.js` : à 100 % et plus avec la charge suspendue, seule la descente marche) → « seule la descente de la charge reste possible ». Aucune règle nouvelle : description du limiteur ; rien sur le sujet dans Grutier.txt ni le guide Gréage et levage (recherche « limiteur ») |
+| 9 | « touche au » → « touche le » | fait (3 textes) |
+| 10 | tour say1 virgule « touche S, » | fait (`keyIn` dans `tour.js`) |
+| 11 | tour say2 virgule « touche Espace, » | fait |
+| 12 | tour:4 say2 bouton Vue | fait |
+| 13 | index.html:113 citation | fait |
+| 14 | Guide du formateur à l'impératif (D2) | fait (6 lignes du guide de séance) |
+| 15 | Point final des missions palette, madriers | fait |
+| 16 | « kilos » → « kg » à l'écran | fait : missions, exercices, message de charge accrochée (`hookedLoad`) ; la voix dit « kilos » (`forVoice`) |
+| 17 | Nombres sans unité en lettres sous 10 | fait : fiche, pièce, deux choix de quiz, infobulle du quiz des pièces, schéma de l'état de la grue |
+| 18 | FREE_MSG.padOff | fait |
+| 19 | FREE_LEVELS.normal.d et index.html:150 | fait (`FREE_LEVELS.normal.d` et note d'`index.html`) |
+| 20 | FREE_MISSIONS.beton.t « témoin » | fait |
+| 21 | « camion-flèche » : un seul terme, expliqué | fait en partie : un seul libellé partout (« qualification plus restreinte, appelée « camion-flèche » ») ; terme officiel de la CCQ non vérifié (aucune source dans `docs/sources/`) → point ouvert |
+| 22 | SAFETY[1].p2 crochet et fourche | fait |
+| 23 | SAFETY[9].d « cèdent » | fait |
+| 24 | SAFETY[5].p3 vert / jaune / rouge | fait (avec n° 8) |
+| 25 | SAFETY[5].d « plus… plus » | fait |
+| 26 | SAFETY[0].d improviser | fait |
+| 27 | SAFETY[8].d chutes | fait |
+| 28 | SAFETY[7].d ellipse | fait : « les personnes et les fils autour du dépôt sont aussi hors de votre vue » (sans ellipse, moins de 20 mots) |
+| 29 | ACCIDENTS.poste.facts | fait : « un manipulateur, un accessoire qui saisit la roue » (« pince » non vérifié dans le rapport) |
+| 30 | ACCIDENTS.fourches.a0 | fait, avec les faits du rapport EN004130 (voir décisions) : choix a0 « Commander la grue du sol, hors du plateau et de l'espace sous la charge » |
+| 31 | ACCIDENTS.ligne.e | fait |
+| 32 | ACCIDENTS.balancier.facts | fait |
+| 33 | FREE_MSG.stop | fait (aussi les infobulles du bouton Arrêt) |
+| 34 | FREE_FAULTS.inspection.t | fait |
+| 35 | FREE_FAULTS.vitesse.t | fait |
+| 36 | PARTS.verin1.r | fait |
+| 37 | PARTS.camion.r | fait |
+| 38 | WELCOME_VOICE maîtrise | fait |
+| 39 | STEPS.grue.lead positif | fait (aussi la même phrase négative de l'accueil, `index.html`) |
+| 40 | main.js:600 calage | fait (`main.js`, outil de calage) |
+| 41 | libre.js:764 fin de l'inspection | fait (`INSPECT_END`) |
+| 42 | libre.js:755 madrier → calage | fait (« une plaque de calage », comme le modèle 3D) |
+| 43 | QUIZ[14].q chiffre et grandeur | fait |
+| 44 | QUIZ[36].e remblai « peut céder » | fait |
+| 45 | Titres des fiches SAFETY = le bon geste | fait : 8 titres au bon geste (« Écarter les personnes de la zone »… « Inspecter la grue chaque jour ») ; id stable (ancien titre) pour la progression et `QUIZ[].r` ; test d'interface mis à jour |
+| 46 | Palonnier expliqué | fait : « un palonnier, une poutre placée entre le crochet et les élingues » (fiche et quiz). Source : guide CNESST *Gréage et levage*, p. 99 du fichier (p. 92 imprimée) : la **poutre d'écartement** évite les angles trop aigus ; le **palonnier** répartit la charge. Voir point ouvert pour la direction (D1) |
+| 47 | Remblai frais expliqué | fait (« Un remblai frais, fait de terre rapportée récemment, peut aussi céder ») |
+| 48 | QUIZ[4].q sans sigle | fait |
+| 49 | QUIZ[7].q | fait |
+| 50 | THEORY[0].p3 personne qui dirige | fait |
+| 51 | THEORY[0].p1 redite | fait : point retiré (la phrase proposée sur l'expérience énonçait une règle sans source) |
+| 52 | THEORY[0].d « Après une erreur » | fait |
+| 53 | SAFETY[4].d « peut basculer » | fait |
+| 54 | SAFETY[1].d charge qui glisse | fait |
+| 55 | SAFETY[1].p4 deux règles | fait : la règle « Avant de déplacer le camion-grue, rangez la grue, puis rentrez les stabilisateurs » passe dans `SAFETY[4]` |
+| 56 | SAFETY[4].p1 | fait |
+| 57 | SAFETY[7].p3 toit | fait |
+| 58 | Distance d'approche « trouver » | fait (`STEPS.safety.lead/voice`, `READY[3]`) |
+| 59 | libre-ex limiteur titre | fait |
+| 60 | PARTS.boyaux.r | fait |
+| 61 | main.js:617 légende des cas | fait (légende et infobulle) |
+| 62 | FREE_FAULTS.contact.m | fait |
+| 63 | libre.js:643 clavier et souris | fait |
+| 64 | forVoice 911 | fait |
 
 Autres demandes de la direction (tour de correction) :
 
 | Point | État |
 |---|---|
 | Copier `grille.md`, `decisions.md` (D1 à D16), `references-oqlf.md`, `analyse.py` à jour du chariot | fait (A = 34,5 avec l'outil à jour) |
-| `extraire.mjs` lit aussi `COURSE_TITLE`, `goal`, `head`, `w` et les tableaux d'`index.html` | à faire |
+| `extraire.mjs` lit aussi `COURSE_TITLE`, `goal`, `head`, `w` et les tableaux d'`index.html` | fait : libellés extraits à part (`--libelles`, `--tout`), non mesurés ; contrôle des termes D8, D10, D11, D12 sur tout (avertissement `TERME` sur la sortie d'erreur) ; id des questions = titre affiché |
+| Phrases de plus de 20 mots (A2) | fait : 21 phrases coupées en deux (cas, quiz, fiches, accueil, outils) |

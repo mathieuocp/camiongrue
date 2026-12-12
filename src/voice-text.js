@@ -31,6 +31,8 @@ export function forVoice(t) {
     // sigles dits lettre par lettre (la voix disait « CNES » et lisait « asme » comme un mot)
     .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té').replace(/\bCCQ\b/g, 'cé-cé-ku').replace(/\bASME\b/g, 'a-esse-ème-e')
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|LSST|CSTC|CSA|CCQ|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))
+    // numéro d'urgence : « neuf-un-un » (usage québécois à l'oral)
+    .replace(/\b911\b/g, 'neuf-un-un')
     .replace(/…/g, '.');
 }
 

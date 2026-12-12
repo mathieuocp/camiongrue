@@ -84,7 +84,7 @@ const ok = (m) => console.log('✔ ' + m);
     // outils interactifs des diapositives
     await p.evaluate(() => app.selectTab('safety'));
     const tool = await p.evaluate(() => {
-      const i = window.app && [...document.querySelectorAll('#safety .sec-thumb[data-slide]')].findIndex((b) => b.title === 'Capacité et limiteur');
+      const i = window.app && [...document.querySelectorAll('#safety .sec-thumb[data-slide]')].findIndex((b) => b.title === 'Lever dans la capacité du tableau');
       app.showSlide('safety', i);
       document.querySelector('#slide-safety [data-fig="tool"]').click();
       const r = document.querySelector('#t-r'); r.value = '8.5'; r.dispatchEvent(new Event('input', { bubbles: true }));

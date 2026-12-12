@@ -1,4 +1,4 @@
-// Formation : opération sécuritaire d'un camion-grue (grue articulée).
+// Formation : utilisation sécuritaire d'un camion-grue (grue articulée).
 // Application : menus et étapes, diapositives (lois, sécurité), études d'accidents, pièces en 3D,
 // signaux à bras et radio, quiz en classe, révision. Même interface que la formation chariot élévateur
 // (app/style-chariot.css, copie synchronisée) ; ajouts propres au camion-grue dans app/style.css.
@@ -17,7 +17,7 @@ import { icon } from './phone-ui.js';
 import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
 import { GuidedTour } from './tour.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
+  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
 } from './data.js';
 
@@ -45,6 +45,9 @@ const DECKS = {
   // Sécurité : les fiches des lois et responsabilités d'abord (comme le cadre légal du chariot), puis la sécurité générale
   safety: { list: [...THEORY, ...SAFETY], illus: { ...THEORY_ILLUS, ...SAFETY_ILLUS }, quiz: 'safety' },
 };
+// clé stable d'une vignette (coche « lue », « À revoir », QUIZ.r) : son id s'il existe, sinon son titre
+// (le titre affiché peut changer sans effacer la progression des participants)
+const sheetKey = (s) => s.id || s.t;
 // Sol (outil « calage ») : capacités portantes indicatives, en N/cm²
 const SOILS = [
   ['Remblai frais, non compacté', 0],
@@ -112,7 +115,7 @@ const TOOLS = {
       $('#c-res').innerHTML = `<div class="calc-key"><span>Calcul</span><b>${(F * 1000).toLocaleString('fr-CA')} N ÷ ${q} N/cm²</b></div>
         <div class="calc-key"><span>Surface de calage</span><b>${Math.round(area).toLocaleString('fr-CA')} cm²</b></div>
         <div class="calc-key"><span>Calage carré</span><b>${Math.round(side)} cm × ${Math.round(side)} cm</b></div>
-        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez aussi un calage pour protéger la surface.'}</b></p>`;
+        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit pour ce sol. Placez un calage sous chaque patin, comme à chaque levage.'}</b></p>`;
     };
     el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
   },
@@ -157,7 +160,7 @@ class App {
     this.applyTouch();
     this.buildMenu();
     // téléphone : barre d'application, onglets en bas, feuilles, commande de la narration au même endroit (comme le chariot)
-    this.phone = installPhoneUI(this, { kicker: 'Camion-grue', title: 'Opération sécuritaire d\'un camion-grue', machine: 'discover', machineLabel: 'Le camion', practice: 'grue', practiceTabs: ['grue'],
+    this.phone = installPhoneUI(this, { kicker: 'Camion-grue', title: 'Utilisation sécuritaire d\'un camion-grue', machine: 'discover', machineLabel: 'Le camion', practice: 'grue', practiceTabs: ['grue'],
       slide: (d) => { const k = this.currentTab; if (this.mode === 'menu' && DECKS[k]) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + d); } } });
     this.applyLook();
     $('#loading').classList.add('hidden');
@@ -385,16 +388,16 @@ class App {
 
   // Mode individuel : chaque étape s'ouvre quand la précédente est terminée
   stepReq(tab) {
-    const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][s.t]);
+    const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][sheetKey(s)]);
     // J'utilise déjà : le test sur toute la matière remplace la lecture des sections ; les notions manquées sont « À revoir »
     if (this.usesAlready() && p.placement) {
       if (tab === 'discover') return { done: !!p.partsQuiz, text: `faire le quiz des pièces${p.partsQuiz ? ' ✔' : ''}` };
       const st = stepOf(tab);
       if (st && st.n) return { done: true, text: '' };
     }
-    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
+    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque situation' };
     if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et faire le quiz de la section' };
-    if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et faire le quiz des pièces' };
+    if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'signals') return { done: !!p.signalsQuiz, text: 'faire le quiz des signaux' };
     if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
     return { done: true, text: '' };
@@ -580,7 +583,7 @@ class App {
   buildDeck(k) {
     const D = DECKS[k], read = this.read[k];
     $('#' + k).innerHTML = `<div class="sec-deck">
-      <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
+      <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[sheetKey(s)] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
         <span class="th-mini">${D.illus[s.fig || s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
@@ -673,14 +676,14 @@ class App {
   }
   markRead(k, s) {
     const list = DECKS[k].list, read = this.read[k];
-    const before = list.every((x) => read[x.t]);
-    read[s.t] = true;
+    const before = list.every((x) => read[sheetKey(x)]);
+    read[sheetKey(s)] = true;
     store.set('read-' + k, read);
-    if (this.deckUser) this.todoClear('safety:' + s.t);   // vignette ouverte par l'élève (pas l'affichage de départ)
+    if (this.deckUser) this.todoClear('safety:' + sheetKey(s));   // vignette ouverte par l'élève (pas l'affichage de départ)
     const th = $(`#${k} .sec-thumb[data-slide="${list.indexOf(s)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
-    if (!before && list.every((x) => read[x.t])) this.inviteQuiz($(`#slide-${k} .cg-figcol`) || $(`#slide-${k}`), DECKS[k].quiz, k);
+    if (!before && list.every((x) => read[sheetKey(x)])) this.inviteQuiz($(`#slide-${k} .cg-figcol`) || $(`#slide-${k}`), DECKS[k].quiz, k);
   }
   inviteQuiz(host, kind, from) {
     if (!host) return;
@@ -719,7 +722,7 @@ class App {
     const c = ACCIDENTS[i], box = $('#case-slide');
     this.caseIdx = i;
     const order = shuffle(c.a.map((_, k) => k));
-    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma est fait pour la formation. Il ne montre pas l'événement réel.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma est fait pour la formation. Il ne montre pas l'événement réel.</figcaption></figure></div>
+    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma simplifie la situation pour la formation.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma simplifie la situation pour la formation.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
         <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
@@ -784,7 +787,7 @@ class App {
     const c = this.sigCards.find((x) => x.id === id), g = c.g;
     $$('#signals [data-sig]').forEach((x) => { const on = x.dataset.sig === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
     const text = g
-      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec l\'opérateur avant le levage.</p>' : ''}`
+      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec le grutier avant le levage.</p>' : ''}`
       : `<h3>${esc(c.t)}</h3><ul>${c.list.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>${c.radio ? `<h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl>` : ''}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}`;
     $('#sig-slide').innerHTML = `<figure class="th-fig">${c.art}</figure><div class="sec-text">${text}</div>`;
     this.sigSeen[id] = true; store.set('sigSeen', this.sigSeen);
@@ -1067,10 +1070,10 @@ class App {
   // Résultat du test de J'utilise déjà : pas d'échec ; la liste des notions à revoir, puis la partie 2 (les pièces)
   placementResult(Q, keys) {
     const body = $('#quiz-body');
-    const name = (k) => k.startsWith('case:') ? (ACCIDENTS.find((c) => 'case:' + c.id === k) || {}).title || '' : k.slice(7);
+    const name = (k) => k.startsWith('case:') ? (ACCIDENTS.find((c) => 'case:' + c.id === k) || {}).title || '' : (DECKS.safety.list.find((s) => sheetKey(s) === k.slice(7)) || { t: k.slice(7) }).t;
     const open = (k) => {
       if (k.startsWith('case:')) { const i = ACCIDENTS.findIndex((c) => 'case:' + c.id === k); this.backToMenu('accidents'); if (i >= 0) this.showCase(i, true); return; }
-      const i = DECKS.safety.list.findIndex((s) => s.t === k.slice(7));
+      const i = DECKS.safety.list.findIndex((s) => sheetKey(s) === k.slice(7));
       this.backToMenu('safety'); this.deckUser = true; if (i >= 0) this.showSlide('safety', i);
     };
     body.innerHTML = `<h2>Résultat du test</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
@@ -1080,7 +1083,7 @@ class App {
     body.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => open(b.dataset.todo)));
     $('#qz-close').onclick = () => this.backToMenu('home');
     $('#qz-parts').onclick = () => { this.backToMenu('discover'); requestAnimationFrame(() => this.explorer && this.explorer.startQuiz()); };
-    this.speakPage(keys.length ? `${Q.good} sur ${Q.qs.length}. Notions à revoir : ${keys.length}.` : `${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+    this.speakPage(keys.length ? PLACEMENT_VOICE.todo : PLACEMENT_VOICE.ok);
   }
   // notions à revoir (questions manquées) : clés « safety:<titre de la vignette> » et « case:<id de l'accident> »
   todoList(prefix) {
@@ -1097,7 +1100,7 @@ class App {
   }
   syncTodo() {
     const T = (this.progress && this.progress.todo) || {}, list = DECKS.safety.list;
-    $$('#safety .sec-thumb[data-slide]').forEach((b) => { const sl = list[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['safety:' + sl.t])); });
+    $$('#safety .sec-thumb[data-slide]').forEach((b) => { const sl = list[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['safety:' + sheetKey(sl)])); });
     $$('#accidents .sec-thumb[data-case]').forEach((b) => { const c = ACCIDENTS[+b.dataset.case]; b.classList.toggle('todo', !!(c && T['case:' + c.id])); });
   }
   // section qui suit une section (bouton « Section suivante » à la fin d'un quiz réussi)

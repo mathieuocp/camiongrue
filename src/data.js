@@ -12,7 +12,7 @@
 // CNESST. Le manuel du fabricant donne les limites propres à chaque grue.
 // Numéros d'articles non vérifiés dans le texte officiel : citer la section seulement, jamais un article inventé.
 
-export const COURSE_TITLE = 'Opération sécuritaire d’un camion-grue';
+export const COURSE_TITLE = 'Utilisation sécuritaire d’un camion-grue';
 
 // ------------------------------------------------------------------ Étapes de la formation
 export const STEPS = [
@@ -20,24 +20,24 @@ export const STEPS = [
   // 5 sections dans l'ordre du chariot (Sécurité, la machine, Prévention, Révision), plus Signaux (propre au camion-grue).
   // Les lois et responsabilités sont les premières fiches de la section Sécurité (comme le cadre légal du chariot).
   { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 90,
-    lead: 'Objectif : connaître vos obligations et celles de l’employeur. Vous apprendrez aussi à lire le tableau de charge, à calculer un calage et à choisir la distance d’une ligne électrique. Vous pourrez alors décider si un levage est sécuritaire.',
-    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous apprendrez ensuite à lire le tableau de charge et à calculer un calage. Vous verrez aussi comment choisir la distance d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre." },
+    lead: 'Objectif : connaître vos obligations et celles de l’employeur. Vous apprendrez aussi à lire le tableau de charge et à calculer un calage. Vous trouverez la distance d’approche minimale d’une ligne électrique. Vous pourrez alors décider si un levage est sécuritaire.',
+    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous apprendrez ensuite à lire le tableau de charge et à calculer un calage. Vous verrez aussi comment trouver la distance d'approche minimale d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre." },
   { tab: 'discover', n: 2, title: 'Le camion-grue', icon: 'grue', goal: 'Connaître ses pièces', min: 20,
     lead: 'Objectif : nommer les pièces du camion-grue, dire à quoi elles servent et montrer leurs mouvements dans le bon ordre.',
     voice: "Section 2 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Les boutons de mouvement sortent les stabilisateurs, tournent la grue, lèvent la flèche et descendent le crochet." },
   { tab: 'accidents', n: 3, title: 'Prévention', icon: 'enquete', goal: 'Retenir les bons gestes', min: 25,
     lead: 'Objectif : pour chaque situation réelle, choisir la mesure de prévention qui garde le travailleur en sécurité.',
     voice: "Section 3 : la prévention. Chaque situation vient d'un rapport d'enquête de la CNESST. Lisez d'abord ce qui s'est passé, puis choisissez la mesure qui aurait gardé le travailleur en sécurité." },
-  { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Guider l’opérateur', min: 30,
-    lead: 'Objectif : faire et reconnaître les signaux à bras normalisés, et guider l’opérateur par radio.',
+  { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Guider le grutier', min: 30,
+    lead: 'Objectif : faire et reconnaître les signaux à bras normalisés, et guider le grutier par radio.',
     voice: "Section 4 : les signaux et la communication. Touchez un signal pour voir le geste et lire sa description. Pratiquez ensuite le geste debout, avec le groupe, puis faites le quiz des signaux." },
   { tab: 'synth', n: 5, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 20,
     lead: "Objectif : réussir le quiz de révision avec une note de 80 % ou plus, puis vérifier si vous êtes prêt pour la pratique.",
     voice: "Section 5 : la révision. Faites d'abord le quiz de révision. Relisez ensuite les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
-  { tab: 'grue', practice: true, title: 'Simulateur', head: 'Opération sécuritaire d’un camion-grue', icon: 'manette', goal: 'Appliquer les règles',
-    lead: 'Dans cette mise en situation virtuelle, vous appliquez les règles de sécurité dans une cour. Vous sortez les stabilisateurs, puis vous levez une charge et vous la déposez. La vue Caméraman montre le camion-grue de l’extérieur, comme pendant un travail avec une télécommande. Ce simulateur n’est pas un cours de manœuvre : la grue virtuelle ne réagit pas toujours comme une vraie grue.',
-    voice: "Section Simulateur. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion-grue. Sortez d'abord les stabilisateurs. Placez ensuite le crochet au-dessus d'une charge, accrochez la charge et levez-la. Pendant le levage, surveillez la portée et le pourcentage de la capacité. La vue Caméraman montre le camion-grue de l'extérieur, comme pendant un travail avec une télécommande portée par l'opérateur." },
+  { tab: 'grue', practice: true, title: 'Simulateur', head: 'Utilisation sécuritaire d’un camion-grue', icon: 'manette', goal: 'Appliquer les règles',
+    lead: 'Dans cette mise en situation virtuelle, vous appliquez les règles de sécurité dans une cour. Vous sortez les stabilisateurs, puis vous levez une charge et vous la déposez. La vue cinéma montre le camion-grue de l’extérieur, comme pendant un travail avec une télécommande. Ce simulateur sert à appliquer les règles. La manœuvre s’apprend sur un vrai camion-grue, avec votre formateur.',
+    voice: "Section Simulateur. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion-grue. Sortez d'abord les stabilisateurs. Placez ensuite le crochet au-dessus d'une charge, accrochez la charge et levez-la. Pendant le levage, surveillez la portée et le pourcentage de la capacité. La vue cinéma montre le camion-grue de l'extérieur, comme pendant un travail avec une télécommande portée par le grutier." },
 ];
 export const THEORY_STEPS = 5;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
@@ -61,7 +61,7 @@ export const LEVELS = [
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, souvent près des personnes et des lignes électriques. Cette formation présente les règles qui gardent le levage sous votre maîtrise. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, souvent près des personnes et des lignes électriques. Cette formation présente les règles pour lever une charge en sécurité. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
 
 // ------------------------------------------------------------------ Vignettes
 // t : titre ; w : mot de la vignette ; d : le risque (pourquoi) ; p : les règles (action) ;
@@ -69,12 +69,11 @@ export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation séc
 export const THEORY = [
   {
     t: 'Pourquoi cette formation', w: 'Formation',
-    d: "Un camion-grue lève des charges de plusieurs tonnes. Après une erreur, le camion peut **basculer**, la charge peut **tomber** ou la flèche peut **toucher une ligne électrique**. Cette formation donne la théorie, puis la pratique se fait sur le camion-grue avec votre formateur.",
+    d: "Un camion-grue lève des charges de plusieurs tonnes. Au-delà de ses limites, le camion peut **basculer**, la charge peut **tomber** ou la flèche peut **toucher une ligne électrique**. Cette formation donne la théorie, puis la pratique se fait sur le camion-grue avec votre formateur.",
     p: [
       "**La CNESST** fait respecter la **Loi sur la santé et la sécurité du travail** et ses règlements (LSST, RSST, CSTC). Ses inspecteurs peuvent **arrêter des travaux** qui présentent un danger (LSST, art. 186).",
-      "**Formation** : l'employeur doit vous **former** et vous **superviser** avant de vous confier le camion-grue (LSST, art. 51, par. 9).",
       "**Diligence raisonnable** : l'employeur prévoit les dangers, vérifie que les méthodes sont appliquées et intervient au besoin.",
-      "**Direction du travail** : toute personne qui dirige le travail prend les mesures raisonnables pour protéger son équipe (Code criminel, art. 217.1).",
+      "**Personne qui dirige le travail** : elle prend les mesures raisonnables pour protéger son équipe (Code criminel, art. 217.1).",
       "**Gardez le manuel du fabricant** dans le camion : il donne les limites exactes de votre camion-grue.",
     ],
     img: "Les règles viennent de trois sources : la loi et ses règlements, les normes et le manuel du fabricant.",
@@ -98,7 +97,7 @@ export const THEORY = [
       "**Équipement** : il fournit une grue sécuritaire, inspectée et entretenue (LSST, art. 51, par. 7).",
       "**Formation** : il informe le travailleur des risques, puis il le forme et le supervise (LSST, art. 51, par. 9).",
       "**Autorisation** : hors chantier, il autorise seulement une personne formée et évaluée sur ce camion-grue (CSA Z150.3).",
-      "**Chantier de construction** : la Commission de la construction du Québec exige aussi un certificat de compétence. Par exemple, le certificat « camion-flèche » s'applique à une grue de 30 tonnes ou moins.",
+      "**Chantier de construction** : la Commission de la construction du Québec exige un certificat de compétence, par exemple celui de grutier. Pour une grue de 30 tonnes ou moins, elle accepte aussi une qualification plus restreinte, appelée « camion-flèche ».",
     ],
     img: "L'employeur fournit une grue sécuritaire, une méthode de travail et la formation.",
   },
@@ -117,7 +116,7 @@ export const THEORY = [
     t: 'Règlements et normes', w: 'Normes',
     d: "Le règlement qui s'applique dépend du lieu de travail. Sur un chantier de construction, c'est le **Code de sécurité pour les travaux de construction**. Ailleurs, par exemple dans une cour ou chez un client, c'est le **Règlement sur la santé et la sécurité du travail**.",
     p: [
-      "**Le Code de sécurité pour les travaux de construction** encadre les appareils de levage et les distances à garder des lignes électriques (CSTC, section 3.10 et art. 5.2.1).",
+      "**Le Code de sécurité pour les travaux de construction** encadre les appareils de levage. Il fixe aussi les distances à garder des lignes électriques (CSTC, section 3.10 et art. 5.2.1).",
       "**Le Règlement sur la santé et la sécurité du travail** fixe les règles générales des lieux de travail hors des chantiers (RSST).",
       "**Grues articulées** : deux normes portent sur leur utilisation, leur inspection et la qualification des personnes (CSA Z150.3 et ASME B30.22).",
       "**Grues mobiles** : deux autres normes donnent, entre autres, les signaux à bras (CSA Z150 et ASME B30.5).",
@@ -129,122 +128,123 @@ export const THEORY = [
 export const SAFETY = [
   {
     t: 'Planifier le levage', w: 'Planifier', fig: 'Planifier le levage',
-    d: "Un levage planifié d'avance évite d'**improviser** sous la charge. Les surcharges et les renversements commencent souvent par une improvisation.",
+    d: "Planifiez le levage avant de commencer : vous n'aurez pas à **improviser** sous la charge. Une surcharge ou un renversement commence souvent par une décision prise à la dernière minute.",
     p: [
-      "**Calculez le poids total** : charge, moufle, élingues et accessoires.",
-      "**Mesurez la portée** au point de prise et au point de dépôt, puis vérifiez le tableau de charge pour les deux.",
+      "**Calculez le poids total** : charge, moufle, élingues et accessoires. La grue porte tout ce qui pend sous la tête de flèche.",
+      "**Mesurez la portée** au point de prise et au point de dépôt. Vérifiez ensuite le tableau de charge pour ces deux portées. Une charge permise au point de prise peut dépasser la capacité au dépôt.",
       "**Rapprochez le camion-grue** de la charge et du dépôt : plus la portée est courte, plus la capacité est grande.",
       "**Respectez la vitesse de vent maximale** du fabricant. Le vent souffle plus fort en hauteur, et un grand panneau léger agit comme une **voile**.",
-      "**Arrêtez le levage** pendant les rafales ou un orage.",
+      "**Arrêtez le levage** pendant les rafales ou un orage. Une rafale fait balancer la charge, et la foudre peut frapper la flèche.",
     ],
     img: "Avant de lever, vous connaissez le poids, la portée au point de prise et la portée au point de dépôt.",
   },
   {
-    t: 'Zone de danger et personnes', w: 'Zone', fig: 'Zone de travail et ÉPI',
-    d: "La **zone de danger** couvre tout l'espace que la flèche, le crochet et la charge peuvent atteindre. Une charge qui **glisse** tombe au sol avec toute sa masse.",
+    id: 'Zone de danger et personnes', t: 'Écarter les personnes de la zone', w: 'Zone', fig: 'Zone de travail et ÉPI',
+    d: "La **zone de danger** couvre tout l'espace que la flèche, le crochet et la charge peuvent atteindre. Une charge qui **glisse** tombe tout droit sur ce qui se trouve dessous.",
     p: [
-      "**Portez votre équipement de protection** : casque, bottes, gants, lunettes et dossard haute visibilité.",
-      "**Délimitez la zone** avec des cônes, des balises ou un ruban : les personnes y entrent seulement avec votre accord. Pendant le déchargement, gardez aussi le **plateau** dégagé.",
-      "**Dirigez toujours la charge à l'écart des personnes** (CSTC, section 3.10). Le crochet, la charge et la fourche servent seulement à lever du matériel.",
-      "**Placez le crochet à la verticale** d’une charge libre au sol. Soulevez-la de **quelques centimètres**, vérifiez l’équilibre, puis poursuivez.",
-      "**Surveillez toujours une charge suspendue**. Rangez la grue et rentrez les stabilisateurs **avant de déplacer** le camion-grue.",
+      "**Portez votre équipement de protection** : casque, bottes, gants, lunettes et dossard haute visibilité. Le dossard vous rend visible du poste de commande.",
+      "**Délimitez la zone** avec des cônes, des balises ou un ruban : les personnes y entrent seulement avec votre accord. Pendant le déchargement, gardez aussi le **plateau** dégagé : il se trouve sous le trajet de la charge.",
+      "**Dirigez toujours la charge à l'écart des personnes** (CSTC, section 3.10). Le crochet et la fourche lèvent seulement du matériel : guidez la charge du sol, avec un câble de guidage.",
+      "**Placez le crochet à la verticale** d’une charge libre au sol. Soulevez-la de **quelques centimètres** et vérifiez l’équilibre. Si elle glisse, elle tombe de très bas.",
+      "**Ne laissez jamais personne sous une charge suspendue** (CSTC, art. 3.10.4). Une charge peut glisser à tout moment, du décollage jusqu'au dépôt.",
     ],
     img: "La zone de danger couvre la rotation complète de la flèche. Gardez l’espace sous la charge dégagé.",
   },
   {
-    t: 'Lignes électriques', w: 'Électricité', fig: 'Lignes électriques',
-    d: "Un contact ou un **arc électrique** avec une ligne met le camion-grue sous tension. Le courant peut alors **traverser la personne au poste de commande** et toute personne qui touche au camion-grue.",
+    id: 'Lignes électriques', t: 'Garder la distance des lignes électriques', w: 'Électricité', fig: 'Lignes électriques',
+    d: "Un contact ou un **arc électrique** avec une ligne met le camion-grue sous tension. Le courant peut alors **traverser la personne au poste de commande** et toute personne qui touche le camion-grue.",
     p: [
       "**Respectez la distance d'approche minimale**, qui dépend de la tension (CSTC, art. 5.2.1). Elle est de **3 m** sous 125 000 V et de **5 m** jusqu'à 250 000 V. Elle passe à **8 m** jusqu'à 550 000 V et à **12 m** au-delà.",
-      "**Placez le camion-grue** pour que la flèche reste hors de cette distance, même toute déployée.",
-      "**Sinon, réglez le limiteur de portée** en hauteur, en portée et en rotation. Vérifiez-le **à vide et lentement**.",
-      "**Hors d'un chantier**, par exemple chez un client, respectez les mêmes distances.",
-      "**Si la tension est inconnue**, appelez le **distributeur d'électricité**, par exemple Hydro-Québec, avant de lever.",
+      "**Placez le camion-grue** pour que la flèche reste hors de cette distance, même toute déployée. Une fausse manœuvre ne peut alors pas l'y amener.",
+      "**Sinon, réglez le limiteur de portée** en hauteur, en portée et en rotation. Il arrête la flèche avant la distance d'approche. Vérifiez-le **à vide et lentement**.",
+      "**Hors d'un chantier**, par exemple chez un client, respectez les mêmes distances. Le risque d'électrisation est le même partout.",
+      "**Si la tension est inconnue**, appelez le **distributeur d'électricité**, par exemple Hydro-Québec, avant de lever. Il connaît la tension et peut couper la ligne.",
     ],
     img: "Toute la portée de la flèche reste à l'extérieur de la distance d'approche minimale.",
     tool: 'lignes',
   },
   {
     t: 'Contact avec une ligne électrique : que faire', w: 'Contact', fig: 'Contact avec une ligne électrique : que faire',
-    d: "Après un contact, le camion-grue, la charge et le sol autour restent **sous tension**. Le courant circule dans le sol et peut traverser toute personne qui touche au camion-grue ou marche à proximité.",
+    d: "Après un contact, le camion-grue, la charge et le sol autour restent **sous tension**. Le courant circule dans le sol et peut traverser toute personne qui touche le camion-grue ou marche à proximité.",
     p: [
-      "**Restez au poste de commande**. Si la grue répond, éloignez la flèche de la ligne.",
-      "**Faites reculer tout le monde à au moins 10 m** et gardez chaque personne à distance du camion-grue.",
+      "**Restez au poste de commande** : un pas vers le sol peut faire passer le courant par votre corps. Si la grue répond, éloignez la flèche de la ligne.",
+      "**Faites reculer tout le monde à au moins 10 m**. Le sol autour du camion-grue reste sous tension.",
       "**Appelez le 911 et Hydro-Québec**, puis attendez que la ligne soit **hors tension**.",
-      "**Avec une télécommande**, restez à distance du camion-grue.",
-      "**En cas de feu seulement**, quittez le poste : sautez **pieds joints**, puis éloignez-vous à **petits pas**.",
+      "**Avec une télécommande**, restez à distance du camion-grue : il est sous tension.",
+      "**En cas de feu seulement**, quittez le poste : sautez **pieds joints**, puis éloignez-vous à **petits pas**. Un grand pas fait passer le courant d'un pied à l'autre.",
     ],
     img: "Tout le monde reste à plus de 10 m. En cas de feu, la personne saute pieds joints, puis s'éloigne à petits pas.",
   },
   {
-    t: 'Stabilisateurs et calage', w: 'Stabilisateurs', fig: 'Stabilisateurs',
-    d: "Le camion-grue s'appuie sur ses stabilisateurs. Si un stabilisateur reste rentré ou si le sol cède sous un patin, le camion **bascule**. Pendant la sortie, un stabilisateur peut aussi **coincer un pied**.",
+    id: 'Stabilisateurs et calage', t: 'Stabiliser le camion sur un sol ferme', w: 'Stabilisateurs', fig: 'Stabilisateurs',
+    d: "Le camion-grue s'appuie sur ses stabilisateurs. Si un stabilisateur reste rentré ou si le sol cède sous un patin, le camion peut **se renverser**. Pendant la sortie, un stabilisateur peut aussi **coincer un pied**.",
     p: [
-      "**Sortez les stabilisateurs au complet**, des **deux côtés** : d'abord les bras à l'horizontale, puis les vérins vers le bas.",
-      "**Restez loin des stabilisateurs** pendant la manœuvre, puis mettez le camion-grue **de niveau**.",
-      "**Vérifiez le sol** : un remblai frais, une tranchée, un fossé ou une cavité peuvent céder. Restez **loin du bord**.",
-      "**Placez un calage** sous chaque patin. Pour trouver sa surface, **divisez la force sur le patin par la capacité du sol**.",
+      "**Sortez les stabilisateurs au complet**, des **deux côtés** : d'abord les bras à l'horizontale, puis les vérins vers le bas. Le tableau de charge vaut seulement pour cette position.",
+      "**Restez loin des stabilisateurs** pendant leur sortie. Mettez ensuite le camion-grue **de niveau** : un camion penché est moins stable.",
+      "**Vérifiez le sol** : une tranchée, un fossé ou une cavité peuvent céder. Un remblai frais, fait de terre rapportée récemment, peut aussi céder. Restez **loin du bord**.",
+      "**Placez un calage** sous chaque patin. Pour trouver sa surface, **divisez la force sur le patin par la capacité du sol**. Le calage répartit la force sur une plus grande surface.",
+      "**Avant de déplacer le camion-grue**, rangez la grue, puis rentrez les stabilisateurs. Sans stabilisateurs, la grue dépliée peut renverser le camion.",
     ],
     img: "Le bras sort à l'horizontale, puis le vérin descend sur le patin et le calage.",
     tool: 'calage',
   },
   {
-    t: 'Capacité et limiteur', w: 'Capacité', fig: 'Tableau de charge',
-    d: "Plus la charge est **loin**, plus la capacité de la grue **diminue**. Une charge permise près du camion-grue peut devenir une **surcharge** au bout de la flèche.",
+    id: 'Capacité et limiteur', t: 'Lever dans la capacité du tableau', w: 'Capacité', fig: 'Tableau de charge',
+    d: "Plus la charge est **loin** du camion, plus la capacité de la grue est **faible**. Une charge permise près du camion-grue peut devenir une **surcharge** au bout de la flèche.",
     p: [
       "**Lisez la capacité dans le tableau de charge**, à la **portée réelle**.",
-      "**Entre deux portées du tableau**, lisez la capacité de la **portée la plus grande**.",
+      "**Entre deux portées du tableau**, lisez la capacité de la **portée la plus grande**. C'est la plus petite des deux capacités.",
       "**Sortez les stabilisateurs** comme le tableau l'indique : ses capacités valent seulement dans cette position.",
-      "**Surveillez le limiteur de moment de charge**. Vert : la charge est dans la capacité. Jaune, vers 90 % : ralentissez. Rouge : seuls les mouvements qui **réduisent la charge** fonctionnent.",
-      "**Gardez le limiteur actif** en tout temps. S'il est défectueux, mettez la grue hors service.",
+      "**Surveillez le limiteur de moment de charge**. Au vert, la charge reste dans la capacité. Au jaune, vers 90 %, ralentissez. Au rouge, seuls les mouvements qui **rapprochent la charge du camion ou la descendent** fonctionnent.",
+      "**Gardez le limiteur actif** en tout temps : sans lui, rien ne bloque une surcharge. S'il est défectueux, mettez la grue hors service.",
     ],
     img: "La capacité diminue quand la portée augmente.",
     tool: 'tableau',
   },
   {
-    t: 'Élingues et accessoires', w: 'Élingues', fig: 'Élingues et accessoires',
-    d: "Une **élingue** relie la charge au crochet. Si elle est usée ou mal placée, elle peut **casser** ou laisser **glisser** la charge.",
+    id: 'Élingues et accessoires', t: 'Choisir et placer les élingues', w: 'Élingues', fig: 'Élingues et accessoires',
+    d: "Une **élingue** relie la charge au crochet. Si elle est usée ou mal placée, elle peut **se rompre** ou laisser **glisser** la charge.",
     p: [
       "**Lisez la capacité** sur l'étiquette avant de lever. Retirez du service toute élingue dont l'étiquette est absente ou illisible.",
-      "**Gardez un angle d'au moins 45°** avec l'horizontale, idéalement 60°. Sous 45°, prenez des élingues plus longues ou un palonnier. À 30°, chaque élingue porte **toute la charge**.",
-      "**Inspectez l'élingue** avant chaque usage : coupure, usure, fils cassés, maillon déformé ou nœud.",
-      "**Protégez les arêtes vives** avec des coins de protection.",
-      "**Avec une fourche à palettes**, centrez la charge et gardez la fourche de niveau.",
+      "**Gardez un angle d'au moins 45°** avec l'horizontale, idéalement 60°. Sous 45°, prenez des élingues plus longues ou un palonnier, une poutre placée entre le crochet et les élingues. À 30°, chaque élingue porte **toute la charge**.",
+      "**Inspectez l'élingue** avant chaque usage : coupure, usure, fils cassés, maillon déformé ou nœud. Une élingue abîmée peut se rompre sous la charge.",
+      "**Protégez les arêtes vives** avec des coins de protection. Une arête vive coupe l'élingue.",
+      "**Avec une fourche à palettes**, centrez la charge et gardez la fourche de niveau. Une charge décentrée ou inclinée glisse des fourches.",
     ],
     img: "Plus l'angle des élingues est petit, plus la force dans chaque élingue est grande.",
   },
   {
-    t: "Position de l'opérateur et dépôt", w: 'Opérateur', fig: "Position de l'opérateur",
-    d: "Au poste de commande, une charge qui revient vers vous peut vous **coincer** contre la grue. Si le dépôt est **hors de votre vue**, les personnes et les fils le sont aussi.",
+    id: "Position de l'opérateur et dépôt", t: 'Se placer hors du trajet de la charge', w: 'Position', fig: 'Position du grutier',
+    d: "Au poste de commande, une charge qui revient vers vous peut vous **coincer** contre la grue. Si le dépôt est **hors de votre vue**, les personnes et les fils autour du dépôt sont aussi hors de votre vue.",
     p: [
-      "**Choisissez un poste** d'où vous **voyez la charge** pendant tout le levage, avec un **chemin de fuite** libre.",
-      "**Déplacez toujours la charge en l’éloignant de vous** et gardez un espace libre entre vous et la grue.",
-      "**Avec une télécommande**, restez hors de la zone de danger, sur un sol stable.",
-      "**Si le dépôt est hors de vue**, travaillez avec un **signaleur qualifié**. Sur un **toit**, connaissez la capacité de la structure.",
-      "**Posez la charge sur des madriers**, sur une surface stable et de niveau.",
+      "**Choisissez un poste** d'où vous **voyez la charge** pendant tout le levage, avec un **chemin de fuite** libre. Si la charge revient vers vous, vous pouvez vous éloigner.",
+      "**Déplacez toujours la charge en l’éloignant de vous**. Une erreur de levier envoie alors la charge loin de vous.",
+      "**Avec une télécommande**, restez hors de la zone de danger, sur un sol stable. Si la charge balance ou tombe, elle ne vous atteint pas.",
+      "**Si le dépôt est hors de vue**, travaillez avec un **signaleur qualifié** : il voit ce que vous ne voyez pas. Sur un **toit**, vérifiez la capacité de la structure avant le dépôt.",
+      "**Posez la charge sur des madriers**, sur une surface stable et de niveau. Les madriers laissent la place pour retirer les élingues.",
     ],
     img: "La personne au poste de commande voit la charge et garde un chemin libre derrière elle.",
   },
   {
-    t: 'Plateau : accès et arrimage', w: 'Plateau', fig: 'Accès au plateau',
-    d: "Les **chutes** depuis le plateau sont fréquentes. Une pièce mal bloquée peut aussi **basculer** sur le plateau ou tomber sur la route.",
+    id: 'Plateau : accès et arrimage', t: 'Monter sur le plateau et arrimer', w: 'Plateau', fig: 'Accès au plateau',
+    d: "En montant sur le plateau ou en descendant, une personne peut **glisser et tomber**. Une pièce mal bloquée peut aussi **basculer** sur le plateau ou tomber sur la route.",
     p: [
-      "**Gardez 3 points d'appui** sur le marchepied et les poignées pour monter sur le plateau et en descendre.",
-      "**Attendez l’arrêt complet** de la grue avant de monter sur le plateau.",
+      "**Gardez trois points d'appui** sur le marchepied et les poignées pour monter sur le plateau et en descendre. Si un pied glisse, les mains vous retiennent.",
+      "**Attendez l’arrêt complet** de la grue avant de monter sur le plateau. Une grue en mouvement peut vous heurter ou vous coincer.",
       "**Répartissez la charge** et placez les articles dans l'**ordre de livraison**.",
-      "**Bloquez chaque pièce instable** avant de retirer les élingues.",
-      "**Arrimez la cargaison** selon la **Norme 10** du Code canadien de sécurité.",
+      "**Bloquez chaque pièce instable** avant de retirer les élingues. Sinon, la pièce peut basculer quand l'élingue se relâche.",
+      "**Arrimez la cargaison** selon la **Norme 10** du Code canadien de sécurité. Une pièce mal arrimée peut tomber sur la route.",
     ],
     img: "La personne garde trois points d'appui. Les pièces sont bloquées et arrimées.",
   },
   {
-    t: 'Inspection et entretien', w: 'Inspection', fig: 'Inspection quotidienne',
-    d: "Un boyau fissuré, un crochet déformé ou une commande coincée **cèdent sans avertir**. L'huile sous pression peut **percer la peau**.",
+    id: 'Inspection et entretien', t: 'Inspecter la grue chaque jour', w: 'Inspection', fig: 'Inspection quotidienne',
+    d: "Un boyau fissuré ou un crochet déformé peut **céder sans avertir**. Une commande coincée peut garder la grue en mouvement. L'huile sous pression peut **percer la peau**.",
     p: [
       "**Chaque jour, essayez** les commandes, l'**arrêt d'urgence** et le **limiteur** de moment de charge. Vérifiez aussi les boyaux, les vérins, les axes, le crochet et le **linguet**.",
       "**Remplissez la fiche d'inspection**. Si vous trouvez une défectuosité, mettez la grue hors service et avisez votre supérieur immédiat.",
       "**Cherchez les fuites avec un carton**, les mains à distance du boyau. Si de l’huile pénètre sous la peau, allez tout de suite à l’**hôpital**.",
-      "**Inspection annuelle** : une **personne qualifiée** inspecte la structure (CSA Z150.3). Le **registre** reste avec la grue.",
+      "**Inspection annuelle** : une **personne qualifiée** inspecte la structure (CSA Z150.3). Le **registre** reste avec la grue. Les fissures de la structure se voient mal à l'inspection quotidienne.",
     ],
     img: "Points de l'inspection quotidienne, du crochet aux stabilisateurs.",
   },
@@ -281,10 +281,10 @@ export const ACCIDENTS = [
     // titre : la situation de travail, sans nommer l'événement ni donner la réponse (le titre précède la question)
     title: 'Charger une pièce depuis le poste de commande',
     facts: [
-      "Un travailleur charge une grande **roue de moissonneuse-batteuse** avec un camion-grue. La grue articulée porte un manipulateur.",
-      "Il se tient au **poste de commande** de la grue, sur le côté du camion.",
-      "Il actionne un **levier** qui ramène le manipulateur **vers lui**. Le manipulateur le pousse contre le poste de commande, et la flèche continue sa course.",
-      "La **flèche articulée coince** le travailleur contre le poste de commande. La CNESST met en cause la **méthode de travail**.",
+      "Un travailleur charge une grande **roue de moissonneuse-batteuse** avec un camion-grue. La grue articulée porte un manipulateur, un accessoire qui saisit la roue.",
+      "Le travailleur se tient au **poste de commande**, sur le côté du camion.",
+      "Il actionne un **levier** qui ramène le manipulateur **vers lui**. Le manipulateur le pousse, et la **flèche articulée le coince** contre le poste.",
+      "La CNESST met en cause la **méthode de travail**.",
     ],
     q: 'Quelle mesure aurait protégé ce travailleur ?',
     a: [
@@ -301,21 +301,21 @@ export const ACCIDENTS = [
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
     title: 'Décharger un paquet avec une fourche à palettes',
     facts: [
-      "Un camion-grue livre des **matériaux de construction**. La grue articulée lève un paquet avec une **fourche à palettes**.",
-      "Un travailleur reste **debout sur le plateau** du camion, sous le trajet de la charge.",
-      "À environ **7,9 m** au-dessus du plateau, le paquet **tombe des fourches**.",
-      "Le paquet atteint le travailleur dans sa chute. La CNESST rappelle que le plateau reste dans la **zone de chute** de la charge.",
+      "Un camion-grue livre des **matériaux de construction**. Le travailleur commande la grue articulée avec une **télécommande**. Il lève un paquet avec une **fourche à palettes**.",
+      "Pendant le levage, il reste **debout sur le plateau** du camion, **sous la charge**.",
+      "À environ **7,9 m** au-dessus du plateau, le paquet **accroche le mât** de la grue. Il **tombe** en partie sur le travailleur.",
+      "La CNESST retient deux causes : la chute du paquet et la position du travailleur **sous la charge**.",
     ],
     q: 'Quelle règle aurait protégé ce travailleur ?',
     a: [
-      "Faire descendre le travailleur : personne sur le plateau ni sous la charge",
+      "Commander la grue du sol, hors du plateau et de l'espace sous la charge",
       "Lever le paquet plus lentement pour qu'il reste stable sur la fourche",
-      "Demander au travailleur de surveiller le paquet pendant le levage",
-      "Passer le paquet assez haut pour qu'il reste loin du travailleur",
+      "Surveiller le paquet de près pendant tout le levage",
+      "Lever le paquet assez haut pour qu'il passe loin au-dessus du travailleur",
     ],
     c: 0,
-    e: "Une charge peut glisser des fourches à tout moment, même à basse vitesse. Plus elle tombe de haut, plus sa chute est forte.",
-    lessons: ["Gardez le plateau et l'espace sous la charge dégagés de toute personne pendant le déchargement.", "Vérifiez que la charge est stable sur la fourche avant de monter.", "Levez de quelques centimètres et vérifiez l'équilibre."],
+    e: "Une charge peut glisser des fourches ou accrocher la grue à tout moment, même à basse vitesse. Personne ne doit se tenir sous une charge (CSTC, art. 3.10.4). Avec une télécommande, choisissez une place hors de l'espace sous la charge.",
+    lessons: ["Avec une télécommande, restez au sol, hors du plateau et de l'espace sous la charge.", "Gardez le plateau et l'espace sous la charge dégagés de toute personne pendant le déchargement.", "Vérifiez que la charge est stable sur la fourche avant de monter.", "Levez de quelques centimètres et vérifiez l'équilibre."],
   },
   {
     // Faits tirés du communiqué de la CNESST et du rapport ED004204 (RAP1242925). Le rapport complet n'a pas pu
@@ -323,9 +323,9 @@ export const ACCIDENTS = [
     id: 'ligne', ref: 'Rapport d’enquête de la CNESST EN004204', year: 2018, place: 'La Rédemption',
     title: 'Décharger près de lignes électriques',
     facts: [
-      "Un opérateur livre des **matériaux de construction** à un chantier résidentiel avec un camion-grue.",
+      "Un travailleur livre des **matériaux de construction** à un chantier résidentiel avec un camion-grue.",
       "Il décharge le camion avec la grue articulée **directement sous des lignes électriques** sous tension.",
-      "La flèche **touche une ligne** d'Hydro-Québec, et le **courant** traverse le camion-grue jusqu'à l'opérateur.",
+      "La flèche **touche une ligne** d'Hydro-Québec, et le **courant** traverse le camion-grue jusqu'au travailleur.",
       "La CNESST met en cause le déchargement sous les lignes. Elle relève aussi une **supervision** et une **formation** insuffisantes pour le travail près des lignes.",
     ],
     q: 'Quelle mesure aurait protégé ce travailleur ?',
@@ -336,17 +336,17 @@ export const ACCIDENTS = [
       "Utiliser la télécommande pour rester plus loin du camion",
     ],
     c: 0,
-    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. La protection vient donc de la position du camion, choisie avant le levage.",
-    lessons: ["Placez le camion-grue hors de portée des lignes, même flèche toute déployée.", "Si la tension est inconnue ou si le travail doit se faire plus près, appelez le distributeur d'électricité avant le levage : il peut mettre la ligne hors tension.", "Après un contact, restez au poste de commande. Faites reculer tout le monde à 10 m et gardez les mains loin du camion-grue."],
+    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. C'est donc la position du camion, choisie avant le levage, qui vous protège.",
+    lessons: ["Placez le camion-grue hors de portée des lignes, même flèche toute déployée.", "Si la tension est inconnue, appelez le distributeur d'électricité avant le levage. Faites de même si le travail doit se faire plus près : il peut mettre la ligne hors tension.", "Après un contact, restez au poste de commande. Faites reculer tout le monde à 10 m et gardez les mains loin du camion-grue."],
   },
   {
     id: 'balancier', ref: 'Rapport d’enquête de la CNESST (Pronex Excavation)', year: null, place: 'Chargement de barges',
     title: 'Lever une barge avec deux machines',
     facts: [
       "Deux travailleurs chargent deux barges sur une remorque. Ils utilisent **en même temps** une grue mobile et une **chargeuse sur roues**.",
-      "La chargeuse soulève un peu la barge. Un travailleur monte alors sur la barge pour installer le **gréage** de la grue, puis il descend.",
-      "Le **moufle n'est pas à la verticale** du centre de gravité de la barge. Au levage, la barge part en **balancier**.",
-      "La barge coince le travailleur contre le **châssis de la grue**. Le rapport relève aussi une grue défectueuse, un mauvais gréage et l'**absence de formation**.",
+      "La chargeuse soulève un peu la barge. Un travailleur monte alors dessus pour installer le **gréage** de la grue, c'est-à-dire les élingues et les accessoires. Il redescend ensuite.",
+      "Le **moufle n'est pas à la verticale** du centre de gravité de la barge.",
+      "Au levage, la barge se balance comme un pendule et coince le travailleur contre le **châssis de la grue**. Le rapport relève aussi une grue défectueuse, un mauvais gréage et l'**absence de formation**.",
     ],
     q: 'Quel principe de base explique le balancier ?',
     a: [
@@ -380,10 +380,10 @@ export const SIGNALS = [
 ];
 
 export const SIGNAL_RULES = [
-  "**Une seule personne** donne les signaux : le signaleur désigné. L'opérateur suit seulement ses signaux.",
-  "Le signaleur se place hors de la zone de danger, à un endroit où il voit la charge et où l'opérateur le **voit bien**.",
-  "**Toute personne** peut donner l'**arrêt d'urgence**, et l'opérateur arrête alors tout de suite.",
-  "Si un signal n'est **pas clair**, l'opérateur arrête le mouvement et attend un signal clair.",
+  "**Une seule personne** donne les signaux : le signaleur désigné. Le grutier suit seulement ses signaux.",
+  "Le signaleur se place hors de la zone de danger. Il choisit un endroit où il voit la charge et où le grutier le **voit bien**.",
+  "**Toute personne** peut donner l'**arrêt d'urgence**, et le grutier arrête alors tout de suite.",
+  "Si un signal n'est **pas clair**, le grutier arrête le mouvement et attend un signal clair.",
   "Donnez un **arrêt** entre deux mouvements, par exemple : lever la flèche, arrêt, puis rotation.",
 ];
 
@@ -391,7 +391,7 @@ export const RADIO = {
   rules: [
     "Utilisez un **canal réservé** au levage. Nommez la grue au début de chaque message.",
     "Donnez des consignes **courtes et précises** : le mouvement, le sens et la distance.",
-    "Quand l'opérateur ne voit pas le mouvement, parlez **sans arrêt**. S'il n'entend plus le signaleur, il **arrête** tout de suite.",
+    "Quand le grutier ne voit pas le mouvement, parlez **sans arrêt**. S'il n'entend plus le signaleur, il **arrête** tout de suite.",
     "Avant le levage, décrivez le **trajet** du point de prise au point de dépôt.",
   ],
   example: [
@@ -402,24 +402,24 @@ export const RADIO = {
 };
 
 // ------------------------------------------------------------------ Étape 4 : pièces du camion-grue
-// id : nom de l'objet 3D (src/truck.js) ; g : groupe ; s : pièce essentielle (★) ;
+// id : nom de l'objet 3D (src/truck.js) ; g : groupe ; s : pièce clé (★) ;
 // d : à quoi elle sert ; r : règle de sécurité ; anim : mouvement montré quand la pièce est choisie.
 export const PART_GROUPS = ['Vue d’ensemble', 'Camion porteur', 'Grue articulée', 'Levage', 'Stabilisation', 'Commandes et sécurité'];
 export const PARTS = [
-  { id: 'camion', g: 0, s: true, n: 'Camion-grue, vue d’ensemble', d: "Le camion-grue est un camion porteur muni d'une grue articulée, fixée derrière la cabine. Sa flèche se plie comme un bras pour lever et déplacer des charges autour du camion.", r: "Le camion-grue reste stable seulement quand ses stabilisateurs reposent sur un sol solide. Planifiez chaque levage." },
+  { id: 'camion', g: 0, s: true, n: 'Camion-grue, vue d’ensemble', d: "Le camion-grue est un camion porteur muni d'une grue articulée, fixée derrière la cabine. Sa flèche se plie comme un bras pour lever et déplacer des charges autour du camion.", r: "Le camion-grue reste stable seulement quand ses stabilisateurs reposent sur un sol solide. Avant chaque levage, vérifiez le sol sous chaque patin." },
   { id: 'cabine', g: 1, s: false, n: 'Cabine', d: "La cabine sert à conduire le camion. La grue se commande du poste de commande, sur le côté du camion.", r: "Avant de rouler, rangez la grue en position de transport et rentrez les stabilisateurs." },
   { id: 'chassis', g: 1, s: true, n: 'Châssis', d: "Le châssis porte la grue, le plateau et les essieux. Il reçoit les forces de la grue pendant le levage.", r: "Si vous voyez une fissure dans le châssis ou le support de la grue, retirez le camion-grue du service." },
   { id: 'plateau', g: 1, s: false, n: 'Plateau', d: "Le plateau transporte la cargaison derrière la grue.", r: "Gardez le plateau dégagé de toute personne pendant que la grue décharge." },
-  { id: 'acces', g: 1, s: true, n: 'Marchepied et poignées', d: "Le marchepied et les poignées servent à monter sur le plateau en sécurité.", r: "Gardez 3 points d'appui pour monter sur le plateau et en descendre." },
+  { id: 'acces', g: 1, s: true, n: 'Marchepied et poignées', d: "Le marchepied et les poignées servent à monter sur le plateau en sécurité.", r: "Gardez trois points d'appui pour monter sur le plateau et en descendre." },
   { id: 'embase', g: 2, s: true, n: 'Base de la grue', d: "La base fixe la grue au châssis. Elle porte la couronne d'orientation et les boîtiers des stabilisateurs avant.", r: "Vérifiez les boulons de fixation et les soudures de la base pendant l'inspection." },
   { id: 'couronne', g: 2, s: true, n: 'Couronne d’orientation', d: "La couronne d'orientation porte la colonne et la fait tourner sur la base.", r: "Un jeu ou un bruit anormal pendant la rotation indique une usure : avisez votre supérieur immédiat." },
   { id: 'colonne', g: 2, s: true, n: 'Colonne', d: "La colonne tourne sur la couronne. Elle porte la flèche principale et son vérin.", r: "Pendant la rotation, la flèche peut coincer une personne contre le camion. Gardez la zone libre.", anim: 'rotation' },
   { id: 'fleche1', g: 2, s: true, n: 'Flèche principale', d: "La flèche principale est articulée en haut de la colonne. Elle monte et descend.", r: "Une flèche basse donne une grande portée et moins de capacité. Vérifiez le tableau de charge.", anim: 'fleches' },
   { id: 'fleche2', g: 2, s: true, n: 'Flèche secondaire', d: "La flèche secondaire est articulée au bout de la flèche principale. Elle se plie et se déplie comme un coude.", r: "Pliez et dépliez la flèche secondaire lentement près des obstacles et des lignes électriques.", anim: 'fleches' },
   { id: 'rallonges', g: 2, s: true, n: 'Rallonges télescopiques', d: "Les rallonges sortent de la flèche secondaire pour augmenter la portée.", r: "Chaque mètre de rallonge sortie réduit la capacité : gardez les rallonges rentrées autant que possible.", anim: 'rallonges' },
-  { id: 'verin1', g: 2, s: true, n: 'Vérin de la flèche principale', d: "Le vérin hydraulique lève et abaisse la flèche principale.", r: "Vérifiez les fuites et l'état de la tige avec un carton, en gardant vos mains à distance.", anim: 'fleches' },
+  { id: 'verin1', g: 2, s: true, n: 'Vérin de la flèche principale', d: "Le vérin hydraulique lève et abaisse la flèche principale.", r: "Vérifiez l'état de la tige. Cherchez les fuites avec un carton, les mains à distance.", anim: 'fleches' },
   { id: 'verin2', g: 2, s: false, n: 'Vérin de la flèche secondaire', d: "Ce vérin plie et déplie la flèche secondaire.", r: "Un vérin qui descend seul sous charge indique une fuite interne. Arrêtez la grue et avisez votre supérieur immédiat." },
-  { id: 'boyaux', g: 2, s: false, n: 'Boyaux hydrauliques', d: "Les boyaux amènent l'huile sous pression aux vérins.", r: "Si un boyau est fissuré, gonflé ou fuit, mettez la grue hors service. Gardez vos mains à distance d’un boyau sous pression." },
+  { id: 'boyaux', g: 2, s: false, n: 'Boyaux hydrauliques', d: "Les boyaux amènent l'huile sous pression aux vérins.", r: "Si un boyau est fissuré ou gonflé, ou s'il fuit, mettez la grue hors service. Gardez vos mains à distance d’un boyau sous pression." },
   { id: 'treuil', g: 3, s: true, n: 'Treuil', d: "Le treuil enroule le câble de levage. Il monte et descend le moufle.", r: "Le fabricant exige un nombre minimal de tours de câble sur le tambour. Gardez ces tours quand le moufle est au plus bas.", anim: 'crochet' },
   { id: 'cable', g: 3, s: true, n: 'Câble de levage', d: "Le câble d'acier relie le treuil au moufle en passant sur la poulie, au bout de la flèche.", r: "Si le câble montre des fils cassés, un aplatissement, une boucle ou de la rouille, mettez la grue hors service.", anim: 'crochet' },
   { id: 'moufle', g: 3, s: true, n: 'Moufle et crochet', d: "Le moufle porte la poulie et le crochet. Le crochet reçoit les élingues.", r: "Si le crochet est ouvert, tordu ou fissuré, retirez-le du service. Placez toujours l'élingue au fond du crochet.", anim: 'crochet' },
@@ -431,8 +431,8 @@ export const PARTS = [
   { id: 'poste', g: 5, s: true, n: 'Poste de commande', d: "Le poste de commande, sur le côté du camion, porte les leviers de la grue et des stabilisateurs.", r: "Choisissez un poste d'où vous voyez la charge, avec un chemin de fuite libre." },
   { id: 'leviers', g: 5, s: true, n: 'Leviers de commande', d: "Chaque levier commande un mouvement : rotation, flèche principale, flèche secondaire, rallonges ou treuil. Une étiquette indique le sens.", r: "Lisez l'étiquette avant de bouger un levier. Quand vous le relâchez, le levier revient au neutre et le mouvement s'arrête." },
   { id: 'urgence', g: 5, s: true, n: "Bouton d'arrêt d'urgence", d: "Le bouton rouge arrête tous les mouvements de la grue.", r: "Essayez-le chaque jour. En cas de doute, appuyez dessus." },
-  { id: 'limiteur', g: 5, s: true, n: 'Limiteur de moment de charge', d: "Le limiteur de moment de charge mesure la force dans la grue. Près de la capacité maximale, il bloque les mouvements qui augmentent la surcharge.", r: "Gardez toujours le limiteur de moment de charge actif. Si le témoin rouge s’allume, faites seulement les mouvements qui réduisent la charge." },
-  { id: 'temoins', g: 5, s: true, n: 'Témoins lumineux', d: "Les témoins vert, jaune et rouge montrent la charge par rapport à la capacité.", r: "Au témoin jaune, ralentissez et vérifiez la portée. Au témoin rouge, arrêtez les mouvements qui augmentent la charge." },
+  { id: 'limiteur', g: 5, s: true, n: 'Limiteur de moment de charge', d: "Le limiteur de moment de charge mesure la force dans la grue. Près de la capacité maximale, il bloque les mouvements qui éloignent ou montent la charge.", r: "Gardez toujours le limiteur de moment de charge actif. Au rouge, seuls les mouvements qui rapprochent la charge du camion ou la descendent fonctionnent." },
+  { id: 'temoins', g: 5, s: true, n: 'Témoins lumineux', d: "Les témoins vert, jaune et rouge montrent la charge par rapport à la capacité.", r: "Au témoin jaune, ralentissez et vérifiez la portée. Au rouge, seuls les mouvements qui rapprochent la charge du camion ou la descendent fonctionnent." },
   { id: 'tableau', g: 5, s: true, n: 'Tableau de charge', d: "Le tableau de charge donne la capacité de la grue pour chaque portée. Chaque rallonge sortie allonge la portée : la capacité diminue.", r: "Gardez le tableau en place et lisible. Lisez la capacité à la portée réelle." },
   { id: 'reservoir', g: 5, s: false, n: 'Réservoir hydraulique', d: "Le réservoir contient l'huile de la grue. Une pompe entraînée par le moteur du camion envoie l'huile aux vérins.", r: "Vérifiez le niveau d'huile chaque jour, quand la grue est rangée." },
 ];
@@ -450,11 +450,11 @@ export const QUIZ = [
     e: "L'employeur doit informer le travailleur des risques, puis le former, l'entraîner et le superviser (LSST, art. 51, par. 9). Un manuel lu seul, une signature ou un permis de conduire ne remplacent pas cette formation." },
   { s: 'theory', r: "Les obligations de l'employeur", q: "Vous utilisez le camion-grue sur un chantier de construction. Quelle exigence s'ajoute ?",
     a: ["Un certificat de compétence de la CCQ", "Aucune : l'autorisation de l'employeur suffit", "Un permis de conduire de classe plus élevée", "Une attestation du fabricant de la grue"], c: 0,
-    e: "Sur un chantier, la Commission de la construction du Québec exige un certificat de compétence, comme celui de grutier. Pour une grue de 30 tonnes ou moins, l'activité partagée « camion-flèche » s'applique. Hors chantier, l'employeur autorise une personne formée." },
+    e: "Sur un chantier, la Commission de la construction du Québec exige un certificat de compétence, comme celui de grutier. Pour une grue de 30 tonnes ou moins, elle accepte aussi une qualification plus restreinte, appelée « camion-flèche ». Hors chantier, l'employeur autorise une personne formée." },
   { s: 'theory', r: 'Le droit de refus', q: "Le limiteur de moment de charge est en panne. On vous demande « juste un petit levage ». Que faites-vous ?",
     a: ["Je refuse et j'explique le danger à mon supérieur immédiat", "Je lève lentement, avec un signaleur qui me guide de près", "Je lève seulement si la charge semble légère", "Je lève, puis j'écris la panne dans la fiche"], c: 0,
     e: "Sans limiteur, la grue peut entrer en surcharge sans que rien la bloque. Cette situation présente un danger : vous pouvez refuser le travail. Avisez tout de suite votre supérieur immédiat (LSST, art. 12 et 15)." },
-  { s: 'theory', r: 'Vos obligations', q: "Un collègue entre dans la zone de danger pendant un levage. Selon la LSST, que faites-vous ?",
+  { s: 'theory', r: 'Vos obligations', q: "Un collègue entre dans la zone de danger pendant un levage. Selon la loi, que faites-vous ?",
     a: ["J'arrête le mouvement jusqu'à sa sortie de la zone", "Je continue : sa sécurité est sa responsabilité", "Je finis le levage, puis j'avise mon supérieur immédiat", "Je klaxonne, puis je continue plus lentement"], c: 0,
     e: "Chaque travailleur protège la sécurité des personnes autour de lui (LSST, art. 49). Arrêtez d'abord le mouvement, puis parlez au collègue." },
   { s: 'theory', r: 'Règlements et normes', q: "Quelles normes portent sur la grue articulée de votre camion-grue ?",
@@ -463,17 +463,17 @@ export const QUIZ = [
   { s: 'theory', r: 'Règlements et normes', q: "Quel document donne la vitesse de vent maximale et la force sur les patins de votre grue ?",
     a: ["Le manuel du fabricant de la grue", "Le CSTC, à la section 3.10 sur les appareils de levage", "La norme CSA Z150.3 des grues articulées", "Le programme de prévention de l'employeur"], c: 0,
     e: "Les lois et les normes donnent des règles générales. Les limites exactes d'une grue viennent de son fabricant, dans le manuel et le tableau de charge." },
-  { s: 'theory', r: 'Pourquoi cette formation', q: "Après un événement ou une enquête, que doit démontrer l'employeur ?",
+  { s: 'theory', r: 'Pourquoi cette formation', q: "Lors d'une enquête après un incident, que doit démontrer l'employeur ?",
     a: ["Qu'il a pris toutes les précautions raisonnables", "Que le travailleur a signé une attestation de formation", "Que la grue a passé son inspection annuelle", "Que le travailleur avait l'expérience demandée"], c: 0,
     e: "Cette obligation s'appelle la diligence raisonnable. L'employeur prévoit les dangers, vérifie que les méthodes sont appliquées et intervient au besoin. Une attestation ou une inspection seule ne le prouve pas." },
 
   // Étape 3
   { s: 'safety', r: 'Lignes électriques', k: 'elec', q: "Une ligne de 230 000 V passe près du lieu de levage. Quelle distance d'approche minimale gardez-vous ?",
     a: ["5 m", "3 m", "8 m", "12 m"], c: 0,
-    e: "Une tension de 230 000 V se situe entre 125 000 V et 250 000 V : la distance minimale est donc de 5 m. La distance de 3 m vaut seulement sous 125 000 V (CSTC, art. 5.2.1)." },
+    e: "La tension de 230 000 V se situe entre 125 000 V et 250 000 V. La distance minimale est donc de 5 m. La distance de 3 m vaut seulement sous 125 000 V (CSTC, art. 5.2.1)." },
   { s: 'safety', r: 'Lignes électriques', k: 'elec', q: "Le camion-grue est à 10 m d'une ligne de 25 000 V. La flèche toute déployée atteint 11 m. Est-ce sécuritaire ?",
     a: ["Non : la flèche peut entrer dans la zone de 3 m", "Oui : le camion lui-même reste à plus de 3 m de la ligne", "Oui, si un signaleur surveille la flèche", "Oui, si la ligne a une gaine isolante"], c: 0,
-    e: "La distance se mesure à partir du point le plus proche que la flèche peut atteindre, et non à partir du camion. Une gaine isolante ne protège pas contre un contact. Déplacez le camion ou réglez le limiteur de portée." },
+    e: "Mesurez la distance à partir du point le plus proche que la flèche peut atteindre, pas à partir du camion. Une gaine isolante ne protège pas contre un contact. Déplacez le camion ou réglez le limiteur de portée." },
   { s: 'safety', r: 'Lignes électriques', k: 'elec', q: "Vous livrez chez un client, hors d'un chantier. Une ligne passe au-dessus de l'entrée. Quelle distance gardez-vous ?",
     a: ["Les mêmes distances que sur un chantier", "Aucune : le CSTC ne s'applique pas ici", "La moitié des distances d'un chantier", "La distance que le client vous indique"], c: 0,
     e: "Une ligne présente le même danger hors d'un chantier : respectez les mêmes distances. En cas de doute, appelez le distributeur d'électricité." },
@@ -481,12 +481,12 @@ export const QUIZ = [
     a: ["Je reste au poste et j'éloigne tout le monde à 10 m", "Je descends vite et je cours loin du camion", "Je vais à la cabine pour arrêter le moteur du camion", "Je demande à un collègue de m'aider à sortir"], c: 0,
     e: "Le camion-grue et le sol autour sont sous tension. Un pas ou un contact avec le camion fait passer le courant par le corps. Restez au poste et faites reculer tout le monde. Appelez ensuite le 911 et Hydro-Québec." },
   { s: 'safety', r: 'Contact avec une ligne électrique : que faire', k: 'elec', q: "Un feu commence sur le camion en contact avec une ligne. Comment quittez-vous le poste ?",
-    a: ["Je saute pieds joints, puis je pars à petits pas", "Je descends par le marchepied, avec 3 points d'appui", "Je saute, puis je cours le plus vite possible", "Je tiens la poignée et je pose un pied au sol"], c: 0,
-    e: "Si vous touchez au camion-grue et au sol en même temps, le courant passe par votre corps. Un grand pas fait le même effet, car la tension change d'un pied à l'autre. Sautez pieds joints, puis éloignez-vous à petits pas." },
+    a: ["Je saute pieds joints, puis je pars à petits pas", "Je descends par le marchepied, avec trois points d'appui", "Je saute, puis je cours le plus vite possible", "Je tiens la poignée et je pose un pied au sol"], c: 0,
+    e: "Si vous touchez le camion-grue et le sol en même temps, le courant passe par votre corps. Un grand pas fait le même effet, car la tension change d'un pied à l'autre. Sautez pieds joints, puis éloignez-vous à petits pas." },
   { s: 'safety', r: 'Stabilisateurs et calage', q: "Dans quel ordre sortent les stabilisateurs ?",
     a: ["Les bras à l'horizontale, puis les vérins au sol", "Les vérins au sol, puis les bras à l'horizontale", "Seulement du côté de la charge, puis la grue au complet", "Les bras et les vérins en même temps"], c: 0,
     e: "Si les vérins descendent d'abord, le bras ne peut plus sortir et la base d'appui reste étroite. Sortez les bras au complet, des deux côtés, puis descendez les vérins." },
-  { s: 'safety', r: 'Stabilisateurs et calage', k: 'charge', q: "Un patin pousse 60 kN sur un sol de 20 N/cm². Quel calage choisissez-vous ?",
+  { s: 'safety', r: 'Stabilisateurs et calage', k: 'charge', q: "Un patin pousse 60 kN. Le sol supporte 20 N/cm². Quel calage choisissez-vous ?",
     a: ["Un calage d'au moins 55 cm × 55 cm", "Un calage de 40 cm × 40 cm", "Un calage de la taille du patin", "Aucun calage, car le sol est compacté"], c: 0,
     e: "Divisez la force par la capacité du sol. Ici, 60 000 N divisés par 20 N/cm² donnent 3 000 cm², soit environ 55 cm sur 55 cm. Un calage de 40 cm sur 40 cm offre seulement 1 600 cm² : le sol peut céder." },
   { s: 'safety', r: 'Stabilisateurs et calage', k: 'charge', q: "Un patin doit se poser sur un remblai frais. Que faites-vous ?",
@@ -494,13 +494,13 @@ export const QUIZ = [
     e: "Un remblai frais peut céder sous presque toute charge, même avec un calage. Un stabilisateur sorti à moitié réduit la capacité. Choisissez un sol ferme." },
   { s: 'safety', r: 'Capacité et limiteur', q: "Le témoin rouge du limiteur de moment de charge s'allume. Quel mouvement reste possible ?",
     a: ["Rentrer les rallonges", "Sortir les rallonges", "Abaisser la flèche", "Tourner vers le dépôt"], c: 0,
-    e: "Au rouge, seuls les mouvements qui réduisent la portée ou la charge fonctionnent. Abaisser la flèche augmente la portée, et une rotation peut amener la charge dans une zone de capacité plus faible." },
+    e: "Au rouge, seuls les mouvements qui rapprochent la charge du camion ou la descendent fonctionnent. Rentrer les rallonges rapproche la charge. Abaisser la flèche augmente la portée, et une rotation peut amener la charge dans une zone de capacité plus faible." },
   { s: 'safety', r: 'Capacité et limiteur', k: 'charge', q: "Le tableau donne 2 700 kg à 8 m et 2 350 kg à 9 m. La portée est de 8,5 m. Quelle capacité utilisez-vous ?",
     a: ["2 350 kg", "2 525 kg", "2 700 kg", "2 450 kg"], c: 0,
     e: "Entre deux portées du tableau, lisez la capacité de la portée la plus grande, ici 9 m. La moyenne de 2 525 kg donne une capacité trop élevée." },
   { s: 'safety', r: 'Capacité et limiteur', k: 'charge', q: "Le paquet pèse 2 200 kg, la fourche 120 kg et le moufle 40 kg. La capacité est de 2 350 kg. Pouvez-vous lever ?",
     a: ["Non : le poids total est de 2 360 kg", "Oui : le paquet pèse moins de 2 350 kg", "Oui, si le témoin jaune reste allumé", "Oui, si vous levez très lentement"], c: 0,
-    e: "La grue porte le paquet et tous ses accessoires : 2 200 kg, plus 120 kg, plus 40 kg, donnent 2 360 kg. Ce poids dépasse la capacité de 2 350 kg. Rapprochez le camion ou réduisez la charge." },
+    e: "La grue porte le paquet et tous ses accessoires. Le total est de 2 200 kg plus 120 kg plus 40 kg, soit 2 360 kg. Ce poids dépasse la capacité de 2 350 kg. Rapprochez le camion ou réduisez la charge." },
   { s: 'safety', r: 'Capacité et limiteur', k: 'charge', q: "Vous sortez les rallonges pour atteindre le dépôt. Qu'arrive-t-il à la capacité ?",
     a: ["Elle diminue, car la portée augmente", "Elle augmente, car la flèche est plus longue", "Elle reste la même, car la charge est la même", "Elle diminue seulement au-delà de 10 m"], c: 0,
     e: "Comme un poids tenu à bout de bras, une charge éloignée pèse plus sur la grue. Vérifiez la capacité à la portée réelle." },
@@ -508,7 +508,7 @@ export const QUIZ = [
     a: ["Avec un carton, les mains à distance", "Avec la main, avec des gants épais", "Avec un chiffon passé sur le boyau", "Avec les doigts, pompe arrêtée"], c: 0,
     e: "Un jet d'huile très fin perce la peau, même à travers un gant. La pression peut aussi rester après l'arrêt de la pompe. Utilisez un carton." },
   { s: 'safety', r: 'Plateau : accès et arrimage', q: "Comment montez-vous sur le plateau ?",
-    a: ["Par le marchepied, avec 3 points d'appui", "Par le pneu arrière, avec les 2 mains", "Par le stabilisateur sorti, en vous tenant", "Par le marchepied, un outil dans la main"], c: 0,
+    a: ["Par le marchepied, avec trois points d'appui", "Par le pneu arrière, avec les deux mains", "Par le stabilisateur sorti, en vous tenant", "Par le marchepied, un outil dans la main"], c: 0,
     e: "Avec un outil dans la main, il reste seulement deux points d'appui. Montez par le marchepied et les poignées, les mains libres." },
   { s: 'safety', r: 'Plateau : accès et arrimage', q: "Un travailleur reste sur le plateau pendant que vous déchargez. Que faites-vous ?",
     a: ["J'arrête et je le fais descendre", "Je passe la charge à 3 m au-dessus de lui", "Je lève lentement et je klaxonne avant", "Je lui demande de surveiller la charge"], c: 0,
@@ -517,14 +517,14 @@ export const QUIZ = [
     a: ["Je la lève de quelques centimètres et je vérifie", "Je la lève à 1 m pour voir si elle balance", "Je fais une rotation lente pour tester le frein de rotation", "Je sors les rallonges pour tester le limiteur"], c: 0,
     e: "Quelques centimètres suffisent pour voir si la charge est équilibrée et bien attachée. Si elle glisse, elle tombe de très bas (CSA Z150.3)." },
   { s: 'safety', r: 'Inspection et entretien', q: "Qui fait l'inspection annuelle de la grue ?",
-    a: ["Une personne qualifiée, à la demande du propriétaire", "L'opérateur, pendant son inspection quotidienne du matin", "Le fabricant, seulement pendant la garantie", "Le client, avant la livraison de la grue"], c: 0,
+    a: ["Une personne qualifiée, à la demande du propriétaire", "Le grutier, pendant son inspection quotidienne du matin", "Le fabricant, seulement pendant la garantie", "Le client, avant la livraison de la grue"], c: 0,
     e: "Chaque année, une personne qualifiée vérifie la structure : soudures, axes et boulons. Les résultats vont au registre (CSA Z150.3)." },
   { s: 'safety', r: 'Inspection et entretien', q: "Pendant l'inspection quotidienne, le linguet du crochet est cassé. Que faites-vous ?",
     a: ["Je retire le crochet du service et j'avise mon supérieur immédiat", "Je l'utilise seulement pour les charges légères", "Je l'attache avec du fil de fer, puis je continue le travail", "Je note le bris et je finis la journée"], c: 0,
     e: "Sans linguet, une élingue peut sortir du crochet, même avec une charge légère. En cas de défectuosité, retirez l'équipement du service jusqu'à la réparation." },
-  { s: 'safety', r: 'Élingues et accessoires', k: 'charge', q: "Deux élingues de 1 000 kg chacune font un angle de 30° avec l'horizontale. Quelle charge maximale levez-vous ?",
+  { s: 'safety', r: 'Élingues et accessoires', k: 'charge', q: "Deux élingues de 1 000 kg chacune font un angle de 30° avec l'horizontale. À cet angle, combien peuvent-elles porter ensemble ?",
     a: ["1 000 kg", "2 000 kg", "1 730 kg", "1 500 kg"], c: 0,
-    e: "À 30°, chaque élingue porte le poids de toute la charge. Additionner les capacités, soit 2 000 kg, vaut seulement pour des élingues verticales. Gardez un angle d'au moins 45°, idéalement 60°." },
+    e: "À 30°, chaque élingue porte le poids de toute la charge. Additionner les capacités, soit 2 000 kg, vaut seulement pour des élingues verticales. Gardez un angle d'au moins 45°, idéalement 60°. Sous 45°, changez le montage : prenez des élingues plus longues ou un palonnier." },
   { s: 'safety', r: 'Élingues et accessoires', q: "Une élingue en polyester a une coupure et son étiquette est illisible. Que faites-vous ?",
     a: ["Je la retire du service", "Je l'utilise sous 500 kg", "Je tourne la coupure vers l'extérieur", "J'écris la capacité au marqueur"], c: 0,
     e: "Une coupure réduit la capacité d'une valeur inconnue. Sans étiquette, la capacité de départ est aussi inconnue. Retirez l'élingue du service." },
@@ -532,11 +532,11 @@ export const QUIZ = [
     a: ["Le paquet est centré, et retenu s'il peut glisser", "La fourche est inclinée vers l'avant pour mieux voir", "Le paquet dépasse les fourches pour mieux s'équilibrer", "Le paquet est plus haut que large pour moins de portée"], c: 0,
     e: "Un paquet décentré ou incliné glisse des fourches. Gardez la fourche de niveau, centrez le paquet et retenez les articles qui peuvent glisser." },
   { s: 'safety', r: 'Zone de danger et personnes', q: "Un collègue veut monter sur la charge pour la guider jusqu'au toit. Que répondez-vous ?",
-    a: ["Non : la grue ne lève jamais une personne", "Oui, s'il attache son harnais au crochet", "Oui, si la charge est stable et le levage lent", "Oui, s'il se tient aux élingues et au crochet"], c: 0,
+    a: ["Non : la grue lève seulement du matériel", "Oui, s'il attache son harnais au crochet", "Oui, si la charge est stable et le levage lent", "Oui, s'il se tient aux élingues et au crochet"], c: 0,
     e: "La grue et ses accessoires lèvent du matériel, pas des personnes. Une nacelle est permise seulement si le fabricant et la loi l’autorisent. Guidez plutôt la charge du sol, avec un câble de guidage." },
   { s: 'safety', r: "Position de l'opérateur et dépôt", q: "La charge est à 2 m de la verticale du crochet. Pouvez-vous la tirer avec la grue ?",
     a: ["Non : je place d'abord le crochet au-dessus", "Oui, si je tire lentement avec le treuil", "Oui, si la charge est sous la moitié de la capacité", "Oui, si je tire avec les rallonges"], c: 0,
-    e: "Une traction de côté force la flèche dans un sens non prévu, et le limiteur de moment de charge la mesure mal. Au décollage, la charge part aussi en balancier. Placez d'abord le crochet au-dessus de la charge." },
+    e: "Une traction de côté force la flèche dans un sens non prévu. Le limiteur de moment de charge mesure mal cette force. Au décollage, la charge part aussi en balancier. Placez d'abord le crochet au-dessus de la charge." },
   { s: 'safety', r: 'Planifier le levage', q: "Le client vous demande d'avancer le camion de 5 m avec la charge suspendue. Que faites-vous ?",
     a: ["Je dépose la charge, je range tout, puis j'avance", "J'avance lentement, en gardant la charge près du sol", "J'avance avec un signaleur devant le camion", "J'avance, les stabilisateurs à 10 cm du sol"], c: 0,
     e: "Sans stabilisateurs au sol, le camion se renverse avec une charge bien plus petite. De plus, une charge suspendue balance quand le camion bouge. Déposez la charge, rangez la grue, puis avancez." },
@@ -544,13 +544,13 @@ export const QUIZ = [
   // Étape 5
   { s: 'signals', q: "Qui peut donner le signal d'arrêt d'urgence ?",
     a: ["Toute personne qui voit un danger", "Seulement le signaleur désigné", "Seulement le contremaître du chantier", "Seulement une personne qualifiée"], c: 0,
-    e: "Un seul signaleur guide les mouvements. Par contre, toute personne qui voit un danger peut demander l'arrêt d'urgence. L'opérateur arrête alors tout de suite." },
-  { s: 'signals', q: "Le signal n'est pas clair. Que fait l'opérateur ?",
+    e: "Un seul signaleur guide les mouvements. Par contre, toute personne qui voit un danger peut demander l'arrêt d'urgence. Le grutier arrête alors tout de suite." },
+  { s: 'signals', q: "Le signal n'est pas clair. Que fait le grutier ?",
     a: ["Il arrête et attend un signal clair", "Il fait le mouvement le plus probable", "Il finit le mouvement en cours, puis arrête", "Il klaxonne et continue lentement"], c: 0,
-    e: "Un mouvement deviné peut atteindre le signaleur ou une autre personne. L'opérateur bouge seulement sur un signal clair." },
-  { s: 'signals', q: "Pendant un guidage par radio, l'opérateur n'entend plus le signaleur. Que fait-il ?",
+    e: "Un mouvement deviné peut atteindre le signaleur ou une autre personne. Le grutier bouge seulement sur un signal clair." },
+  { s: 'signals', q: "Pendant un guidage par radio, le grutier n'entend plus le signaleur. Que fait-il ?",
     a: ["Il arrête tous les mouvements", "Il finit le mouvement, lentement", "Il continue s'il voit la charge", "Il rappelle et continue le mouvement"], c: 0,
-    e: "Le signaleur voit ce que l'opérateur ne voit pas : une personne, une ligne ou un obstacle. Quand la communication coupe, tous les mouvements s'arrêtent." },
+    e: "Le signaleur voit ce que le grutier ne voit pas : une personne, une ligne ou un obstacle. Quand la communication coupe, tous les mouvements s'arrêtent." },
   { s: 'signals', q: "Deux personnes vous donnent des signaux différents. Que faites-vous ?",
     a: ["J'arrête et je confirme qui est le signaleur", "Je suis le signal de la personne la plus proche", "Je suis le signal de mon supérieur immédiat", "Je fais le mouvement le plus sécuritaire"], c: 0,
     e: "Une seule personne donne les signaux : le signaleur désigné. Si deux signaux se contredisent, arrêtez, puis confirmez qui guide le levage." },
@@ -558,11 +558,16 @@ export const QUIZ = [
   // Révision : scénario intégré (toujours présent dans le quiz de révision)
   { s: 'review', k: 'scenario', q: "Scénario : le paquet pèse 2 200 kg. La fourche et le moufle pèsent 160 kg. La portée est de 8,5 m. Le tableau de charge indique 2 700 kg à 8 m et 2 350 kg à 9 m. Un patin doit se poser sur un remblai frais. Une ligne de 25 000 V passe à 6 m du dépôt. Que faites-vous ?",
     a: ["Je ne lève pas : je rapproche le camion sur un sol ferme", "Je lève : le paquet seul pèse moins que les 2 350 kg permis", "Je lève avec un calage plus large sous chaque patin", "Je lève : la moyenne des portées donne 2 525 kg"], c: 0,
-    e: "Ce scénario contient trois pièges. Le poids total est de 2 360 kg, ce qui dépasse la capacité de 2 350 kg. Entre deux portées du tableau, la capacité se lit à la portée la plus grande, sans moyenne. Enfin, un remblai frais cède, même avec un calage. Rapprochez le camion-grue sur un sol ferme pour réduire la portée et augmenter la capacité. Vérifiez ensuite que la flèche reste à plus de 3 m de la ligne." },
+    e: "Ce scénario contient trois pièges. Le poids total est de 2 360 kg, ce qui dépasse la capacité de 2 350 kg. Entre deux portées du tableau, la capacité se lit à la portée la plus grande, sans moyenne. Enfin, un remblai frais peut céder, même avec un calage. Rapprochez le camion-grue sur un sol ferme pour réduire la portée et augmenter la capacité. Vérifiez ensuite que la flèche reste à plus de 3 m de la ligne." },
 ];
 
 export const QUIZ_INVITE = "Vous avez vu toutes les vignettes de la section. Faites maintenant le quiz pour vérifier ce que vous avez retenu.";
-export const QUIZ_INVITE_PARTS = "Vous avez vu toutes les pièces essentielles. Faites le quiz « nommer la pièce » pour terminer la section.";
+// Résultat du test de placement, dit par la voix (src/main.js, placementResult) ; le nombre de bonnes réponses reste à l'écran
+export const PLACEMENT_VOICE = {
+  ok: 'Résultat du test : toutes vos réponses sont bonnes.',
+  todo: 'Résultat du test : les notions à revoir sont marquées « À revoir » dans les sections.',
+};
+export const QUIZ_INVITE_PARTS = "Vous avez vu toutes les pièces clés. Faites le quiz « nommer la pièce » pour terminer la section.";
 
 // ------------------------------------------------------------------ Révision : règles d'or
 export const GOLDEN_RULES = [
@@ -573,7 +578,7 @@ export const GOLDEN_RULES = [
   { r: 'Restez hors de la distance d’approche des lignes électriques', art: { th: 'Lignes électriques' } },
   { r: 'Contact avec une ligne : restez au poste et éloignez tout le monde', art: { th: 'Contact avec une ligne électrique : que faire' } },
   { r: 'Gardez l’espace sous la charge et le plateau dégagés', art: { th: 'Personne sous la charge' } },
-  { r: 'Déplacez toujours la charge en l’éloignant de vous', art: { th: "Position de l'opérateur" } },
+  { r: 'Déplacez toujours la charge en l’éloignant de vous', art: { th: 'Position du grutier' } },
   { r: 'Gardez toujours le limiteur de moment de charge actif', art: { th: 'Limiteur de moment de charge' } },
   { r: 'Suivez un seul signaleur et arrêtez si le signal n’est pas clair', art: { sig: 'arret' } },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
@@ -582,9 +587,9 @@ export const READY = [
   { s: 'J’explique mes obligations, celles de l’employeur et le droit de refus.', tab: 'safety' },
   { s: 'Je relie chaque cas étudié à sa mesure de prévention.', tab: 'accidents' },
   { s: 'Je lis un tableau de charge et je calcule un calage.', tab: 'safety' },
-  { s: 'Je choisis la distance d’approche d’une ligne électrique.', tab: 'safety' },
+  { s: 'Je trouve la distance d’approche minimale d’une ligne électrique.', tab: 'safety' },
   { s: 'Je sais quoi faire si la grue touche une ligne électrique.', tab: 'safety' },
-  { s: 'Je nomme les pièces essentielles du camion-grue et leur rôle.', tab: 'discover' },
+  { s: 'Je nomme les pièces clés du camion-grue et leur rôle.', tab: 'discover' },
   { s: 'Je fais et je reconnais les signaux à bras normalisés.', tab: 'signals' },
 ];
 
@@ -608,24 +613,24 @@ export const FREE_LOADS = [
   { id: 'plateau-av', n: 'Palette de blocs du plateau', f: true, virg: true, kg: 900, size: [1.1, 0.88, 1.1], at: [-2.0, 0], y: 1.38, kind: 'blocs' },
   { id: 'plateau-ar', n: 'Palette de blocs du plateau', f: true, virg: true, kg: 900, size: [1.1, 0.88, 1.1], at: [-3.4, 0], y: 1.38, kind: 'blocs' },
 ];
-// Message quand une charge est accrochée : « La palette de blocs de 900 kilos est accrochée. Levez lentement… »
-// (f : nom féminin ; virg : « La palette de blocs du plateau, 900 kilos, est accrochée »)
+// Message quand une charge est accrochée : « La palette de blocs de 900 kg est accrochée. Levez lentement… »
+// (f : nom féminin ; virg : « La palette de blocs du plateau, 900 kg, est accrochée »)
 export const hookedLoad = (L) => {
-  const kilos = `${L.kg.toLocaleString('fr-CA')} kilos`;
+  const kilos = `${L.kg.toLocaleString('fr-CA')} kg`;
   const acc = L.f ? 'accrochée' : 'accroché', nom = `${L.f ? 'La' : 'Le'} ${L.n.charAt(0).toLowerCase()}${L.n.slice(1)}`;
   return `${L.virg ? `${nom}, ${kilos}, est ${acc}` : `${nom} de ${kilos} est ${acc}`}. ${HOOK_LIFT}`;
 };
 // Fautes notées des exercices (grave : 12 points ; conseil : 4 points ; au plus 3 fois par sujet)
 export const FREE_FAULTS = {
-  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'La flèche ou la charge touche un obstacle. Arrêtez, levez la charge plus haut, puis repartez lentement.' },
+  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'La flèche ou la charge touche un obstacle. Arrêtez, éloignez-la de l’obstacle, puis repartez lentement.' },
   heurt: { grave: true, t: 'La charge s’est balancée contre un obstacle.', m: 'La charge touche un obstacle en se balançant. Arrêtez et laissez-la se stabiliser.' },
   ligne: { grave: true, t: 'La grue ou la charge est entrée dans la distance d’approche de 3 m de la ligne électrique.', m: 'La grue est à moins de 3 mètres de la ligne électrique. Arrêtez, puis éloignez la grue des fils.' },
   pieton: { grave: true, t: 'La charge suspendue est passée à moins de 3 m d’une personne.', m: 'La charge passe près d’une personne. Arrêtez, puis gardez la charge à l’écart des personnes.' },
   cabine: { grave: true, t: 'La charge est passée au-dessus de la cabine occupée du camion de livraison.', m: 'La charge passe au-dessus de la cabine, où le chauffeur est assis. Passez à côté de la cabine.' },
-  inspection: { grave: true, t: 'Les stabilisateurs sont sortis avant l’inspection avant usage.', m: 'Faites d’abord l’inspection avant usage {I}.' },
+  inspection: { grave: true, t: 'Les stabilisateurs sont sortis avant le tour d’inspection.', m: 'Faites d’abord l’inspection avant usage {I}.' },
   'pieton-mouv': { t: 'La grue a bougé pendant qu’une personne était dans la zone de levage.', m: 'Une personne est dans la zone de levage. Arrêtez tous les mouvements {X}.' },
   surcharge: { t: 'Le limiteur a bloqué un mouvement en surcharge.', m: '' },
-  vitesse: { t: 'La charge s’est balancée : elle allait trop vite.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
+  vitesse: { t: 'La charge s’est balancée : les mouvements étaient trop brusques.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
   biais: { t: 'Le câble était incliné pendant le levage.', m: '' },
 };
 // Suite du message « charge accrochée » (aussi après le nom et le poids de la charge : hookedLoad)
@@ -639,7 +644,7 @@ export const FREE_MSG = {
   loadFirst: 'Déposez la charge {H}. Ensuite, décrochez la charge {E} avant de ranger la grue.',
   stabIn: 'Les vérins remontent, puis les bras rentrent. Le camion peut rouler.',
   stowing: 'La grue revient en position de transport.',
-  overload: 'Surcharge : le limiteur de moment de charge bloque ce mouvement. Rentrez les rallonges {G} ou descendez la charge {H}.',
+  overload: 'Surcharge : le limiteur de moment de charge bloque ce mouvement. Rapprochez la charge du camion {G} ou descendez-la {H}.',
   side: 'Le câble est incliné. Placez la tête de flèche à la verticale de la charge avant de lever. Utilisez la rotation {ROT} et les rallonges {RAL}.',
   ground: 'La flèche touche un obstacle : le mouvement est bloqué. Levez la flèche principale {U} ou tournez dans l’autre sens {ROT}.',
   groundLoad: 'La charge touche un obstacle : le mouvement est bloqué. Montez la charge avec le treuil {Y}. Ensuite, déplacez la charge.',
@@ -648,27 +653,43 @@ export const FREE_MSG = {
   hooked: `La charge est accrochée. ${HOOK_LIFT}`,
   released: 'La charge est décrochée.',
   notDown: 'Déposez la charge au sol {H} avant de la décrocher.',
-  stop: 'Arrêt : tous les mouvements s’arrêtent.',
+  stop: 'Tous les mouvements de la grue s’arrêtent.',
   hoistTop: 'Le treuil est en butée haute : la charge ne monte plus. Levez la flèche secondaire {R}, puis placez la tête de flèche au-dessus de la charge.',
   hookShort: 'Le câble est trop court pour lever. Levez d’abord la flèche secondaire {R}, puis descendez le crochet sur la charge {H}.',
-  overloadHold: 'Surcharge : seule la descente de la charge est permise {H}.',
+  overloadHold: 'Surcharge : seule la descente de la charge reste possible {H}.',
   slack: 'Le câble est trop incliné. Placez la tête de flèche au-dessus de la charge. Utilisez la rotation {ROT} et les rallonges {RAL}.',
   paused: 'La pratique est en pause : la grue reste immobile.',
   padOn: 'La manette est connectée. Le bouton Menu met la pratique en pause.',
-  padOff: 'La manette est débranchée : ses mouvements s’arrêtent.',
+  padOff: 'La manette est déconnectée : la grue s’arrête.',
+  lineNear: 'La grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils.',
+  zoneWarn: 'Une personne est dans la zone de levage. Arrêtez les mouvements tant qu’elle y est.',
 };
+// Inspection avant usage de la grue libre : la caméra fait le tour de ces points (src/libre.js, inspect), la voix les lit.
+// Points 0 : le modèle 3D montre une plaque de calage sous chaque patin (truck.js, « calage »).
+export const INSPECT_TOUR = [
+  'Sol et calage : le sol est ferme et plat, avec une plaque de calage sous chaque patin.',
+  'Stabilisateurs et vérins : ils sont sans fuite ni fissure, et les goupilles sont en place.',
+  "Crochet, linguet et élingues : le linguet ferme le crochet. Les élingues n'ont ni coupure ni nœud.",
+  'Poste de commande : le limiteur et les témoins fonctionnent. Le tableau de charge est lisible.',
+  'Ligne électrique : repérez les fils, puis gardez toute la grue et la charge à plus de 3 mètres.',
+  'Zone de levage : elle est balisée et reste vide pendant le levage.',
+];
+export const INSPECT_END = "L'inspection est terminée. Si vous trouvez un défaut, mettez la grue hors service et avisez votre supérieur immédiat.";
+// Fin d'un exercice noté : réussi à 70 points et plus (src/libre.js, finish). Pénalités de 12 ou de 4 points :
+// la note est un multiple de 4 ; tools/narration-texts.mjs enregistre chaque note possible.
+export const exerciseEndVoice = (win, sc) => `${win ? 'Exercice réussi' : 'Exercice terminé'}. ${sc} points sur 100.`;
 // Missions courtes de la grue libre : une à la fois, avec un retour de réussite. Le DÉPÔT est à environ 9 m de
 // la colonne : la palette et les madriers y vont ; la poutre (2 400 kg) dépasse la capacité à cette portée.
 export const FREE_MISSIONS = [
-  { id: 'palette', t: 'Mission 1 : posez la palette de blocs de 900 kilos dans l’aire DÉPÔT.', ok: 'Mission 1 terminée : la palette est posée dans le DÉPÔT' },
-  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers de 1 400 kilos dans l’aire DÉPÔT.', ok: 'Mission 2 terminée : les madriers sont posés dans le DÉPÔT' },
-  { id: 'poutre', t: 'Mission 3 : accrochez la poutre d’acier {E}, qui pèse 2 400 kilos. Levez-la {Y}, puis essayez de l’amener au DÉPÔT.', ok: 'Mission 3 terminée. À environ 9 mètres, la capacité est de 2 350 kilos : la poutre de 2 400 kilos dépasse cette capacité. Posez la poutre plus près du camion-grue.' },
-  { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}, qui pèse 3 000 kilos. Essayez de le lever {Y} en regardant la jauge du limiteur de moment de charge.', ok: 'Mission 4 terminée. Le limiteur de moment de charge bloque le levage, car 3 000 kilos dépassent la capacité à cette portée. Décrochez le bloc.' },
+  { id: 'palette', t: 'Mission 1 : posez la palette de blocs de 900 kg dans l’aire DÉPÔT.', ok: 'Mission 1 terminée : la palette est posée dans le DÉPÔT.' },
+  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers de 1 400 kg dans l’aire DÉPÔT.', ok: 'Mission 2 terminée : les madriers sont posés dans le DÉPÔT.' },
+  { id: 'poutre', t: 'Mission 3 : accrochez la poutre d’acier {E}, qui pèse 2 400 kg. Levez-la {Y}, puis essayez de l’amener au DÉPÔT.', ok: 'Mission 3 terminée. À environ 9 m, la capacité est de 2 350 kg : la poutre de 2 400 kg dépasse cette capacité. Posez la poutre plus près du camion-grue.' },
+  { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}, qui pèse 3 000 kg. Essayez de le lever {Y} en regardant le témoin du limiteur de moment de charge.', ok: 'Mission 4 terminée. Le limiteur de moment de charge bloque le levage, car 3 000 kg dépassent la capacité à cette portée. Décrochez le bloc.' },
   { id: 'ranger', t: 'Mission 5 : décrochez la charge {E} et rangez la grue {P}, puis rentrez les stabilisateurs {S}.', ok: 'Mission 5 terminée : le camion est prêt à rouler, et les cinq missions sont faites.' },
 ];
 // Niveaux de la grue libre
 export const FREE_LEVELS = {
   initiation: { n: 'Initiation', d: 'La grue va deux fois moins vite, la charge balance moins et un repère marque le sol sous le crochet.', speed: 0.5, damp: 1.6 },
-  normal: { n: 'Normal', d: 'La grue a les vitesses d’un poste réel et la charge balance normalement.', speed: 1, damp: 0.35 },
+  normal: { n: 'Normal', d: 'La grue bouge à la vitesse d’une vraie grue, et la charge balance comme sur le terrain.', speed: 1, damp: 0.35 },
 };
 // Aide de la manette (noms français, marquage entre parenthèses)

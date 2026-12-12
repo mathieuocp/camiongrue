@@ -1,6 +1,6 @@
-# Opération sécuritaire d'un camion-grue
+# Utilisation sécuritaire d'un camion-grue
 
-Formation interactive en français sur l'opération sécuritaire d'un camion-grue (grue articulée).
+Formation interactive en français sur l'utilisation sécuritaire d'un camion-grue (grue articulée).
 Formation offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
 
 Site : <https://mathieuocp.github.io/camiongrue/>

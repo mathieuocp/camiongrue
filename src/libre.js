@@ -19,7 +19,7 @@
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS } from './data.js';
+import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, INSPECT_TOUR, INSPECT_END, exerciseEndVoice } from './data.js';
 import { padMap, PAD_MOVES, inputValue, buttonIndex, padMapHTML, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
 import { icon } from './phone-ui.js';
@@ -213,7 +213,7 @@ export class FreeCrane {
             <button type="button" class="icon-btn" data-fr="mute" id="fr-mute" title="Narration : la voix lit les consignes" aria-label="Narration">${icon('volume')}</button>
             <button type="button" class="icon-btn" data-fr="pause" title="Pause : bilan, niveau, manette, exercices, quitter (touche Pause)" aria-label="Pause">${icon('pause')}</button>
           </div>
-          <div id="cam-menu" role="menu" aria-label="Caméras" hidden>${CAMS.map(([k, n, key, t]) => `<button type="button" role="menuitem" data-cam="${k}" title="${t}">${n === 'Caméra' ? 'Caméraman' : n} (${key})</button>`).join('')}</div>
+          <div id="cam-menu" role="menu" aria-label="Caméras" hidden>${CAMS.map(([k, n, key, t]) => `<button type="button" role="menuitem" data-cam="${k}" title="${t}">${n} (${key})</button>`).join('')}</div>
           <button type="button" class="icon-btn free-end" data-fr="finish" title="Terminer la pratique libre et voir le bilan">${icon('flag')} Terminer</button>
           <div class="btn-row cam-shots">
             <button type="button" class="icon-btn" data-cam="dessus" title="Où suis-je ? Vue de dessus du chantier (5)" aria-label="Où suis-je ?">${icon('pin')} <span class="cs-t">Où suis-je ?</span></button>
@@ -238,7 +238,7 @@ export class FreeCrane {
           <div class="fr-row fr-lim"><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b></div>
           <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
           <div class="fr-row fr-st"><span>Grue</span><b id="fr-state">Rangée</b></div>
-          <canvas id="fr-etat" class="fr-etat" role="img" aria-label="Schéma : flèche et rallonges sorties avec la capacité de chaque palier ; poids sur chacun des 4 stabilisateurs, triangle de stabilité et centre de gravité"></canvas>
+          <canvas id="fr-etat" class="fr-etat" role="img" aria-label="Schéma : flèche et rallonges sorties avec la capacité de chaque palier ; poids sur chacun des quatre stabilisateurs, triangle de stabilité et centre de gravité"></canvas>
         </div>
         <div id="hud-dash" class="panel" role="group" aria-label="Console de la grue">
           <div class="dv dv-btn" id="dv-stab" role="button" tabindex="0" data-fr="stab" title="Stabilisateurs : cliquer pour sortir ou rentrer (S)"><svg viewBox="0 0 24 24"><path d="M3 9h18M6 9v7M18 9v7M3.5 19h5M15.5 19h5M6 16v3M18 16v3"/></svg><span>Stabilis.</span></div>
@@ -256,7 +256,7 @@ export class FreeCrane {
           <div class="dd-sep"></div>
           <div class="dd-fork" title="Charge au crochet en % de la capacité du tableau de charge à cette portée ; trait rouge : 90 %"><div class="dd-fbar"><i id="dd-pbar"></i><em style="bottom:90%"></em></div><div class="dd-g"><small>Charge</small><b id="dd-load">0 kg</b><small id="dd-pct" class="dd-pct">–</small></div></div>
           <div class="dd-sep"></div>
-          <div class="dv dv-btn dv-stop" id="dv-stop" role="button" tabindex="0" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent (Échap)"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M8 12h8"/></svg><span>Arrêt</span></div>
+          <div class="dv dv-btn dv-stop" id="dv-stop" role="button" tabindex="0" data-fr="stop" title="Arrêt : tous les mouvements de la grue s'arrêtent (Échap)"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M8 12h8"/></svg><span>Arrêt</span></div>
         </div>
       </div>
       <div class="fr-menu hidden" id="fr-menu" role="dialog" aria-modal="true" aria-labelledby="fr-menu-t">
@@ -285,7 +285,7 @@ export class FreeCrane {
           <button type="button" data-fr="stow" title="Ranger la grue : elle revient seule en position de transport">Ranger<kbd>P</kbd></button></div>
         <div class="fr-grp fr-ctl"><span class="fr-lab">Vue</span>
           <div class="fr-cams fr-cams-all">${CAMS.map(([k, n, key, t]) => `<button type="button" data-cam="${k}" title="${t}">${n}<kbd>${key}</kbd></button>`).join('')}</div>
-          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : caméraman, crochet, poste">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
+          <div class="fr-cams"><button type="button" class="fr-cam1" data-fr="cam-next" title="Vue suivante : cinéma, crochet, poste">Vue</button><button type="button" class="fr-stop" data-fr="stop" title="Arrêt : tous les mouvements de la grue s'arrêtent">Arrêt<kbd>Échap</kbd></button><button type="button" data-fr="reset">Recommencer</button></div></div>
       </div>
       <div class="fr-rotate panel" role="status"><b>Tournez votre appareil à l'horizontale</b><span>À l'horizontale, le poste de commande est sous la vue du camion-grue.</span></div>
 `;
@@ -640,7 +640,7 @@ export class FreeCrane {
     };
     $('#ctrl-body').innerHTML = rows.map(([l, keys, k]) => `<div class="crow"${k ? ` data-axis="${k}"` : ''}><span>${l}</span><span class="cks">${keys.map(cell).join('')}</span></div>`).join('')
       + (pad ? '<div class="ctrl-mouse">La commande à utiliser clignote. Le bouton Menu ☰ ouvre la pause et la configuration de la manette.</div>'
-        : `<div class="ctrl-mouse">${icon('mouse')} Souris : maintenez une touche de ce tableau pour bouger la grue. Glissez dans la vue pour la tourner ; molette : zoom.</div>`);
+        : `<div class="ctrl-mouse">${icon('mouse')} Clavier et souris : maintenez une touche de ce tableau pour bouger la grue. Glissez dans la vue pour la tourner ; molette : zoom.</div>`);
     $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-axis]');
     this.nowKey = null; this.layoutKey = null;
@@ -708,7 +708,7 @@ export class FreeCrane {
     $('#fr-over-p').textContent = win ? 'Lisez le bilan : chaque faute retire des points.' : 'Sous 70 points, recommencez l\'exercice. Le bilan présente chaque faute.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
-    this.app.speakPage(`${$('#fr-over-t').textContent}. ${sc} points sur 100.`);
+    this.app.speakPage(exerciseEndVoice(win, sc));
   }
   // Terminer (pratique libre, comme la conduite libre du chariot) : bilan des fautes, sans note
   endFree() {
@@ -751,17 +751,18 @@ export class FreeCrane {
   inspect() {
     if (this.cams.tour) return;
     const hook = () => { const h = this.hk; return V(h.x, h.y - 0.4, h.z); };
+    const T = INSPECT_TOUR;
     const shots = [
-      { text: 'Sol et calage : le sol est ferme et plat, avec un madrier sous chaque patin.', eye: V(2.8, 1.6, -4.8), look: V(0.95, 0.3, -2.4) },
-      { text: 'Stabilisateurs et vérins : ils sont sans fuite ni fissure, et les goupilles sont en place.', eye: V(-1.6, 2.1, -6.2), look: V(-1.8, 0.8, -2.2) },
-      { text: 'Crochet, linguet et élingues : le linguet ferme le crochet. Les élingues n\'ont ni coupure ni nœud.', eye: () => hook().add(V(-1.6, 0.5, -2.2)), look: hook },
-      { text: 'Poste de commande : le limiteur et les témoins fonctionnent. Le tableau de charge est lisible.', eye: V(0.2, 2.3, -3.3), look: V(0.95, 1.65, -1.05) },
-      { text: 'Ligne électrique : repérez les fils, puis gardez toute la grue et la charge à plus de 3 mètres.', eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
-      { text: 'Zone de levage : elle est balisée et reste vide pendant le levage.', eye: V(16, 13, 17), look: V(-1, 0, 1) },
+      { text: T[0], eye: V(2.8, 1.6, -4.8), look: V(0.95, 0.3, -2.4) },
+      { text: T[1], eye: V(-1.6, 2.1, -6.2), look: V(-1.8, 0.8, -2.2) },
+      { text: T[2], eye: () => hook().add(V(-1.6, 0.5, -2.2)), look: hook },
+      { text: T[3], eye: V(0.2, 2.3, -3.3), look: V(0.95, 1.65, -1.05) },
+      { text: T[4], eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
+      { text: T[5], eye: V(16, 13, 17), look: V(-1, 0, 1) },
     ];
     this.stopAll();
     this.cams.startTour(shots, 4.2, (sh) => { this.lastMsg = null; this.msg(sh.text); this.app.speakPage(sh.text); },
-      () => { this.inspected = true; this.msg('L\'inspection est terminée. Notez tout défaut avant d\'utiliser la grue.'); this.nowKey = null; });
+      () => { this.inspected = true; this.msg(INSPECT_END); this.nowKey = null; });
   }
   showGoal() {
     this.goalHTML = null;
@@ -1231,7 +1232,7 @@ export class FreeCrane {
     const wm = this.site.wireMat, wc = near ? 0xd0201a : best < SITE.line.min + 1.5 ? 0xf2b705 : 0x24272b;
     wm.color.setHex(wc); wm.emissive.setHex(near ? 0x8a0000 : best < SITE.line.min + 1.5 ? 0x5a4200 : 0x000000);
     this.rule('ligne', near);
-    if (!near && best < SITE.line.min + 1.5) this.warn('ligne', 'La grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils.');
+    if (!near && best < SITE.line.min + 1.5) this.warn('ligne', FREE_MSG.lineNear);
     // personnes : charge suspendue près du travailleur ; mouvements pendant qu'il est dans la zone
     const W = this.walker, f = this.focus();
     // la grue bouge : un axe a changé depuis l'image précédente (commandes ou rangement automatique)
@@ -1240,7 +1241,7 @@ export class FreeCrane {
     const dW = hang ? Math.max(0, Math.hypot(W.x - L.x, W.z - L.z) - Math.max(L.w, L.d) / 2) : 99;
     this.rule('pieton', dW < 3);
     this.rule('pieton-mouv', W.inZone() && moving && Math.hypot(W.x - f.x, W.z - f.z) < 9);
-    if (W.inZone() && !this.cond.pieton && !this.cond['pieton-mouv']) this.warn('zone', 'Une personne est dans la zone de levage. Arrêtez les mouvements tant qu\'elle y est.');
+    if (W.inZone() && !this.cond.pieton && !this.cond['pieton-mouv']) this.warn('zone', FREE_MSG.zoneWarn);
     // cabine occupée du camion de livraison
     const C = SITE.delivery.cab;
     this.rule('cabine', hang && L.x + L.w / 2 > C.x0 && L.x - L.w / 2 < C.x1 && L.z + L.d / 2 > C.z0 && L.z - L.d / 2 < C.z1);
@@ -1277,7 +1278,7 @@ export class FreeCrane {
     $('#score').classList.toggle('fr-bad', !this.ex && nf > 0);
     const tm = `${Math.floor(this.time / 60)}:${String(Math.floor(this.time % 60)).padStart(2, '0')}`;
     if ($('#timer').textContent !== tm) $('#timer').textContent = tm;
-    const cn = { cameraman: 'Caméraman', crochet: 'Crochet', poste: 'Poste', orbite: 'Orbite', dessus: 'Dessus' }[this.cam] || 'Caméra';
+    const cn = { cameraman: 'Cinéma', crochet: 'Crochet', poste: 'Poste', orbite: 'Orbite', dessus: 'Dessus' }[this.cam] || 'Caméra';
     if ($('#cam-label').textContent !== cn) $('#cam-label').textContent = cn;
     const voice = !!this.app.settings.narrSlides, mb = $('#fr-mute');
     if (mb.classList.contains('off') === voice) { mb.classList.toggle('off', !voice); mb.innerHTML = icon(voice ? 'volume' : 'mute'); mb.setAttribute('aria-pressed', String(voice)); }

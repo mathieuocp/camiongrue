@@ -1,6 +1,6 @@
 # Formation camion-grue — consignes pour les agents
 
-Formation interactive « Opération sécuritaire d'un camion-grue » (grue à flèche articulée sur camion porteur),
+Formation interactive « Utilisation sécuritaire d'un camion-grue » (grue à flèche articulée sur camion porteur),
 offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
 Contenu, en 5 sections dans l'ordre du chariot : 1 Sécurité (fiches des lois et responsabilités, puis sécurité générale
 avec outils : tableau de charge, calage, lignes électriques), 2 Le camion-grue (pièces en 3D avec mouvements),

@@ -11,6 +11,7 @@ const S = (hl, say) => ({ hl, say });
 export function tourSteps(dev) {
   const kb = dev === 'kb', pad = dev === 'pad', touch = dev === 'touch';
   const key = (k) => (kb ? `, touche ${k}` : '');
+  const keyIn = (k) => (kb ? `, touche ${k},` : '');   // au milieu de la phrase : virgule fermante
   return [
     { title: 'À faire maintenant', text: "L'action en cours.", sel: ['#hud-steps'], segs: [
       S(null, 'La visite présente les panneaux du simulateur.'),
@@ -34,14 +35,14 @@ export function tourSteps(dev) {
     ] },
     { title: 'Console de la grue', text: 'Stabilisateurs avant la grue.', sel: ['#hud-dash'], segs: [
       S(null, 'En bas, la console regroupe les boutons de la grue.'),
-      S('#dv-stab', `Sortez les stabilisateurs${key('S')} avant de déplier la grue.`),
-      S('#dv-hook', `Le bouton du crochet${key('Espace')} accroche ou décroche la charge.`),
+      S('#dv-stab', `Sortez les stabilisateurs${keyIn('S')} avant de déplier la grue.`),
+      S('#dv-hook', `Le bouton du crochet${keyIn('Espace')} accroche ou décroche la charge.`),
       S('#dv-stop', `En cas de doute, appuyez sur Arrêt${key('Échap')} : tous les mouvements s'arrêtent.`),
     ] },
     { title: 'Évaluation et plan', text: '100 points au départ. 70 pour réussir.', sel: ['#hud-tr', '#map-panel'], segs: [
       S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
       S('#fr-map', 'Le plan montre la zone balisée, la ligne électrique et le travailleur.'),
-      S('#hud-tr .btn-row', `Ces boutons règlent la caméra${key('C')}, la narration et la pause${key('Pause')}.`),
+      S('#hud-tr .btn-row', `Le bouton Vue${keyIn('C')} change la caméra. Les deux autres boutons règlent la narration et la pause${key('Pause')}.`),
       S(null, 'Choisissez Commencer.'),
     ] },
   ];
