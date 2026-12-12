@@ -86,7 +86,7 @@ const TOOLS = {
       $('#t-res').innerHTML = `<div class="calc-key"><span>Charge totale</span><b>${kg(tot)}</b></div>
         <div class="calc-key"><span>Capacité à ${row ? row[0] : '–'} m</span><b>${cap ? kg(cap) : 'hors tableau'}</b></div>
         <div class="calc-key"><span>Utilisation</span><b>${cap ? Math.round(pct * 100) + ' %' : '–'}</b></div>
-        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Cette portée dépasse le tableau : ne levez pas la charge.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ La charge approche de la capacité : ralentissez et gardez la même portée.' : '✔ La charge est dans la capacité de la grue.'}</b></p>
+        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Cette portée dépasse le tableau : réduisez la portée.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ La charge approche de la capacité : ralentissez et gardez la même portée.' : '✔ La charge est dans la capacité de la grue.'}</b></p>
         ${row && row[0] !== r ? `<p class="note">Pour une portée de ${fr(r, 2)} m, lisez la ligne de ${row[0]} m : la portée plus grande du tableau.</p>` : ''}`;
     };
     el.addEventListener('input', upd); upd();

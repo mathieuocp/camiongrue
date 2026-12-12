@@ -246,7 +246,7 @@ export class FreeCrane {
           <div class="dv dv-btn" id="dv-stow" role="button" tabindex="0" data-fr="stow" title="Ranger la grue : elle revient seule en position de transport (P)"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17v-4h9l3 4M7 13l8-6"/><path d="M15 4v3h3"/></svg><span>Ranger</span></div>
           <div class="dv" id="dv-lim" title="Limiteur de moment de charge : vert = moins de 90 % ; jaune = 90 à 100 % ; rouge = mouvement bloqué"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M5.5 16h13"/></svg><span>Limiteur</span></div>
           <div class="dd-sep"></div>
-          <div class="dd-slew" title="Rotation de la grue, vue de dessus : l'avant du camion est en haut ; droite et gauche = côtés du camion.">
+          <div class="dd-slew" title="Rotation de la grue, vue de dessus : l'avant du camion est en haut. La droite et la gauche sont les côtés du camion.">
             <svg viewBox="-20 -20 40 40" aria-hidden="true"><rect class="s-truck" x="-5.5" y="-18" width="11" height="36" rx="2"/><rect class="s-cab" x="-5.5" y="-18" width="11" height="7" rx="2"/><g id="dd-slew-g"><path class="s-boom" d="M0 -8V-25"/><circle class="s-tip" cy="-25" r="2.8"/></g><circle class="s-base" cy="-8" r="3"/></svg>
             <div class="dd-g"><small>Rotation</small><b id="dd-slew">0°</b></div>
           </div>
@@ -261,7 +261,7 @@ export class FreeCrane {
       </div>
       <div class="fr-menu hidden" id="fr-menu" role="dialog" aria-modal="true" aria-labelledby="fr-menu-t">
         <div class="fr-menu-box panel"><h3 id="fr-menu-t">Exercices de la grue</h3>
-          <p class="fr-menu-p">Choisissez un exercice. Chaque faute retire des points : 70 points pour réussir. Les points jaunes au sol montrent où aller.</p>
+          <p class="fr-menu-p">Choisissez un exercice. Chaque écart retire des points : 70 points pour réussir. Les points jaunes au sol montrent où aller.</p>
           <div class="fr-cards" id="fr-cards"></div></div>
       </div>
       <div class="fr-over panel hidden" id="fr-over" role="dialog" aria-modal="true" aria-labelledby="fr-over-t">
@@ -705,7 +705,7 @@ export class FreeCrane {
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer l\'exercice';
     $('#fr-over').classList.toggle('win', win);
     $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice terminé';
-    $('#fr-over-p').textContent = win ? 'Lisez le bilan : chaque faute retire des points.' : 'Sous 70 points, recommencez l\'exercice. Le bilan présente chaque faute.';
+    $('#fr-over-p').textContent = win ? 'Lisez le bilan : chaque écart retire des points.' : 'Sous 70 points, recommencez l\'exercice. Le bilan présente chaque écart.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
     this.app.speakPage(exerciseEndVoice(win, sc));
@@ -716,7 +716,7 @@ export class FreeCrane {
     $('#fr-over').classList.remove('win');
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer';
     $('#fr-over-t').textContent = 'Pratique libre terminée';
-    $('#fr-over-p').textContent = 'Lisez le bilan : il présente chaque faute et le bon geste.';
+    $('#fr-over-p').textContent = 'Lisez le bilan : il présente chaque écart et le bon geste.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
   }
@@ -744,8 +744,8 @@ export class FreeCrane {
     const F = Object.values(this.faults), grave = F.filter((f) => f.grave), tips = F.filter((f) => !f.grave);
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
     const ex = this.ex;
-    const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les fautes sont comptées, sans note.</p>';
-    return `${head}${grave.length ? `<h4>Fautes graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucune faute jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, une faute grave peut causer un renversement, une électrisation ou la chute de la charge.</p>' : ''}`;
+    const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les écarts sont comptés, sans note.</p>';
+    return `${head}${grave.length ? `<h4>Écarts graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucun écart jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, un écart grave peut causer un renversement, une électrisation ou la chute de la charge.</p>' : ''}`;
   }
   // inspection avant usage : la caméra fait le tour des points à vérifier
   inspect() {
@@ -1272,7 +1272,7 @@ export class FreeCrane {
     if ($('#fr-state').textContent !== gs) $('#fr-state').textContent = gs;
     // Évaluation : score (exercice) ou fautes (pratique libre), temps, caméra, narration
     const nf = Object.values(this.faults).reduce((n, f) => n + f.n, 0);
-    const sl = this.ex ? 'Score' : 'Fautes', sv = String(this.ex ? this.score() : nf);
+    const sl = this.ex ? 'Score' : 'Écarts', sv = String(this.ex ? this.score() : nf);
     if ($('#score-l').textContent !== sl) $('#score-l').textContent = sl;
     if ($('#score').textContent !== sv) $('#score').textContent = sv;
     $('#score').classList.toggle('fr-bad', !this.ex && nf > 0);

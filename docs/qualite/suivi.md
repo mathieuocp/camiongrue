@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — formation camion-grue (demande 152)
 
-**État : tour 1 critiqué (80,5 / 100, refusé). Tour 1 — corrections : les 64 points traités (section plus bas). Prochaine étape : critique du tour 2.**
+**État : tour 2 critiqué (84,6 / 100, refusé : B5 7,5, barrière 4). Tour 2 — corrections : les 33 points traités (section « Tour 2 — corrections », en fin de fichier). Prochaine étape : critique du tour 3.**
 
 **Pour reprendre : lire `CLAUDE.md`, `docs/qualite/processus.md`, `docs/qualite/grille.md`, puis ce fichier,
 et reprendre au lot marqué ▶ sans refaire ce qui est coché.**
@@ -56,6 +56,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après les corrections du tour 1 | 2026-12-12 | 769 | 1 247 | 9,5 | 35,6 | | | | | | | |
 | Après la demande 157 (raison après chaque consigne des fiches) | 2026-12-12 | 769 | 1 275 | 9,5 | 35,5 | | | | | | | |
 | Après le balayage (extraction complète, textes coupés aux balises) | 2026-12-12 | 727 | 1 231 | 9,6 | 35,6 | | | | | | | |
+| Tour 2 (critique, `docs/qualite/critiques/tour-2.md`) | 2026-12-12 | 727 | 1 231 | 9,6 | 35,6 | 8,5 | 8,5 | 8 | 8,5 | 7,5 | 8 | 84,6 |
+| Après les corrections du tour 2 (33 points, D1 révisée, D19 à D21) | 2026-12-12 | 727 | 1 250 | 9,6 | 36,1 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -141,9 +143,17 @@ camion-grue »), nom de la personne qui commande la grue (D11 : « grutier »), 
 « pièces essentielles » (D8 : « pièces clés »), exercices du simulateur absents de la narration (D14 : à ajouter),
 titres des cas de prévention (D13 : titre = situation de travail, conforme).
 
-- **Palonnier ou poutre d'écartement (D1, pour la direction)** : le guide CNESST *Gréage et levage* (p. 99 du fichier,
-  p. 92 imprimée) dit que la **poutre d'écartement** évite les angles d'élingues trop aigus, et que le **palonnier** répartit
-  la charge. D1 dit « élingues plus longues ou un palonnier ». Le texte suit D1 et explique le palonnier sans trancher.
+- ~~Palonnier ou poutre d'écartement~~ : tranché par la direction (D1 révisée, « poutre d'écartement »), appliqué au tour 2.
+- **Contact avec une ligne, poste de commande latéral (D21)** : le guide *Gréage et levage* (p. 143-145) parle seulement de la
+  cabine. Le modèle 3D montre le grutier debout sur un marchepied grillagé posé au sol, à côté du camion : ce n'est pas une
+  plateforme de la machine. Le texte dit donc « restez sur le camion-grue, sans toucher le sol » (D21), sans consigne propre au
+  poste latéral. Question au formateur : au poste latéral, le grutier doit-il rester sur place, ou quitter le poste en sautant
+  pieds joints ?
+- **Distance de 10 m après un contact** (critique du tour 2, point 30) : valeur d'origine, gardée ; aucune source dans
+  `docs/sources/` (le guide dit « éloigner toutes les autres personnes »). Source à fournir (Hydro-Québec).
+- **Témoin rouge et rentrer les rallonges** : le simulateur bloque tout sauf la descente au treuil quand une charge suspendue est
+  au rouge (voir Tour 2, point 4). Sur un vrai limiteur, rentrer les rallonges est souvent permis : à confirmer avec le manuel du
+  fabricant, puis aligner le code et le texte.
 - **« Camion-flèche »** (critique n° 21) : terme de la CCQ à confirmer auprès d'elle (certificat ou activité partagée).
 
 ## Tour 1 — corrections (critique du 12 décembre, 64 points)
@@ -228,3 +238,60 @@ Autres demandes de la direction (tour de correction) :
 | Balayage (`tools/qualite/balayage.py`, outil commun copié) : textes visibles hors de l'extraction | fait : **139 → 89** au compte brut de l'outil, **0 texte réel manquant**. `extraire.mjs` lit maintenant tous les fichiers de `src/` (petit lecteur qui saute commentaires et expressions régulières, coupe aux balises et aux `${…}`, lit `title`, `aria-label`, `alt`, `placeholder`), tous les nœuds de texte et attributs d'`index.html`, les niveaux cachés (`LEVELS`), les références des cas. Les 89 restants sont des **exclusions justifiées**, toutes des erreurs de lecture de `balayage.py` : 46 chaînes déjà extraites mais lues avec leur `\'` ou `\n` (l'outil ne déséchappe pas ; vérifié une à une par un script qui déséchappe) ; 26 morceaux de commentaires de code avec une apostrophe (cadrage, home3d, hardhat, libre.js, tour.js, truck.js, data.js, voice-text.js) ; 15 fragments coupés entre deux champs d'un objet de `data.js` (`PARTS[].d` et `.r`, `QUIZ[].r`, couverts) ou d'un gabarit (`tour.js` 38 et 45, `main.js` 854, `truck.js` 348) ; 1 clé interne (`SAFETY[7].id`, jamais affichée) ; 1 règle de prononciation (`voice-text.js`). À signaler à la direction : `balayage.py` gagnerait à déséchapper `\'` et à sauter les commentaires. |
 | Relecture des textes nouvellement couverts (338 libellés et phrases) | fait : « chaque faute grave peut blesser ou tuer » → « une faute grave peut causer un renversement, une électrisation ou la chute de la charge » (demande 157) ; infobulle du formateur à l'impératif (« remettez », D2) ; « cliquer » → « cliquez » (infobulles Stabilisateurs, Crochet) ; « parmi 4 noms », « les 3 sources » en lettres. Le reste est conforme (libellés, étiquettes de schéma, touches). |
 | Phrases de plus de 20 mots (A2) | fait : 21 phrases coupées en deux (cas, quiz, fiches, accueil, outils) |
+
+## Tour 2 — corrections (critique du 12 décembre, 33 points)
+
+Source : `docs/qualite/critiques/tour-2.md`, section 5. Décisions de la direction appliquées : D1 révisée, D19, D20, D21 ;
+témoin rouge selon le code ; « camion-flèche » inchangé (D4, question ouverte). `decisions.md` (D1 révisée, D19 à D21) et
+`tools/qualite/balayage.py` (chaînes et commentaires lus correctement) commités au début du tour (`e30b023`).
+
+| N° | Point | État |
+|---|---|---|
+| 1 | Poutre d'écartement (D1 révisée) | fait : `SAFETY[6].p1` « Sous 45°, prenez des élingues plus longues ou une poutre d'écartement. Cette poutre empêche les angles trop aigus. » (*Gréage et levage*, p. 91 : « les élingues ne risquent pas […] de former des angles trop aigus ») ; `QUIZ[26].e` idem. Plus aucun « palonnier » dans les textes |
+| 2 | « écart », pas « faute » (D20) | fait : `libre.js` menu des exercices, fin d'exercice (2), pratique libre (2), « Écarts graves », « Aucun écart jusqu'ici », « un écart grave peut causer… », libellé « Écarts ». Ces textes ne sont pas dits (fin d'exercice dite : `exerciseEndVoice`, sans « faute ») |
+| 3 | Contact avec une ligne (D21) | fait, selon *Gréage et levage* p. 143-145 : `SAFETY[3]` « Restez sur le camion-grue sans toucher le sol » (raison : main sur le camion + pied au sol) ; reculer à 10 m, ne laisser personne s'approcher ni toucher, télécommande à la même distance ; « Quittez le camion seulement en cas d'absolue nécessité, par exemple un feu. Sautez alors pieds joints, loin de la machine. Ne descendez jamais par les marches » ; « Éloignez-vous ensuite à petits pas, les pieds rapprochés ». `QUIZ[11]` (q : « Vous êtes sur le camion-grue », a0 « Je reste sur le camion… »), `QUIZ[12]` (« Comment quittez-vous le camion ? », « loin du camion », « Ne descendez donc jamais par les marches »), `GOLDEN_RULES[5]` « restez sur le camion », `ACCIDENTS.ligne.lessons`. Pas de « plateforme du poste » : le marchepied du modèle 3D repose au sol (point ouvert) |
+| 4 | Témoin rouge | fait, **selon le code** et non selon la proposition du critique. `libre.js` (`update`, règle `hold`) : charge suspendue à 100 % et plus = seule la descente au treuil fonctionne ; règle `overload` : tout mouvement qui augmente le pourcentage, la portée ou la charge levée est refusé. « Rapprocher la charge » ne marche donc pas toujours. Texte : « Au rouge, le limiteur bloque les mouvements qui éloignent ou montent la charge. Descendez alors la charge avec le treuil : ce mouvement garde la même portée. » (`SAFETY[5].p3`) ; `PARTS.limiteur.r`, `PARTS.temoins.r` ; `QUIZ[16]` : « La charge est suspendue au crochet… », bonne réponse « Descendre la charge avec le treuil » (avant : « Rentrer les rallonges », refusé par le simulateur dans ce cas). `FREE_MSG.overload` (« Rapprochez la charge du camion ou descendez-la ») reste : il suit la règle `overload` |
+| 5 | « avant de monter » | fait : « Levez la charge de quelques centimètres, puis vérifiez qu'elle est stable sur la fourche. » (fusion avec la leçon « quelques centimètres ») |
+| 6 | `SAFETY[7].d` redite | fait : « Un dépôt hors de votre vue cache aussi les personnes et les fils autour. » |
+| 7 | « l'y amener » | fait : « Ainsi, même une fausse manœuvre garde la flèche loin de la ligne. » |
+| 8 | « Personne ne doit » | fait : « Aucun travailleur ne doit se tenir sous une charge (CSTC, art. 3.10.4). » |
+| 9 | Redite du cas des fourches | fait : phrase télécommande retirée de `.e` ; leçons ramenées à 3 |
+| 10 | « il » loin de son nom | fait : « Avant le levage, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension. » |
+| 11 | Deux superlatifs | fait : « prenez la capacité de la portée la plus longue. Cette capacité est la plus faible, donc la plus sûre. » ; `QUIZ[17].e`, `QUIZ[36].e` |
+| 12 | `QUIZ[26].e` infinitif sujet | fait : « Les deux capacités s'additionnent, pour 2 000 kg, seulement si les élingues sont verticales. » |
+| 13 | « verticale du crochet » | fait : « Le crochet se trouve 2 m à côté de la charge. Pouvez-vous tirer la charge avec la grue ? » |
+| 14 | « part en balancier » | fait : « la charge se balance aussi vers le crochet » |
+| 15 | « principe de base » | fait : « Pourquoi la barge s'est-elle balancée ? » |
+| 16 | `RADIO.rules[2]` | fait : « Quand le grutier ne voit pas la charge… S'il ne vous entend plus… » |
+| 17 | Deux-points sans lien | fait : « …seulement du matériel, jamais une personne. Pour guider la charge, restez au sol et tenez un câble de guidage. » |
+| 18 | Chiffre attaché au bloc | fait : « Le limiteur de moment de charge bloque le levage. Le bloc de 3 000 kg dépasse la capacité à cette portée. » (mission 4 et exercice ; « décrochez le bloc {E} » gardé pour `libre.js`) |
+| 19 | « votre avance » | fait : « où vous en êtes » |
+| 20 | `STEPS.synth.lead` | fait (deux phrases) |
+| 21 | « sous… sous » | fait : « …directement sous des lignes électriques. Ces lignes sont sous tension. » |
+| 22 | « la barge » | fait : « la première barge » |
+| 23 | `PARTS.patins.r` raison | fait |
+| 24 | `PARTS.urgence.r` | fait : « Essayez le bouton chaque jour : il doit arrêter tous les mouvements. » |
+| 25 | `SAFETY[8].p2` raison | fait : « Vous déchargez ainsi chaque article sans déplacer les autres. » |
+| 26 | « souvent » non sourcé | fait : « Une décision prise à la dernière minute peut mener à une surcharge ou à un renversement. » |
+| 27 | Sigle CSTC dans des choix dits | fait : `QUIZ[6].a1` « Le Code de sécurité pour les travaux de construction » ; `QUIZ[10].a1` « Aucune : la règle vaut seulement sur un chantier » |
+| 28 | « max. » | fait : « Capacité ici : » (étiquette du canevas, place comptée) |
+| 29 | « = » de l'infobulle | fait |
+| 30 | 10 m sans source | **refusé (gardé)** : valeur d'origine, non modifiable sans source ; aucune source dans `docs/sources/`. Point ouvert |
+| 31 | « pèsent ensemble » | fait ; « trois pièges » → « trois problèmes » (remarque B3) |
+| 32 | `SIGNALS.lentement` | fait : « Par exemple, faites ainsi le signal Monter la charge pour monter lentement. » |
+| 33 | `CLAUDE.md` l. 121 (D19) | fait : « Au clavier, la voix nomme aussi la touche (« Sortez les stabilisateurs, touche S. ») » |
+
+Points partiels et ouverts du tour 1 : 8 (témoin rouge) fait (point 4) ; 21 (« camion-flèche ») **gardé** (D4, question ouverte
+pour le propriétaire, terme de la CCQ) ; 22 fait (point 17) ; 28 fait (point 6) ; 46 fait (point 1).
+
+Partie A en plus (A2, A5) : phrases de plus de 20 mots ramenées à 0 (`THEORY[4].d` et `.p1`, mission 4, ligne, `index.html`
+références) ; négations remplacées par la forme positive quand le sens le permet (« garde la flèche loin de la ligne »,
+« elle reste loin de vous », « réduisez la portée », « la charge s'éloigne toujours de lui »…) ; interdictions absolues gardées
+(« Ne descendez jamais par les marches », « Ne laissez jamais personne sous une charge »). Parenthèses longues d'`index.html`
+réécrites. A3 (4,7) reste : termes du métier (capacité, levage, calage) et états visibles (D15).
+
+Mesures : A = 35,6 → **36,1** (A1 8,0 · A2 8,0 · A3 4,7 · A4 8,0 · A5 7,3) ; 727 textes, 1 250 phrases, 9,6 mots, 0 phrase de plus
+de 20 mots. Balayage : 66 signalés sur l'extraction mesurée (libellés extraits à part), **7 sur `--tout`**, tous des exclusions
+connues (clé interne `SAFETY[7].id`, fragments de gabarits, code, règle de prononciation) : aucun texte réel manquant.
+Tests : `npm run build`, `tools/narration-texts.mjs` (301 phrases, sans erreur), `test:interface` et `test:simulateur` réussis ;
+fiches « Contact » et « Capacité » vues à 1366 × 768 (150 %) et 1920 × 1080.

@@ -16,7 +16,7 @@ export function tourSteps(dev) {
     { title: 'À faire maintenant', text: "L'action en cours.", sel: ['#hud-steps'], segs: [
       S(null, 'La visite présente les panneaux du simulateur.'),
       S('#fr-now', "En haut à gauche, le panneau indique l'action à faire maintenant."),
-      S('#hud-steps .progress', "La barre montre votre avance dans l'exercice."),
+      S('#hud-steps .progress', "La barre montre où vous en êtes dans l'exercice."),
     ] },
     touch
       ? { title: 'Poste de commande', text: 'Maintenir pour bouger.', sel: ['#free .fr-pad'], segs: [

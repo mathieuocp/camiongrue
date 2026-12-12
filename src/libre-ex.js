@@ -80,7 +80,7 @@ export function exercises(LOADS) {
       steps: [
         { text: 'Accrochez le bloc de béton au point 1 {E}. Son étiquette indique son poids.', dest: live('beton', 1), check: hooked('beton') },
         { text: 'Essayez de lever le bloc {Y} et lisez le limiteur de moment de charge.', check: (F) => F.limitFlag === 'beton' },
-        { text: 'Le limiteur de moment de charge bloque le levage, car 3 000 kg dépassent la capacité à cette portée. Respectez le blocage et décrochez le bloc {E}.', check: (F) => !F.load },
+        { text: 'Le limiteur de moment de charge bloque le levage. Le bloc de 3 000 kg dépasse la capacité à cette portée. Respectez le blocage et décrochez le bloc {E}.', check: (F) => !F.load },
         STOW,
       ],
     },

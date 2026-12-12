@@ -107,7 +107,7 @@ export class CraneStatus {
       g.strokeStyle = limCol; g.lineWidth = 2; g.beginPath(); g.moveTo(px, yB - 7); g.lineTo(px, yB + 7); g.stroke();
     }
     font(12, 800); g.textAlign = 'left'; g.fillStyle = stow ? muted : limCol;
-    g.fillText(stow ? 'Grue rangée' : ev.cap ? `Capacité max. ici : ${kg(ev.cap)}` : 'Hors du tableau de charge', x0, top + bh - 4);
+    g.fillText(stow ? 'Grue rangée' : ev.cap ? `Capacité ici : ${kg(ev.cap)}` : 'Hors du tableau de charge', x0, top + bh - 4);
 
     // ------------------------------------------------ 2. appuis (vue de dessus, avant en haut)
     const py0 = top + bh + 8, ph = ch - py0 - 4;
