@@ -13,35 +13,35 @@ export function tourSteps(dev) {
   const key = (k) => (kb ? `, touche ${k}` : '');
   return [
     { title: 'À faire maintenant', text: "L'action en cours.", sel: ['#hud-steps'], segs: [
-      S(null, 'Voici les panneaux du simulateur.'),
-      S('#fr-now', "En haut à gauche, l'action à faire maintenant."),
+      S(null, 'La visite présente les panneaux du simulateur.'),
+      S('#fr-now', "En haut à gauche, le panneau indique l'action à faire maintenant."),
       S('#hud-steps .progress', "La barre montre votre avance dans l'exercice."),
     ] },
     touch
       ? { title: 'Poste de commande', text: 'Maintenir pour bouger.', sel: ['#free .fr-pad'], segs: [
         S(null, "Le poste de commande est à l'écran."),
-        S('#free .fr-pad .fr-hold', 'Maintenez un bouton : la grue bouge. Relâchez-le : la grue s\'arrête.'),
+        S('#free .fr-pad .fr-hold', 'Maintenez un bouton pour faire bouger la grue, et relâchez-le pour l\'arrêter.'),
       ] }
       : { title: 'Commandes', text: 'Maintenir pour bouger.', sel: ['#ctrl-card'], segs: [
-        S(null, 'Dessous, les commandes de la grue.'),
-        S('#ctrl-body', pad ? 'Les boutons de la manette y sont.' : 'Les touches à utiliser y sont.'),
-        S('=', pad ? 'Poussez un manche : la grue bouge. Relâchez-le : la grue s\'arrête.' : 'Maintenez une touche : la grue bouge. Relâchez-la : la grue s\'arrête.'),
+        S(null, 'Juste dessous, un panneau montre les commandes de la grue.'),
+        S('#ctrl-body', pad ? 'Il présente les boutons de la manette.' : 'Il présente les touches à utiliser.'),
+        S('=', pad ? 'Poussez un manche pour faire bouger la grue, et relâchez-le pour l\'arrêter.' : 'Maintenez une touche pour faire bouger la grue, et relâchez-la pour l\'arrêter.'),
       ] },
     { title: 'État de la grue', text: 'Capacité à cette portée.', sel: ['#hud-bl'], segs: [
-      S(null, "En bas à gauche, l'état de la grue."),
+      S(null, "En bas à gauche, un schéma montre l'état de la grue."),
       S('#fr-cap', 'La capacité change avec la portée. Comparez-la avec la charge au crochet.'),
-      S('#hud-bl .fr-lim', 'Le limiteur passe au jaune à 90 %. Au rouge, le mouvement est bloqué.'),
+      S('#hud-bl .fr-lim', 'Le témoin du limiteur passe au jaune à 90 % de la capacité. Au rouge, le limiteur bloque le mouvement.'),
     ] },
     { title: 'Console de la grue', text: 'Stabilisateurs avant la grue.', sel: ['#hud-dash'], segs: [
-      S(null, 'En bas, la console de la grue.'),
-      S('#dv-stab', `Les stabilisateurs${key('S')}. Sortez-les avant de déplier la grue.`),
-      S('#dv-hook', `Le crochet${key('Espace')} : accrocher ou décrocher la charge.`),
-      S('#dv-stop', `En cas de doute, appuyez sur Arrêt${key('Échap')}. Tous les mouvements s'arrêtent.`),
+      S(null, 'En bas, la console regroupe les boutons de la grue.'),
+      S('#dv-stab', `Sortez les stabilisateurs${key('S')} avant de déplier la grue.`),
+      S('#dv-hook', `Le bouton du crochet${key('Espace')} accroche ou décroche la charge.`),
+      S('#dv-stop', `En cas de doute, appuyez sur Arrêt${key('Échap')} : tous les mouvements s'arrêtent.`),
     ] },
     { title: 'Évaluation et plan', text: '100 points au départ. 70 pour réussir.', sel: ['#hud-tr', '#map-panel'], segs: [
-      S('#hud-tr .score-line', 'À droite, le score et le plan.'),
-      S('#fr-map', 'Sur le plan : la zone balisée, la ligne électrique et le travailleur.'),
-      S('#hud-tr .btn-row', `Ici, la caméra${key('C')}, la narration et la pause${key('Pause')}.`),
+      S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
+      S('#fr-map', 'Le plan montre la zone balisée, la ligne électrique et le travailleur.'),
+      S('#hud-tr .btn-row', `Ces boutons règlent la caméra${key('C')}, la narration et la pause${key('Pause')}.`),
       S(null, 'Choisissez Commencer.'),
     ] },
   ];

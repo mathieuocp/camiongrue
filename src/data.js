@@ -492,7 +492,7 @@ export const QUIZ = [
   { s: 'safety', r: 'Stabilisateurs et calage', k: 'charge', q: "Un patin doit se poser sur un remblai frais. Que faites-vous ?",
     a: ["Je déplace le camion sur un sol ferme", "J'ajoute un calage plus large sous le patin", "Je sors moins le stabilisateur de ce côté", "Je lève seulement des charges légères"], c: 0,
     e: "Un remblai frais peut céder sous presque toute charge, même avec un calage. Un stabilisateur sorti à moitié réduit la capacité. Choisissez un sol ferme." },
-  { s: 'safety', r: 'Capacité et limiteur', q: "Le témoin rouge du limiteur de moment de charge s'allume. Quel mouvement est encore possible ?",
+  { s: 'safety', r: 'Capacité et limiteur', q: "Le témoin rouge du limiteur de moment de charge s'allume. Quel mouvement reste possible ?",
     a: ["Rentrer les rallonges", "Sortir les rallonges", "Abaisser la flèche", "Tourner vers le dépôt"], c: 0,
     e: "Au rouge, seuls les mouvements qui réduisent la portée ou la charge fonctionnent. Abaisser la flèche augmente la portée, et une rotation peut amener la charge dans une zone de capacité plus faible." },
   { s: 'safety', r: 'Capacité et limiteur', k: 'charge', q: "Le tableau donne 2 700 kg à 8 m et 2 350 kg à 9 m. La portée est de 8,5 m. Quelle capacité utilisez-vous ?",
@@ -617,22 +617,22 @@ export const hookedLoad = (L) => {
 };
 // Fautes notées des exercices (grave : 12 points ; conseil : 4 points ; au plus 3 fois par sujet)
 export const FREE_FAULTS = {
-  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'Contact avec un obstacle. Arrêtez. Levez la charge plus haut, puis repartez lentement.' },
-  heurt: { grave: true, t: 'La charge s’est balancée contre un obstacle.', m: 'La charge a frappé un obstacle. Arrêtez et laissez la charge se stabiliser.' },
-  ligne: { grave: true, t: 'La grue ou la charge est entrée dans la distance d’approche (3 m) de la ligne électrique.', m: 'Danger : vous êtes à moins de 3 mètres de la ligne électrique. Arrêtez, puis éloignez la grue des fils.' },
-  pieton: { grave: true, t: 'Charge suspendue à moins de 3 m d’une personne.', m: 'Attention : la charge est près d’une personne. Arrêtez. Gardez toujours la charge à l’écart des personnes.' },
-  cabine: { grave: true, t: 'Charge passée au-dessus de la cabine occupée du camion de livraison.', m: 'Danger : la charge passe au-dessus de la cabine. Le chauffeur est dedans. Passez à côté.' },
-  inspection: { grave: true, t: 'Stabilisateurs sortis avant l’inspection avant usage.', m: 'Faites d’abord l’inspection avant usage {I}.' },
-  'pieton-mouv': { t: 'Mouvement de la grue pendant qu’une personne était dans la zone de levage.', m: 'Une personne est dans la zone de levage. Arrêtez tous les mouvements {X}.' },
-  surcharge: { t: 'Le limiteur a bloqué un mouvement (surcharge).', m: '' },
-  vitesse: { t: 'Charge déplacée trop vite : elle se balance.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
-  biais: { t: 'Levage en biais : le câble n’était pas vertical.', m: '' },
+  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'La flèche ou la charge touche un obstacle. Arrêtez, levez la charge plus haut, puis repartez lentement.' },
+  heurt: { grave: true, t: 'La charge s’est balancée contre un obstacle.', m: 'La charge touche un obstacle en se balançant. Arrêtez et laissez-la se stabiliser.' },
+  ligne: { grave: true, t: 'La grue ou la charge est entrée dans la distance d’approche de 3 m de la ligne électrique.', m: 'La grue est à moins de 3 mètres de la ligne électrique. Arrêtez, puis éloignez la grue des fils.' },
+  pieton: { grave: true, t: 'La charge suspendue est passée à moins de 3 m d’une personne.', m: 'La charge passe près d’une personne. Arrêtez, puis gardez la charge à l’écart des personnes.' },
+  cabine: { grave: true, t: 'La charge est passée au-dessus de la cabine occupée du camion de livraison.', m: 'La charge passe au-dessus de la cabine, où le chauffeur est assis. Passez à côté de la cabine.' },
+  inspection: { grave: true, t: 'Les stabilisateurs sont sortis avant l’inspection avant usage.', m: 'Faites d’abord l’inspection avant usage {I}.' },
+  'pieton-mouv': { t: 'La grue a bougé pendant qu’une personne était dans la zone de levage.', m: 'Une personne est dans la zone de levage. Arrêtez tous les mouvements {X}.' },
+  surcharge: { t: 'Le limiteur a bloqué un mouvement en surcharge.', m: '' },
+  vitesse: { t: 'La charge s’est balancée : elle allait trop vite.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
+  biais: { t: 'Le câble était incliné pendant le levage.', m: '' },
 };
 // Suite du message « charge accrochée » (aussi après le nom et le poids de la charge : hookedLoad)
 export const HOOK_LIFT = 'Levez lentement {Y}. Vérifiez le témoin du limiteur de moment de charge.';
 // Messages de la grue libre (affichés et, si la narration est active, lus)
 export const FREE_MSG = {
-  start: 'Sortez d’abord les stabilisateurs {S}. Aucun mouvement de grue sans stabilisateurs.',
+  start: 'Sortez d’abord les stabilisateurs {S} : la grue bouge seulement quand ils sont au sol.',
   stabFirst: 'Sans stabilisateurs, le camion-grue peut se renverser. Sortez d’abord les stabilisateurs {S}.',
   stabOut: 'Les bras sortent, puis les vérins descendent sur le calage. Vous pouvez maintenant utiliser la grue.',
   stowFirst: 'Rangez d’abord la grue {P}. Ensuite, rentrez les stabilisateurs.',
@@ -643,32 +643,32 @@ export const FREE_MSG = {
   side: 'Le câble est incliné. Placez la tête de flèche à la verticale de la charge avant de lever. Utilisez la rotation {ROT} et les rallonges {RAL}.',
   ground: 'La flèche touche un obstacle : le mouvement est bloqué. Levez la flèche principale {U} ou tournez dans l’autre sens {ROT}.',
   groundLoad: 'La charge touche un obstacle : le mouvement est bloqué. Montez la charge avec le treuil {Y}. Ensuite, déplacez la charge.',
-  swingHit: 'La charge s’est balancée contre un obstacle. Arrêtez et laissez la charge se stabiliser. Ensuite, montez la charge plus haut {Y}.',
-  hookFar: 'Le crochet est trop loin. Placez le crochet juste au-dessus de la charge. Ensuite, descendez le crochet {H}.',
+  swingHit: 'La charge s’est balancée contre un obstacle. Arrêtez et laissez-la se stabiliser, puis montez-la plus haut {Y}.',
+  hookFar: 'Le crochet est trop loin de la charge. Placez-le juste au-dessus, puis descendez-le {H}.',
   hooked: `Charge accrochée. ${HOOK_LIFT}`,
-  released: 'Charge décrochée.',
+  released: 'La charge est décrochée.',
   notDown: 'Déposez la charge au sol {H} avant de la décrocher.',
-  stop: 'Arrêt : tous les mouvements sont arrêtés.',
-  hoistTop: 'Le treuil est en butée haute : la charge ne monte plus. Levez la flèche secondaire {R}. Ensuite, placez la tête de flèche au-dessus de la charge.',
-  hookShort: 'Le câble est trop court pour lever. Levez d’abord la flèche secondaire {R}. Ensuite, descendez le crochet sur la charge {H}.',
+  stop: 'Arrêt : tous les mouvements s’arrêtent.',
+  hoistTop: 'Le treuil est en butée haute : la charge ne monte plus. Levez la flèche secondaire {R}, puis placez la tête de flèche au-dessus de la charge.',
+  hookShort: 'Le câble est trop court pour lever. Levez d’abord la flèche secondaire {R}, puis descendez le crochet sur la charge {H}.',
   overloadHold: 'Surcharge : seule la descente de la charge est permise {H}.',
   slack: 'Le câble est trop incliné. Placez la tête de flèche au-dessus de la charge. Utilisez la rotation {ROT} et les rallonges {RAL}.',
-  paused: 'Pause. La grue est immobile.',
-  padOn: 'Manette connectée. Le bouton Menu met la pratique en pause.',
-  padOff: 'Manette débranchée. Les mouvements de la manette sont arrêtés.',
+  paused: 'La pratique est en pause : la grue reste immobile.',
+  padOn: 'La manette est connectée. Le bouton Menu met la pratique en pause.',
+  padOff: 'La manette est débranchée : ses mouvements s’arrêtent.',
 };
 // Missions courtes de la grue libre : une à la fois, avec un retour de réussite. Le DÉPÔT est à environ 9 m de
 // la colonne : la palette et les madriers y vont ; la poutre (2 400 kg) dépasse la capacité à cette portée.
 export const FREE_MISSIONS = [
-  { id: 'palette', t: 'Mission 1 : posez la palette de blocs dans l’aire DÉPÔT. Elle pèse 900 kilos.', ok: 'Mission réussie : palette posée dans le DÉPÔT' },
-  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers dans l’aire DÉPÔT. Il pèse 1 400 kilos.', ok: 'Mission réussie : madriers posés dans le DÉPÔT' },
-  { id: 'poutre', t: 'Mission 3 : accrochez la poutre d’acier {E}. Elle pèse 2 400 kilos. Levez la poutre {Y}. Ensuite, essayez de l’amener au DÉPÔT.', ok: 'Mission réussie : la poutre ne peut pas aller au DÉPÔT. À environ 9 mètres, la capacité est de 2 350 kilos. C’est moins que 2 400 kilos. Posez la poutre plus près du camion-grue.' },
-  { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}. Il pèse 3 000 kilos. Essayez de lever le bloc {Y}. Regardez la jauge du limiteur de moment de charge.', ok: 'Mission réussie : le limiteur de moment de charge refuse le bloc. 3 000 kilos dépassent la capacité à cette portée. Décrochez le bloc.' },
-  { id: 'ranger', t: 'Mission 5 : décrochez la charge {E}. Rangez la grue {P}. Ensuite, rentrez les stabilisateurs {S}.', ok: 'Mission réussie : le camion est prêt à rouler. Toutes les missions sont terminées.' },
+  { id: 'palette', t: 'Mission 1 : posez la palette de blocs dans l’aire DÉPÔT. Elle pèse 900 kilos.', ok: 'Mission 1 terminée : la palette est posée dans le DÉPÔT' },
+  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers dans l’aire DÉPÔT. Il pèse 1 400 kilos.', ok: 'Mission 2 terminée : les madriers sont posés dans le DÉPÔT' },
+  { id: 'poutre', t: 'Mission 3 : accrochez la poutre d’acier {E}, qui pèse 2 400 kilos. Levez-la {Y}, puis essayez de l’amener au DÉPÔT.', ok: 'Mission 3 terminée. À environ 9 mètres, la capacité est de 2 350 kilos : la poutre de 2 400 kilos dépasse cette capacité. Posez la poutre plus près du camion-grue.' },
+  { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}, qui pèse 3 000 kilos. Essayez de le lever {Y} en regardant la jauge du limiteur de moment de charge.', ok: 'Mission 4 terminée. Le limiteur de moment de charge bloque le levage, car 3 000 kilos dépassent la capacité à cette portée. Décrochez le bloc.' },
+  { id: 'ranger', t: 'Mission 5 : décrochez la charge {E} et rangez la grue {P}, puis rentrez les stabilisateurs {S}.', ok: 'Mission 5 terminée : le camion est prêt à rouler, et les cinq missions sont faites.' },
 ];
 // Niveaux de la grue libre
 export const FREE_LEVELS = {
-  initiation: { n: 'Initiation', d: 'Vitesses réduites de moitié, balancement amorti, repère sous le crochet.', speed: 0.5, damp: 1.6 },
-  normal: { n: 'Normal', d: 'Vitesses du poste réel, balancement normal.', speed: 1, damp: 0.35 },
+  initiation: { n: 'Initiation', d: 'La grue va deux fois moins vite, la charge balance moins et un repère marque le sol sous le crochet.', speed: 0.5, damp: 1.6 },
+  normal: { n: 'Normal', d: 'La grue a les vitesses d’un poste réel et la charge balance normalement.', speed: 1, damp: 0.35 },
 };
 // Aide de la manette (noms français, marquage entre parenthèses)

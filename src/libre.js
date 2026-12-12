@@ -465,7 +465,7 @@ export class FreeCrane {
     this.hk = { x: t.x, y: t.y - tr.state.drop, z: t.z, vx: 0, vz: 0, rest: false };
     this.syncSlings();
     this.showGoal();
-    this.msg(stab ? 'Stabilisateurs sortis, au sol. Vous pouvez utiliser la grue.' : FREE_MSG.start, !stab);
+    this.msg(stab ? 'Les stabilisateurs sont au sol : vous pouvez utiliser la grue.' : FREE_MSG.start, !stab);
   }
   // ---------------------------------------------------------------- exercices
   showMenu() {
@@ -565,10 +565,10 @@ export class FreeCrane {
       for (const C of this.loads) { const d = Math.hypot(h.x - C.x, h.z - C.z); if (d < bd) { bd = d; best = C; } }
       if (best && bd < 0.7) {
         const dy = h.y - HOOK_H - (best.y + best.h);
-        if (dy > -0.25 && dy < 0.9) return this.app.truck.state.drop < 0.9 ? 'Câble trop court : levez la flèche secondaire {R}, puis descendez le crochet {H}.' : 'Le crochet est sur la charge : accrochez-la {E}.';
+        if (dy > -0.25 && dy < 0.9) return this.app.truck.state.drop < 0.9 ? 'Le câble est trop court : levez la flèche secondaire {R}, puis descendez le crochet {H}.' : 'Le crochet est sur la charge : accrochez-la {E}.';
         return 'Le crochet est au-dessus de la charge : descendez-le {H}.';
       }
-      return 'Placez le crochet au-dessus de la charge : rotation {ROT}, flèche principale {F1}, rallonges {RAL}.';
+      return 'Placez le crochet au-dessus de la charge avec la rotation {ROT}, la flèche principale {F1} et les rallonges {RAL}.';
     }
     const over = dest && Math.hypot(L.x - dest.x, L.z - dest.z) < (dest.r || 1) + 0.3;
     if (this.loadRest) {
@@ -577,7 +577,7 @@ export class FreeCrane {
       return '';
     }
     if (over) return /Posez|posez/.test(text) ? 'Descendez la charge {H}.' : '';
-    if (dest) return `Amenez la charge au point ${dest.label} : rotation {ROT}, flèche principale {F1}, rallonges {RAL}.`;
+    if (dest) return `Amenez la charge au point ${dest.label} avec la rotation {ROT}, la flèche principale {F1} et les rallonges {RAL}.`;
     return '';
   }
   // Panneau Communication (comme le chariot) : objectif, « À faire maintenant » avec la commande de l'appareil
@@ -639,7 +639,7 @@ export class FreeCrane {
       return attr ? `<button type="button" class="ck" ${attr} tabindex="-1">${inner}</button>` : `<span class="ck">${inner}</span>`;
     };
     $('#ctrl-body').innerHTML = rows.map(([l, keys, k]) => `<div class="crow"${k ? ` data-axis="${k}"` : ''}><span>${l}</span><span class="cks">${keys.map(cell).join('')}</span></div>`).join('')
-      + (pad ? '<div class="ctrl-mouse">La commande à utiliser clignote. Bouton Menu ☰ : pause et configuration de la manette.</div>'
+      + (pad ? '<div class="ctrl-mouse">La commande à utiliser clignote. Le bouton Menu ☰ ouvre la pause et la configuration de la manette.</div>'
         : `<div class="ctrl-mouse">${icon('mouse')} Souris : maintenez une touche de ce tableau pour bouger la grue. Glissez dans la vue pour la tourner ; molette : zoom.</div>`);
     $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-axis]');
@@ -705,7 +705,7 @@ export class FreeCrane {
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer l\'exercice';
     $('#fr-over').classList.toggle('win', win);
     $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice terminé';
-    $('#fr-over-p').textContent = win ? 'Bon travail. Lisez le bilan : chaque faute retire des points.' : 'Moins de 70 points : recommencez l\'exercice. Lisez le bilan pour voir les fautes.';
+    $('#fr-over-p').textContent = win ? 'Lisez le bilan : chaque faute retire des points.' : 'Sous 70 points, recommencez l\'exercice. Le bilan présente chaque faute.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
     this.app.speakPage(`${$('#fr-over-t').textContent}. ${sc} points sur 100.`);
@@ -716,7 +716,7 @@ export class FreeCrane {
     $('#fr-over').classList.remove('win');
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer';
     $('#fr-over-t').textContent = 'Pratique libre terminée';
-    $('#fr-over-p').textContent = 'Lisez le bilan : il donne chaque faute et ce qu\'il faut faire.';
+    $('#fr-over-p').textContent = 'Lisez le bilan : il présente chaque faute et le bon geste.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
   }
@@ -752,16 +752,16 @@ export class FreeCrane {
     if (this.cams.tour) return;
     const hook = () => { const h = this.hk; return V(h.x, h.y - 0.4, h.z); };
     const shots = [
-      { text: 'Sol et calage : le sol est ferme et plat. Un madrier est sous chaque patin.', eye: V(2.8, 1.6, -4.8), look: V(0.95, 0.3, -2.4) },
-      { text: 'Stabilisateurs et vérins : aucune fuite, aucune fissure. Les goupilles sont en place.', eye: V(-1.6, 2.1, -6.2), look: V(-1.8, 0.8, -2.2) },
+      { text: 'Sol et calage : le sol est ferme et plat, avec un madrier sous chaque patin.', eye: V(2.8, 1.6, -4.8), look: V(0.95, 0.3, -2.4) },
+      { text: 'Stabilisateurs et vérins : ils sont sans fuite ni fissure, et les goupilles sont en place.', eye: V(-1.6, 2.1, -6.2), look: V(-1.8, 0.8, -2.2) },
       { text: 'Crochet, linguet et élingues : le linguet ferme le crochet. Les élingues n\'ont ni coupure ni nœud.', eye: () => hook().add(V(-1.6, 0.5, -2.2)), look: hook },
       { text: 'Poste de commande : le limiteur et les témoins fonctionnent. Le tableau de charge est lisible.', eye: V(0.2, 2.3, -3.3), look: V(0.95, 1.65, -1.05) },
-      { text: 'Ligne électrique : repérez les fils. Gardez toute la grue et la charge à plus de 3 mètres.', eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
-      { text: 'Zone de levage : elle est balisée. Personne n\'entre pendant le levage.', eye: V(16, 13, 17), look: V(-1, 0, 1) },
+      { text: 'Ligne électrique : repérez les fils, puis gardez toute la grue et la charge à plus de 3 mètres.', eye: V(3, 2.6, 1), look: V(-2, 8.6, -11.5) },
+      { text: 'Zone de levage : elle est balisée et reste vide pendant le levage.', eye: V(16, 13, 17), look: V(-1, 0, 1) },
     ];
     this.stopAll();
     this.cams.startTour(shots, 4.2, (sh) => { this.lastMsg = null; this.msg(sh.text); this.app.speakPage(sh.text); },
-      () => { this.inspected = true; this.msg('Inspection terminée. Notez tout défaut avant d\'utiliser la grue.'); this.nowKey = null; });
+      () => { this.inspected = true; this.msg('L\'inspection est terminée. Notez tout défaut avant d\'utiliser la grue.'); this.nowKey = null; });
   }
   showGoal() {
     this.goalHTML = null;
@@ -771,7 +771,7 @@ export class FreeCrane {
     const m = FREE_MISSIONS[this.mi], N = FREE_MISSIONS.length;
     this.goalRaw = m ? m.t.replace(/^Mission \d : (.)/, (x, c) => c.toUpperCase()) : 'Toutes les missions sont terminées. Continuez librement ou choisissez un exercice.';
     this.nowKey = null;
-    $('#fr-goal').textContent = 'Manœuvrez librement. Respectez les règles de sécurité. Cinq missions courtes, une à la fois.';
+    $('#fr-goal').textContent = 'Manœuvrez librement en respectant les règles de sécurité. Cinq missions courtes se présentent, une à la fois.';
     $('#step-count').textContent = m ? `Mission ${this.mi + 1} / ${N}` : `${N} / ${N}`;
     $('#step-bar').style.width = `${(this.mi / N) * 100}%`;
   }
@@ -1079,7 +1079,7 @@ export class FreeCrane {
     if (this.stowing) {
       tr.setTarget({ slew: TRANSPORT.slew, a1: TRANSPORT.a1, a2: TRANSPORT.a2, ext: 0, drop: Math.min(S.drop, 1.2) });
       if (Math.abs(S.ext) < 0.005 && Math.abs(S.slew) < 0.005) tr.setTarget({ drop: TRANSPORT.drop });
-      if (this.stowed() && Math.abs(S.drop - TRANSPORT.drop) < 0.01) { this.stowing = false; this.msg('Grue rangée. Vous pouvez rentrer les stabilisateurs {S}.'); }
+      if (this.stowed() && Math.abs(S.drop - TRANSPORT.drop) < 0.01) { this.stowing = false; this.msg('La grue est rangée : vous pouvez rentrer les stabilisateurs {S}.'); }
     } else {
       // mouvements proportionnels, avec rampe (distributeurs proportionnels)
       let blocked = null;
@@ -1127,7 +1127,7 @@ export class FreeCrane {
     if (this.load && this.loadRest && inp.drop < 0 && S.drop <= AXES[4].min + 0.01) this.msg(FREE_MSG.hoistTop, true);
     // stabilisateurs prêts : le message « sortez d'abord… » n'est plus vrai
     const ready = this.stabReady();
-    if (ready && !this.wasReady && (this.lastMsg === FREE_MSG.stabFirst || this.lastMsg === FREE_MSG.start)) this.msg('Stabilisateurs sortis, au sol. Vous pouvez utiliser la grue.');
+    if (ready && !this.wasReady && (this.lastMsg === FREE_MSG.stabFirst || this.lastMsg === FREE_MSG.start)) this.msg('Les stabilisateurs sont au sol : vous pouvez utiliser la grue.');
     this.wasReady = ready;
     this.updateHook(dt);
   }
@@ -1186,7 +1186,7 @@ export class FreeCrane {
     }
     tr.placeHook(new THREE.Vector3(h.x, h.y, h.z));
     for (const Ld of this.loads) Ld.obj.position.set(Ld.x, Ld.y, Ld.z);
-    if (L && hang !== !this.loadRest) this.msg(this.loadRest ? 'Charge posée.' : 'La charge décolle. Gardez-la basse et loin des personnes.');
+    if (L && hang !== !this.loadRest) this.msg(this.loadRest ? 'La charge est posée.' : 'La charge décolle. Gardez-la basse et loin des personnes.');
     this.syncSlings();
   }
   syncSlings() {
@@ -1231,7 +1231,7 @@ export class FreeCrane {
     const wm = this.site.wireMat, wc = near ? 0xd0201a : best < SITE.line.min + 1.5 ? 0xf2b705 : 0x24272b;
     wm.color.setHex(wc); wm.emissive.setHex(near ? 0x8a0000 : best < SITE.line.min + 1.5 ? 0x5a4200 : 0x000000);
     this.rule('ligne', near);
-    if (!near && best < SITE.line.min + 1.5) this.warn('ligne', 'Attention : la grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils.');
+    if (!near && best < SITE.line.min + 1.5) this.warn('ligne', 'La grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils.');
     // personnes : charge suspendue près du travailleur ; mouvements pendant qu'il est dans la zone
     const W = this.walker, f = this.focus();
     // la grue bouge : un axe a changé depuis l'image précédente (commandes ou rangement automatique)

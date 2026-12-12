@@ -32,7 +32,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | réécrit |
 | 6 | Signaux | `data.js` : `SIGNALS`, `SIGNAL_RULES`, `RADIO` ; `QUIZ` (`s: 'signals'`) | réécrit |
 | 7 | Révision | `data.js` : `GOLDEN_RULES`, `READY`, `NEXT_PATH`, `QUIZ` (`s: 'review'`) | réécrit |
-| 8 | Simulateur | `data.js` : `FREE_MSG`, `FREE_FAULTS`, `HOOK_LIFT`, `FREE_MISSIONS`, `FREE_LEVELS` ; `libre-ex.js` ; `libre.js` (messages, inspection) ; `libre-cam.js` ; `tour.js` | ▶ en cours |
+| 8 | Simulateur | `data.js` : `FREE_MSG`, `FREE_FAULTS`, `HOOK_LIFT`, `FREE_MISSIONS`, `FREE_LEVELS` ; `libre-ex.js` ; `libre.js` (messages, inspection) ; `libre-cam.js` ; `tour.js` | réécrit |
 
 ## Notes
 
@@ -48,6 +48,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 5 | 2026-12-12 | 769 | 1 292 | 8,9 | 33,3 | | | | | | | |
 | Après lot 6 | 2026-12-12 | 769 | 1 278 | 9,0 | 33,8 | | | | | | | |
 | Après lot 7 | 2026-12-12 | 769 | 1278 | 9,0 | 33,8 | | | | | | | |
+| Après lot 8 (tous les lots réécrits) | 2026-12-12 | 770 | 1 225 | 9,5 | 33,4 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -73,6 +74,8 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
 - Lot 5 : titres des cas = la situation de travail (« Décharger près de lignes électriques »), sans nommer l'événement. Le titre « bon geste » a été écarté ici : le titre s'affiche et se lit juste avant la question (et le quiz de placement l'y colle) ; il donnerait la réponse. Aucun sous-titre « Risque » ajouté (changement d'interface). « avec des conséquences fatales » et « violemment » retirés (défauts 3, 4) ; explication = le pourquoi, mesures de prévention = les gestes, sans redite (défauts 1, 2). Faits des rapports gardés.
 - Lot 6 : tous les signaux à bras sont décrits à l'impératif, comme une consigne au signaleur (avant : mélange de descriptions sans verbe d'action et d'impératifs). Les gestes eux-mêmes ne changent pas. Dialogue radio au vouvoiement (« Continuez », « Restez immobile »), « on lève » retiré.
 - Lot 7 : parcours « Et après ? » en phrases avec verbe ; explication du scénario de révision sans « On ne fait pas de moyenne » (règle dite au positif, la même que la fiche Capacité).
+- Lot 8 : messages du simulateur en phrases complètes (« La charge est décrochée », « Le câble est trop court ») ; « Mission réussie » → « Mission N terminée » (défaut 13 : la mission 3 dit la capacité, puis le geste) ; « Danger : », « Attention : » retirés des messages ; « Aucun mouvement de grue sans stabilisateurs » → « la grue bouge seulement quand ils sont au sol » (défaut 9) ; visite guidée : « Voici… », « Ici, la caméra… », « Les touches à utiliser y sont » réécrits. Les mots que `libre.js` cherche dans les étapes (« Levez », « Amenez », « Posez », « décroch », « {E} ») et le préfixe « Mission N : » sont gardés.
+- Signalements gardés : (1) « passifs » : presque tous sont « être + état » qui décrivent ce que l'image montre (« Le câble est incliné », « La charge est posée »), pas des passifs ; (2) « nominalisations » : termes du métier (capacité, levage, calage, rotation, mouvement), à garder ; (3) « pièces essentielles » : nom de la catégorie ★ du catalogue, pas une emphase ; (4) « Opération sécuritaire » : titre officiel (point ouvert).
 ## Critique initiale (direction, 12 décembre) : les 15 défauts
 
 Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 4.
@@ -83,15 +86,15 @@ Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, secti
 | 2 | Triple redite (cas poste de commande) | lot 5 | fait |
 | 3 | « avec des conséquences fatales » (2 cas) | lot 5 | fait |
 | 4 | « heurte violemment » | lot 5 | fait |
-| 5 | Titres des cas = accident | lot 5 : titre = le bon geste | fait |
+| 5 | Titres des cas = accident | lot 5 : titre = la situation de travail (voir décisions) | fait |
 | 6 | Calque « opération sécuritaire » | lot 1 : « utilisation sécuritaire » dans les phrases dites ; le **titre officiel** de la formation reste (consigne de la direction : ne pas renommer la formation) → point ouvert | fait (phrases) |
 | 7 | « pour travailler en maîtrise », « pour valider un levage » | lot 1 : « qui gardent le levage sous votre maîtrise » ; « valider » retiré | fait |
 | 8 | Infinitifs isolés (obligations de l'employeur) | lot 2 : mot clé en gras + phrase avec sujet | fait |
-| 9 | « Aucun mouvement de grue sans stabilisateurs. » | lot 8 | à faire |
+| 9 | « Aucun mouvement de grue sans stabilisateurs. » | lot 8 | fait |
 | 10 | Morale « La sécurité n'est pas seulement l'affaire de l'employeur. » | lot 2 | fait |
 | 11 | Sigles et articles lus (CSTC, RSST, art. 5.2.1) | lot 1 : `forVoice` retire aussi les parenthèses « (CCQ… », « (section… », épelle CNESST, CCQ, ASME, dit volts, tonnes, kilonewtons, newtons par centimètre carré ; lots 2-3 : nom complet du règlement, référence entre parenthèses | fait (voix) |
 | 12 | « Entre 2 portées, prenez la plus grande » ambigu | lot 3 : « lisez la capacité de la portée la plus grande » | fait |
-| 13 | « Mission réussie : la poutre ne peut pas aller au dépôt » | lot 8 | à faire |
+| 13 | « Mission réussie : la poutre ne peut pas aller au dépôt » | lot 8 | fait |
 | 14 | Typographie : apostrophes mélangées ; « 30 t » lu | lot 1 : `forVoice` dit « tonnes » ; apostrophes : voir décisions | refusé en partie (voir décisions) |
 | 15 | Introduction de 17 phrases | lot 1 : `WELCOME_VOICE` ramené à 6 phrases | fait |
 
