@@ -24,8 +24,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Lot | Section | Fichiers et clés | État |
 |---|---|---|---|
 | 1 | Accueil, parcours, menus | `data.js` : `WELCOME_VOICE`, `STEPS` (lead, voice), `LEVELS`, `QUIZ_INVITE*` ; `index.html` (accueil, avertissement, révision, outils de l'animateur) ; `main.js` (messages de l'application, outils) ; `phone-ui.js` ; `voice-text.js` (`forVoice`) | réécrit |
-| 2 | Sécurité : lois et responsabilités | `data.js` : `THEORY` ; `QUIZ` (`s: 'theory'`) | ▶ en cours |
-| 3 | Sécurité : sécurité générale et outils | `data.js` : `SAFETY`, `LOAD_CHART.note` ; `QUIZ` (`s: 'safety'`) ; `main.js` : `TOOLS` (tableau, calage, lignes) | à faire |
+| 2 | Sécurité : lois et responsabilités | `data.js` : `THEORY` ; `QUIZ` (`s: 'theory'`) | réécrit |
+| 3 | Sécurité : sécurité générale et outils | `data.js` : `SAFETY`, `LOAD_CHART.note` ; `QUIZ` (`s: 'safety'`) ; `main.js` : `TOOLS` (tableau, calage, lignes) | ▶ en cours |
 | 4 | Le camion-grue (pièces) | `data.js` : `PARTS` ; `explore.js` (présentation, messages des mouvements) | à faire |
 | 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | à faire |
 | 6 | Signaux | `data.js` : `SIGNALS`, `SIGNAL_RULES`, `RADIO` ; `QUIZ` (`s: 'signals'`) | à faire |
@@ -40,6 +40,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Départ (analyseur avec filtre « style IA ») | 2026-12-12 | 768 | 1 352 | 8,3 | 31,0 | | | | | | | |
 | Critique initiale (direction) | 2026-12-12 | | | | 32,0 | 6 | 5 | 5 | 5 | 7 | 6 | 66,0 |
 | Après lot 1 | 2026-12-12 | 768 | 1 331 | 8,4 | 31,8 | | | | | | | |
+| Après lot 2 | 2026-12-12 | 767 | 1 325 | 8,5 | 32,0 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -58,6 +59,8 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
   « Ce schéma est fait pour la formation. Il ne montre pas l'événement réel. »
 - Les titres de page (`COURSE_TITLE`, `<title>`, accueil) ne changent pas dans ce travail.
 
+- Lot 2 : chaque point des fiches commence par un verbe ou un mot clé en gras (structure d'écran) ; les obligations de l'employeur ont un sujet (défaut 8) ; « La sécurité n'est pas seulement l'affaire de l'employeur » est retiré (défaut 10) ; nom complet des règlements dit à la voix, sigle et article entre parenthèses (défaut 11). Fiche « Pourquoi cette formation » ramenée à 5 points. Nominalisations restantes : noms officiels des lois (« Loi sur la santé et la sécurité du travail »), gardées.
+- Défaut 14 (apostrophes droites et courbes mélangées) : refusé pour l'instant. Les deux formes sont correctes ; les uniformiser dans les chaînes JavaScript risque de casser le code pour un gain invisible à l'oreille. À reprendre avec un script vérifié si le propriétaire le demande.
 ## Critique initiale (direction, 12 décembre) : les 15 défauts
 
 Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 4.
@@ -71,13 +74,13 @@ Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, secti
 | 5 | Titres des cas = accident | lot 5 : titre = le bon geste | à faire |
 | 6 | Calque « opération sécuritaire » | lot 1 : « utilisation sécuritaire » dans les phrases dites ; le **titre officiel** de la formation reste (consigne de la direction : ne pas renommer la formation) → point ouvert | fait (phrases) |
 | 7 | « pour travailler en maîtrise », « pour valider un levage » | lot 1 : « qui gardent le levage sous votre maîtrise » ; « valider » retiré | fait |
-| 8 | Infinitifs isolés (obligations de l'employeur) | lot 2 : mot clé en gras + phrase avec sujet | à faire |
+| 8 | Infinitifs isolés (obligations de l'employeur) | lot 2 : mot clé en gras + phrase avec sujet | fait |
 | 9 | « Aucun mouvement de grue sans stabilisateurs. » | lot 8 | à faire |
-| 10 | Morale « La sécurité n'est pas seulement l'affaire de l'employeur. » | lot 2 | à faire |
+| 10 | Morale « La sécurité n'est pas seulement l'affaire de l'employeur. » | lot 2 | fait |
 | 11 | Sigles et articles lus (CSTC, RSST, art. 5.2.1) | lot 1 : `forVoice` retire aussi les parenthèses « (CCQ… », « (section… », épelle CNESST, CCQ, ASME, dit volts, tonnes, kilonewtons, newtons par centimètre carré ; lots 2-3 : nom complet du règlement, référence entre parenthèses | fait (voix) |
 | 12 | « Entre 2 portées, prenez la plus grande » ambigu | lot 3 : « lisez la capacité de la portée la plus grande » | à faire |
 | 13 | « Mission réussie : la poutre ne peut pas aller au dépôt » | lot 8 | à faire |
-| 14 | Typographie : apostrophes mélangées ; « 30 t » lu | lot 1 : `forVoice` dit « tonnes » ; apostrophes : voir décisions | en cours |
+| 14 | Typographie : apostrophes mélangées ; « 30 t » lu | lot 1 : `forVoice` dit « tonnes » ; apostrophes : voir décisions | refusé en partie (voir décisions) |
 | 15 | Introduction de 17 phrases | lot 1 : `WELCOME_VOICE` ramené à 6 phrases | fait |
 
 ## Points ouverts pour le propriétaire
