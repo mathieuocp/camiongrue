@@ -789,6 +789,63 @@ _Rapport d’enquête de la CNESST (Pronex Excavation), null, Chargement de barg
 - Console de la grue — « Stabilisateurs avant la grue. » Voix : En bas, la console de la grue. Les stabilisateurs. Sortez-les avant de déplier la grue. Le crochet : accrocher ou décrocher la charge. En cas de doute, appuyez sur Arrêt. Tous les mouvements s'arrêtent.
 - Évaluation et plan — « 100 points au départ. 70 pour réussir. » Voix : À droite, le score et le plan. Sur le plan : la zone balisée, la ligne électrique et le travailleur. Ici, la caméra, la narration et la pause. Choisissez Commencer.
 
+### Exercices notés
+
+#### Exercice 1 — Inspection et mise en place (Débutant, 4 min)
+
+**But :** Faites le tour du camion-grue avant de l’utiliser. Sortez les stabilisateurs. Dépliez la grue, puis rangez la grue.
+
+1. Faites l’inspection avant usage. La caméra montre les points à vérifier.
+2. Sortez les stabilisateurs. Les patins descendent sur le calage.
+3. Dépliez la grue. Montez la flèche secondaire. Ensuite, placez le crochet au-dessus du point 1 avec la rotation et les rallonges.
+4. Descendez le crochet à environ 1 mètre du sol, au-dessus du point 1.
+5. Rangez la grue. Ensuite, rentrez les stabilisateurs.
+
+#### Exercice 2 — Palette au DÉPÔT A (Débutant, 4 min)
+
+**But :** Accrochez la palette de blocs. Levez la palette de 30 centimètres pour faire l’essai. Ensuite, posez la palette dans le DÉPÔT A.
+
+1. Placez le crochet au-dessus de la palette, au point 1. Elle pèse 900 kilos. Descendez le crochet. Ensuite, accrochez la palette.
+2. Levez la palette d’environ 30 centimètres. Arrêtez. Vérifiez les élingues et le limiteur de moment de charge.
+3. Amenez la palette au-dessus du DÉPÔT A, au point 2. Utilisez la rotation et les rallonges. Gardez la palette basse et à la verticale du crochet.
+4. Posez la palette dans le DÉPÔT A. Ensuite, décrochez la palette.
+
+#### Exercice 3 — Déchargement d’un camion (Intermédiaire, 5 min)
+
+**But :** Déchargez le paquet de madriers du camion de livraison sur la plateforme B. Le chauffeur est dans la cabine : contournez la cabine.
+
+1. Accrochez le paquet de madriers sur le camion de livraison, au point 1. Il pèse 1 400 kilos.
+2. Levez les madriers d’environ 50 centimètres au-dessus du plateau.
+3. Amenez les madriers au-dessus de la plateforme B, au point 2. Utilisez la rotation et les rallonges. Contournez la cabine du camion de livraison.
+4. Posez les madriers sur la plateforme B. Ensuite, décrochez les madriers.
+
+#### Exercice 4 — Près d’une ligne électrique (Intermédiaire, 5 min)
+
+**But :** Déplacez la poutre d’acier vers le DÉPÔT C, du côté de la ligne électrique. Gardez toute la grue et la charge à plus de 3 mètres des fils.
+
+1. Repérez la ligne électrique derrière le camion-grue. Restez à plus de 3 mètres des fils. Accrochez la poutre d’acier au point 1. Elle pèse 2 400 kilos.
+2. Levez la poutre d’environ 30 centimètres. Regardez le limiteur de moment de charge : la charge est près de la capacité.
+3. Amenez la poutre au-dessus du DÉPÔT C, au point 2. Utilisez la rotation et les rallonges. Gardez la flèche basse, loin des fils.
+4. Posez la poutre dans le DÉPÔT C. Ensuite, décrochez la poutre.
+
+#### Exercice 5 — Un travailleur entre dans la zone (Intermédiaire, 5 min)
+
+**But :** Pendant le levage, un travailleur entre dans la zone balisée. Arrêtez les mouvements. Reprenez quand il est sorti.
+
+1. Accrochez le bac à rebuts sur le camion de livraison, au point 1. Il pèse 600 kilos.
+2. Levez le bac. Ensuite, amenez le bac vers le DÉPÔT A, au point 2, avec la rotation. Surveillez la zone de levage.
+3. Un travailleur entre dans la zone. Arrêtez tous les mouvements. Attendez qu’il sorte de la zone.
+4. Le travailleur est sorti. Posez le bac dans le DÉPÔT A. Ensuite, décrochez le bac.
+
+#### Exercice 6 — Charge trop lourde (Débutant, 3 min)
+
+**But :** Essayez de lever le bloc de béton. Lisez le limiteur de moment de charge, puis rangez la grue.
+
+1. Accrochez le bloc de béton au point 1. Son poids est écrit sur l’étiquette.
+2. Essayez de lever le bloc. Lisez le limiteur de moment de charge.
+3. Le limiteur de moment de charge bloque le levage. 3 000 kilos dépassent la capacité à cette portée. Respectez le blocage et décrochez le bloc.
+4. Rangez la grue. Ensuite, rentrez les stabilisateurs.
+
 ### Niveaux
 
 - **Initiation** — Vitesses réduites de moitié, balancement amorti, repère sous le crochet.
