@@ -146,6 +146,7 @@ Fonctionne sur téléviseur interactif, ordinateur, iPad et téléphone.
   en 3D tourne lentement, avec un mouvement léger de temps en temps (fixe si « réduire les animations »).
 - **0.1.1** : première version (6 étapes, modèle 3D, quiz, narration).
 
+- **0.8.28** : Sécurité, chaque valeur vient d'une source (demande 187 du chariot) : le témoin jaune du limiteur n'a plus de seuil chiffré (« près de la capacité » ; le manuel du fabricant donne le seuil) ; l'inspection de la structure est **périodique, aux intervalles du fabricant** (CSTC, art. 2.15.1), et non plus « annuelle » ; l'inspection de chaque jour d'utilisation cite le CSTC (art. 2.15.1) ; la qualification « camion-flèche » de la CCQ n'a plus de limite de 30 tonnes. Pas d'extincteur ni de films de Prévention dans cette formation (demandes 184 et 190 : rien à changer).
 ## Sources
 
 LSST, RSST (hors chantier), Code de sécurité pour les travaux de construction (CSTC, section 3.10 : appareils
