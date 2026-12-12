@@ -1,4 +1,4 @@
-// Formation : opération sécuritaire d'un camion-grue (grue articulée).
+// Formation : utilisation sécuritaire d'un camion-grue (grue articulée).
 // Application : menus et étapes, diapositives (lois, sécurité), études d'accidents, pièces en 3D,
 // signaux à bras et radio, quiz en classe, révision. Même interface que la formation chariot élévateur
 // (app/style-chariot.css, copie synchronisée) ; ajouts propres au camion-grue dans app/style.css.
@@ -17,7 +17,7 @@ import { icon } from './phone-ui.js';
 import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
 import { GuidedTour } from './tour.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
+  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
 } from './data.js';
 
@@ -45,6 +45,9 @@ const DECKS = {
   // Sécurité : les fiches des lois et responsabilités d'abord (comme le cadre légal du chariot), puis la sécurité générale
   safety: { list: [...THEORY, ...SAFETY], illus: { ...THEORY_ILLUS, ...SAFETY_ILLUS }, quiz: 'safety' },
 };
+// clé stable d'une vignette (coche « lue », « À revoir », QUIZ.r) : son id s'il existe, sinon son titre
+// (le titre affiché peut changer sans effacer la progression des participants)
+const sheetKey = (s) => s.id || s.t;
 // Sol (outil « calage ») : capacités portantes indicatives, en N/cm²
 const SOILS = [
   ['Remblai frais, non compacté', 0],
@@ -83,8 +86,8 @@ const TOOLS = {
       $('#t-res').innerHTML = `<div class="calc-key"><span>Charge totale</span><b>${kg(tot)}</b></div>
         <div class="calc-key"><span>Capacité à ${row ? row[0] : '–'} m</span><b>${cap ? kg(cap) : 'hors tableau'}</b></div>
         <div class="calc-key"><span>Utilisation</span><b>${cap ? Math.round(pct * 100) + ' %' : '–'}</b></div>
-        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Portée hors du tableau : ne levez pas.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ Près de la capacité : ralentissez. N\'augmentez pas la portée.' : '✔ Dans la capacité de la grue.'}</b></p>
-        ${row && row[0] !== r ? `<p class="note">Portée de ${fr(r, 2)} m : lisez la ligne de ${row[0]} m, la portée plus grande.</p>` : ''}`;
+        <p class="cg-lamp ${lvl}"><i></i><b>${!cap ? '✖ Cette portée dépasse le tableau : réduisez la portée.' : lvl === 'rouge' ? '✖ Surcharge : réduisez la portée ou la charge.' : lvl === 'jaune' ? '⚠ La charge approche de la capacité : ralentissez et gardez la même portée.' : '✔ La charge est dans la capacité de la grue.'}</b></p>
+        ${row && row[0] !== r ? `<p class="note">Pour une portée de ${fr(r, 2)} m, lisez la ligne de ${row[0]} m : la portée plus grande du tableau.</p>` : ''}`;
     };
     el.addEventListener('input', upd); upd();
   },
@@ -94,13 +97,13 @@ const TOOLS = {
         <label>Force sur le patin (manuel du fabricant) <span><input type="range" id="c-f" min="20" max="200" step="5" value="60"><b id="c-f-t"></b></span></label>
         <label>Type de sol <span><select id="c-s">${SOILS.map(([n, v], i) => `<option value="${i}"${v === 20 ? ' selected' : ''}>${n}${v ? ` (${v} N/cm²)` : ''}</option>`).join('')}</select></span></label>
       </div><div class="cg-tout"><svg id="c-svg" class="cg-pad" viewBox="0 0 220 150" aria-hidden="true"></svg><div id="c-res" class="cg-res"></div></div>
-      <p class="note">Capacités du sol indicatives. En cas de doute, faites évaluer le sol par une personne compétente. La force sur le patin vient du fabricant de la grue.</p>`;
+      <p class="note">Les capacités du sol sont indicatives. En cas de doute, faites évaluer le sol par une personne compétente. Le fabricant de la grue donne la force sur le patin.</p>`;
     const upd = () => {
       const F = +$('#c-f').value, q = SOILS[+$('#c-s').value][1];
       $('#c-f-t').textContent = `${F} kN`;
       if (!q) {
         $('#c-svg').innerHTML = `<rect x="10" y="100" width="200" height="40" fill="#d9c9a6"/><path d="M60 40 L160 90 M160 40 L60 90" stroke="#c62828" stroke-width="10" stroke-linecap="round"/>`;
-        $('#c-res').innerHTML = `<p class="cg-lamp rouge"><i></i><b>✖ Ce sol peut céder. Ne placez pas de stabilisateur sur un remblai frais : déplacez le camion.</b></p>`;
+        $('#c-res').innerHTML = `<p class="cg-lamp rouge"><i></i><b>✖ Ce sol peut céder sous le patin. Déplacez le camion sur un sol ferme.</b></p>`;
         return;
       }
       const area = F * 1000 / q, side = Math.sqrt(area), pad = 40 * 40;
@@ -112,7 +115,7 @@ const TOOLS = {
       $('#c-res').innerHTML = `<div class="calc-key"><span>Calcul</span><b>${(F * 1000).toLocaleString('fr-CA')} N ÷ ${q} N/cm²</b></div>
         <div class="calc-key"><span>Surface de calage</span><b>${Math.round(area).toLocaleString('fr-CA')} cm²</b></div>
         <div class="calc-key"><span>Calage carré</span><b>${Math.round(side)} cm × ${Math.round(side)} cm</b></div>
-        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit. Placez quand même un calage pour protéger la surface.'}</b></p>`;
+        <p class="cg-lamp ${area > pad ? 'jaune' : 'vert'}"><i></i><b>${area > pad ? `⚠ Le patin de 40 cm × 40 cm est trop petit : placez un calage d'au moins ${Math.round(side)} cm de côté.` : '✔ Le patin suffit pour ce sol. Placez un calage sous chaque patin, comme à chaque levage.'}</b></p>`;
     };
     el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
   },
@@ -122,13 +125,13 @@ const TOOLS = {
         <label>Tension de la ligne <span><select id="l-v">${LINES.map(([n], i) => `<option value="${i}">${n}</option>`).join('')}</select></span></label>
         <label>Distance entre la ligne et le point le plus proche que la grue peut atteindre (flèche, câble, charge) <span><input type="range" id="l-d" min="0" max="15" step="0.5" value="4"><b id="l-d-t"></b></span></label>
       </div><div class="cg-tout"><table class="cg-chart"><thead><tr><th>Tension</th><th>Distance minimale</th></tr></thead><tbody>${LINES.map(([n, d], i) => `<tr data-i="${i}"><td>${n}</td><td>${d} m</td></tr>`).join('')}</tbody></table><div id="l-res" class="cg-res"></div></div>
-      <p class="note">Code de sécurité pour les travaux de construction, art. 5.2.1. Tension inconnue : communiquez avec le distributeur d'électricité.</p>`;
+      <p class="note">Code de sécurité pour les travaux de construction, art. 5.2.1. Si la tension est inconnue, communiquez avec le distributeur d'électricité.</p>`;
     const upd = () => {
       const i = +$('#l-v').value, need = LINES[i][1], d = +$('#l-d').value, ok = d >= need;
       $('#l-d-t').textContent = `${fr(d)} m`;
       el.querySelectorAll('tr[data-i]').forEach((tr) => tr.classList.toggle('on', +tr.dataset.i === i));
       $('#l-res').innerHTML = `<div class="calc-key"><span>Distance minimale</span><b>${need} m</b></div><div class="calc-key"><span>Distance possible</span><b>${fr(d)} m</b></div>
-        <p class="cg-lamp ${ok ? 'vert' : 'rouge'}"><i></i><b>${ok ? '✔ La grue ne peut pas entrer dans la distance d\'approche.' : '✖ La grue peut entrer dans la distance d\'approche. Déplacez le camion, réglez le limiteur de portée ou faites mettre la ligne hors tension.'}</b></p>`;
+        <p class="cg-lamp ${ok ? 'vert' : 'rouge'}"><i></i><b>${ok ? '✔ La grue reste hors de la distance d\'approche.' : '✖ La grue peut entrer dans la distance d\'approche. Déplacez le camion, réglez le limiteur de portée ou faites mettre la ligne hors tension.'}</b></p>`;
     };
     el.addEventListener('input', upd); el.addEventListener('change', upd); upd();
   },
@@ -157,7 +160,7 @@ class App {
     this.applyTouch();
     this.buildMenu();
     // téléphone : barre d'application, onglets en bas, feuilles, commande de la narration au même endroit (comme le chariot)
-    this.phone = installPhoneUI(this, { kicker: 'Camion-grue', title: 'Opération sécuritaire d\'un camion-grue', machine: 'discover', machineLabel: 'Le camion', practice: 'grue', practiceTabs: ['grue'],
+    this.phone = installPhoneUI(this, { kicker: 'Camion-grue', title: 'Utilisation sécuritaire d\'un camion-grue', machine: 'discover', machineLabel: 'Le camion', practice: 'grue', practiceTabs: ['grue'],
       slide: (d) => { const k = this.currentTab; if (this.mode === 'menu' && DECKS[k]) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + d); } } });
     this.applyLook();
     $('#loading').classList.add('hidden');
@@ -385,16 +388,16 @@ class App {
 
   // Mode individuel : chaque étape s'ouvre quand la précédente est terminée
   stepReq(tab) {
-    const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][s.t]);
+    const p = this.progress, read = (k) => DECKS[k].list.every((s) => this.read[k][sheetKey(s)]);
     // J'utilise déjà : le test sur toute la matière remplace la lecture des sections ; les notions manquées sont « À revoir »
     if (this.usesAlready() && p.placement) {
       if (tab === 'discover') return { done: !!p.partsQuiz, text: `faire le quiz des pièces${p.partsQuiz ? ' ✔' : ''}` };
       const st = stepOf(tab);
       if (st && st.n) return { done: true, text: '' };
     }
-    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque accident' };
+    if (tab === 'accidents') return { done: ACCIDENTS.every((c) => this.casesDone[c.id]), text: 'répondre à la question de chaque situation' };
     if (tab === 'safety') return { done: read('safety') && !!p.safetyQuiz, text: 'voir toutes les vignettes et faire le quiz de la section' };
-    if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et faire le quiz des pièces' };
+    if (tab === 'discover') return { done: !!this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'signals') return { done: !!p.signalsQuiz, text: 'faire le quiz des signaux' };
     if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
     return { done: true, text: '' };
@@ -441,7 +444,7 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste complet pour tous.';
+    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau : le parcours s\'adapte à votre choix, mais le contenu reste complet pour tous.';
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep();
     if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
@@ -479,7 +482,7 @@ class App {
     if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
     if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); }
     if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
-    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils de l\'animateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
+    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils du formateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
     return { title, sections: sec };
   }
   openNarrSheet() {
@@ -562,7 +565,7 @@ class App {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head || st.practice) continue;
       const num = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
     }
@@ -580,7 +583,7 @@ class App {
   buildDeck(k) {
     const D = DECKS[k], read = this.read[k];
     $('#' + k).innerHTML = `<div class="sec-deck">
-      <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
+      <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[sheetKey(s)] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
         <span class="th-mini">${D.illus[s.fig || s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
@@ -673,14 +676,14 @@ class App {
   }
   markRead(k, s) {
     const list = DECKS[k].list, read = this.read[k];
-    const before = list.every((x) => read[x.t]);
-    read[s.t] = true;
+    const before = list.every((x) => read[sheetKey(x)]);
+    read[sheetKey(s)] = true;
     store.set('read-' + k, read);
-    if (this.deckUser) this.todoClear('safety:' + s.t);   // vignette ouverte par l'élève (pas l'affichage de départ)
+    if (this.deckUser) this.todoClear('safety:' + sheetKey(s));   // vignette ouverte par l'élève (pas l'affichage de départ)
     const th = $(`#${k} .sec-thumb[data-slide="${list.indexOf(s)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
-    if (!before && list.every((x) => read[x.t])) this.inviteQuiz($(`#slide-${k} .cg-figcol`) || $(`#slide-${k}`), DECKS[k].quiz, k);
+    if (!before && list.every((x) => read[sheetKey(x)])) this.inviteQuiz($(`#slide-${k} .cg-figcol`) || $(`#slide-${k}`), DECKS[k].quiz, k);
   }
   inviteQuiz(host, kind, from) {
     if (!host) return;
@@ -719,7 +722,7 @@ class App {
     const c = ACCIDENTS[i], box = $('#case-slide');
     this.caseIdx = i;
     const order = shuffle(c.a.map((_, k) => k));
-    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Schéma fait pour la formation. Ce n'est pas une image de l'accident.">${CASE_ILLUS[c.id] || ''}<figcaption>Schéma fait pour la formation. Ce n'est pas une image de l'accident.</figcaption></figure></div>
+    box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma simplifie la situation pour la formation.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma simplifie la situation pour la formation.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
         <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
@@ -784,7 +787,7 @@ class App {
     const c = this.sigCards.find((x) => x.id === id), g = c.g;
     $$('#signals [data-sig]').forEach((x) => { const on = x.dataset.sig === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
     const text = g
-      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec l\'opérateur avant le levage.</p>' : ''}`
+      ? `<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${g.src === 'usage' ? '<p class="note">Usage courant, pas un signal normalisé : confirmez-le avec le grutier avant de lever.</p>' : ''}`
       : `<h3>${esc(c.t)}</h3><ul>${c.list.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>${c.radio ? `<h4>Exemple de dialogue</h4><dl class="cg-radio">${RADIO.example.map(([w, t]) => `<dt>${esc(w)}</dt><dd>« ${esc(t)} »</dd>`).join('')}</dl>` : ''}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}`;
     $('#sig-slide').innerHTML = `<figure class="th-fig">${c.art}</figure><div class="sec-text">${text}</div>`;
     this.sigSeen[id] = true; store.set('sigSeen', this.sigSeen);
@@ -848,7 +851,7 @@ class App {
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix du Québec). La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en voix du Québec se créent à la publication.";
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     this.syncMode();
@@ -867,7 +870,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       b.innerHTML = `${ic}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      b.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      b.title = this.settings.student ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       b.classList.toggle('student', !!this.settings.student);
     }
     this.syncSteps();
@@ -1024,7 +1027,7 @@ class App {
       case 'help-back': { const f = this.helpFrom || { tab: 'home' }; this.selectTab(f.tab === 'help' ? 'home' : f.tab); break; }
       case 'reset-all':
         // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
-        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, vignettes, accidents, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+        if (window.confirm('Recommencer la formation ?\n\nToute la progression revient à zéro : sections consultées, vignettes, situations, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
           this.uiAct('reset-progress');
           this.setNavOpen(false); this.selectTab('home');
         }
@@ -1036,7 +1039,7 @@ class App {
         store.set('ready', {}); this.buildSynth();
         store.set('partsSeen', []);
         if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
-        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, accidents, pièces, quiz et « Suis-je prêt ? ».'); break;
+        this.syncSteps(); this.flash('Progression effacée : sections, vignettes, situations, pièces, quiz et « Suis-je prêt ? ».'); break;
       default: break;
     }
   }
@@ -1067,10 +1070,10 @@ class App {
   // Résultat du test de J'utilise déjà : pas d'échec ; la liste des notions à revoir, puis la partie 2 (les pièces)
   placementResult(Q, keys) {
     const body = $('#quiz-body');
-    const name = (k) => k.startsWith('case:') ? (ACCIDENTS.find((c) => 'case:' + c.id === k) || {}).title || '' : k.slice(7);
+    const name = (k) => k.startsWith('case:') ? (ACCIDENTS.find((c) => 'case:' + c.id === k) || {}).title || '' : (DECKS.safety.list.find((s) => sheetKey(s) === k.slice(7)) || { t: k.slice(7) }).t;
     const open = (k) => {
       if (k.startsWith('case:')) { const i = ACCIDENTS.findIndex((c) => 'case:' + c.id === k); this.backToMenu('accidents'); if (i >= 0) this.showCase(i, true); return; }
-      const i = DECKS.safety.list.findIndex((s) => s.t === k.slice(7));
+      const i = DECKS.safety.list.findIndex((s) => sheetKey(s) === k.slice(7));
       this.backToMenu('safety'); this.deckUser = true; if (i >= 0) this.showSlide('safety', i);
     };
     body.innerHTML = `<h2>Résultat du test</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
@@ -1080,7 +1083,7 @@ class App {
     body.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => open(b.dataset.todo)));
     $('#qz-close').onclick = () => this.backToMenu('home');
     $('#qz-parts').onclick = () => { this.backToMenu('discover'); requestAnimationFrame(() => this.explorer && this.explorer.startQuiz()); };
-    this.speakPage(keys.length ? `${Q.good} sur ${Q.qs.length}. Notions à revoir : ${keys.length}.` : `${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+    this.speakPage(keys.length ? PLACEMENT_VOICE.todo : PLACEMENT_VOICE.ok);
   }
   // notions à revoir (questions manquées) : clés « safety:<titre de la vignette> » et « case:<id de l'accident> »
   todoList(prefix) {
@@ -1097,7 +1100,7 @@ class App {
   }
   syncTodo() {
     const T = (this.progress && this.progress.todo) || {}, list = DECKS.safety.list;
-    $$('#safety .sec-thumb[data-slide]').forEach((b) => { const sl = list[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['safety:' + sl.t])); });
+    $$('#safety .sec-thumb[data-slide]').forEach((b) => { const sl = list[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['safety:' + sheetKey(sl)])); });
     $$('#accidents .sec-thumb[data-case]').forEach((b) => { const c = ACCIDENTS[+b.dataset.case]; b.classList.toggle('todo', !!(c && T['case:' + c.id])); });
   }
   // section qui suit une section (bouton « Section suivante » à la fin d'un quiz réussi)

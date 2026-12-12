@@ -106,7 +106,7 @@ export const THEORY_ILLUS = {
     + doc(14, 30, 60, 80, 'LSST · CSTC', 'Loi et règlements') + num(14, 30, 1)
     + doc(90, 30, 60, 80, 'CSA · ASME', 'Normes') + num(90, 30, 2)
     + doc(166, 30, 60, 80, 'Manuel', 'Fabricant') + num(166, 30, 3)
-    + txt(120, 148, 'Respectez les 3 sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
+    + txt(120, 148, 'Respectez les trois sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
   ),
   'Vos obligations': (() => {
     const t = truck(10, 130, 11, { a1: 0.75, a2: -0.6, drop: 3, load: [1.6, 1.0] });
@@ -142,7 +142,7 @@ export const SAFETY_ILLUS = {
     + lineContact()
     + ground(2, 238, 136) + person(24, 136, 26) + ok(34, 100)
     + arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, '10 m', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false })
-    + txt(120, 156, 'Personne à moins de 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
+    + txt(120, 156, 'Zone interdite : 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
   ),
   'Élingues et accessoires': svg(
     [[52, 26, 60, true, '60°'], [166, 70, 30, false, '30°']].map(([x, top, deg, good, lab]) => {
@@ -238,9 +238,9 @@ export const SAFETY_ILLUS = {
       const x = 26 + i * 33, h = kg / 7200 * 74;
       return `<rect x="${x}" y="${110 - h}" width="24" height="${h}" fill="${SAE}" opacity="${r2(1 - i * 0.1)}"/>` + txt(x + 12, 106 - h, `${kg}`, { anchor: 'middle', size: 6, weight: 800, upper: false }) + txt(x + 12, 120, `${m} m`, { anchor: 'middle', size: 6.5, upper: false });
     }).join('')
-    + arrow(40, 138, 200, 138, { c: INK }) + txt(120, 153, 'Portée plus grande : capacité plus petite', { anchor: 'middle', size: 7, upper: false, weight: 700 })
+    + arrow(40, 138, 200, 138, { c: INK }) + txt(120, 153, 'Portée plus longue : capacité plus faible', { anchor: 'middle', size: 7, upper: false, weight: 700 })
   ),
-  "Position de l'opérateur": svg(
+  'Position du grutier': svg(
     [[60, true], [180, false]].map(([x, good]) => `<rect x="${x - 40}" y="26" width="80" height="26" fill="#8a7458" stroke="${INK}"/><circle cx="${x}" cy="39" r="5" fill="${CRANE}" stroke="${INK}"/>`
       + `<rect x="${x - 8}" y="52" width="16" height="5" fill="${GRY}"/><circle cx="${x}" cy="66" r="5" fill="${VEST}" stroke="${INK}"/><circle cx="${x}" cy="66" r="2.5" fill="${YEL}"/>`
       + (good ? `<path d="M${x} 39 L${x + 46} 70" stroke="${CRANE}" stroke-width="4"/><rect x="${x + 40}" y="68" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${arrow(x, 74, x, 102, { c: GRN })}${txt(x, 116, 'Chemin libre', { anchor: 'middle', size: 6.5, weight: 700, fill: GRN })}${ok(x + 30, 98)}`

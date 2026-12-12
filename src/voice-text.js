@@ -13,13 +13,26 @@ export function clean(t) {
 export function forVoice(t) {
   return t
     // références de loi et de norme entre parenthèses : affichées à l'écran, pas dites par la voix
-    .replace(/\s*\((?:RSST|LSST|CSTC|CSA|ASME|Code criminel|art\.|article)[^)]*\)/gi, '')
+    .replace(/\s*\((?:RSST|LSST|CSTC|CSA|ASME|CCQ|Code criminel|art\.|article|section)[^)]*\)/gi, '')
     // « plus » de comparaison (plus votre charge…, plus le chariot…, plus haut) se dit « plu » : la voix disait « pluss »
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
+    // unités du camion-grue (tension, force, pression du sol, masse en tonnes), en toutes lettres
+    .replace(/(\d)\s*N\/cm²/g, '$1 newtons par centimètre carré')
+    .replace(/(\d)\s*cm²/g, '$1 centimètres carrés')
+    .replace(/(\d)\s*kN(?![\wÀ-ÿ])/g, '$1 kilonewtons')
+    .replace(/(\d)\s*N(?![\wÀ-ÿ\/])/g, '$1 newtons')
+    .replace(/(\d)\s*°/g, '$1 degrés')
+    .replace(/\s×\s/g, ' sur ')
+    .replace(/(\d)\s*V(?![\wÀ-ÿ])/g, '$1 volts')
+    .replace(/(\d)\s*t(?![\wÀ-ÿ'’])/g, '$1 tonnes')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
+    // sigles dits lettre par lettre (la voix disait « CNES » et lisait « asme » comme un mot)
+    .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té').replace(/\bCCQ\b/g, 'cé-cé-ku').replace(/\bASME\b/g, 'a-esse-ème-e')
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|LSST|CSTC|CSA|CCQ|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))
+    // numéro d'urgence : « neuf-un-un » (usage québécois à l'oral)
+    .replace(/\b911\b/g, 'neuf-un-un')
     .replace(/…/g, '.');
 }
 

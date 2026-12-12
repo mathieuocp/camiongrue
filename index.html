@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Opération sécuritaire d'un camion-grue</title>
-<meta name="description" content="Formation à l'opération sécuritaire d'un camion-grue (grue articulée) : sécurité (lois et règles), pièces en 3D, prévention (cas réels), signaux à bras, révision et simulateur. En français, avec narration.">
+<title>Utilisation sécuritaire d'un camion-grue</title>
+<meta name="description" content="Formation à l'utilisation sécuritaire d'un camion-grue (grue articulée) : sécurité (lois et règles), pièces en 3D, prévention (cas réels), signaux à bras, révision et simulateur. En français, avec narration.">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.23">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.24">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.8.23">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.23">
-<link rel="stylesheet" href="app/style.css?v=0.8.23">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.8.24">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.24">
+<link rel="stylesheet" href="app/style.css?v=0.8.24">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -85,14 +85,14 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <button type="button" id="nav-fold" class="nav-fold" aria-expanded="true" aria-controls="nav-tabs" aria-label="Rentrer le menu" title="Rentrer le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/><path class="nf-chev" d="m16 9-3 3 3 3"/></svg></button>
   <div class="brand">
     <p class="brand-sae"><small>Formation offerte par</small><a class="sae-link" href="https://mathieuocp.github.io/chariotelevateur/formations.html" title="Toutes les formations du SAE"><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE) : toutes les formations"></a></p>
-    <div class="brand-title">Opération sécuritaire d'un camion-grue <small class="app-version brand-ver" title="Version"></small></div>
+    <div class="brand-title">Utilisation sécuritaire d'un camion-grue <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section" aria-label="Menu des sections"><svg class="nt-burger i" aria-hidden="true"><use href="#i-menu"/></svg><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <span class="app-version nav-ver" title="Version"></span>
   <nav class="tabs" id="nav-tabs">
     <div class="nav-home">
     <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
-    <button type="button" class="nav-reset" data-act="reset-all" title="Recommencer la formation : remettre toute la progression à zéro (sections, vignettes, accidents, pièces, quiz, liste « Suis-je prêt ? »)" aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="nav-reset" data-act="reset-all" title="Recommencez la formation : toute la progression revient à zéro, y compris les quiz et la liste « Suis-je prêt ? »." aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <button data-tab="safety"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover" title="Le camion-grue"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-grue"/></svg></span><span class="step-n">2</span>Camion-grue</button>
@@ -107,7 +107,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
        Rangée 1 : mode, narration, plein écran. Rangée 2 : taille du texte, texte de la narration, réglages. -->
   <div class="nav-tools" id="nav-tools" role="toolbar" aria-label="Outils de présentation">
     <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="nt-grp"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></span></div>
-    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
+    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils du formateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
     <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Couper la narration" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
   </div>
   <div class="nav-foot">
@@ -124,8 +124,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
-          <h2 class="tab-title home-title">Opération sécuritaire d'un camion-grue</h2>
-          <p class="lead">Un camion-grue mal stabilisé, une surcharge ou un contact électrique peuvent provoquer un <b>basculement</b>, une <b>chute de charge</b> ou une <b>décharge</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare à la pratique avec votre formateur. La section <b>Simulateur</b> est une mise en situation virtuelle : vous y appliquez les règles de sécurité. Ce n'est pas un cours de manœuvre.</p>
+          <h2 class="tab-title home-title">Utilisation sécuritaire d'un camion-grue</h2>
+          <p class="lead">Pour lever en sécurité, le camion-grue repose sur ses <b>stabilisateurs</b>. La charge reste dans la <b>capacité</b>, et la flèche reste loin des <b>lignes électriques</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare ensuite à la pratique avec votre formateur. La section <b>Simulateur</b> est une mise en situation virtuelle où vous appliquez les règles de sécurité. La manœuvre s'apprend sur un vrai camion-grue.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -137,7 +137,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         </div>
         <figure class="home-fig" id="home-fig"></figure>
       </div>
-      <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation pratique sur le camion-grue ni le manuel du fabricant. Le contenu s'appuie sur la LSST, le RSST, le CSTC et les règles de la CCQ. Il s'appuie aussi sur les normes CSA Z150, CSA Z150.3, ASME B30.5 et ASME B30.22, et sur des rapports d'enquête de la CNESST. Validez ce contenu avec la politique de votre&nbsp;établissement et les textes officiels.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/camiongrue" target="_blank" rel="noopener">Code source</a></p></div>
+      <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage complète la formation pratique sur le camion-grue et le manuel du fabricant, sans les remplacer. Le contenu s'appuie sur la LSST, le RSST, le CSTC et les règles de la CCQ. Il s'appuie aussi sur les normes CSA Z150, CSA Z150.3, ASME B30.5 et ASME B30.22. Il cite enfin des rapports d'enquête de la CNESST. Validez ce contenu avec la politique de votre&nbsp;établissement et les textes officiels.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/camiongrue" target="_blank" rel="noopener">Code source</a></p></div>
     </section>
     <section id="tab-accidents" class="tab">
       <header class="sec-head"></header>
@@ -160,7 +160,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div class="review-row">
           <button class="card vcard review-card" data-act="quiz" data-kind="review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
             <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
-          <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+          <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication. Le quiz n'enregistre aucun nom ni aucun résultat.</p>
         </div>
         </div>
         <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
@@ -168,11 +168,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
     <section id="tab-help" class="tab">
       <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
-      <h2 class="tab-title">Outils de l'animateur</h2>
+      <h2 class="tab-title">Outils du formateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
-          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
@@ -183,23 +183,23 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>90 min</td><td>Commencer par les fiches des lois : demander des exemples du milieu (qui fait quoi, quand refuser, quelle qualification exiger). Ensuite, faire décrire l'illustration avant de lire le texte. Utiliser les outils (tableau de charge, calage, lignes électriques) avec des cas réels. Faire mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Faire le quiz de la section.</td></tr>
-          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td>20 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Montrer l'ordre : stabilisateurs d'abord, grue ensuite. Faire le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>25 min</td><td>Lire les faits à voix haute. Faire voter le groupe avant d'afficher la réponse. Demander : « quel geste aurait tout changé ? ».</td></tr>
-          <tr><td>4. Signaux</td><td>Guider l'opérateur</td><td>30 min</td><td>Faire les signaux debout, en groupe. Un élève signale, un autre nomme le geste. Jouer le dialogue radio.</td></tr>
-          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td>20 min</td><td>Quiz de révision, avec un scénario intégré : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Présenter les règles d'or et « Suis-je prêt ? ».</td></tr>
-          <tr><td>Simulateur</td><td>Appliquer les règles</td><td>15 min</td><td>Au téléviseur, un élève manœuvre, le groupe donne les signaux. Faire sortir les stabilisateurs d'abord. Faire lever la poutre, puis essayer le bloc de béton : le limiteur bloque. Demander pourquoi.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>90 min</td><td>Commencez par les fiches des lois. Demandez des exemples du milieu : qui fait quoi, quand refuser, quelle qualification exiger. Faites ensuite décrire l'illustration avant de lire le texte. Utilisez les outils avec des cas réels : tableau de charge, calage, lignes électriques. Faites mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Terminez par le quiz de la section.</td></tr>
+          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td>20 min</td><td>Faites nommer la pièce allumée. Commencez par les pièces clés ★. Montrez l'ordre des mouvements : les stabilisateurs d'abord, la grue ensuite. Terminez par le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>25 min</td><td>Lisez les faits à voix haute. Faites voter le groupe avant d'afficher la réponse. Demandez : « Quel geste aurait tout changé ? »</td></tr>
+          <tr><td>4. Signaux</td><td>Guider le grutier</td><td>30 min</td><td>Faites les signaux debout, en groupe. Un participant fait le signal, un autre nomme le geste. Jouez ensuite le dialogue radio.</td></tr>
+          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td>20 min</td><td>Faites le quiz de révision, qui contient un scénario. Chaque participant répond seul, puis le groupe discute avant de voir la réponse. L'objectif est de 80 %. Présentez ensuite les règles d'or et la liste « Suis-je prêt ? ».</td></tr>
+          <tr><td>Simulateur</td><td>Appliquer les règles</td><td>15 min</td><td>Au téléviseur, un participant commande la grue et le groupe donne les signaux. Faites sortir les stabilisateurs d'abord. Faites lever la poutre, puis le bloc de béton : le limiteur bloque le levage. Demandez pourquoi.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Références</summary>
         <ul class="cg-refs">
           <li><b>LSST</b> : Loi sur la santé et la sécurité du travail (RLRQ, c. S-2.1), art. 12 à 15 (droit de refus), 49 (obligations du travailleur), 51 (obligations de l'employeur).</li>
           <li><b>RSST</b> : Règlement sur la santé et la sécurité du travail (RLRQ, c. S-2.1, r. 13). Il s'applique hors des chantiers de construction.</li>
-          <li><b>CSTC</b> : Code de sécurité pour les travaux de construction (RLRQ, c. S-2.1, r. 4), section 3.10 (appareils de levage), section 5, art. 5.2.1 (distances des lignes électriques).</li>
+          <li><b>CSTC</b> : Code de sécurité pour les travaux de construction (RLRQ, c. S-2.1, r. 4), section 3.10 (appareils de levage), section 5, art. 5.2.1 sur les distances des lignes électriques.</li>
           <li><b>CSA Z150</b> : Code de sécurité sur les grues mobiles. <b>CSA Z150.3</b> : Code de sécurité des grues articulées.</li>
           <li><b>ASME B30.22</b> : grues articulées. <b>ASME B30.5</b> : grues mobiles et locomotives, signaux à bras.</li>
-          <li><b>CCQ</b> : Commission de la construction du Québec. Sur un chantier, certificat de compétence de grutier ou activité partagée « camion-flèche » (grue de 30 t ou moins).</li>
-          <li><b>CNESST</b> : rapports d'enquête EN004136, EN004130, EN004204 (centre de documentation de la CNESST). CNESST et Hydro-Québec : conduite à tenir après un contact avec une ligne électrique.</li>
+          <li><b>CCQ</b> : Commission de la construction du Québec. Sur un chantier, elle exige un certificat de compétence de grutier. Pour une grue de 30 t ou moins, elle accepte une qualification plus restreinte, appelée « camion-flèche ».</li>
+          <li><b>CNESST</b> : rapports d'enquête EN004136, EN004130, EN004204, au centre de documentation de la CNESST. CNESST, <i>Gréage et levage – Guide de sécurité</i> (p. 141 à 145) : travail près des lignes électriques et conduite à tenir après un contact.</li>
           <li><b>Manuel du fabricant</b> de la grue : tableau de charge, vent maximal, force sur les patins, inspection.</li>
         </ul>
       </details>
@@ -218,7 +218,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         </div>
         <div>
           <h3>Utilisation</h3>
-          <p class="note">Diapositives : touchez une vignette, ou utilisez les flèches ← → du clavier. Modèle 3D : glissez pour tourner, molette ou pincement pour zoomer, touchez une pièce pour la nommer.</p>
+          <p class="note">Diapositives : touchez une vignette ou utilisez les flèches gauche et droite du clavier. Modèle 3D : glissez pour tourner la vue. Utilisez la molette ou pincez pour zoomer. Touchez une pièce pour voir son nom.</p>
           <h3>Simulateur : commandes</h3>
           <table class="rules-table cg-keys">
             <tr><th>Mouvement</th><th>Clavier</th><th>Manette</th></tr>
@@ -231,14 +231,14 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td>Accrocher / décrocher</td><td>Espace</td><td data-pad="b:hook">bouton du bas (A)</td></tr>
             <tr><td>Ranger la grue</td><td>P</td><td data-pad="b:stow">bouton de gauche (X)</td></tr>
             <tr><td>Arrêt</td><td>Échap</td><td data-pad="b:stop">bouton de droite (B)</td></tr>
-            <tr><td>Vue (1 caméraman, 2 crochet, 3 poste, 4 orbite, 5 dessus ; C ou Vue : les trois premières)</td><td>1 2 3 4 5, ou C</td><td data-pad="b:cam">bouton Affichage ⧉</td></tr>
+            <tr><td>Vue (1 cinéma, 2 crochet, 3 poste, 4 orbite, 5 dessus ; C ou Vue : les trois premières)</td><td>1 2 3 4 5, ou C</td><td data-pad="b:cam">bouton Affichage ⧉</td></tr>
             <tr><td>Tourner la vue (retour doux après 4 s)</td><td>glisser avec la souris ; molette = zoom</td><td data-pad="b:camL,camR">bouton supérieur gauche (LB) / droit (RB)</td></tr>
             <tr><td>Inspection avant usage (tour de la caméra)</td><td>I, ou bouton Inspection</td><td data-pad="b:inspect">pavé directionnel ↑</td></tr>
             <tr><td>Mouvement lent (placement précis)</td><td>Maj, tenue avec la touche du mouvement</td><td>manche ou gâchette poussé à moitié</td></tr>
             <tr><td>Pause</td><td>Pause, ou bouton Pause à l'écran</td><td data-pad="b:pause">bouton Menu ☰</td></tr>
           </table>
-          <details class="fold pad-map-fold"><summary>Manette : configuration</summary><p class="note">Choisissez la commande de chaque mouvement et le bouton de chaque fonction. Par défaut, tirez le manche vers vous pour monter une flèche. C'est comme pour lever les fourches d'un chariot élévateur. Le réglage est gardé sur cet appareil.</p><div class="pad-map-box" id="pad-map"></div></details>
-          <p class="note">Les parenthèses montrent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher. Maintenez un bouton pour faire le mouvement. Niveau Initiation : vitesses réduites de moitié et balancement amorti. Niveau Normal : vitesses du poste réel.</p>
+          <details class="fold pad-map-fold"><summary>Manette : configuration</summary><p class="note">Choisissez la commande de chaque mouvement et le bouton de chaque fonction. Par défaut, vous tirez le manche vers vous pour monter une flèche, comme pour lever les fourches d'un chariot élévateur. Cet appareil garde le réglage.</p><div class="pad-map-box" id="pad-map"></div></details>
+          <p class="note">Les parenthèses montrent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher. Maintenez un bouton pour faire le mouvement. Au niveau Initiation, la grue va deux fois moins vite et la charge balance moins. Au niveau Normal, la grue bouge à la vitesse d'une vraie grue, et la charge balance comme sur le terrain.</p>
         </div>
       </div>
     </section>
@@ -269,7 +269,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
       </div>
       <div class="xp-quizzes">
-        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">Quiz : nommer la pièce</button>
+        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms.">Quiz : nommer la pièce</button>
       </div>
     </div>
   </div>
@@ -305,7 +305,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
       <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
     </header>
-    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <p class="ns-note">Cette page affiche tout le texte que lit le narrateur pour la page à l'écran. Si vous préférez lire, suivez ce texte à votre rythme.</p>
     <div class="ns-body" id="ns-body"></div>
   </div>
 </div>
@@ -313,6 +313,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/camion-grue.js?v=0.8.23"></script>
+<script src="app/camion-grue.js?v=0.8.24"></script>
 </body>
 </html>

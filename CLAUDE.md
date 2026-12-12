@@ -1,6 +1,6 @@
 # Formation camion-grue — consignes pour les agents
 
-Formation interactive « Opération sécuritaire d'un camion-grue » (grue à flèche articulée sur camion porteur),
+Formation interactive « Utilisation sécuritaire d'un camion-grue » (grue à flèche articulée sur camion porteur),
 offerte par le Service aux entreprises Kamouraska–Rivière-du-Loup (Pavillon de l'Avenir).
 Contenu, en 5 sections dans l'ordre du chariot : 1 Sécurité (fiches des lois et responsabilités, puis sécurité générale
 avec outils : tableau de charge, calage, lignes électriques), 2 Le camion-grue (pièces en 3D avec mouvements),
@@ -118,7 +118,8 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 - **Une image qui démontre** quelque chose : la situation, le geste, la pièce, le bon et le mauvais
   exemple. Jamais un logo générique ni une icône décorative.
 - **Commandes** : montrer le dessin de la commande (manette, clavier, pupitre) avec la fonction dessinée
-  sur chaque bouton. Pas de noms de touches dans une phrase.
+  sur chaque bouton. Au clavier, la voix nomme aussi la touche (« Sortez les stabilisateurs, touche S. ») :
+  un repère pour la mémoriser (décision D19, demande 70 du propriétaire).
 - **À l'écran, seulement l'essentiel** : pas de remplissage, pas de mots superflus (« Aide du
   simulateur », « Voici… »), pas de notes de programmeur ni de reprise des consignes du propriétaire.
   Le titre d'une fiche = le titre de ce qu'elle montre.
