@@ -206,7 +206,7 @@ export const SAFETY = [
     d: "Une **élingue** relie la charge au crochet. Si elle est usée ou mal placée, elle peut **casser** ou laisser **glisser** la charge.",
     p: [
       "**Lisez la capacité** sur l'étiquette avant de lever. Retirez du service toute élingue dont l'étiquette est absente ou illisible.",
-      "**Gardez un angle de 60° ou plus** avec l'horizontale. À 30°, chaque élingue porte **toute la charge**.",
+      "**Gardez un angle d'au moins 45°** avec l'horizontale, idéalement 60°. Sous 45°, prenez des élingues plus longues ou un palonnier. À 30°, chaque élingue porte **toute la charge**.",
       "**Inspectez l'élingue** avant chaque usage : coupure, usure, fils cassés, maillon déformé ou nœud.",
       "**Protégez les arêtes vives** avec des coins de protection.",
       "**Avec une fourche à palettes**, centrez la charge et gardez la fourche de niveau.",
@@ -524,7 +524,7 @@ export const QUIZ = [
     e: "Sans linguet, une élingue peut sortir du crochet, même avec une charge légère. En cas de défectuosité, retirez l'équipement du service jusqu'à la réparation." },
   { s: 'safety', r: 'Élingues et accessoires', k: 'charge', q: "Deux élingues de 1 000 kg chacune font un angle de 30° avec l'horizontale. Quelle charge maximale levez-vous ?",
     a: ["1 000 kg", "2 000 kg", "1 730 kg", "1 500 kg"], c: 0,
-    e: "À 30°, chaque élingue porte le poids de toute la charge. Additionner les capacités, soit 2 000 kg, vaut seulement pour des élingues verticales. Gardez un angle de 60° ou plus." },
+    e: "À 30°, chaque élingue porte le poids de toute la charge. Additionner les capacités, soit 2 000 kg, vaut seulement pour des élingues verticales. Gardez un angle d'au moins 45°, idéalement 60°." },
   { s: 'safety', r: 'Élingues et accessoires', q: "Une élingue en polyester a une coupure et son étiquette est illisible. Que faites-vous ?",
     a: ["Je la retire du service", "Je l'utilise sous 500 kg", "Je tourne la coupure vers l'extérieur", "J'écris la capacité au marqueur"], c: 0,
     e: "Une coupure réduit la capacité d'une valeur inconnue. Sans étiquette, la capacité de départ est aussi inconnue. Retirez l'élingue du service." },
@@ -608,12 +608,12 @@ export const FREE_LOADS = [
   { id: 'plateau-av', n: 'Palette de blocs du plateau', f: true, virg: true, kg: 900, size: [1.1, 0.88, 1.1], at: [-2.0, 0], y: 1.38, kind: 'blocs' },
   { id: 'plateau-ar', n: 'Palette de blocs du plateau', f: true, virg: true, kg: 900, size: [1.1, 0.88, 1.1], at: [-3.4, 0], y: 1.38, kind: 'blocs' },
 ];
-// Message quand une charge est accrochée : « Palette de blocs de 900 kilos accrochée. Levez lentement… »
-// (f : nom féminin ; virg : « Palette de blocs du plateau, 900 kilos, accrochée »)
+// Message quand une charge est accrochée : « La palette de blocs de 900 kilos est accrochée. Levez lentement… »
+// (f : nom féminin ; virg : « La palette de blocs du plateau, 900 kilos, est accrochée »)
 export const hookedLoad = (L) => {
   const kilos = `${L.kg.toLocaleString('fr-CA')} kilos`;
-  const acc = L.f ? 'accrochée' : 'accroché';
-  return `${L.virg ? `${L.n}, ${kilos}, ${acc}` : `${L.n} de ${kilos} ${acc}`}. ${HOOK_LIFT}`;
+  const acc = L.f ? 'accrochée' : 'accroché', nom = `${L.f ? 'La' : 'Le'} ${L.n.charAt(0).toLowerCase()}${L.n.slice(1)}`;
+  return `${L.virg ? `${nom}, ${kilos}, est ${acc}` : `${nom} de ${kilos} est ${acc}`}. ${HOOK_LIFT}`;
 };
 // Fautes notées des exercices (grave : 12 points ; conseil : 4 points ; au plus 3 fois par sujet)
 export const FREE_FAULTS = {
@@ -645,7 +645,7 @@ export const FREE_MSG = {
   groundLoad: 'La charge touche un obstacle : le mouvement est bloqué. Montez la charge avec le treuil {Y}. Ensuite, déplacez la charge.',
   swingHit: 'La charge s’est balancée contre un obstacle. Arrêtez et laissez-la se stabiliser, puis montez-la plus haut {Y}.',
   hookFar: 'Le crochet est trop loin de la charge. Placez-le juste au-dessus, puis descendez-le {H}.',
-  hooked: `Charge accrochée. ${HOOK_LIFT}`,
+  hooked: `La charge est accrochée. ${HOOK_LIFT}`,
   released: 'La charge est décrochée.',
   notDown: 'Déposez la charge au sol {H} avant de la décrocher.',
   stop: 'Arrêt : tous les mouvements s’arrêtent.',
@@ -660,8 +660,8 @@ export const FREE_MSG = {
 // Missions courtes de la grue libre : une à la fois, avec un retour de réussite. Le DÉPÔT est à environ 9 m de
 // la colonne : la palette et les madriers y vont ; la poutre (2 400 kg) dépasse la capacité à cette portée.
 export const FREE_MISSIONS = [
-  { id: 'palette', t: 'Mission 1 : posez la palette de blocs dans l’aire DÉPÔT. Elle pèse 900 kilos.', ok: 'Mission 1 terminée : la palette est posée dans le DÉPÔT' },
-  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers dans l’aire DÉPÔT. Il pèse 1 400 kilos.', ok: 'Mission 2 terminée : les madriers sont posés dans le DÉPÔT' },
+  { id: 'palette', t: 'Mission 1 : posez la palette de blocs de 900 kilos dans l’aire DÉPÔT.', ok: 'Mission 1 terminée : la palette est posée dans le DÉPÔT' },
+  { id: 'madriers', t: 'Mission 2 : posez le paquet de madriers de 1 400 kilos dans l’aire DÉPÔT.', ok: 'Mission 2 terminée : les madriers sont posés dans le DÉPÔT' },
   { id: 'poutre', t: 'Mission 3 : accrochez la poutre d’acier {E}, qui pèse 2 400 kilos. Levez-la {Y}, puis essayez de l’amener au DÉPÔT.', ok: 'Mission 3 terminée. À environ 9 mètres, la capacité est de 2 350 kilos : la poutre de 2 400 kilos dépasse cette capacité. Posez la poutre plus près du camion-grue.' },
   { id: 'beton', t: 'Mission 4 : accrochez le bloc de béton {E}, qui pèse 3 000 kilos. Essayez de le lever {Y} en regardant la jauge du limiteur de moment de charge.', ok: 'Mission 4 terminée. Le limiteur de moment de charge bloque le levage, car 3 000 kilos dépassent la capacité à cette portée. Décrochez le bloc.' },
   { id: 'ranger', t: 'Mission 5 : décrochez la charge {E} et rangez la grue {P}, puis rentrez les stabilisateurs {S}.', ok: 'Mission 5 terminée : le camion est prêt à rouler, et les cinq missions sont faites.' },

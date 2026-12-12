@@ -1,5 +1,7 @@
 # Suivi de la qualité des textes — formation camion-grue (demande 152)
 
+**État : les 8 lots sont réécrits (premier passage). Prochaine étape : critique neuve (partie B), puis corrections.**
+
 **Pour reprendre : lire `CLAUDE.md`, `docs/qualite/processus.md`, `docs/qualite/grille.md`, puis ce fichier,
 et reprendre au lot marqué ▶ sans refaire ce qui est coché.**
 
@@ -49,6 +51,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 6 | 2026-12-12 | 769 | 1 278 | 9,0 | 33,8 | | | | | | | |
 | Après lot 7 | 2026-12-12 | 769 | 1278 | 9,0 | 33,8 | | | | | | | |
 | Après lot 8 (tous les lots réécrits) | 2026-12-12 | 770 | 1 225 | 9,5 | 33,4 | | | | | | | |
+| Fin du premier passage (lots 1 à 8, D1, retouches) | 2026-12-12 | 770 | 1 224 | 9,5 | 33,4 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -76,6 +79,18 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
 - Lot 7 : parcours « Et après ? » en phrases avec verbe ; explication du scénario de révision sans « On ne fait pas de moyenne » (règle dite au positif, la même que la fiche Capacité).
 - Lot 8 : messages du simulateur en phrases complètes (« La charge est décrochée », « Le câble est trop court ») ; « Mission réussie » → « Mission N terminée » (défaut 13 : la mission 3 dit la capacité, puis le geste) ; « Danger : », « Attention : » retirés des messages ; « Aucun mouvement de grue sans stabilisateurs » → « la grue bouge seulement quand ils sont au sol » (défaut 9) ; visite guidée : « Voici… », « Ici, la caméra… », « Les touches à utiliser y sont » réécrits. Les mots que `libre.js` cherche dans les étapes (« Levez », « Amenez », « Posez », « décroch », « {E} ») et le préfixe « Mission N : » sont gardés.
 - Signalements gardés : (1) « passifs » : presque tous sont « être + état » qui décrivent ce que l'image montre (« Le câble est incliné », « La charge est posée »), pas des passifs ; (2) « nominalisations » : termes du métier (capacité, levage, calage, rotation, mouvement), à garder ; (3) « pièces essentielles » : nom de la catégorie ★ du catalogue, pas une emphase ; (4) « Opération sécuritaire » : titre officiel (point ouvert).
+- Décisions communes de la direction (`docs/qualite/decisions.md`, copié) :
+  - **D1** angle des élingues : fiche Élingues et explication du quiz → « au moins 45° avec l'horizontale, idéalement 60° ;
+    sous 45°, élingues plus longues ou palonnier ». « À 30°, chaque élingue porte toute la charge » reste comme explication.
+    L'illustration (`illustrations.js`, 60° bon, 30° mauvais) reste juste. Le simulateur du camion-grue ne mesure pas
+    l'angle des élingues : rien à changer.
+  - **D6** arrêt d'urgence : le texte dit déjà « les deux bras tendus à l'horizontale, paumes vers le bas, va-et-vient
+    rapide de l'avant vers l'arrière » ; toute personne peut le donner. Conforme.
+  - **D3** « opération », « opérateur » : phrases dites → « utilisation sécuritaire », « vous », « la personne au poste de
+    commande ». Restent : le titre officiel (D4, point ouvert) et « opérateur » comme nom de rôle face au signaleur
+    (signaux, radio, quiz des signaux) et dans les faits des rapports de la CNESST. Passer à « grutier » : voir points ouverts.
+  - **D7** « élingage » : aucune occurrence de « élinguage » dans les textes.
+
 ## Critique initiale (direction, 12 décembre) : les 15 défauts
 
 Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 4.
@@ -111,3 +126,12 @@ Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, secti
 - **Cas « Paquet tombé des fourches »** : l'ancien texte disait que le paquet « heurte le travailleur au sol », alors que le
   fait précédent le place debout sur le plateau. Le nouveau texte dit « Le paquet atteint le travailleur dans sa chute ».
   À vérifier dans le rapport EN004130 : où se trouvait le travailleur ?
+- **Vue « Caméraman »** (simulateur) : la critique la signale comme anglicisme possible. L'OQLF propose « cadreur » ;
+  le nom de la vue est un libellé d'interface partagé avec les autres formations (`CAMS`, `libre-cam.js`). Garder
+  « Caméraman » ou passer à « Cadreur » partout ?
+- **Exercices notés du simulateur** (`libre-ex.js`) : leurs textes sont dits par `speakPage()`, mais
+  `tools/narration-texts.mjs` ne les liste pas ; ils sont donc lus par la voix de l'ordinateur, sans enregistrement.
+  Les ajouter à la liste ? (hors du mandat de rédaction ; aucun changement fait.)
+- **Titres des cas de prévention** : la règle « titre = le bon geste » donnerait la réponse avant la question. Les titres
+  nomment la situation de travail. Ajouter un sous-titre « Risque : … » demanderait un petit changement d'interface.
+- Tests après le lot 8 : `test:interface` et `test:simulateur` réussis ; `tools/narration-texts.mjs` tourne sans erreur.
