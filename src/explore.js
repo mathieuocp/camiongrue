@@ -30,13 +30,18 @@ const OVERVIEW = { yaw: 0.75, pitch: 0.3, fill: 0.76 };   // vue d'ensemble : pl
 // pièces du poste de commande : vues par l'opérateur debout du côté gauche du camion
 const POSTE = new Set(['poste', 'leviers', 'urgence', 'limiteur', 'temoins', 'tableau']);
 // angle de départ propre à certaines pièces (le lancer de rayon corrige ensuite si la pièce est masquée)
-const VIEW_HINT = { reservoir: { yaw: 0.3 }, leviers: { yaw: Math.PI - 0.5, pitch: 0.22 } };
+const VIEW_HINT = { reservoir: { yaw: 0.3 }, leviers: { yaw: Math.PI + 0.5, pitch: 0.45 } };   // leviers : de l'arrière gauche, un peu en hauteur (la flèche se voit derrière)
 // pièces en 4 exemplaires (un à chaque coin) : le gros plan montre celle de l'avant gauche, du côté du poste
 const FOCUS = new Set(['stab', 'verinstab', 'patins', 'calage']);
 // Commande présentée avec son effet (comme le chariot, demande 164) : le gros plan des leviers réunit dans le même
 // cadre les leviers et les flèches qu'ils font bouger ; les flèches descendent, puis remontent (les leviers penchent
 // pendant le mouvement). LEVER_POSES : positions de la démonstration, toutes dans le cadre.
+// Plan serré (0.8.27) : d'abord les leviers seuls, en gros plan ; puis le cadre s'élargit un peu au pied de la flèche
+// principale (EFFECT_LEN mètres depuis son axe) le temps du mouvement (this.leverWide), puis revient sur les leviers.
 const WITH = { leviers: ['fleche1'] };
+const EFFECT_LEN = { leviers: 0.9 };
+const WIDE_FILL = 0.62;   // plan élargi : leviers et pied de la flèche remplissent un peu plus que la moitié de la zone
+const WIDE_K = 1.6;       // … sans reculer de plus de 1,6 fois la distance du gros plan (les leviers restent gros)
 const LEVER_LOW = { a1: 0.25, a2: -0.05 };
 const EYE = 1.6;          // hauteur des yeux d'une personne debout (m)
 const PART_FILL = 0.5;    // la pièce occupe environ la moitié de la partie libre de la vue
@@ -248,6 +253,8 @@ export class Explorer {
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.truck;
     clearTimeout(this.leverT);
+    this.leverWide = false;
+    this.leverAim = null;
     if (p.anim && !document.body.classList.contains('xp-quiz')) this.anim(p.anim, true);
     if (WITH[p.id] && !document.body.classList.contains('xp-quiz')) this.leverDemo();
     crane.highlight(p.id);
@@ -299,7 +306,7 @@ export class Explorer {
     const tr = this.app.truck, keep = { ...tr.state };
     Object.assign(tr.state, tr.target); tr.update(0, 0);
     const b = this.viewBox(id);
-    if (WITH[id] && this.viewMode === 'proche') for (const pose of [LEVER_LOW, { a1: WORK.a1, a2: WORK.a2 }]) { Object.assign(tr.state, tr.target, pose); tr.update(0, 0); b.union(this.viewBox(id)); }
+    if (WITH[id] && this.leverWide && this.viewMode === 'proche') for (const pose of [LEVER_LOW, { a1: WORK.a1, a2: WORK.a2 }]) { Object.assign(tr.state, tr.target, pose); tr.update(0, 0); b.union(this.viewBox(id)); }
     if (id === 'camion') b.min.y = Math.max(0, b.min.y);
     Object.assign(tr.state, keep); tr.update(0, 0);
     return b;
@@ -314,7 +321,17 @@ export class Explorer {
   // boîte de la pièce telle que la vue la montre (un seul exemplaire en gros plan pour FOCUS)
   viewBox(id) {
     const tr = this.app.truck, all = tr.partBox(id);
-    if (WITH[id] && this.viewMode === 'proche') { for (const k of WITH[id]) all.union(tr.partBox(k)); return all; }
+    if (WITH[id] && this.leverWide && this.viewMode === 'proche') {
+      const len = EFFECT_LEN[id];
+      if (len && tr.boom1) {
+        // pied de la flèche : points du début de la flèche principale, dans son repère (suit la flèche quand elle bouge)
+        tr.boom1.updateMatrixWorld(true);
+        for (const x of [-0.1, len]) for (const y of [-0.2, 0.2]) for (const z of [-0.2, 0.2]) all.expandByPoint(tr.boom1.localToWorld(new THREE.Vector3(x, y, z)));
+        return all;
+      }
+      for (const k of WITH[id]) all.union(tr.partBox(k));
+      return all;
+    }
     if (!FOCUS.has(id) || this.viewMode !== 'proche' || all.isEmpty()) return all;
     const c = all.getCenter(new THREE.Vector3()), b = new THREE.Box3(), mb = new THREE.Box3(), mc = new THREE.Vector3();
     for (const m of tr.parts[id]) { mb.setFromObject(m).getCenter(mc); if (mc.z < c.z && mc.x > c.x) b.union(mb); }
@@ -330,13 +347,19 @@ export class Explorer {
     if (box.isEmpty()) return;
     const target = box.getCenter(new THREE.Vector3());
     const cam = this.app.camera, o = this.orbit;
-    const fill = whole ? OVERVIEW.fill : PART_FILL;
+    const fill = whole ? OVERVIEW.fill : WITH[id] && this.leverWide && this.viewMode === 'proche' ? WIDE_FILL : PART_FILL;
     // camion entier : silhouette (coins de chaque maillage), plus juste que la grande boîte
     const shape = whole ? this.posePoints() : box;
     const fit = (yaw, pitch) => fitDistance(cam, shape, target, dirFrom(yaw, pitch), F.vw, F.vh, F.fr, fill, whole ? 4 : 1.1);
     const V = { iso: [OVERVIEW.yaw, OVERVIEW.pitch], avant: [Math.PI / 2, 0.12], arriere: [-Math.PI / 2, 0.15], gauche: [Math.PI, 0.12], droite: [0, 0.12], dessus: [-Math.PI / 2, 1.35] };
     let yaw, pitch, dist;
-    if (this.viewMode === 'proche' && !whole) [yaw, pitch, dist] = this.humanView(id, box, target, fit);
+    const wideLever = WITH[id] && this.leverWide && this.viewMode === 'proche' && this.leverAim;
+    // plan élargi des leviers : même angle que le gros plan, la caméra recule seulement
+    if (wideLever) { [yaw, pitch] = this.leverAim; dist = Math.min(fit(yaw, pitch), this.leverAim[2] * WIDE_K); }
+    else if (this.viewMode === 'proche' && !whole) {
+      [yaw, pitch, dist] = this.humanView(id, box, target, fit);
+      if (WITH[id]) this.leverAim = [yaw, pitch, dist];
+    }
     else { [yaw, pitch] = V[this.viewMode] || V.iso; dist = fit(yaw, pitch); }
     if (this.viewMode === 'proche' && whole) this.viewMode = 'iso';
     o.target.copy(target);
@@ -508,17 +531,24 @@ export class Explorer {
     document.getElementById('explore').appendChild(el);
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { e.stopPropagation(); this.anim(b.dataset.anim); this.goal(true); } });
   }
-  // leviers : les flèches descendent, puis remontent ; les leviers penchent dans le sens du mouvement
+  // leviers : gros plan sur les leviers ; le levier penche et la flèche descend, le cadre s'élargit un peu pour
+  // montrer le pied de la flèche qui bouge, la flèche remonte, puis le cadre revient sur les leviers
   leverDemo() {
     const tr = this.app.truck, msg = (t) => { const m = $('#xa-msg'); if (m) m.textContent = t; };
+    const fast = reducedMotion(), here = () => this.partId() === 'leviers' && this.viewMode === 'proche';
+    const step = (ms, f) => { this.leverT = setTimeout(() => { if (here()) f(); }, ms); };
+    const wide = (on) => { this.leverWide = on; this.goal(true); };
     clearTimeout(this.leverT);
     tr.setTarget({ stabH: 1, stabV: 1, ...LEVER_LOW });
     msg('Le levier de la flèche penche : la flèche descend. Relâché, il revient au neutre et la flèche s’arrête.');
-    this.leverT = setTimeout(() => {
-      if (this.partId() !== 'leviers') return;
-      tr.setTarget({ a1: WORK.a1, a2: WORK.a2 });
-      msg('Le levier penche dans l’autre sens : la flèche monte.');
-    }, reducedMotion() ? 600 : 3200);
+    step(fast ? 300 : 1200, () => {
+      wide(true);
+      step(fast ? 600 : 2600, () => {
+        tr.setTarget({ a1: WORK.a1, a2: WORK.a2 });
+        msg('Le levier penche dans l’autre sens : la flèche monte.');
+        step(fast ? 600 : 3400, () => wide(false));
+      });
+    });
   }
   anim(k, auto = false) {
     const tr = this.app.truck, T = tr.target, msg = (t) => { $('#xa-msg').textContent = t; };
