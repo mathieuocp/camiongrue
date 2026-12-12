@@ -148,7 +148,7 @@ export const SAFETY = [
       "**Placez le crochet à la verticale** d’une charge libre au sol. Soulevez-la de **quelques centimètres** et vérifiez l’équilibre. Si elle glisse, elle tombe de très bas.",
       "**Ne laissez jamais personne sous une charge suspendue** (CSTC, art. 3.10.4). Une charge peut glisser à tout moment, du décollage jusqu'au dépôt.",
     ],
-    img: "La zone de danger couvre la rotation complète de la flèche. Gardez l’espace sous la charge dégagé.",
+    img: "Vue de dessus : la zone de danger couvre la rotation complète de la flèche. Des cônes la délimitent.",
   },
   {
     id: 'Lignes électriques', t: 'Garder la distance des lignes électriques', w: 'Électricité', fig: 'Lignes électriques',
@@ -160,7 +160,7 @@ export const SAFETY = [
       "**Hors d'un chantier**, par exemple chez un client, respectez les mêmes distances. Le risque d'électrisation est le même partout.",
       "**Si la tension est inconnue**, appelez le **distributeur d'électricité**, par exemple Hydro-Québec, avant de lever. Il connaît la tension et peut couper la ligne.",
     ],
-    img: "Toute la portée de la flèche reste à l'extérieur de la distance d'approche minimale.",
+    img: "La flèche toute déployée reste à l'extérieur de la distance d'approche minimale de la ligne.",
     tool: 'lignes',
   },
   {
@@ -173,7 +173,7 @@ export const SAFETY = [
       "**Quittez le camion seulement en cas d'absolue nécessité**, par exemple un feu. Sautez alors **pieds joints**, loin de la machine. Ne descendez jamais par les marches : vous toucheriez la grue et le sol en même temps.",
       "**Éloignez-vous ensuite à petits pas**, les pieds rapprochés. Un grand pas fait passer le courant d'un pied à l'autre.",
     ],
-    img: "Tout le monde reste à au moins 10 m. En cas de feu, la personne saute pieds joints, puis s'éloigne à petits pas.",
+    img: "La personne aux commandes reste sur le camion-grue. Les autres personnes restent à au moins 10 m. En cas de feu, la personne saute pieds joints, puis s'éloigne à petits pas.",
   },
   {
     id: 'Stabilisateurs et calage', t: 'Stabiliser le camion sur un sol ferme', w: 'Stabilisateurs', fig: 'Stabilisateurs',
@@ -185,7 +185,7 @@ export const SAFETY = [
       "**Placez un calage** sous chaque patin. Pour trouver sa surface, **divisez la force sur le patin par la capacité du sol**. Le calage répartit la force sur une plus grande surface.",
       "**Avant de déplacer le camion-grue**, rangez la grue, puis rentrez les stabilisateurs. Sans stabilisateurs, la grue dépliée peut renverser le camion.",
     ],
-    img: "Le bras sort à l'horizontale, puis le vérin descend sur le patin et le calage.",
+    img: "Vue de l'arrière : le bras sort à l'horizontale, puis le vérin descend sur le patin et le calage.",
     tool: 'calage',
   },
   {
@@ -223,7 +223,7 @@ export const SAFETY = [
       "**Si le dépôt est hors de vue**, travaillez avec un **signaleur qualifié** : il voit ce que vous ne voyez pas. Sur un **toit**, vérifiez la capacité de la structure avant le dépôt.",
       "**Posez la charge sur des madriers**, sur une surface stable et de niveau. Les madriers laissent la place pour retirer les élingues.",
     ],
-    img: "La personne au poste de commande voit la charge et garde un chemin libre derrière elle.",
+    img: "Vue de dessus : la personne au poste de commande voit la charge et garde un chemin libre derrière elle.",
   },
   {
     id: 'Plateau : accès et arrimage', t: 'Monter sur le plateau et arrimer', w: 'Plateau', fig: 'Accès au plateau',
@@ -235,7 +235,7 @@ export const SAFETY = [
       "**Bloquez chaque pièce instable** avant de retirer les élingues. Sinon, la pièce peut basculer quand l'élingue se relâche.",
       "**Arrimez la cargaison** selon la **Norme 10** du Code canadien de sécurité. Une pièce mal arrimée peut tomber sur la route.",
     ],
-    img: "La personne garde trois points d'appui. Les pièces sont bloquées et arrimées.",
+    img: "Pour monter, la personne garde trois points d'appui. Sur le plateau, les pièces sont bloquées et arrimées.",
   },
   {
     id: 'Inspection et entretien', t: 'Inspecter la grue chaque jour', w: 'Inspection', fig: 'Inspection quotidienne',

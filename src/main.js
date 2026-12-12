@@ -536,12 +536,69 @@ class App {
     this.narrator.sayAll(Array.isArray(text) ? text : [text], onitem);
   }
   // vignette lue : le point lu (le risque, puis chaque règle) est encadré pendant la lecture ; -1 : fin
-  speakSlide(k, s) {
-    this.speakPage(slideVoice(s), (i) => {
+  // from : point où la lecture commence (point touché dans la liste)
+  speakSlide(k, s, from = 0) {
+    const parts = slideVoice(s);
+    this.speakPage(parts.slice(from), (j) => {
+      const i = j < 0 ? -1 : j + from;
       const box = $(`#slide-${k} .sec-text`);
       if (!box) return;
       const items = [box.querySelector('.th-danger'), ...box.querySelectorAll('ul > li')];
       items.forEach((el, n) => el && el.classList.toggle('reading', n === i));
+      if (i >= 0 && i <= s.p.length) this.setPoint(k, i);
+    });
+  }
+  // Illustration de la fiche : data-pt = point lu (0 : le risque, puis chaque règle). Chaque point qui se dessine a
+  // sa petite scène (app/style.css, « scènes des illustrations »), jouée une fois (runIllus).
+  setPoint(k, pt) {
+    const fig = $(`#slide-${k} .th-fig`);
+    if (!fig) return;
+    if (fig.dataset.pt === String(pt) && fig.illusAnims) return;
+    fig.dataset.pt = String(pt);
+    this.tapIllus(fig);
+    this.runIllus(fig);
+  }
+  tapIllus(fig) {
+    if (fig.dataset.tap) return;
+    fig.dataset.tap = '1';
+    fig.title = "Toucher l'image pour revoir l'animation";
+    fig.addEventListener('click', () => this.runIllus(fig, true));
+  }
+  // Animations des illustrations (comme le chariot, demandes 162 et 168) : le dessin reste immobile 3 s à
+  // l'ouverture de la fiche (0,8 s à un nouveau point), puis l'animation du point lu joue une fois, finit son
+  // cycle et s'arrête. Une boucle s'arrête à la fin de son premier cycle. Toucher l'image la rejoue (force).
+  runIllus(fig, force = false) {
+    if (!fig || !fig.getAnimations) return;
+    const known = this.illusIt || (this.illusIt = new WeakMap());
+    requestAnimationFrame(() => {
+      const first = !fig.illusAnims, mine = fig.illusAnims || (fig.illusAnims = new Set());
+      const all = fig.getAnimations({ subtree: true });
+      const an = force ? [...new Set([...all, ...[...mine].filter((a) => a.playState !== 'idle' && a.effect && fig.contains(a.effect.target))])] : all.filter((a) => !known.has(a));
+      all.forEach((a) => mine.add(a));
+      for (const a of this.illusPend || []) if (a.playState === 'paused' && a.effect && fig.contains(a.effect.target) && !an.includes(a)) an.push(a);
+      if (!an.length) return;
+      this.illusPend = an;
+      clearTimeout(this.illusT); clearTimeout(this.illusGo);
+      const wait = force ? 0 : first ? 3000 : 800;
+      let T = 0;
+      for (const a of an) {
+        if (!known.has(a)) known.set(a, a.effect.getTiming().iterations);
+        const it = known.get(a), t = a.effect.getTiming();
+        a.effect.updateTiming({ iterations: it });
+        a.currentTime = 0;
+        if (wait) a.pause(); else a.play();
+        T = Math.max(T, (t.delay || 0) + (+t.duration || 0) * (it === Infinity ? 1 : it));
+      }
+      const go = () => {
+        if (wait) an.forEach((a) => { if (a.playState === 'paused') a.play(); });
+        this.illusT = setTimeout(() => {
+          for (const a of fig.getAnimations({ subtree: true })) {
+            if (known.get(a) !== Infinity || a.playState !== 'running') continue;
+            a.effect.updateTiming({ iterations: (a.effect.getComputedTiming().currentIteration || 0) + 1 });
+          }
+        }, T);
+      };
+      if (wait) this.illusGo = setTimeout(go, wait); else go();
     });
   }
   syncVoiceBtn() {
@@ -588,6 +645,14 @@ class App {
         <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
     </div>`;
+    $('#slide-' + k).addEventListener('click', (e) => {
+      const p = e.target.closest('.sec-text [data-pt]');
+      if (!p) return;
+      const s = DECKS[k].list[this.deckIdx[k]];
+      e.currentTarget.querySelectorAll('.sec-text [data-pt]').forEach((x) => x.classList.toggle('reading', x === p));
+      this.setPoint(k, +p.dataset.pt);
+      if (this.settings.narrSlides) this.speakSlide(k, s, +p.dataset.pt);
+    });
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
     this.showSlide(k, 0);
   }
@@ -614,15 +679,16 @@ class App {
     box.querySelectorAll('[data-fig]').forEach((b) => b.addEventListener('click', () => {
       box.querySelectorAll('[data-fig]').forEach((x) => x.classList.toggle('on', x === b));
       const fb = box.querySelector('.cg-figbox');
-      if (b.dataset.fig === 'img') fb.innerHTML = fig;
+      if (b.dataset.fig === 'img') { fb.innerHTML = fig; this.setPoint(k, 0); }
       else { fb.innerHTML = '<div class="cg-tool"></div>'; TOOLS[s.tool](fb.firstChild); }
     }));
     this.markRead(k, s);
+    this.setPoint(k, 0);
     requestAnimationFrame(() => this.fitSlideText());
     if (this.deckUser) this.speakSlide(k, s);
   }
   slideText(s, i, n) {
-    return `<h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>
+    return `<h3>${esc(s.t)}</h3><p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p, j) => `<li data-pt="${j + 1}">${strong(p)}</li>`).join('')}</ul>
       <div class="cg-slnav"><button data-step-slide="-1">◀ Précédente</button><span>${i + 1} / ${n}</span><button class="primary" data-step-slide="1">Suivante ▶</button></div>`;
   }
   // Texte des fiches aussi gros que possible sans ascenseur (comme le chariot) : image dans le tiers de gauche,
@@ -760,6 +826,7 @@ class App {
       this.speakPage(`${c.e} ${c.lessons.join(' ')}`);
       requestAnimationFrame(() => this.fitSlideText());
     }));
+    const cf = box.querySelector('.th-fig'); if (cf) { this.tapIllus(cf); this.runIllus(cf); }
     if (user) this.speakPage(`${c.title}. ${c.facts.join(' ')} ${c.q}`);
     requestAnimationFrame(() => this.fitSlideText());
   }
@@ -849,6 +916,8 @@ class App {
     this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); this.fitHome(); save(); requestAnimationFrame(() => this.fitSlideText()); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
+    $('#opt-still').checked = !!S.stillIllus; document.body.classList.toggle('still-illus', !!S.stillIllus);
+    $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix du Québec). La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en voix du Québec se créent à la publication.";

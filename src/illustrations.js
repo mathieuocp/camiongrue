@@ -33,6 +33,37 @@ const no = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ci
 const svg = (body) => `<svg class="th-svg" viewBox="0 0 240 160" fill="none" stroke-linejoin="round">${body}</svg>`;
 const bolt = (x, y, s = 1) => `<path d="M${x} ${y} l${-4 * s} ${8 * s} h${4 * s} l${-3 * s} ${8 * s} l${9 * s} ${-11 * s} h${-4.5 * s} l${3 * s} ${-5 * s} z" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>`;
 
+// Scènes des illustrations de la Sécurité (comme le chariot, demande 168) : la figure porte data-pt = point lu
+// (0 : le risque, puis chaque règle). show : points où le groupe paraît ; hide : points où il disparaît ;
+// on : points où il est mis en évidence (les autres parties marquées « on » pâlissent) ;
+// a : { point: 'animation CSS' } ; o : transform-origin ; v : variables des keyframes (--fx, --fy, --fr, --fo, --sw).
+// Les animations finissent sur le dessin de base : « Figer les animations » montre le dessin au repos.
+function sc(body, { show, hide, on, a, o, v } = {}) {
+  const L = (x) => [].concat(x).join(' ');
+  let at = '';
+  const st = [];
+  if (show != null) at += ` data-show="${L(show)}"`;
+  if (hide != null) at += ` data-hide="${L(hide)}"`;
+  if (on != null) at += ` data-on="${L(on)}"`;
+  if (a) { at += ` data-a="${Object.keys(a).join(' ')}"`; for (const [k, x] of Object.entries(a)) st.push(`--a${k}:${x}`); }
+  if (o) st.push(`transform-origin:${o}`);
+  if (v) st.push(v);
+  return `<g${at}${st.length ? ` style="${st.join(';')}"` : ''}>${body}</g>`;
+}
+// trait qui se trace (pathLength = 1) : animation cg-draw
+const drawn = (d, c, w = 1.4, extra = '') => `<path d="${d}" pathLength="1" stroke-dasharray="1" stroke="${c}" stroke-width="${w}"${extra}/>`;
+// crochet, élingues et charge sous la tête de flèche (x, y), câble de drop px
+function hang(x, y, drop, [lw, lh, col] = [16, 12, KRAFT]) {
+  const hy = y + drop;
+  return `<path d="M${x} ${y} V${hy}" stroke="${GRY}" stroke-width=".8"/><rect x="${r2(x - 2.4)}" y="${hy}" width="4.8" height="5" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M${x} ${r2(hy + 5)} v2 c0 2 -2.6 2.4 -2.6 4.4 c0 1.6 2.6 2.1 3.8 .4" stroke="${INK}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`
+    + `<path d="M${x} ${r2(hy + 11)} L${r2(x - lw * 0.4)} ${r2(hy + 18)} M${x} ${r2(hy + 11)} L${r2(x + lw * 0.4)} ${r2(hy + 18)}" stroke="${INK}" stroke-width=".7"/>`
+    + `<rect x="${r2(x - lw / 2)}" y="${r2(hy + 18)}" width="${lw}" height="${lh}" fill="${col}" stroke="${INK}" stroke-width=".8"/>`;
+}
+// personne vue de dessus (poste de commande, signaleur)
+const topPerson = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="${VEST}" stroke="${INK}"/><circle cx="${x}" cy="${y}" r="2.5" fill="${YEL}"/>`;
+const STEPS = (n) => `steps(${n}, end)`;
+
 // Personne vue de côté (debout), pieds en (x, base), hauteur h (px)
 function person(x, base, h = 34, { vest = VEST } = {}) {
   const k = h / 34;
@@ -101,61 +132,90 @@ function lineContact(extra = '') {
 }
 
 export const THEORY_ILLUS = {
+  // 0 : les trois sources paraissent l'une après l'autre ; 1 à 3 : la loi (arrêt des travaux au point 1) ; 4 : le manuel
   'Pourquoi cette formation': svg(
     txt(120, 16, 'Trois sources de règles', { anchor: 'middle', size: 9, weight: 700 })
-    + doc(14, 30, 60, 80, 'LSST · CSTC', 'Loi et règlements') + num(14, 30, 1)
-    + doc(90, 30, 60, 80, 'CSA · ASME', 'Normes') + num(90, 30, 2)
-    + doc(166, 30, 60, 80, 'Manuel', 'Fabricant') + num(166, 30, 3)
+    + sc(doc(14, 30, 60, 80, 'LSST · CSTC', 'Loi et règlements') + num(14, 30, 1), { on: [1, 2, 3], a: { 0: 'cg-from .6s ease-out .1s both' }, v: '--fo:0;--fy:10px' })
+    + sc(doc(90, 30, 60, 80, 'CSA · ASME', 'Normes') + num(90, 30, 2), { on: [], a: { 0: 'cg-from .6s ease-out .7s both' }, v: '--fo:0;--fy:10px' })
+    + sc(doc(166, 30, 60, 80, 'Manuel', 'Fabricant') + num(166, 30, 3), { on: [4], a: { 0: 'cg-from .6s ease-out 1.3s both' }, v: '--fo:0;--fy:10px' })
+    + sc(`<path d="M52 66 l7 -7 h10 l7 7 v10 l-7 7 h-10 l-7 -7 z" fill="${RED}" stroke="#fff" stroke-width="1.2"/>` + txt(64, 74, 'Arrêt', { anchor: 'middle', size: 6, fill: '#fff', weight: 800 }), { show: 1, a: { 1: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
     + txt(120, 148, 'Respectez les trois sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
   ),
+  // 1 : le programme de prévention ; 2 : le cercle autour de l'opérateur ; 3 : l'autre personne aussi ; 4 : un risque repéré
   'Vos obligations': (() => {
-    const t = truck(10, 130, 11, { a1: 0.75, a2: -0.6, drop: 3, load: [1.6, 1.0] });
-    return svg(t.s + ground(4, 236, 130) + person(165, 130, 30) + `<circle cx="165" cy="112" r="28" stroke="${GRN}" stroke-width="1" stroke-dasharray="3 2"/>`
-      + person(214, 130, 30, { vest: '#9aa0a6' }) + ok(226, 90) + txt(120, 152, 'Je me protège et je protège les autres', { anchor: 'middle', size: 6.4, upper: false, weight: 700 }));
+    const t = truck(34, 130, 11, { a1: 0.75, a2: -0.6, drop: 3, load: [1.6, 1.0] });
+    return svg(t.s + ground(4, 236, 130) + person(165, 130, 30)
+      + sc(drawn('M193 112 a28 28 0 1 1 0 -0.1', GRN, 1), { on: [2], a: { 2: 'cg-draw 1.4s ease-in-out .2s both' } })
+      + person(214, 130, 30, { vest: '#9aa0a6' }) + sc(ok(226, 90), { on: [3], a: { 3: 'cg-from .5s ease-out 1.6s both' }, v: '--fo:0' })
+      + sc(drawn('M236 112 C236 148 140 148 140 112 C140 76 236 76 236 112', GRN, 1), { show: 3, a: { 3: 'cg-draw 1.4s ease-in-out .2s both' } })
+      + sc(`<rect x="176" y="96" width="14" height="18" fill="#fff" stroke="${INK}" stroke-width=".8"/><path d="M179 101 h8 M179 105 h8 M179 109 h6" stroke="${INK}" stroke-width=".5"/>`, { show: 1, a: { 1: 'cg-from .6s ease-out .2s both' }, v: '--fo:0;--fy:-8px' })
+      + sc(`<path d="M50 108 l9 -16 l9 16 z" fill="${YEL}" stroke="${INK}"/>${txt(59, 106, '!', { anchor: 'middle', size: 9, weight: 800 })}` + ok(70, 92, 0.8), { show: 4, a: { 4: 'cg-from .6s ease-out .2s both' }, v: '--fo:0' })
+      + txt(120, 152, 'Je me protège et je protège les autres', { anchor: 'middle', size: 6.4, upper: false, weight: 700 }));
   })(),
+  // 0 : les trois panneaux paraissent ; 1 : méthode ; 2 : grue inspectée ; 3 à 5 : formation, autorisation, certificat
   "Les obligations de l'employeur": svg(
-    [['Grue inspectée', 40], ['Méthode écrite', 120], ['Formation', 200]].map(([t, x], i) => `<rect x="${x - 34}" y="26" width="68" height="86" fill="${WHT}" stroke="${INK}" stroke-width="1.1"/>` + num(x - 34, 26, i + 1)
+    [['Grue inspectée', 40, [2]], ['Méthode écrite', 120, [1]], ['Formation', 200, [3, 4, 5]]].map(([t, x, on], i) => sc(`<rect x="${x - 34}" y="26" width="68" height="86" fill="${WHT}" stroke="${INK}" stroke-width="1.1"/>` + num(x - 34, 26, i + 1)
       + (i === 0 ? `<path d="M${x - 20} 92 h40 M${x - 14} 92 v-28 l20 -14" stroke="${CRANE}" stroke-width="4" stroke-linecap="round"/>${ok(x + 18, 56, 0.8)}`
         : i === 1 ? `<rect x="${x - 16}" y="42" width="32" height="46" fill="#fff" stroke="${INK}"/><path d="M${x - 11} 52 h22 M${x - 11} 58 h18 M${x - 11} 64 h22 M${x - 11} 70 h14 M${x - 11} 76 h20" stroke="${INK}" stroke-width=".6"/>`
           : person(x - 10, 94, 36) + person(x + 12, 94, 30, { vest: '#9aa0a6' }))
-      + txt(x, 126, t, { anchor: 'middle', size: 7.4, weight: 800 })).join('')
+      + txt(x, 126, t, { anchor: 'middle', size: 7.4, weight: 800 }), { on, a: { 0: `cg-from .6s ease-out ${0.1 + i * 0.6}s both` }, v: '--fo:0;--fy:10px' })).join('')
+    + sc(ok(222, 40, 0.9), { show: 4, a: { 4: 'cg-from .5s ease-out .4s both' }, v: '--fo:0' })
+    + sc(`<rect x="196" y="34" width="32" height="20" rx="2" fill="#fff" stroke="${SAE}" stroke-width="1.2"/>` + txt(212, 47, 'CCQ', { anchor: 'middle', size: 7, weight: 800, fill: SAE }), { show: 5, a: { 5: 'cg-from .5s ease-out .4s both' }, v: '--fo:0;--fy:-8px' })
     + txt(120, 146, 'LSST, art. 51', { anchor: 'middle', size: 7, fill: GRY })
   ),
+  // 0 et 4 : le danger ; 1 et 2 : aviser le supérieur ; 3 : analyser, puis la solution
   'Le droit de refus': svg(
-    [['Danger', 30], ['Aviser', 95], ['Analyser', 160], ['Solution', 215]].map(([t, x], i) => `<circle cx="${x}" cy="62" r="20" fill="${i === 0 ? '#fdeaea' : i === 3 ? '#e6f3e8' : WHT}" stroke="${INK}" stroke-width="1.1"/>`
-      + (i < 3 ? arrow(x + 22, 62, x + 41, 62, { c: INK }) : '') + txt(x, 98, t, { anchor: 'middle', size: 7.5, weight: 800 })).join('')
-    + bolt(32, 48, 1.3) + person(89, 78, 26) + person(101, 78, 24, { vest: SAE })
-    + `<path d="M150 56 h20 M150 62 h20 M150 68 h14" stroke="${INK}" stroke-width=".8"/>` + ok(215, 62, 1.3)
+    [['Danger', 30, [0, 4]], ['Aviser', 95, [1, 2]], ['Analyser', 160, [3]], ['Solution', 215, [3]]].map(([t, x, on], i) => sc(`<circle cx="${x}" cy="62" r="20" fill="${i === 0 ? '#fdeaea' : i === 3 ? '#e6f3e8' : WHT}" stroke="${INK}" stroke-width="1.1"/>`
+      + (i === 0 ? bolt(32, 48, 1.3) : i === 1 ? person(89, 78, 26) + person(101, 78, 24, { vest: SAE }) : i === 2 ? `<path d="M150 56 h20 M150 62 h20 M150 68 h14" stroke="${INK}" stroke-width=".8"/>` : ok(215, 62, 1.3))
+      + txt(x, 98, t, { anchor: 'middle', size: 7.5, weight: 800 }), { on, a: i === 3 ? { 3: 'cg-from .6s ease-out 1.2s both' } : undefined, v: i === 3 ? '--fo:0' : undefined })
+      + (i < 3 ? arrow(x + 22, 62, x + 41, 62, { c: INK }) : '')).join('')
     + txt(120, 128, 'LSST, art. 12 et 15', { anchor: 'middle', size: 7, fill: GRY }) + txt(120, 144, 'Le refus est un moment d’analyse', { anchor: 'middle', size: 7, upper: false, weight: 700, fill: SAE })
   ),
+  // 0 : chantier (CSTC) ou ailleurs (RSST) ; 1 : CSTC ; 2 : RSST ; 3 : normes des grues articulées ; 4 : des grues mobiles ; 5 : tableau
   'Règlements et normes': svg(
-    doc(10, 24, 50, 72, 'CSTC', 'Règlement') + doc(68, 24, 50, 72, 'Z150.3', 'Norme CSA') + doc(126, 24, 50, 72, 'B30.22', 'Norme ASME')
-    + `<rect x="184" y="24" width="48" height="72" fill="#fff" stroke="${INK}" stroke-width="1"/>` + txt(208, 36, 'Tableau', { anchor: 'middle', size: 6.5, weight: 800 })
-    + [0, 1, 2, 3, 4].map((i) => `<rect x="${189 + i * 8}" y="${88 - (40 - i * 7)}" width="6" height="${40 - i * 7}" fill="${SAE}"/>`).join('') + txt(208, 107, 'Fabricant', { anchor: 'middle', size: 6.5, weight: 700 })
-    + txt(120, 140, 'Chantier : CSTC · ailleurs : RSST', { anchor: 'middle', size: 7, weight: 700, fill: SAE })
+    sc(sc(doc(10, 24, 50, 72, 'CSTC', 'Règlement'), { hide: 2 }) + sc(doc(10, 24, 50, 72, 'RSST', 'Règlement'), { show: 2, a: { 2: 'cg-from .5s ease-out .2s both' }, v: '--fo:0' }), { on: [1, 2] })
+    + sc(sc(doc(68, 24, 50, 72, 'Z150.3', 'Norme CSA'), { hide: 4 }) + sc(doc(68, 24, 50, 72, 'Z150', 'Norme CSA'), { show: 4, a: { 4: 'cg-from .5s ease-out .2s both' }, v: '--fo:0' }), { on: [3, 4] })
+    + sc(sc(doc(126, 24, 50, 72, 'B30.22', 'Norme ASME'), { hide: 4 }) + sc(doc(126, 24, 50, 72, 'B30.5', 'Norme ASME'), { show: 4, a: { 4: 'cg-from .5s ease-out .5s both' }, v: '--fo:0' }), { on: [3, 4] })
+    + sc(`<rect x="184" y="24" width="48" height="72" fill="#fff" stroke="${INK}" stroke-width="1"/>` + txt(208, 36, 'Tableau', { anchor: 'middle', size: 6.5, weight: 800 })
+      + [0, 1, 2, 3, 4].map((i) => `<rect x="${189 + i * 8}" y="${88 - (40 - i * 7)}" width="6" height="${40 - i * 7}" fill="${SAE}"/>`).join('') + txt(208, 107, 'Fabricant', { anchor: 'middle', size: 6.5, weight: 700 }), { on: [5] })
+    + sc(txt(120, 140, 'Chantier : CSTC · ailleurs : RSST', { anchor: 'middle', size: 7, weight: 700, fill: SAE }), { on: [0] })
   ),
 };
 
 export const SAFETY_ILLUS = {
+  // D21 : la personne aux commandes reste sur la machine ; en cas de feu seulement, saut pieds joints loin de la
+  // machine, puis petits pas. 0 : sol sous tension ; 1 : rester sur le camion ; 2 : tout le monde recule ;
+  // 3 : appeler ; 4 : feu, saut pieds joints ; 5 : petits pas
   'Contact avec une ligne électrique : que faire': svg(
-    `<rect x="40" y="132" width="196" height="4" fill="${RED}" opacity=".35"/><path d="M40 128 V140" stroke="${RED}" stroke-width="1.2" stroke-dasharray="2 2"/>`
+    sc(`<rect x="40" y="132" width="196" height="4" fill="${RED}" opacity=".35"/><path d="M40 128 V140" stroke="${RED}" stroke-width="1.2" stroke-dasharray="2 2"/>`, { a: { 2: 'cg-flash 1.6s ease-in-out .3s both' } })
+    + sc([34, 58, 82].map((r, i) => sc(`<ellipse cx="150" cy="136" rx="${r}" ry="${r / 9}" stroke="${YEL}" stroke-width="1.6"/>`, { a: { 0: `cg-blinkin 1.4s ease-in-out ${0.2 + i * 0.3}s both` } })).join(''), { show: 0 })
     + lineContact()
-    + ground(2, 238, 136) + person(24, 136, 26) + ok(34, 100)
-    + arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, '10 m', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false })
+    + sc(sc(`<path d="M196 104 q-4 -8 1 -14 q1 6 5 4 q-1 -7 4 -12 q1 9 6 12 q3 -4 2 -8 q6 6 3 18 z" fill="#f08a24" stroke="${RED}" stroke-width=".8"/>`, { a: { 4: 'cg-flash 1.6s ease-in-out .1s both' } }), { show: [4, 5] })
+    + sc(person(146, 124, 20) + ok(158, 94, 0.8), { show: 1, a: { 1: 'cg-from .6s ease-out .2s both' }, v: '--fo:0' })
+    + ground(2, 238, 136)
+    + sc(person(24, 136, 26) + ok(34, 100), { a: { 2: 'cg-from 2.6s ease-out .3s both' }, v: '--fx:62px' })
+    + sc(`<rect x="6" y="104" width="7" height="12" rx="1.5" fill="${INK}"/><rect x="7.5" y="106" width="4" height="5" fill="#cfe8d4"/>` + txt(10, 100, '911', { anchor: 'middle', size: 6.5, weight: 800, fill: RED, upper: false }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
+    + sc(person(74, 136, 22), { show: 4, a: { 4: 'cg-jump 1.4s ease-out 1s both' }, v: '--fx:40px;--fy:-12px' })
+    + sc(person(48, 136, 22), { show: 5, a: { 5: `cg-from 3s ${STEPS(6)} .3s both` }, v: '--fx:26px' })
+    + sc(arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, '10 m', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false }), { on: [2] })
     + txt(120, 156, 'Zone interdite : 10 m · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
   ),
+  // 0 : l'élingue à angle faible ; 1 : l'étiquette ; 2 : les deux angles ; 3 : l'inspection ; 4 : les coins de protection
   'Élingues et accessoires': svg(
     [[52, 26, 60, true, '60°'], [166, 70, 30, false, '30°']].map(([x, top, deg, good, lab]) => {
       const h = 104 - top, half = r2(h / Math.tan(deg * Math.PI / 180));
-      return `<path d="M${x} 12 V${top - 6}" stroke="${GRY}" stroke-width=".8"/><path d="M${x} ${top - 6} v2 c0 2 -2.6 2.4 -2.6 4.4 c0 1.6 2.6 2.1 3.8 .4" stroke="${INK}" stroke-width="1.1" fill="none"/>`
-        + `<path d="M${x} ${top} L${x - half} 104 M${x} ${top} L${x + half} 104" stroke="${good ? GRN : RED}" stroke-width="1.8"/>`
+      return sc(`<path d="M${x} 12 V${top - 6}" stroke="${GRY}" stroke-width=".8"/><path d="M${x} ${top - 6} v2 c0 2 -2.6 2.4 -2.6 4.4 c0 1.6 2.6 2.1 3.8 .4" stroke="${INK}" stroke-width="1.1" fill="none"/>`
+        + sc(`<path d="M${x} ${top} L${x - half} 104 M${x} ${top} L${x + half} 104" stroke="${good ? GRN : RED}" stroke-width="1.8"/>`, good ? {} : { a: { 0: 'cg-flash 1.6s ease-in-out .2s both', 2: 'cg-flash 1.6s ease-in-out .2s both' } })
         + `<rect x="${x - half - 4}" y="104" width="${2 * half + 8}" height="16" fill="${KRAFT}" stroke="${INK}"/>`
-        + `<path d="M${x + half - 16} 104 A16 16 0 0 0 ${r2(x + half - 16 * Math.cos(deg * Math.PI / 180))} ${r2(104 - 16 * Math.sin(deg * Math.PI / 180))}" stroke="${INK}" stroke-width=".8"/>`
-        + txt(x + half - 24, 100, lab, { size: 7, weight: 800, upper: false, anchor: 'end' })
+        + sc(`<path d="M${x + half - 16} 104 A16 16 0 0 0 ${r2(x + half - 16 * Math.cos(deg * Math.PI / 180))} ${r2(104 - 16 * Math.sin(deg * Math.PI / 180))}" stroke="${INK}" stroke-width=".8"/>`
+          + txt(x + half - 24, 100, lab, { size: 7, weight: 800, upper: false, anchor: 'end' }), { a: { 2: 'cg-from .6s ease-out .4s both' }, v: '--fo:0' })
         + (good ? ok(x + 30, 34) : no(x + 40, 44))
         + txt(x, 136, good ? '60° ou plus' : 'Chaque élingue', { anchor: 'middle', size: 7, weight: 800, fill: good ? GRN : RED, upper: false })
-        + txt(x, 146, good ? 'Force normale' : 'porte toute la charge', { anchor: 'middle', size: 6.5, weight: 700, fill: good ? GRN : RED, upper: false });
+        + txt(x, 146, good ? 'Force normale' : 'porte toute la charge', { anchor: 'middle', size: 6.5, weight: 700, fill: good ? GRN : RED, upper: false }), { on: good ? [1, 3, 4] : [0] });
     }).join('')
+    + sc(`<path d="M24 60 l12 -4 l3 9 l-12 4 z" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>` + txt(31, 65, '2 t', { anchor: 'middle', size: 5, weight: 800, upper: false }), { show: 1, a: { 1: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-6px' })
+    + sc(`<circle cx="34" cy="82" r="7" fill="#fff" fill-opacity=".5" stroke="${INK}" stroke-width="1.4"/><path d="M39 87 l7 7" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`, { show: 3, a: { 3: 'cg-from 2.6s ease-in-out .3s both' }, v: '--fx:16px;--fy:-44px' })
+    + sc(`<path d="M3 101 h8 v6 M101 101 h-8 v6" stroke="${INK}" stroke-width="2.4"/>`, { show: 4, a: { 4: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-8px' })
   ),
   'Gestes interdits': svg(
     // 1. Personne sur la charge
@@ -173,42 +233,82 @@ export const SAFETY_ILLUS = {
     + txt(200, 122, 'Rouler', { anchor: 'middle', size: 6.5, weight: 800 }) + txt(200, 132, 'grue sortie', { anchor: 'middle', size: 6.2, upper: false })
     + txt(120, 152, 'Levage vertical, camion arrêté et stabilisé', { anchor: 'middle', size: 7, upper: false, weight: 700, fill: SAE })
   ),
+  // 0 : la liste se coche ; 1 : le poids ; 2 : portée, dépôt, tableau ; 3 : le camion se rapproche ;
+  // 4 : le vent fait balancer la charge ; 5 : rafale ou orage, levage arrêté
   'Planifier le levage': (() => {
-    const t = truck(4, 134, 10, { a1: 0.55, a2: -0.3, len2: 5.8, drop: 3.4, load: [1.2, 1.2] });
-    return svg(t.s + ground(2, 238, 134)
-      + arrow(t.hook[0], 22, t.axis, 22, { c: SAE, both: true }) + `<path d="M${t.axis} 18 V134 M${t.hook[0]} 18 V${t.hook[1] - 30}" stroke="${SAE}" stroke-width=".6" stroke-dasharray="3 2"/>`
-      + txt((t.axis + t.hook[0]) / 2, 15, 'Portée', { anchor: 'middle', size: 7, fill: SAE, weight: 800 })
-      + `<rect x="164" y="16" width="70" height="52" fill="${WHT}" stroke="${INK}"/>` + ['Poids', 'Portée', 'Dépôt', 'Tableau'].map((w, i) => txt(170, 28 + i * 11, w, { size: 6.5, weight: 800 }) + `<path class="th-draw" d="M218 ${25 + i * 11} l3 3 6 -6" stroke="${GRN}" stroke-width="1.5"/>`).join(''));
+    const t = truck(110, 134, 10, { a1: 0.55, a2: -0.3, len2: 5.8, hookOn: false });
+    const [tx, ty] = t.tip;
+    const load = sc(sc(hang(tx, ty, 24, [18, 14, KRAFT]), { on: [1] }), { a: { 4: 'cg-swing 3s ease-in-out .3s both', 5: 'cg-swing 2.2s ease-in-out .3s 2 both' }, o: `${tx}px ${ty}px`, v: '--sw:10deg' });
+    const reach = sc(arrow(tx, 146, t.axis, 146, { c: SAE, both: true }) + `<path d="M${t.axis} ${t.axis > 0 ? 104 : 0} V150 M${tx} ${r2(ty + 56)} V150" stroke="${SAE}" stroke-width=".6" stroke-dasharray="3 2"/>`
+      + txt((t.axis + tx) / 2, 157, 'Portée', { anchor: 'middle', size: 7, fill: SAE, weight: 800 }), { on: [2] });
+    const list = ['Poids', 'Portée', 'Dépôt', 'Tableau'].map((w, i) => sc(txt(170, 28 + i * 11, w, { size: 6.5, weight: 800 })
+      + sc(drawn(`M218 ${25 + i * 11} l3 3 6 -6`, GRN, 1.5), { a: { 0: `cg-draw .5s ease-out ${0.2 + i * 0.6}s both`, ...(i === 0 ? { 1: 'cg-draw .6s ease-out .6s both' } : { 2: `cg-draw .5s ease-out ${0.2 + i * 0.6}s both` }) } }), { on: i === 0 ? [1] : [2] })).join('');
+    return svg(sc(t.s + load + reach, { a: { 3: 'cg-from 2.6s ease-in-out .3s both' }, v: '--fx:36px' }) + ground(2, 238, 134)
+      + sc(`<rect x="164" y="16" width="70" height="52" fill="${WHT}" stroke="${INK}"/>` + list, { hide: [4, 5] })
+      + sc(arrow(232, 94, 204, 94, { c: GRN, w: 2.2, s: 6 }), { show: 3, a: { 3: 'cg-from .5s ease-out .2s both' }, v: '--fo:0' })
+      + sc([28, 42, 56].map((y, i) => sc(arrow(230, y, 190, y + 3, { c: SAE, w: 1.4 }), { a: { 4: `cg-from .8s ease-out ${i * 0.3}s both`, 5: `cg-from .5s ease-out ${i * 0.15}s both` }, v: '--fo:0;--fx:18px' })).join('')
+        + txt(210, 18, 'Vent', { anchor: 'middle', size: 8, weight: 800, fill: SAE }), { show: [4, 5] })
+      + sc(`<path d="M150 22 a8 8 0 0 1 14 -6 a9 9 0 0 1 16 4 a6 6 0 0 1 0 12 h-28 a5 5 0 0 1 -2 -10 z" fill="#9aa0a6" stroke="${INK}" stroke-width=".7"/>`
+        + sc(bolt(164, 30, 0.9), { a: { 5: 'cg-blinkin 1.2s linear .8s both' } }) + sc(no(50, 84), { a: { 5: 'cg-from .5s ease-out 2.2s both' }, v: '--fo:0' }), { show: 5 }));
   })(),
+  // vue de dessus. 0 : la flèche balaie la zone ; 1 : l'équipement ; 2 : les cônes ; 3 : la charge passe à
+  // l'écart de la personne ; 5 : la personne sort de sous la charge
   'Zone de travail et ÉPI': (() => {
     const cones = [];
     for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; cones.push([92 + Math.cos(a) * 70, 80 + Math.sin(a) * 60]); }
-    return svg(`<ellipse cx="92" cy="80" rx="62" ry="52" fill="#fdeaea" stroke="${RED}" stroke-dasharray="4 3"/>`
+    return svg(sc(`<ellipse cx="92" cy="80" rx="62" ry="52" fill="#fdeaea" stroke="${RED}" stroke-dasharray="4 3"/>`, { on: [0, 5] })
       + `<rect x="52" y="70" width="90" height="20" fill="#8a7458" stroke="${INK}"/><rect x="142" y="70" width="22" height="20" fill="${CAB}" stroke="${INK}"/>`
-      + `<g class="cg-sweep" style="transform-origin:130px 80px"><path d="M130 80 L72 44" stroke="${CRANE}" stroke-width="5" stroke-linecap="round"/></g><circle cx="130" cy="80" r="4" fill="${INK}"/>`
-      + cones.map(([x, y]) => `<path d="M${r2(x)} ${r2(y - 4)} l3 7 h-6 z" fill="${VEST}" stroke="${INK}" stroke-width=".5"/>`).join('')
+      + sc(`<path d="M130 80 L72 44" stroke="${CRANE}" stroke-width="5" stroke-linecap="round"/><rect x="64" y="36" width="14" height="12" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>`,
+        { a: { 0: 'cg-sweep 7s ease-in-out .2s both', 3: 'cg-from 2.4s ease-in-out .4s both' }, o: '130px 80px', v: '--fr:-62deg' }) + `<circle cx="130" cy="80" r="4" fill="${INK}"/>`
+      + sc(cones.map(([x, y], k) => sc(`<path d="M${r2(x)} ${r2(y - 4)} l3 7 h-6 z" fill="${VEST}" stroke="${INK}" stroke-width=".5"/>`, { a: { 2: `cg-from .35s ease-out ${0.1 + k * 0.15}s both` }, v: '--fo:0;--fy:-6px' })).join(''), { on: [2] })
       + txt(92, 154, 'Zone de danger', { anchor: 'middle', size: 7.5, weight: 800, fill: RED })
-      + ['Casque', 'Bottes', 'Gants', 'Lunettes', 'Dossard'].map((t, i) => `<rect x="176" y="${22 + i * 24}" width="58" height="19" fill="${WHT}" stroke="${INK}" stroke-width=".8"/>` + txt(181, 35 + i * 24, t, { size: 6.5, weight: 700 }) + `<path d="M222 ${29 + i * 24} l2.5 2.5 5 -5" stroke="${GRN}" stroke-width="1.4"/>`).join(''));
+      + sc(['Casque', 'Bottes', 'Gants', 'Lunettes', 'Dossard'].map((t, i) => sc(`<rect x="176" y="${22 + i * 24}" width="58" height="19" fill="${WHT}" stroke="${INK}" stroke-width=".8"/>` + txt(181, 35 + i * 24, t, { size: 6.5, weight: 700 })
+        + sc(drawn(`M222 ${29 + i * 24} l2.5 2.5 5 -5`, GRN, 1.4), { a: { 1: `cg-draw .4s ease-out ${0.3 + i * 0.45}s both` } }), { a: { 1: `cg-from .4s ease-out ${i * 0.45}s both` }, v: '--fo:.25;--fx:6px' })).join(''), { on: [1] })
+      + sc(topPerson(22, 140) + ok(10, 126, 0.8), { show: 3 })
+      + sc(topPerson(16, 16), { show: 5, a: { 5: 'cg-from 2.4s ease-in-out 1.6s both' }, v: '--fx:56px;--fy:28px' })
+      + sc(no(88, 28), { show: 5, a: { 5: 'cg-flash 1.4s ease-in-out .2s both' } }));
   })(),
+  // 0 : une flèche trop longue touche la ligne ; 1 : la distance d'approche ; 2 : le camion se place loin de la ligne ;
+  // 3 : la limite réglée du limiteur de portée ; 5 : la tension inconnue
   'Lignes électriques': (() => {
-    const t = truck(2, 136, 8.5, { a1: 0.9, a2: -0.25, len2: 6.2, drop: 2.5 });
-    return svg(`<rect x="160" y="2" width="76" height="60" fill="${RED}" opacity=".1"/><path d="M160 2 V62 H236" stroke="${RED}" stroke-dasharray="3 2"/>`
-      + `<path d="M222 22 V136" stroke="${INK}" stroke-width="3"/><path d="M210 28 h24" stroke="${INK}" stroke-width="2"/>`
-      + `<path d="M184 28 Q205 31 222 28 M184 33 Q205 36 222 33" stroke="${INK}" stroke-width="1.1"/>` + bolt(196, 38, 0.8)
-      + arrow(160, 70, 184, 70, { c: RED, both: true }) + txt(172, 82, '3 m', { anchor: 'middle', size: 8, weight: 800, fill: RED })
-      + t.s + ground(2, 238, 136) + ok(t.tip[0] - 4, t.tip[1] - 12)
+    const t = truck(118, 136, 8.5, { a1: 0.9, a2: -0.3, len2: 6.0, drop: 2 });
+    const [x, y] = t.tip;
+    return svg(sc(`<rect x="2" y="2" width="94" height="57" fill="${RED}" opacity=".1"/><path d="M96 2 V59 H2" stroke="${RED}" stroke-dasharray="3 2"/>`
+        + arrow(70, 42, 96, 42, { c: RED, both: true }) + txt(83, 54, '3 m', { anchor: 'middle', size: 8, weight: 800, fill: RED, upper: false }), { on: [1], a: { 1: 'cg-flash 1.6s ease-in-out .2s both' } })
+      + `<path d="M18 22 V136" stroke="${INK}" stroke-width="3"/><path d="M6 28 h24" stroke="${INK}" stroke-width="2"/>`
+      + `<path d="M18 28 Q44 31 70 28 M18 33 Q44 36 70 33" stroke="${INK}" stroke-width="1.1"/>` + bolt(42, 40, 0.8)
+      + sc(t.s + ok(x + 12, y - 12), { a: { 2: 'cg-from 2.6s ease-in-out .3s both' }, v: '--fx:-30px' })
+      + sc(drawn(`M${x} ${y} L72 33`, RED, 2.2, ' stroke-linecap="round"'), { show: 0, a: { 0: 'cg-draw 1.2s ease-in .2s both' } })
+      + sc(sc(`<circle cx="72" cy="33" r="7" fill="${YEL}" opacity=".7"/>` + bolt(76, 12, 0.9), { a: { 0: 'cg-blinkin 1.2s linear 1.4s both' } }), { show: 0 })
+      + sc(`<path d="M100 2 V136" stroke="${SAE}" stroke-width="1.4"/>` + txt(104, 12, 'Limite réglée', { size: 7, weight: 800, fill: SAE }), { show: 3, a: { 3: 'cg-flash 1.6s ease-in-out .3s both' } })
+      + sc(`<circle cx="44" cy="78" r="9" fill="#fff" stroke="${SAE}" stroke-width="1.4"/>` + txt(44, 82, '? V', { anchor: 'middle', size: 7, weight: 800, fill: SAE, upper: false }), { show: 5, a: { 5: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
+      + ground(2, 238, 136)
       + txt(120, 153, 'Moins de 125 000 V : 3 m (CSTC, art. 5.2.1)', { anchor: 'middle', size: 6.5, upper: false, weight: 700 }));
   })(),
-  Stabilisateurs: svg(
-    `<rect x="84" y="40" width="72" height="44" fill="${CAB}" stroke="${INK}"/><rect x="78" y="84" width="84" height="10" fill="${GRY}" stroke="${INK}"/>`
-    + `<circle cx="96" cy="106" r="11" fill="${INK}"/><circle cx="144" cy="106" r="11" fill="${INK}"/>`
-    + `<rect x="64" y="86" width="112" height="8" fill="${CRANE}" stroke="${INK}"/>`
-    + `<rect x="26" y="87" width="50" height="6" fill="#8e2a20" stroke="${INK}" stroke-width=".6"/><rect x="24" y="84" width="9" height="20" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/><rect x="26" y="100" width="5" height="12" fill="#ccc" stroke="${INK}" stroke-width=".5"/><rect x="20" y="111" width="17" height="4" fill="${INK}"/>`
-    + `<rect x="164" y="87" width="50" height="6" fill="#8e2a20" stroke="${INK}" stroke-width=".6"/><rect x="207" y="84" width="9" height="20" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/><rect x="209" y="100" width="5" height="12" fill="#ccc" stroke="${INK}" stroke-width=".5"/><rect x="203" y="111" width="17" height="4" fill="${INK}"/>`
-    + `<rect x="14" y="115" width="29" height="4" fill="#3f4a52"/><rect x="197" y="115" width="29" height="4" fill="#3f4a52"/>` + ground(4, 236, 119)
-    + num(44, 66, 1) + arrow(58, 78, 34, 78, { c: SAE }) + num(194, 60, 2) + arrow(226, 70, 226, 84, { c: SAE })
-    + txt(120, 140, '1. Sortir à l’horizontale · 2. Descendre au sol', { anchor: 'middle', size: 6.8, upper: false, weight: 700 })
-  ),
+  // vue de l'arrière. 0 : le camion penche ; 1 : bras à l'horizontale, puis vérins au sol ; 2 : mise de niveau ;
+  // 3 : le bord d'une tranchée ; 4 : le calage ; 5 : vérins remontés, puis bras rentrés
+  Stabilisateurs: (() => {
+    const side = (L) => {
+      const k = L ? 1 : -1;
+      const beam = L ? `<rect x="26" y="87" width="50" height="6" fill="#8e2a20" stroke="${INK}" stroke-width=".6"/><rect x="24" y="84" width="9" height="20" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/>`
+        : `<rect x="164" y="87" width="50" height="6" fill="#8e2a20" stroke="${INK}" stroke-width=".6"/><rect x="207" y="84" width="9" height="20" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/>`;
+      const rod = L ? `<rect x="26" y="100" width="5" height="12" fill="#ccc" stroke="${INK}" stroke-width=".5"/><rect x="20" y="111" width="17" height="4" fill="${INK}"/>`
+        : `<rect x="209" y="100" width="5" height="12" fill="#ccc" stroke="${INK}" stroke-width=".5"/><rect x="203" y="111" width="17" height="4" fill="${INK}"/>`;
+      return sc(beam + sc(rod, { a: { 1: 'cg-from 1s ease-in-out 1.7s both', 5: 'cg-to .9s ease-in-out .3s both' }, v: '--fx:0px;--fy:-11px' }),
+        { a: { 1: 'cg-from 1.4s ease-in-out .3s both', 5: 'cg-to 1.4s ease-in-out 1.3s both' }, v: `--fx:${40 * k}px` });
+    };
+    return svg(sc(`<rect x="84" y="40" width="72" height="44" fill="${CAB}" stroke="${INK}"/><rect x="78" y="84" width="84" height="10" fill="${GRY}" stroke="${INK}"/>`
+        + `<circle cx="96" cy="106" r="11" fill="${INK}"/><circle cx="144" cy="106" r="11" fill="${INK}"/>`
+        + side(true) + side(false) + `<rect x="64" y="86" width="112" height="8" fill="${CRANE}" stroke="${INK}"/>`, { a: { 0: 'cg-rock 2.6s ease-in-out .3s both' }, o: '211px 115px', v: '--sw:5deg' })
+      + sc(`<rect x="14" y="115" width="29" height="4" fill="#3f4a52"/><rect x="197" y="115" width="29" height="4" fill="#3f4a52"/>`, { on: [4], a: { 4: 'cg-from .7s ease-out .4s both' }, v: '--fo:0;--fy:-10px' })
+      + sc(`<path d="M170 119 l6 15 h16 l6 -15 z" fill="#5b4a3a" stroke="${INK}" stroke-width=".7"/><path d="M168 119 h32" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2"/>` + no(184, 102, 0.8), { show: 3, a: { 3: 'cg-from .6s ease-out .3s both' }, v: '--fo:0' })
+      + ground(4, 236, 119)
+      + sc(`<rect x="100" y="27" width="40" height="9" rx="4.5" fill="#e6f3e8" stroke="${INK}" stroke-width=".8"/><path d="M116 27 v9 M124 27 v9" stroke="${INK}" stroke-width=".5"/>`
+        + sc(`<circle cx="120" cy="31.5" r="3" fill="${GRN}"/>`, { a: { 2: 'cg-from 1.8s ease-in-out .3s both' }, v: '--fx:-13px' }), { show: 2 })
+      + sc(arrow(28, 58, 28, 82, { c: INK, w: 1.6 }) + txt(4, 54, 'Force', { size: 6.5, weight: 800, upper: false }), { show: 4, a: { 4: 'cg-from .5s ease-out 1.2s both' }, v: '--fo:0' })
+      + num(44, 66, 1) + arrow(58, 78, 34, 78, { c: SAE }) + num(194, 60, 2) + arrow(226, 70, 226, 84, { c: SAE })
+      + txt(120, 140, '1. Sortir à l’horizontale · 2. Descendre au sol', { anchor: 'middle', size: 6.8, upper: false, weight: 700 }));
+  })(),
   'Capacité du sol et calage': svg(
     [[60, 'Sans calage', 10, true], [180, 'Avec calage', 40, false]].map(([x, t, w, bad]) => `<rect x="${x - 5}" y="30" width="10" height="56" fill="#ccc" stroke="${INK}"/><rect x="${x - 12}" y="86" width="24" height="5" fill="${INK}"/>`
       + (bad ? '' : `<rect x="${x - w}" y="91" width="${w * 2}" height="7" fill="#3f4a52"/>`)
@@ -233,18 +333,28 @@ export const SAFETY_ILLUS = {
     + `<rect x="170" y="46" width="20" height="78" fill="#eee" stroke="${INK}" stroke-width=".7"/><rect x="170" y="54" width="20" height="70" fill="${YEL}"/><path d="M166 53.8 h28" stroke="${RED}" stroke-width="1.2"/>`
     + txt(196, 57, '90 %', { size: 6.5, fill: RED, weight: 800, upper: false }) + txt(196, 49, '100 %', { size: 6.5, weight: 800, upper: false })
   ),
+  // 0 : les colonnes montent, de la plus courte portée à la plus longue ; 1 : la portée réelle ; 2 : entre deux portées,
+  // la plus longue ; 4 et 5 : les témoins du limiteur
   'Tableau de charge': svg(
     `<rect x="12" y="14" width="216" height="112" fill="${WHT}" stroke="${INK}"/>` + [[3, 7200], [5, 4500], [7, 3150], [9, 2350], [11, 1800], [13, 1400]].map(([m, kg], i) => {
       const x = 26 + i * 33, h = kg / 7200 * 74;
-      return `<rect x="${x}" y="${110 - h}" width="24" height="${h}" fill="${SAE}" opacity="${r2(1 - i * 0.1)}"/>` + txt(x + 12, 106 - h, `${kg}`, { anchor: 'middle', size: 6, weight: 800, upper: false }) + txt(x + 12, 120, `${m} m`, { anchor: 'middle', size: 6.5, upper: false });
+      return sc(`<rect x="${x}" y="${110 - h}" width="24" height="${h}" fill="${SAE}" opacity="${r2(1 - i * 0.1)}"/>` + txt(x + 12, 106 - h, `${kg}`, { anchor: 'middle', size: 6, weight: 800, upper: false }), { on: i === 2 ? [1, 2] : [], a: { 0: `cg-grow .6s ease-out ${0.2 + i * 0.3}s both` }, v: 'transform-box:fill-box;transform-origin:50% 100%' }) + txt(x + 12, 120, `${m} m`, { anchor: 'middle', size: 6.5, upper: false });
     }).join('')
+    + sc(txt(104, 28, 'Portée 7 m', { anchor: 'middle', size: 6.5, weight: 800, fill: RED, upper: false }) + arrow(104, 32, 104, 62, { c: RED }), { show: 1, a: { 1: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-8px' })
+    + sc(txt(87, 28, 'Portée 6 m', { anchor: 'middle', size: 6.5, weight: 800, fill: RED, upper: false }) + arrow(87, 32, 87, 52, { c: RED })
+      + sc(arrow(90, 56, 102, 66, { c: GRN, w: 1.6 }), { a: { 2: 'cg-from .6s ease-out 1.2s both' }, v: '--fo:0' }), { show: 2, a: { 2: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-8px' })
+    + sc(`<rect x="168" y="18" width="50" height="16" rx="3" fill="${INK}"/>` + [[GRN, 180], [YEL, 193], [RED, 206]].map(([c, x], i) => sc(`<circle cx="${x}" cy="26" r="5" fill="${c}"/>`, { a: { 4: `cg-from .5s ease-out ${0.3 + i * 0.8}s both` }, v: '--fo:.15' })).join(''), { show: [4, 5] })
     + arrow(40, 138, 200, 138, { c: INK }) + txt(120, 153, 'Portée plus longue : capacité plus faible', { anchor: 'middle', size: 7, upper: false, weight: 700 })
   ),
+  // vue de dessus. 0 : la charge vient vers le poste ; 1 : le chemin libre ; 2 : la charge s'éloigne du poste ; 4 : le signaleur
   'Position du grutier': svg(
-    [[60, true], [180, false]].map(([x, good]) => `<rect x="${x - 40}" y="26" width="80" height="26" fill="#8a7458" stroke="${INK}"/><circle cx="${x}" cy="39" r="5" fill="${CRANE}" stroke="${INK}"/>`
+    [[60, true], [180, false]].map(([x, good]) => sc(`<rect x="${x - 40}" y="26" width="80" height="26" fill="#8a7458" stroke="${INK}"/>`
       + `<rect x="${x - 8}" y="52" width="16" height="5" fill="${GRY}"/><circle cx="${x}" cy="66" r="5" fill="${VEST}" stroke="${INK}"/><circle cx="${x}" cy="66" r="2.5" fill="${YEL}"/>`
-      + (good ? `<path d="M${x} 39 L${x + 46} 70" stroke="${CRANE}" stroke-width="4"/><rect x="${x + 40}" y="68" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${arrow(x, 74, x, 102, { c: GRN })}${txt(x, 116, 'Chemin libre', { anchor: 'middle', size: 6.5, weight: 700, fill: GRN })}${ok(x + 30, 98)}`
-        : `<path d="M${x} 39 L${x - 10} 74" stroke="${CRANE}" stroke-width="4"/><rect x="${x - 18}" y="72" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${arrow(x - 24, 70, x - 9, 68, { c: RED })}<rect x="${x - 40}" y="80" width="80" height="6" fill="${GRY}"/>${txt(x, 100, 'Mur derrière', { anchor: 'middle', size: 6.5, weight: 700, fill: RED })}${no(x + 30, 98)}`)).join('')
+      + (good ? sc(`<path d="M${x} 39 L${x + 46} 70" stroke="${CRANE}" stroke-width="4"/><rect x="${x + 40}" y="68" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>`, { a: { 2: 'cg-from 2.4s ease-in-out .3s both' }, o: `${x}px 39px`, v: '--fr:50deg' })
+          + sc(arrow(x, 74, x, 102, { c: GRN }), { a: { 1: 'cg-from .8s ease-out .3s both' }, v: '--fo:0;--fy:-12px' }) + `${txt(x, 116, 'Chemin libre', { anchor: 'middle', size: 6.5, weight: 700, fill: GRN })}${ok(x + 30, 98)}`
+        : `<path d="M${x} 39 L${x - 10} 74" stroke="${CRANE}" stroke-width="4"/><rect x="${x - 18}" y="72" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${sc(arrow(x - 24, 70, x - 9, 68, { c: RED }), { a: { 0: 'cg-flash 1.6s ease-in-out .3s both' } })}<rect x="${x - 40}" y="80" width="80" height="6" fill="${GRY}"/>${txt(x, 100, 'Mur derrière', { anchor: 'middle', size: 6.5, weight: 700, fill: RED })}${no(x + 30, 98)}`)
+      + `<circle cx="${x}" cy="39" r="5" fill="${CRANE}" stroke="${INK}"/>`, { on: good ? [1, 2, 4] : [0] })).join('')
+    + sc(topPerson(128, 84) + txt(128, 98, 'Signaleur', { anchor: 'middle', size: 5.5, weight: 700, upper: false }), { show: 4, a: { 4: 'cg-from .6s ease-out .3s both' }, v: '--fo:0' })
     + txt(120, 145, 'La charge ne vient jamais vers vous', { anchor: 'middle', size: 7, upper: false, weight: 700 })
   ),
   'Personne sous la charge': (() => {
@@ -260,13 +370,24 @@ export const SAFETY_ILLUS = {
     + txt(120, 116, 'Un jet fin perce la peau', { anchor: 'middle', size: 7.5, upper: false, weight: 700 })
     + txt(120, 132, 'Injection : à l’hôpital tout de suite', { anchor: 'middle', size: 7.5, upper: false, weight: 800, fill: RED })
   ),
+  // 0 à 2 : monter avec trois points d'appui (1 : les trois appuis se marquent) ; 3 à 5 : la cargaison
+  // (3 : rangée dans l'ordre ; 4 : pièces bloquées ; 5 : sangles d'arrimage)
   'Accès au plateau': svg(
-    `<rect x="40" y="50" width="160" height="12" fill="#8a7458" stroke="${INK}"/><rect x="40" y="62" width="160" height="8" fill="${GRY}"/>`
-    + `<path d="M120 62 V128 M138 62 V128" stroke="${INK}" stroke-width="1.6"/><path d="M118 92 h22 M118 118 h22" stroke="${INK}" stroke-width="3"/>`
-    + `<path d="M118 16 V62" stroke="${YEL}" stroke-width="3"/>` + ground(4, 236, 128)
-    + `<g stroke="${INK}" stroke-linecap="round"><path d="M132 80 L119 30 M132 82 L119 52" stroke-width="2"/><rect x="128" y="64" width="9" height="22" rx="2" fill="${VEST}"/><circle cx="133" cy="58" r="5" fill="${SKIN}"/><path d="M128 56 a5 5 0 0 1 10 0 z" fill="${YEL}"/><path d="M131 86 L121 92 M135 86 L139 118" stroke-width="2.6"/></g>`
-    + [[119, 30], [119, 52], [121, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" stroke="${GRN}" stroke-width="1.4"/>`).join('')
-    + txt(160, 92, '3 points', { size: 8.5, weight: 800, fill: GRN }) + txt(160, 103, 'd’appui', { size: 8.5, weight: 800, fill: GRN })
+    sc(`<rect x="40" y="50" width="160" height="12" fill="#8a7458" stroke="${INK}"/><rect x="40" y="62" width="160" height="8" fill="${GRY}"/>`
+      + `<path d="M120 62 V128 M138 62 V128" stroke="${INK}" stroke-width="1.6"/><path d="M118 92 h22 M118 118 h22" stroke="${INK}" stroke-width="3"/>`
+      + `<path d="M118 16 V62" stroke="${YEL}" stroke-width="3"/>` + ground(4, 236, 128)
+      + `<g stroke="${INK}" stroke-linecap="round"><path d="M132 80 L119 30 M132 82 L119 52" stroke-width="2"/><rect x="128" y="64" width="9" height="22" rx="2" fill="${VEST}"/><circle cx="133" cy="58" r="5" fill="${SKIN}"/><path d="M128 56 a5 5 0 0 1 10 0 z" fill="${YEL}"/><path d="M131 86 L121 92 M135 86 L139 118" stroke-width="2.6"/></g>`
+      + [[119, 30], [119, 52], [121, 92]].map(([x, y], i) => sc(drawn(`M${x - 5} ${y} a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0`, GRN, 1.4), { a: { 1: `cg-draw .6s ease-out ${0.3 + i * 0.6}s both` } })).join('')
+      + sc(txt(160, 92, '3 points', { size: 8.5, weight: 800, fill: GRN }) + txt(160, 103, 'd’appui', { size: 8.5, weight: 800, fill: GRN }), { a: { 1: 'cg-from .5s ease-out 2.2s both' }, v: '--fo:0' }), { hide: [3, 4, 5] })
+    + sc(`<rect x="20" y="90" width="200" height="10" fill="#8a7458" stroke="${INK}"/>`
+      + sc(`<rect x="150" y="62" width="56" height="28" fill="#9da3a6" stroke="${INK}"/>`, { a: { 3: 'cg-from .7s ease-out .3s both' }, v: '--fo:0;--fy:-20px' })
+      + sc(`<rect x="110" y="40" width="20" height="50" fill="${KRAFT}" stroke="${INK}"/>`, { a: { 3: 'cg-from .7s ease-out 1s both' }, v: '--fo:0;--fy:-20px' })
+      + sc(`<rect x="40" y="54" width="50" height="36" fill="#9da3a6" stroke="${INK}"/>`, { a: { 3: 'cg-from .7s ease-out 1.7s both' }, v: '--fo:0;--fy:-20px' })
+      + sc(`<rect x="103" y="82" width="7" height="8" fill="${INK}"/><rect x="130" y="82" width="7" height="8" fill="${INK}"/>`, { a: { 4: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-10px' })
+      + sc(drawn('M36 100 L44 54 H86 L94 100', YEL, 2) + drawn('M146 100 L154 62 H202 L210 100', YEL, 2), { hide: 3, a: { 5: 'cg-draw 1.6s ease-in-out .3s both' } })
+      + sc([[42, 56, 1], [88, 56, -1], [152, 64, 1], [204, 64, -1]].map(([x, y, s]) => `<path d="M${x} ${y + 7} v-7 h${7 * s}" stroke="${INK}" stroke-width="2.2"/>`).join(''), { hide: 3, a: { 5: 'cg-from .5s ease-out 1.9s both' }, v: '--fo:0' })
+      + txt(120, 120, 'Pièces bloquées, sangles et coins de protection', { anchor: 'middle', size: 6.8, upper: false, weight: 700 })
+      + txt(120, 134, 'Norme 10, Code canadien de sécurité', { anchor: 'middle', size: 6.5, fill: GRY, upper: false }), { show: [3, 4, 5] })
   ),
   'Cargaison et arrimage': svg(
     `<rect x="20" y="90" width="200" height="10" fill="#8a7458" stroke="${INK}"/>`
@@ -283,10 +404,20 @@ export const SAFETY_ILLUS = {
       + `<rect x="176" y="50" width="58" height="84" fill="${CONC}" stroke="${INK}"/><path d="M172 50 h66" stroke="${INK}" stroke-width="2"/>` + no(205, 36) + txt(205, 74, 'Toit :', { anchor: 'middle', size: 6.5, weight: 800 }) + txt(205, 84, 'pas sans plan', { anchor: 'middle', size: 6, upper: false })
       + txt(90, 153, 'Au sol, sur des madriers', { anchor: 'middle', size: 7, upper: false, weight: 700, fill: GRN }));
   })(),
+  // 0 : un boyau fuit ; 1 : les points se marquent un à un ; 2 : la fiche se remplit ; 3 : le carton contre la fuite ;
+  // 4 : le registre de l'inspection annuelle
   'Inspection quotidienne': (() => {
-    const t = truck(14, 120, 11, { a1: 0.8, a2: -0.45, len2: 4.6, drop: 2.4 });
-    const pts = [[t.hook[0], t.hook[1] - 4, 1], [t.axis - 18, 92, 2], [t.axis - 22, 58, 3], [t.axis + 8, 104, 4], [18, 112, 5]];
-    return svg(t.s + ground(4, 236, 120) + pts.map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="7" stroke="${SAE}" stroke-width="1.4"/>` + num(x + 6, y - 15, n)).join('')
+    const t = truck(60, 120, 11, { a1: 0.8, a2: -0.45, len2: 4.6, drop: 2.4 });
+    const pts = [[t.hook[0], t.hook[1] - 4, 1], [t.axis - 8, 92, 2], [t.axis - 31, 54, 3], [t.axis + 8, 104, 4], [64, 112, 5]];
+    const hx = t.axis - 8, hy = 92;
+    return svg(t.s + ground(4, 236, 120) + pts.map(([x, y, n], i) => sc(`<circle cx="${x}" cy="${y}" r="7" stroke="${SAE}" stroke-width="1.4"/>` + num(x + 6, y - 15, n), { a: { 1: `cg-from .4s ease-out ${0.2 + i * 0.6}s both` }, v: '--fo:0' })).join('')
+      + sc(sc(`<path d="M${hx} ${hy} q-10 -4 -26 -2 M${hx} ${hy} q-10 -1 -24 4" stroke="#b07800" stroke-width=".9"/>`, { a: { 0: 'cg-flash 1.6s ease-in-out .2s both', 3: 'cg-flash 1.6s ease-in-out .2s both' } }), { show: [0, 3] })
+      + sc(`<g transform="rotate(-8 ${hx - 32} ${hy - 4})"><rect x="${hx - 40}" y="${hy - 22}" width="14" height="22" fill="${KRAFT}" stroke="${INK}"/></g>` + ok(hx - 40, hy - 30, 0.8), { show: 3, a: { 3: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fx:-10px' })
+      + sc(`<rect x="184" y="10" width="48" height="62" fill="#fff" stroke="${INK}"/>` + txt(208, 21, 'Fiche', { anchor: 'middle', size: 6.5, weight: 800 })
+        + [0, 1, 2, 3].map((i) => `<path d="M190 ${32 + i * 10} h24" stroke="${INK}" stroke-width=".5"/>` + sc(drawn(`M218 ${30 + i * 10} l2.5 2.5 5 -5`, GRN, 1.3), { a: { 2: `cg-draw .4s ease-out ${0.4 + i * 0.5}s both` } })).join(''), { show: 2 })
+      + sc(`<rect x="184" y="10" width="48" height="62" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>` + txt(208, 21, 'Registre', { anchor: 'middle', size: 6.5, weight: 800 })
+        + [0, 1, 2, 3].map((i) => `<path d="M190 ${32 + i * 10} h36" stroke="${INK}" stroke-width=".5"/>`).join('')
+        + sc(`<circle cx="214" cy="56" r="9" fill="#fff" fill-opacity=".6" stroke="${INK}" stroke-width="1.6"/><path d="M220 63 l7 7" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`, { a: { 4: 'cg-from 1.6s ease-in-out .5s both' }, v: '--fx:-14px;--fy:-20px' }), { show: 4, a: { 4: 'cg-from .5s ease-out .2s both' }, v: '--fo:0' })
       + txt(120, 139, '1 crochet · 2 vérins et boyaux · 3 flèches et axes', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
       + txt(120, 151, '4 commandes et arrêt d’urgence · 5 stabilisateurs', { anchor: 'middle', size: 6.2, upper: false, weight: 700 }));
   })(),
