@@ -15,10 +15,10 @@ const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
-  "Le camion-grue de la formation est un **camion porteur à plateau**. Une **grue articulée** est fixée derrière la cabine.",
-  "La grue fait **5 mouvements** : la rotation, la flèche principale, la flèche secondaire, les rallonges et le treuil. Les **stabilisateurs** sortent avant tout levage.",
-  "L'opérateur commande la grue avec les **leviers** du poste de commande, sur le côté du camion. Le **limiteur de moment de charge** surveille la capacité.",
-  "Utilisez les boutons de mouvement sous la vue : stabilisateurs, rotation, flèches, rallonges et crochet. Le bouton Transport range la grue.",
+  "Le camion-grue de la formation est un **camion porteur à plateau** muni d'une **grue articulée**, fixée derrière la cabine.",
+  "La grue fait **cinq mouvements** : la rotation, la flèche principale, la flèche secondaire, les rallonges et le treuil. Avant tout levage, les **stabilisateurs** sortent.",
+  "Les **leviers** du poste de commande, sur le côté du camion, commandent la grue. Le **limiteur de moment de charge** surveille la capacité.",
+  "Les boutons de mouvement, sous la vue, font bouger les stabilisateurs, la colonne, les flèches, les rallonges et le crochet. Le bouton Transport range la grue.",
 ];
 // noms courts des tuiles de catégorie (le nom complet est dans l'infobulle)
 const CAT_SHORT = [null, null, null, null, null, 'Commandes'];
@@ -509,15 +509,15 @@ export class Explorer {
       } else { tr.setTarget({ stabH: 1, stabV: 1 }); msg('Les bras sortent à l’horizontale, puis les vérins descendent sur le calage.'); }
       return;
     }
-    if (!stabOut) { tr.setTarget({ stabH: 1, stabV: 1 }); msg('Les stabilisateurs sortent d’abord : aucun mouvement de grue sans stabilisateurs.'); }
+    if (!stabOut) { tr.setTarget({ stabH: 1, stabV: 1 }); msg('Les stabilisateurs sortent d’abord : la grue bouge seulement quand ils sont au sol.'); }
     const unfold = () => { if (Math.abs(T.a2 - TRANSPORT.a2) < 0.01) tr.setTarget({ a1: WORK.a1, a2: WORK.a2 }); };
     if (k === 'rotation') { unfold(); tr.setTarget({ slew: (!auto && Math.abs(T.slew - WORK.slew) < 0.01) ? -WORK.slew : WORK.slew }); if (stabOut) msg('La colonne tourne sur la couronne d’orientation.'); }
     if (k === 'fleches') {
       const low = !auto && Math.abs(T.a2 - TRANSPORT.a2) > 0.01 && Math.abs(T.a1 - 0.25) > 0.01;
       tr.setTarget(low ? { a1: 0.25, a2: -0.05 } : { a1: WORK.a1, a2: WORK.a2 });
-      if (stabOut) msg(low ? 'Flèches basses : la portée augmente, la capacité diminue.' : 'La flèche principale monte, la flèche secondaire se déplie.');
+      if (stabOut) msg(low ? 'Quand les flèches descendent, la portée augmente et la capacité diminue.' : 'La flèche principale monte, la flèche secondaire se déplie.');
     }
-    if (k === 'rallonges') { unfold(); tr.setTarget({ ext: (!auto && T.ext > 0.9) ? 0 : 1 }); if (stabOut) msg('Chaque mètre de rallonge réduit la capacité.'); }
+    if (k === 'rallonges') { unfold(); tr.setTarget({ ext: (!auto && T.ext > 0.9) ? 0 : 1 }); if (stabOut) msg('Chaque mètre de rallonge sortie réduit la capacité.'); }
     if (k === 'crochet') { unfold(); tr.setTarget({ drop: (!auto && T.drop > 3) ? 1 : 4.5 }); if (stabOut) msg('Le treuil déroule le câble : le moufle descend.'); }
   }
   syncAnim() {

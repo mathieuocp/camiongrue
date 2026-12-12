@@ -26,8 +26,8 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | 1 | Accueil, parcours, menus | `data.js` : `WELCOME_VOICE`, `STEPS` (lead, voice), `LEVELS`, `QUIZ_INVITE*` ; `index.html` (accueil, avertissement, révision, outils de l'animateur) ; `main.js` (messages de l'application, outils) ; `phone-ui.js` ; `voice-text.js` (`forVoice`) | réécrit |
 | 2 | Sécurité : lois et responsabilités | `data.js` : `THEORY` ; `QUIZ` (`s: 'theory'`) | réécrit |
 | 3 | Sécurité : sécurité générale et outils | `data.js` : `SAFETY`, `LOAD_CHART.note` ; `QUIZ` (`s: 'safety'`) ; `main.js` : `TOOLS` (tableau, calage, lignes) | réécrit |
-| 4 | Le camion-grue (pièces) | `data.js` : `PARTS` ; `explore.js` (présentation, messages des mouvements) | ▶ en cours |
-| 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | à faire |
+| 4 | Le camion-grue (pièces) | `data.js` : `PARTS` ; `explore.js` (présentation, messages des mouvements) | réécrit |
+| 5 | Prévention (cas de la CNESST) | `data.js` : `ACCIDENTS` | ▶ en cours |
 | 6 | Signaux | `data.js` : `SIGNALS`, `SIGNAL_RULES`, `RADIO` ; `QUIZ` (`s: 'signals'`) | à faire |
 | 7 | Révision | `data.js` : `GOLDEN_RULES`, `READY`, `NEXT_PATH`, `QUIZ` (`s: 'review'`) | à faire |
 | 8 | Simulateur | `data.js` : `FREE_MSG`, `FREE_FAULTS`, `HOOK_LIFT`, `FREE_MISSIONS`, `FREE_LEVELS` ; `libre-ex.js` ; `libre.js` (messages, inspection) ; `libre-cam.js` ; `tour.js` | à faire |
@@ -42,6 +42,7 @@ L'id dit où corriger : `data:SAFETY[3] … .p2` = `src/data.js`, tableau `SAFET
 | Après lot 1 | 2026-12-12 | 768 | 1 331 | 8,4 | 31,8 | | | | | | | |
 | Après lot 2 | 2026-12-12 | 767 | 1 325 | 8,5 | 32,0 | | | | | | | |
 | Après lot 3 | 2026-12-12 | 769 | 1 309 | 8,8 | 32,6 | | | | | | | |
+| Après lot 4 | 2026-12-12 | 769 | 1 300 | 8,8 | 32,9 | | | | | | | |
 
 Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalements : 293 nominalisations probables,
 90 passifs probables, 55 négations, 8 mots alarmistes (« conséquences fatales », « accidents »).
@@ -63,6 +64,7 @@ Détail du départ : A1 6,2 · A2 7,7 · A3 4,1 · A4 6,9 · A5 6,6. Signalement
 - Lot 2 : chaque point des fiches commence par un verbe ou un mot clé en gras (structure d'écran) ; les obligations de l'employeur ont un sujet (défaut 8) ; « La sécurité n'est pas seulement l'affaire de l'employeur » est retiré (défaut 10) ; nom complet des règlements dit à la voix, sigle et article entre parenthèses (défaut 11). Fiche « Pourquoi cette formation » ramenée à 5 points. Nominalisations restantes : noms officiels des lois (« Loi sur la santé et la sécurité du travail »), gardées.
 - Défaut 14 (apostrophes droites et courbes mélangées) : refusé pour l'instant. Les deux formes sont correctes ; les uniformiser dans les chaînes JavaScript risque de casser le code pour un gain invisible à l'oreille. À reprendre avec un script vérifié si le propriétaire le demande.
 - Lot 3 : fiches de sécurité générale ramenées à 4 ou 5 points, chacun ouvert par un verbe ou un mot clé en gras ; « Entre deux portées du tableau, lisez la capacité de la portée la plus grande » (défaut 12, règle inchangée) ; « jamais avec la main » → « les mains à distance du boyau » ; « quand même » retiré de l'outil de calage ; « opérateur » → « la personne au poste de commande » dans les fiches. `forVoice` dit aussi degrés, newtons et « sur » pour ×. Les titres des fiches (`t`) ne changent pas : ils servent de clé aux illustrations et aux questions (`QUIZ[].r`).
+- Lot 4 : fiches de pièces selon le gabarit « Le/La [pièce] [verbe] [quoi] », puis le geste ; phrases sœurs fusionnées (« Les rallonges sortent de la flèche secondaire pour augmenter la portée ») ; « Le tableau doit être en place » → « Gardez le tableau en place ». Les noms de pièces (`n`) ne changent pas (quiz « nommer la pièce »).
 ## Critique initiale (direction, 12 décembre) : les 15 défauts
 
 Source : `chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 4.
