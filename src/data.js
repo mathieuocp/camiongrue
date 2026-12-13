@@ -45,10 +45,10 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
 // et l'accompagnement changent (comme le simulateur de chariot élévateur).
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le camion-grue, une section à la fois.',
+  { id: 'decouvre', t: 'Je découvre', d: 'Commencez par la section 1, une section à la fois.',
     path: 'Vous suivez les sections dans l\'ordre. Chaque section s\'ouvre quand la précédente est terminée.',
     start: 'Débuter la section 1' },
-  { id: 'experimente', t: 'J\'utilise déjà', d: 'J\'utilise déjà un camion-grue.',
+  { id: 'experimente', t: 'J\'utilise déjà', d: 'Commencez par le test de classement.',
     path: 'Vous faites d\'abord un test de 32 questions sur toute la matière, puis le quiz des pièces. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   // anciens choix (postes qui les ont gardés en mémoire) : « Je connais déjà » suit « J'utilise déjà »

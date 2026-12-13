@@ -456,10 +456,15 @@ class App {
     this.syncMode();
   }
   syncLevel() {
-    const lv = this.settings.level, l = levelOf(lv);
+    const lv = this.settings.student ? this.settings.level : 'enseignant', l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau : le parcours s\'adapte à votre choix, mais le contenu reste complet pour tous.';
+    // mode classe (demande 238) : les deux choix sont désactivés ; une mention dit comment passer au mode individuel
+    const cls = !this.settings.student;
+    $$('#level-row [data-level]').forEach((b) => { b.disabled = cls; b.setAttribute('aria-disabled', String(cls)); });
+    $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
+    if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
+    else if (p) p.textContent = l ? l.path : 'Choisissez votre niveau : le parcours s\'adapte à votre choix, mais le contenu reste complet pour tous.';
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep();
     if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
@@ -475,7 +480,13 @@ class App {
     if (!started) return null;
     return STEPS.find((st) => st.n && !st.practice && !this.stepReq(st.tab).done) || null;
   }
+  // bouton « En classe / Individuel » et choix des Réglages : garde le niveau cohérent (demande 238)
+  setStudent(on) {
+    const lv = this.settings.level;
+    this.setLevel(on ? (lv && lv !== 'enseignant' ? lv : 'decouvre') : 'enseignant');
+  }
   levelGo() {
+    if (!this.settings.student) { this.selectTab('safety'); return; }
     if (!this.settings.level) this.setLevel('decouvre');
     const r = this.resumeStep();
     if (r) { this.selectTab(r.tab); return; }
@@ -968,7 +979,7 @@ class App {
     $('#opt-still').checked = !!S.stillIllus; document.body.classList.toggle('still-illus', !!S.stillIllus);
     $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
-    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix du Québec). La voix de l'ordinateur lit les autres phrases.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en voix du Québec se créent à la publication.";
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
@@ -1138,7 +1149,7 @@ class App {
       case 'quiz': this.startQuiz(el.dataset.kind, el.dataset.from); break;
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
-      case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
+      case 'mode-toggle': this.setStudent(!this.settings.student); break;
       case 'level-go': this.levelGo(); break;
       case 'narr-text': this.openNarrSheet(); break;
       case 'narr-text-close': this.closeNarrSheet(); break;
