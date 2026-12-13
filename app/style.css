@@ -721,3 +721,14 @@ body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); 
    garde Communication et l'État de la grue (le style du chariot place sa carte à gauche) */
 body:not(.mobile):not(.touch):not(.demo) #free #hud #ctrl-card { left: auto; right: var(--std-edge, 12px); }
 body.mobile .pad-draw .pad-icons { max-width: 280px; }
+
+/* Accueil, mode classe (demande 238) : les deux choix sont désactivés, la mention dit comment passer au mode individuel */
+.level-pick.lv-class .level-btn { opacity: .5; cursor: not-allowed; animation: none !important; transform: none !important; box-shadow: none; border-color: var(--line, #c9ced4) !important; }
+.level-pick.lv-class .level-btn::after { display: none; }
+.level-pick.lv-class .level-path b { color: inherit; }
+.level-pick .lv-link, body .level-pick .lv-link:hover { font: inherit; color: inherit; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 700; }
+/* texte des deux choix jamais plus petit que celui du menu (demande 238) */
+body:not(.phone-ui) .level-btn > span { font-size: 1.08em; }
+/* mode classe : la mention prend toute la largeur, le bouton Débuter passe dessous */
+body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions { grid-column: 1 / -1; }
+.level-pick .lv-link { text-align: left; }
