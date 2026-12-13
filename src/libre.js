@@ -235,21 +235,15 @@ export class FreeCrane {
         </div>
         <div id="hud-bl" class="panel fr-gauge" aria-label="État de la grue et limiteur de moment de charge">
           <div class="ptitle"><span>État de la grue</span></div>
-          <div class="fr-row"><span>Portée</span><b id="fr-reach">–</b></div>
-          <div class="fr-row"><span>Charge au crochet</span><b id="fr-load">0 kg</b></div>
-          <div class="fr-row"><span>Capacité à cette portée</span><b id="fr-cap">–</b></div>
-          <div class="fr-bar" title="Charge en % du tableau de charge ; trait : 90 %"><i id="fr-bar"></i><span class="fr-90"></span></div>
-          <div class="fr-row fr-lim"><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b></div>
-          <div class="fr-row fr-st"><span>Stabilisateurs</span><b id="fr-stab">Rentrés</b></div>
-          <div class="fr-row fr-st"><span>Grue</span><b id="fr-state">Rangée</b></div>
+          <div class="fr-meas" title="Écran tactile : la console du bas est remplacée par le poste de commande. Témoin du limiteur, charge en % de la capacité, charge au crochet, portée."><span class="fr-lamp" id="fr-lamp"></span><b id="fr-pct">–</b><span>Charge <b id="fr-load">0 kg</b></span><span>Portée <b id="fr-reach">–</b></span></div>
           <canvas id="fr-etat" class="fr-etat" role="img" aria-label="Schéma : flèche et rallonges sorties avec la capacité de chaque palier ; poids sur chacun des quatre stabilisateurs, triangle de stabilité et centre de gravité"></canvas>
         </div>
         <div id="hud-dash" class="panel" role="group" aria-label="Console de la grue">
           <div class="dv dv-btn" id="dv-stab" role="button" tabindex="0" data-fr="stab" title="Stabilisateurs : cliquez pour sortir ou rentrer (S)"><svg viewBox="0 0 24 24"><path d="M3 9h18M6 9v7M18 9v7M3.5 19h5M15.5 19h5M6 16v3M18 16v3"/></svg><span>Stabilis.</span></div>
           <div class="dv dv-btn" id="dv-hook" role="button" tabindex="0" data-fr="hook" title="Crochet : cliquez pour accrocher ou décrocher la charge (Espace)"><svg viewBox="0 0 24 24"><path d="M12 2v7"/><path d="M12 9a1.5 1.5 0 0 1 0 0v3.5"/><path d="M12 12.5v3a3.5 3.5 0 1 1-6.2-2.2"/><circle cx="12" cy="9" r="1.6"/></svg><span id="dv-hook-t">Crochet</span></div>
           <div class="dv dv-btn" id="dv-stow" role="button" tabindex="0" data-fr="stow" title="Ranger la grue : elle revient seule en position de transport (P)"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17v-4h9l3 4M7 13l8-6"/><path d="M15 4v3h3"/></svg><span>Ranger</span></div>
-          <div class="dv" id="dv-lim" title="Limiteur de moment de charge : vert = moins de 90 % ; jaune = 90 à 100 % ; rouge = mouvement bloqué"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M5.5 16h13"/></svg><span>Limiteur</span></div>
-          <div class="dd-sep"></div>
+          <div class="dv" id="dv-lim" title="Limiteur de moment de charge : vert = moins de 90 % ; jaune = 90 à 100 % ; rouge = mouvement bloqué"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M5.5 16h13"/></svg><span id="dv-lim-t">Limiteur</span></div>
+          <div class="dd-sep"></div><i class="dd-br" aria-hidden="true"></i>
           <div class="dd-slew" title="Rotation de la grue, vue de dessus : l'avant du camion est en haut. La droite et la gauche sont les côtés du camion.">
             <svg viewBox="-20 -20 40 40" aria-hidden="true"><rect class="s-truck" x="-5.5" y="-18" width="11" height="36" rx="2"/><rect class="s-cab" x="-5.5" y="-18" width="11" height="7" rx="2"/><g id="dd-slew-g"><path class="s-boom" d="M0 -8V-25"/><circle class="s-tip" cy="-25" r="2.8"/></g><circle class="s-base" cy="-8" r="3"/></svg>
             <div class="dd-g"><small>Rotation</small><b id="dd-slew">0°</b></div>
@@ -739,6 +733,14 @@ export class FreeCrane {
       const row = b.closest('.crow');
       if (row) { row.classList.add('hl'); b.querySelectorAll('kbd, .pb').forEach((k) => k.classList.add('hl')); }
     }
+    this.ctrlScroll();
+  }
+  // Commandes qui défilent : la ligne demandée reste dans la partie visible
+  ctrlScroll() {
+    const b = $('#ctrl-body'), r = b && b.querySelector('.crow.hl');
+    if (!r || b.scrollHeight <= b.clientHeight) return;
+    const dy = r.getBoundingClientRect().top - b.getBoundingClientRect().top;
+    if (dy < 0 || dy + r.offsetHeight > b.clientHeight) b.scrollTop += dy - 2;
   }
   // Panneau Commandes (clavier ou manette), toujours affiché sur ordinateur : une ligne par fonction, la
   // touche à droite. Chaque touche est aussi un bouton : maintenir pour bouger la grue à la souris.
@@ -1373,6 +1375,30 @@ export class FreeCrane {
     this.cams.update(dt);
     const cam = this.app.camera;
     for (const L of this.loads) L.tag.quaternion.copy(cam.quaternion);
+    this.declutterTags(cam);
+  }
+  // étiquettes de masse : la charge accrochée n'a pas la sienne (la console donne la charge au crochet) ;
+  // deux étiquettes qui se chevauchent à l'écran : seule la plus proche reste (ex. les deux palettes du plateau)
+  declutterTags(cam) {
+    const v = this.tagV || (this.tagV = new THREE.Vector3()), H = innerHeight, W = innerWidth;
+    const k = H / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    const items = [];
+    for (const L of this.loads) {
+      L.tag.visible = L !== this.load;
+      if (!L.tag.visible) continue;
+      L.tag.getWorldPosition(v);
+      const d = v.distanceTo(cam.position);
+      v.project(cam);
+      if (v.z > 1) continue;
+      const hh = (0.25 * k) / d, hw = 3 * hh;
+      items.push({ L, d, x: (v.x + 1) * W / 2, y: (1 - v.y) * H / 2, hw, hh });
+    }
+    items.sort((a, b) => a.d - b.d);
+    const kept = [];
+    for (const it of items) {
+      if (kept.some((o) => Math.abs(o.x - it.x) < o.hw + it.hw + 4 && Math.abs(o.y - it.y) < o.hh + it.hh + 2)) it.L.tag.visible = false;
+      else kept.push(it);
+    }
   }
   // règles notées : ligne électrique, personnes, cabine occupée, vitesse de la charge
   rules() {
@@ -1418,19 +1444,13 @@ export class FreeCrane {
     if (tr2 && tr2.t > 0) { tr2.t -= 1 / 60; if (tr2.pct > ev.pct) { ev.pct = tr2.pct; ev.lifted = tr2.kg; } }
     const lim = stow ? 'off' : ev.pct >= 1 ? 'rouge' : ev.pct >= 0.9 ? 'jaune' : 'vert';
     tr.limit = lim;
-    $('#fr-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
-    $('#fr-cap').textContent = stow ? '–' : ev.cap ? kg(ev.cap) : 'hors tableau';
-    $('#fr-load').textContent = this.load ? `${kg(ev.lifted)}${ev.lifted ? '' : ' (posée)'}` : '0 kg';
     const pct = Math.round(ev.pct * 100);
-    $('#fr-pct').textContent = stow ? 'Grue rangée' : `${pct} % de la capacité${ev.pct >= 1 ? ' : bloqué' : ''}`;
-    $('#fr-bar').style.width = `${Math.min(100, ev.pct * 100)}%`;
-    $('#fr-bar').className = lim;
-    $('#fr-lamp').className = `fr-lamp ${lim}`;
     const sH = S.stabH, sV = S.stabV;
-    $('#fr-stab').textContent = sH > 0.99 && sV > 0.99 ? 'Sortis, au sol' : sH < 0.01 ? 'Rentrés' : 'En mouvement';
-    $('#fr-stab').className = sH > 0.99 && sV > 0.99 ? 'ok' : 'no';
-    const gs = this.stowing ? 'Rangement…' : stow ? 'Rangée' : this.load ? (this.loadRest ? 'Charge posée' : 'Charge levée') : 'Dépliée';
-    if ($('#fr-state').textContent !== gs) $('#fr-state').textContent = gs;
+    // écran tactile (console cachée) : mesures de la console en une ligne, dans l'État de la grue
+    $('#fr-lamp').className = `fr-lamp ${lim}`;
+    $('#fr-pct').textContent = stow ? 'Rangée' : `${pct} %${ev.pct >= 1 ? ' : bloqué' : ''}`;
+    $('#fr-load').textContent = this.load ? (ev.lifted ? kg(ev.lifted) : 'posée') : '0 kg';
+    $('#fr-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
     // Évaluation : score (exercice) ou fautes (pratique libre), temps, caméra, narration
     const nf = Object.values(this.faults).reduce((n, f) => n + f.n, 0);
     const sl = this.ex ? 'Score' : 'Écarts', sv = String(this.ex ? this.score() : nf);
@@ -1455,6 +1475,8 @@ export class FreeCrane {
     dv('dv-hook', this.load ? 'ok' : '');
     dv('dv-stow', this.stowing ? 'amber' : stow ? 'ok' : '');
     dv('dv-lim', { vert: 'ok', jaune: 'amber', rouge: 'bad' }[lim] || '');
+    const lt = lim === 'rouge' ? 'Bloqué' : 'Limiteur';
+    if ($('#dv-lim-t').textContent !== lt) $('#dv-lim-t').textContent = lt;
     // schéma : flèche et rallonges, poids sur les stabilisateurs
     if (!this.etat) this.etat = new CraneStatus($('#fr-etat'));
     this.etat.draw(S, ev, { stabOut: sH > 0.99 && sV > 0.99, stow, lim });
@@ -1462,11 +1484,11 @@ export class FreeCrane {
     if ($('#dv-hook-t').textContent !== ht) $('#dv-hook-t').textContent = ht;
     const deg = Math.round(S.slew * 180 / Math.PI), sd = ((deg % 360) + 540) % 360 - 180;
     $('#dd-slew-g').setAttribute('transform', `rotate(${180 - sd} 0 -8)`);
-    const st2 = stow ? 'Rangée' : sd === 0 ? '0°' : `${Math.abs(sd)}° ${sd > 0 ? 'droite' : 'gauche'}`;
+    const st2 = stow ? '–' : sd === 0 ? '0°' : `${Math.abs(sd)}° ${sd > 0 ? 'droite' : 'gauche'}`;
     if ($('#dd-slew').textContent !== st2) $('#dd-slew').textContent = st2;
     $('#dd-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
     $('#dd-hk').textContent = `${fr(Math.max(0, this.hk.y))} m`;
-    $('#dd-load').textContent = this.load ? kg(ev.lifted) : '0 kg';
+    $('#dd-load').textContent = this.load ? (ev.lifted ? kg(ev.lifted) : 'Posée') : '0 kg';
     $('#dd-pct').textContent = stow ? '–' : `${pct} %`;
     $('#dd-pct').className = `dd-pct ${lim}`;
     const pb = $('#dd-pbar'); pb.style.height = `${Math.min(100, ev.pct * 100)}%`; pb.className = lim;
@@ -1513,7 +1535,7 @@ export class FreeCrane {
       const body = $('#ctrl-body'), title = card.querySelector('.ptitle');
       if (!card.classList.contains('collapsed')) {
         const room = avail - (title ? title.offsetHeight + 12 : 30) - 14;
-        body.style.zoom = 1;
+        body.style.zoom = 1; body.style.maxHeight = ''; body.style.overflowY = '';
         // manette dessinée : le dessin prend la hauteur qui reste sous la légende (le zoom ne le réduirait pas :
         // il occupe toute la largeur)
         const svg = body.querySelector('.pad-icons');
@@ -1524,20 +1546,33 @@ export class FreeCrane {
           if (h < 110 && vis(map) && !map.classList.contains('collapsed')) { map.classList.add('collapsed'); map.dataset.autoFold = '1'; return this.fitPanels(); }
           svg.style.maxHeight = `${Math.max(70, h)}px`;
         } else if (map && map.dataset.autoFold) { map.classList.remove('collapsed'); delete map.dataset.autoFold; return this.fitPanels(); }
-        const nat = body.scrollHeight;
-        body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
+        // trop haut : la liste défile (texte jamais réduit, comme le chariot) ; la ligne demandée reste visible
+        if (body.scrollHeight > room) { body.style.maxHeight = `${Math.max(40, room)}px`; body.style.overflowY = 'auto'; this.ctrlScroll(); }
       }
     }
-    // console du bas : centrée entre l'État de la grue et le plan ; réduite si l'espace manque
+    // console du bas : centrée entre l'État de la grue et le plan ; sur deux lignes si l'espace manque
+    // (voyants, puis mesures, comme le tableau de bord du chariot), réduite seulement en dernier recours
     const dash = $('#hud-dash');
     if (vis(dash)) {
-      dash.style.left = ''; dash.style.setProperty('--dash-k', 1);
-      const z = zoomOf(dash), d = dash.getBoundingClientRect();
+      dash.style.left = ''; dash.style.width = ''; dash.classList.remove('two'); dash.style.setProperty('--dash-k', 1);
+      const z = zoomOf(dash);
+      let d = dash.getBoundingClientRect();
       const L = vis(bl) && bl.getBoundingClientRect().top < d.bottom ? bl.getBoundingClientRect().right + 10 : hud.left + 12;
       const R = vis(map) && map.getBoundingClientRect().top < d.bottom ? map.getBoundingClientRect().left - 10 : hud.right - 12;
+      if ((R - L) / d.width < 0.85) {
+        dash.classList.add('two');
+        const kids = [...dash.children].filter((e) => getComputedStyle(e).display !== 'none' && !e.classList.contains('dd-br'));
+        const br = dash.querySelector('.dd-br'), gap = parseFloat(getComputedStyle(dash).columnGap) || 0;
+        const row = (a) => a.reduce((n, e) => n + e.getBoundingClientRect().width / z, 0) + gap * Math.max(0, a.length - 1);
+        const first = kids.filter((e) => e.compareDocumentPosition(br) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const ps = getComputedStyle(dash), padX = parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight);
+        dash.style.width = `${Math.ceil(Math.max(row(first), row(kids.filter((e) => !first.includes(e)))) + padX + 2)}px`;
+        d = dash.getBoundingClientRect();
+      }
       const k = Math.min(1, (R - L) / d.width);
       if (k < 1) { dash.style.setProperty('--dash-k', k.toFixed(3)); }
-      dash.style.left = `${((L + R) / 2 - hud.left) / (z * k)}px`;
+      // left = bord gauche (pas de translateX dans le style du chariot pour l'ordinateur) : centrée entre L et R
+      dash.style.left = `${((L + R) / 2 - (d.width * k) / 2 - hud.left) / (z * k)}px`;
     }
     if (vis(cm)) {
       const z = zoomOf(cm);

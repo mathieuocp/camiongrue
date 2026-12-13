@@ -6,6 +6,7 @@
 // Style : app/style-chariot.css (#tour, copie exacte du chariot). Modèle : simulateur de pont roulant (src/tour.js).
 
 const S = (hl, say) => ({ hl, say });
+const LIM = 'Le témoin du limiteur passe au jaune à 90 % de la capacité. Au rouge, le limiteur bloque le mouvement.';
 
 // dev : 'kb', 'pad' ou 'touch'. Texte pur : tourTexts() le donne à l'enregistrement des voix.
 export function tourSteps(dev) {
@@ -30,13 +31,14 @@ export function tourSteps(dev) {
       ] },
     { title: 'État de la grue', text: 'Capacité à cette portée.', sel: ['#hud-bl'], segs: [
       S(null, "En bas à gauche, un schéma montre l'état de la grue."),
-      S('#fr-cap', 'La capacité change avec la portée. Comparez-la avec la charge au crochet.'),
-      S('#hud-bl .fr-lim', 'Le témoin du limiteur passe au jaune à 90 % de la capacité. Au rouge, le limiteur bloque le mouvement.'),
+      S('#fr-etat', 'La capacité change avec la portée. Comparez-la avec la charge au crochet.'),
+      ...(touch ? [S('#hud-bl .fr-meas', LIM)] : []),
     ] },
     { title: 'Console de la grue', text: 'Stabilisateurs avant la grue.', sel: ['#hud-dash'], segs: [
       S(null, 'En bas, la console regroupe les boutons de la grue.'),
       S('#dv-stab', `Sortez les stabilisateurs${keyIn('S')} avant de déplier la grue.`),
       S('#dv-hook', `Le bouton du crochet${keyIn('Espace')} accroche ou décroche la charge.`),
+      ...(touch ? [] : [S('#dv-lim', LIM)]),
       S('#dv-stop', `En cas de doute, appuyez sur Arrêt${key('Échap')} : tous les mouvements s'arrêtent.`),
     ] },
     { title: 'Évaluation et plan', text: '100 points au départ. 70 pour réussir.', sel: ['#hud-tr', '#map-panel'], segs: [
