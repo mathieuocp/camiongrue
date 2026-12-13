@@ -154,7 +154,7 @@ export const SAFETY = [
       "**Portez votre équipement de protection** : casque, bottes, gants, lunettes et dossard haute visibilité. Le dossard vous rend visible du poste de commande.",
       "**Délimitez la zone** avec des cônes, des balises ou un ruban : les personnes y entrent seulement avec votre accord. Pendant le déchargement, gardez aussi le **plateau** dégagé : il se trouve sous le trajet de la charge.",
       "**Dirigez toujours la charge à l'écart des personnes** (CSTC, section 3.10). Le crochet et la fourche lèvent seulement du matériel, jamais une personne. Pour guider la charge, restez au sol et tenez un câble de guidage.",
-      "**Placez le crochet à la verticale** d’une charge libre au sol. Soulevez-la de **quelques centimètres** et vérifiez l’équilibre. Si elle glisse, elle tombe de très bas.",
+      "**Placez le crochet à la verticale** d’une charge libre au sol. Soulevez-la d’**environ 15 cm** et vérifiez l’équilibre (CSA Z150.3). Si elle glisse, elle tombe de très bas.",
       "**Ne laissez jamais personne sous une charge suspendue** (CSTC, art. 3.10.4). Une charge peut glisser à tout moment, du décollage jusqu'au dépôt.",
     ],
     img: "Vue de dessus : la zone de danger couvre la rotation complète de la flèche. Des cônes la délimitent.",
@@ -290,6 +290,7 @@ export const ACCIDENTS = [
     id: 'poste', ref: 'Rapport d’enquête de la CNESST EN004136', year: 2016, place: 'Amos',
     // titre : la situation de travail, sans nommer l'événement ni donner la réponse (le titre précède la question)
     title: 'Charger une pièce depuis le poste de commande',
+    risk: 'Risque : coincement',
     facts: [
       "Un travailleur charge une grande **roue de moissonneuse-batteuse** avec un camion-grue. La grue articulée porte un manipulateur, un accessoire qui saisit la roue.",
       "Le travailleur se tient au **poste de commande**, sur le côté du camion.",
@@ -310,6 +311,7 @@ export const ACCIDENTS = [
   {
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
     title: 'Décharger un paquet avec une fourche à palettes',
+    risk: 'Risque : chute de la charge',
     facts: [
       "Un camion-grue livre des **matériaux de construction**. Le travailleur commande la grue articulée avec une **télécommande**. Il lève un paquet avec une **fourche à palettes**.",
       "Pendant le levage, il reste **debout sur le plateau** du camion, **sous la charge**.",
@@ -325,13 +327,14 @@ export const ACCIDENTS = [
     ],
     c: 0,
     e: "Une charge peut glisser des fourches ou accrocher la grue à tout moment, même à basse vitesse. Aucun travailleur ne doit se tenir sous une charge (CSTC, art. 3.10.4).",
-    lessons: ["Avec une télécommande, restez au sol, hors du plateau et de l'espace sous la charge.", "Pendant le déchargement, gardez le plateau libre de toute personne : il se trouve sous le trajet de la charge.", "Levez la charge de quelques centimètres, puis vérifiez qu'elle est stable sur la fourche."],
+    lessons: ["Avec une télécommande, restez au sol, hors du plateau et de l'espace sous la charge.", "Pendant le déchargement, gardez le plateau libre de toute personne : il se trouve sous le trajet de la charge.", "Levez la charge d'environ 15 cm, puis vérifiez qu'elle est stable sur la fourche."],
   },
   {
     // Faits tirés du communiqué de la CNESST et du rapport ED004204 (RAP1242925). Le rapport complet n'a pas pu
     // être lu ici : faire valider les faits par le formateur.
     id: 'ligne', ref: 'Rapport d’enquête de la CNESST EN004204', year: 2018, place: 'La Rédemption',
     title: 'Décharger près de lignes électriques',
+    risk: 'Risque : électrisation',
     facts: [
       "Un travailleur livre des **matériaux de construction** à un chantier résidentiel avec un camion-grue.",
       "Il décharge le camion avec la grue articulée **directement sous des lignes électriques**. Ces lignes sont sous tension.",
@@ -352,6 +355,7 @@ export const ACCIDENTS = [
   {
     id: 'balancier', ref: 'Rapport d’enquête de la CNESST (Pronex Excavation)', year: null, place: 'Chargement de barges',
     title: 'Lever une barge avec deux machines',
+    risk: 'Risque : coincement',
     facts: [
       "Deux travailleurs chargent deux barges sur une remorque. Ils utilisent **en même temps** une grue mobile et une **chargeuse sur roues**.",
       "La chargeuse soulève un peu la première barge. Un travailleur monte alors dessus pour installer le **gréage** de la grue, c'est-à-dire les élingues et les accessoires. Il redescend ensuite.",
@@ -368,6 +372,29 @@ export const ACCIDENTS = [
     c: 0,
     e: "Au décollage, la charge se déplace toujours sous le crochet. Si le crochet est décalé, la charge part de côté et balance vers les personnes.",
     lessons: ["Placez le crochet à la verticale du centre de gravité avant de lever.", "Suivez une méthode écrite dès que deux machines soulèvent une même charge.", "Restez hors du trajet possible de la charge."],
+  },
+  {
+    // Cahier du participant camion-grue, p. 18 et 19 (rapport de la CNESST sur l'accident de Coffrages Synergy).
+    // L'accident a eu lieu avec une grue à tour ; la leçon sur l'élingage vaut pour le camion-grue.
+    id: 'elingues', ref: 'Rapport d’enquête de la CNESST (Coffrages Synergy)', year: null, place: 'Chargement de panneaux de coffrage',
+    title: 'Élinguer solidement une pile de panneaux',
+    risk: 'Risque : chute de la charge',
+    facts: [
+      "Un travailleur charge des **panneaux de coffrage** sur une semi-remorque à plateau. Une **grue à tour** lève et déplace la charge.",
+      "La charge compte **huit panneaux** en pile. Elle est attachée avec **deux élingues synthétiques**, c'est-à-dire des courroies.",
+      "Pendant la descente, une élingue **glisse** et la charge **tombe** sur le plateau. La charge tourne, et deux panneaux sont **projetés** sur le travailleur.",
+      "La CNESST met en cause la **méthode d'élingage**, inappropriée et approximative. La manutention des panneaux en pile était aussi mal gérée sur le chantier.",
+    ],
+    q: 'Pourquoi la charge est-elle tombée ?',
+    a: [
+      "Les élingues étaient mal placées : une élingue a glissé de la pile",
+      "Le vent a poussé la pile pendant la descente",
+      "La grue à tour a descendu la charge trop vite",
+      "Le plateau de la semi-remorque était trop étroit pour les panneaux",
+    ],
+    c: 0,
+    e: "Une élingue mal placée peut glisser pendant le levage ou la descente, et la charge tombe. En tombant, la pile tourne et heurte ce qui est dessous. Des panneaux peuvent alors être projetés loin de la charge.",
+    lessons: ["Élinguez la pile selon une méthode prévue pour cette charge, puis vérifiez chaque élingue avant de lever.", "Levez la charge d'environ 15 cm, puis vérifiez qu'elle est stable dans les élingues.", "Pendant la descente, restez loin de la charge et du plateau : une charge qui tombe peut projeter des pièces."],
   },
 ];
 // ------------------------------------------------------------------ Signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3)
@@ -483,7 +510,7 @@ export const QUIZ = [
     e: "La tension de 230 000 V se situe entre 125 000 V et 250 000 V. La distance minimale est donc de 5 m. La distance de 3 m vaut seulement sous 125 000 V (CSTC, art. 5.2.1)." },
   { s: 'safety', r: 'Lignes électriques', k: 'elec', q: "Le camion-grue est à 10 m d'une ligne de 25 000 V. La flèche toute déployée atteint 11 m. Est-ce sécuritaire ?",
     a: ["Non : la flèche peut entrer dans la zone de 3 m", "Oui : le camion lui-même reste à plus de 3 m de la ligne", "Oui, si un signaleur surveille la flèche", "Oui, si la ligne a une gaine isolante"], c: 0,
-    e: "Mesurez la distance à partir du point le plus proche que la flèche peut atteindre, pas à partir du camion. Une gaine isolante ne protège pas contre un contact. Déplacez le camion ou réglez le limiteur de portée." },
+    e: "Mesurez la distance à partir du point le plus proche que la flèche peut atteindre, pas à partir du camion. Une gaine isolante ne protège pas contre un contact. Déplacez le camion ou réglez le limiteur de portée. Le limiteur ne détecte pas les fils : il arrête la flèche seulement aux limites que vous avez réglées." },
   { s: 'safety', r: 'Lignes électriques', k: 'elec', q: "Vous livrez chez un client, hors d'un chantier. Une ligne passe au-dessus de l'entrée. Quelle distance gardez-vous ?",
     a: ["Les mêmes distances que sur un chantier", "Aucune : la règle vaut seulement sur un chantier", "La moitié des distances d'un chantier", "La distance que le client vous indique"], c: 0,
     e: "Une ligne présente le même danger hors d'un chantier : respectez les mêmes distances. En cas de doute, appelez le distributeur d'électricité." },
@@ -524,8 +551,8 @@ export const QUIZ = [
     a: ["J'arrête et je le fais descendre", "Je passe la charge à 3 m au-dessus de lui", "Je lève lentement et je klaxonne avant", "Je lui demande de surveiller la charge"], c: 0,
     e: "Une charge peut glisser des fourches ou des élingues à toute hauteur. Gardez toujours l'espace sous la charge et le plateau dégagés." },
   { s: 'safety', r: 'Zone de danger et personnes', q: "Avant de lever la charge au complet, que faites-vous ?",
-    a: ["Je la lève de quelques centimètres et je vérifie", "Je la lève à 1 m pour voir si elle balance", "Je fais une rotation lente pour tester le frein de rotation", "Je sors les rallonges pour tester le limiteur"], c: 0,
-    e: "Quelques centimètres suffisent pour voir si la charge est équilibrée et bien attachée. Si elle glisse, elle tombe de très bas (CSA Z150.3)." },
+    a: ["Je la lève d'environ 15 cm et je vérifie", "Je la lève à 1 m pour voir si elle balance", "Je fais une rotation lente pour tester le frein de rotation", "Je sors les rallonges pour tester le limiteur"], c: 0,
+    e: "Environ 15 cm suffisent pour voir si la charge est équilibrée et bien attachée. Si elle glisse, elle tombe de très bas (CSA Z150.3)." },
   { s: 'safety', r: 'Inspection et entretien', q: "Qui fait l'inspection périodique de la grue ?",
     a: ["Une personne qualifiée, à la demande du propriétaire", "Le grutier, pendant son inspection quotidienne du matin", "Le fabricant, seulement pendant la garantie", "Le client, avant la livraison de la grue"], c: 0,
     e: "Aux intervalles prévus par le fabricant, une personne qualifiée vérifie la structure : soudures, axes et boulons. Les résultats vont au registre (CSTC, art. 2.15.1)." },
@@ -671,7 +698,7 @@ export const FREE_MSG = {
   paused: 'La pratique est en pause : la grue reste immobile.',
   padOn: 'La manette est connectée. Le bouton Menu met la pratique en pause.',
   padOff: 'La manette est déconnectée : la grue s’arrête.',
-  lineNear: 'La grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils.',
+  lineNear: 'La grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils : le limiteur de portée ne les détecte pas.',
   zoneWarn: 'Une personne est dans la zone de levage. Arrêtez les mouvements tant qu’elle y est.',
 };
 // Inspection avant usage de la grue libre : la caméra fait le tour de ces points (src/libre.js, inspect), la voix les lit.

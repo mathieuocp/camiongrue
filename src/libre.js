@@ -211,7 +211,6 @@ export class FreeCrane {
         <div id="hud-tr" class="panel">
           <div class="ptitle">Évaluation</div>
           <div class="score-line"><span id="score-l">Score</span><b id="score">100</b></div>
-          <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
           <div class="btn-row">
             <button type="button" class="icon-btn" data-fr="cam-menu" title="Choisir la caméra (C : vue suivante ; touches 1 à 5)" aria-haspopup="menu" aria-expanded="false">${icon('camera')} <span id="cam-label">Caméra</span></button>
             <button type="button" class="icon-btn" data-fr="mute" id="mute-btn" title="Son : couper ou remettre la voix qui lit les consignes (M)" aria-label="Son">${icon('volume')} <span class="b-t">Son</span></button>
@@ -1451,14 +1450,12 @@ export class FreeCrane {
     $('#fr-pct').textContent = stow ? 'Rangée' : `${pct} %${ev.pct >= 1 ? ' : bloqué' : ''}`;
     $('#fr-load').textContent = this.load ? (ev.lifted ? kg(ev.lifted) : 'posée') : '0 kg';
     $('#fr-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
-    // Évaluation : score (exercice) ou fautes (pratique libre), temps, caméra, narration
+    // Évaluation : score (exercice) ou fautes (pratique libre), caméra, narration (sans chronomètre, demande 244)
     const nf = Object.values(this.faults).reduce((n, f) => n + f.n, 0);
     const sl = this.ex ? 'Score' : 'Écarts', sv = String(this.ex ? this.score() : nf);
     if ($('#score-l').textContent !== sl) $('#score-l').textContent = sl;
     if ($('#score').textContent !== sv) $('#score').textContent = sv;
     $('#score').classList.toggle('fr-bad', !this.ex && nf > 0);
-    const tm = `${Math.floor(this.time / 60)}:${String(Math.floor(this.time % 60)).padStart(2, '0')}`;
-    if ($('#timer').textContent !== tm) $('#timer').textContent = tm;
     const cn = { cameraman: 'Cinéma', crochet: 'Crochet', poste: 'Poste', orbite: 'Orbite', dessus: 'Dessus' }[this.cam] || 'Caméra';
     if ($('#cam-label').textContent !== cn) $('#cam-label').textContent = cn;
     const voice = this.pilot ? this.demoVoice() : !!this.app.settings.narrSlides, mb = $('#mute-btn');

@@ -36,10 +36,10 @@ export function exercises(LOADS) {
     },
     {
       id: 'palette', t: 'Palette au DÉPÔT A', dur: '4 min', level: 'Débutant', start: { stab: true },
-      d: 'Accrochez la palette de blocs et levez-la de 30 centimètres pour faire l’essai. Posez-la ensuite dans le DÉPÔT A.',
+      d: 'Accrochez la palette de blocs et levez-la d’environ 15 centimètres pour faire l’essai. Posez-la ensuite dans le DÉPÔT A.',
       steps: [
         { text: 'Placez le crochet au-dessus de la palette de 900 kg, au point 1. Descendez le crochet {H}, puis accrochez la palette {E}.', dest: live('blocs', 1), check: hooked('blocs') },
-        { text: 'Levez la palette d’environ 30 centimètres {Y}, puis arrêtez. Vérifiez les élingues et le limiteur de moment de charge.', check: lifted('blocs', 0.2) },
+        { text: 'Levez la palette d’environ 15 centimètres {Y}, puis arrêtez. Vérifiez les élingues et le limiteur de moment de charge.', check: lifted('blocs', 0.1) },
         { text: 'Amenez la palette au-dessus du DÉPÔT A, au point 2, avec la rotation {ROT} et les rallonges {RAL}. Gardez la palette basse et à la verticale du crochet.', dest: atDepot('A', 2), check: (F) => hooked('blocs')(F) && over('blocs', 'A')(F) },
         { text: 'Posez la palette dans le DÉPÔT A {H}, puis décrochez-la {E}.', dest: atDepot('A', 2), check: placed('blocs', 'A') },
       ],
@@ -59,7 +59,7 @@ export function exercises(LOADS) {
       d: 'Déplacez la poutre d’acier vers le DÉPÔT C, du côté de la ligne électrique. Gardez toute la grue et la charge à plus de 3 mètres des fils.',
       steps: [
         { text: 'Repérez la ligne électrique derrière le camion-grue et restez à plus de 3 mètres des fils. Accrochez ensuite la poutre d’acier de 2 400 kg au point 1 {E}.', dest: live('poutre', 1), check: hooked('poutre') },
-        { text: 'Levez la poutre d’environ 30 centimètres {Y}. Regardez le limiteur de moment de charge : la charge est près de la capacité.', check: lifted('poutre', 0.2) },
+        { text: 'Levez la poutre d’environ 15 centimètres {Y}. Regardez le limiteur de moment de charge : la charge est près de la capacité.', check: lifted('poutre', 0.1) },
         { text: 'Amenez la poutre au-dessus du DÉPÔT C, au point 2, avec la rotation {ROT} et les rallonges {RAL}. Gardez la flèche basse, loin des fils.', dest: atDepot('C', 2), check: (F) => hooked('poutre')(F) && over('poutre', 'C')(F) },
         { text: 'Posez la poutre dans le DÉPÔT C {H}, puis décrochez-la {E}.', dest: atDepot('C', 2), check: placed('poutre', 'C') },
       ],
