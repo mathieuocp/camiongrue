@@ -567,6 +567,10 @@ body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
 #hud #fr-next { font-weight: 700; }
 #hud #fr-sub:empty, #hud #fr-next:empty, #hud #fr-msg:empty { display: none; }
 #hud #comm-live:not(:has(#fr-msg:not(:empty))) { display: none; }
+/* le panneau défile s'il manque de place (rien de coupé) ; téléphone à l'horizontale, panneau replié :
+   la consigne courte seulement, l'étape complète se lit en le dépliant (la vue reste dégagée) */
+#free #hud #hud-steps { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4590B7 transparent; }
+@media (max-height: 500px) and (orientation: landscape) { #free #hud #hud-steps.collapsed #fr-sub { display: none; } }
 #hud #fr-msg { margin: 0; }
 #hud .fr-key { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 4px; font: 800 .9em 'Barlow', sans-serif; line-height: 1.35; text-align: center; background: var(--accent, #78b9d9); color: #111; border: 1px solid #2b7399; text-shadow: none; }
 #hud .fr-chip { display: inline-grid; vertical-align: -0.2em; margin: 0 3px; text-shadow: none; }
@@ -599,21 +603,17 @@ body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
 #free #hud #hud-bl .drawer-btn { margin-left: auto; }
 /* État de la grue (limiteur de moment de charge) */
 #hud #hud-bl.fr-gauge { width: 280px; display: flex; flex-direction: column; gap: 4px; }
-#hud #hud-bl .fr-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13px; color: var(--muted); }
-#hud #hud-bl .fr-row b { font-family: var(--hud-num); font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-#hud #hud-bl .fr-bar { position: relative; height: 8px; margin: 4px 0 2px; background: rgba(255, 255, 255, .1); border-radius: 999px; }
-#hud #hud-bl .fr-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: #34d07a; box-shadow: 0 0 8px currentColor; color: #34d07a; }
-#hud #hud-bl .fr-bar i.jaune { background: #ffb300; color: #ffb300; } #hud #hud-bl .fr-bar i.rouge { background: #ff5a4e; color: #ff5a4e; } #hud #hud-bl .fr-bar i.off { background: transparent; box-shadow: none; }
-#hud #hud-bl .fr-bar .fr-90 { position: absolute; left: 90%; top: -3px; bottom: -3px; width: 2px; background: #a9d6ee; }
-#hud #hud-bl .fr-lim { justify-content: flex-start; align-items: center; }
-#hud #hud-bl .fr-lim b { font-size: 16px; }
+/* mesures de la console, seulement quand elle est cachée (écran tactile) : une ligne, pas de doublon */
+#hud #hud-bl .fr-meas { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); }
+#hud #hud-bl .fr-meas b { font-family: var(--hud-num); font-size: 17px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#hud #hud-bl .fr-meas > b { margin-left: -6px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .fr-meas { display: none; }
+body:is(.mobile, .touch, .demo) #hud #hud-bl.collapsed .fr-meas { display: flex !important; }
 #hud #hud-bl .fr-etat { display: block; width: 100%; height: clamp(190px, 34vh, 300px); margin-top: 6px; color: var(--text); border-top: 1px solid var(--line, rgba(0,0,0,.12)); }
 #hud #hud-bl.collapsed .fr-etat { display: none; }
 #hud #hud-bl .fr-lamp { width: 14px; height: 14px; border-radius: 50%; background: #59636f; border: 1px solid rgba(0, 0, 0, .5); flex: none; }
 #hud #hud-bl .fr-lamp.vert { background: #34d07a; box-shadow: 0 0 8px #34d07a; } #hud #hud-bl .fr-lamp.jaune { background: #ffb300; box-shadow: 0 0 8px #ffb300; }
 #hud #hud-bl .fr-lamp.rouge { background: #ff5a4e; box-shadow: 0 0 10px #ff5a4e; animation: fr-blink .6s steps(2) infinite; }
-#hud #hud-bl .fr-st b { font-family: inherit; font-size: 14px; }
-#hud #hud-bl .fr-st b.ok { color: #8df0b5; } #hud #hud-bl .fr-st b.no { color: #ff8a80; }
 #hud #hud-bl.collapsed { width: auto; }
 /* Poste de commande à l'écran (tactile) : même allure sombre que les commandes tactiles du chariot */
 #free .fr-pad.panel { background: rgba(14, 20, 28, .78); border: 1px solid rgba(255, 255, 255, .1); border-top: 2px solid rgba(120, 185, 217, .85); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); backdrop-filter: blur(8px); color: #e9eef3; }
@@ -664,6 +664,12 @@ body.free-on.mobile #free #hud #hud-bl { top: 6px; left: 6px; bottom: auto; }
 #free #hud #hud-dash .dd-pct.jaune { color: #ffb300; }
 #free #hud #hud-dash .dd-pct.rouge { color: #ff6b5e; }
 #free #hud #hud-dash .dd-g b { white-space: nowrap; }
+/* console sur deux lignes (fitPanels) : voyants en haut, mesures dessous */
+#free #hud #hud-dash .dd-br { display: none; }
+#free #hud #hud-dash.two { flex-wrap: wrap; justify-content: center; row-gap: 6px; box-sizing: border-box; }
+#free #hud #hud-dash.two .dd-br { display: block; flex: 0 0 100%; height: 0; }
+#free #hud #hud-dash.two .dd-sep { display: none; }
+#free #hud #hud-dash.two .dd-br ~ .dd-sep { display: block; }
 body.free-paused #free #hud #hud-dash { opacity: .5; pointer-events: none; }
 #free #hud #hud-dash { zoom: calc(var(--ui-scale, 1) * var(--dash-k, 1)); gap: 10px; }
 #free #hud #hud-dash .dd-g { min-width: 0; }
