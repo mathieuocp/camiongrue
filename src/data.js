@@ -133,7 +133,7 @@ export const SAFETY = [
       "**Calculez le poids total** : charge, moufle, élingues et accessoires. La grue porte tout ce qui pend sous la tête de flèche.",
       "**Mesurez la portée** au point de prise et au point de dépôt. Vérifiez ensuite le tableau de charge pour ces deux portées. Une charge permise au point de prise peut dépasser la capacité au dépôt.",
       "**Rapprochez le camion-grue** de la charge et du dépôt : plus la portée est courte, plus la capacité est grande.",
-      "**Respectez la vitesse de vent maximale** du fabricant. Le vent souffle plus fort en hauteur, et un grand panneau léger agit comme une **voile**.",
+      "**Respectez la vitesse de vent maximale** du fabricant. Mesurez le vent avec un **anémomètre**, à la hauteur du travail (CSTC, art. 2.15.1). Le vent souffle plus fort en hauteur, et un grand panneau léger agit comme une **voile**.",
       "**Arrêtez le levage** pendant les rafales ou un orage. Une rafale fait balancer la charge, et la foudre peut frapper la flèche.",
     ],
     img: "Avant de lever, vous connaissez le poids, la portée au point de prise et la portée au point de dépôt.",
