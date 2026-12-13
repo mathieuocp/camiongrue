@@ -43,6 +43,7 @@ export function tourSteps(dev) {
       S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
       S('#fr-map', 'Le plan montre la zone balisée, la ligne électrique et le travailleur.'),
       S('#hud-tr .btn-row', `Le bouton Vue${keyIn('C')} change la caméra. Les deux autres boutons règlent la narration et la pause${key('Pause')}.`),
+      S('#hud-tr .fr-acts', "Le bouton Exercices ouvre la liste des exercices. La première carte montre une démonstration : la grue fait une mission seule."),
       S(null, 'Choisissez Commencer.'),
     ] },
   ];

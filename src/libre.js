@@ -14,7 +14,7 @@
 // Chantier (src/chantier.js) : zone balisée, ligne électrique, camion de livraison, plateforme, travailleur,
 // opérateur au poste. Caméras (src/libre-cam.js) : Caméraman, Poste, Crochet, Orbite, Dessus.
 // Exercices notés (src/libre-ex.js) : menu de cartes, étapes, cibles au sol, plan, fautes et bilan (100 points,
-// réussi à 70). Pratique libre : les missions courtes (FREE_MISSIONS), fautes comptées sans note.
+// réussi à 70). Démonstration d'une mission (src/pilote.js) : la grue fait seule l'exercice « Palette au DÉPÔT A ». Pratique libre : les missions courtes (FREE_MISSIONS), fautes comptées sans note.
 // Repère : x = avant du camion, y = hauteur, z = côté droit. Poste de commande du côté gauche (-z).
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
@@ -28,6 +28,7 @@ import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.
 import { CraneCam, CAMS } from './libre-cam.js';
 import { exercises } from './libre-ex.js';
 import { CraneStatus } from './libre-etat.js';
+import { Pilot, hasDemo, DEMO_END } from './pilote.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -57,6 +58,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SLOW = 0.3;           // Maj tenue au clavier : vitesse lente
 const BOOM_R = 0.16;        // demi-épaisseur des flèches (contrôle des obstacles)
 const STEP = 1 / 120;       // pas fixe de la physique (s)
+// démonstration : vitesse d'une vraie grue, balancement amorti comme au niveau Initiation
+const DEMO_LEVEL = { n: 'Démonstration', speed: 1, damp: FREE_LEVELS.initiation.damp };
 
 // Mouvements proportionnels : clé de l'état du camion, vitesse maximale (unité/s), limites.
 // pos / neg : libellé du sens + / − ; keys : touches [+, −].
@@ -96,7 +99,7 @@ export class FreeCrane {
     this.bindPointer();
     this.bindPad();
   }
-  lvl() { return FREE_LEVELS[this.level]; }
+  lvl() { return this.pilot ? DEMO_LEVEL : FREE_LEVELS[this.level]; }
   set snap(v) { if (v) this.cams.snap = true; }   // vue placée tout de suite (tests)
 
   // manette : message à la connexion et au débranchement (un seul emplacement de message)
@@ -267,7 +270,7 @@ export class FreeCrane {
       </div>
       <div class="fr-over panel hidden" id="fr-over" role="dialog" aria-modal="true" aria-labelledby="fr-over-t">
         <h3 id="fr-over-t"></h3><p id="fr-over-p"></p><div class="fr-bilan" id="fr-over-b"></div>
-        <div class="fr-p-acts"><button type="button" class="primary" data-fr="ex-again">${icon('replay')}Recommencer l'exercice</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="libre">Pratique libre</button></div>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="ex-again">${icon('replay')}Recommencer l'exercice</button><button type="button" class="fr-demo-again" data-fr="demo">${icon('play')}Revoir la démonstration</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="libre">Pratique libre</button></div>
       </div>
       <div class="fr-pause panel hidden" id="fr-pause" role="dialog" aria-modal="true" aria-labelledby="fr-pause-t">
         <h3 id="fr-pause-t">Pause</h3>
@@ -298,13 +301,15 @@ export class FreeCrane {
       if (c) { this.setCam(c.dataset.cam); this.camMenu(false); }
       const x = e.target.closest('[data-ex]');
       if (x) this.startEx(x.dataset.ex);
+      const dm = e.target.closest('[data-demo]');
+      if (dm) this.startEx(dm.dataset.demo, true);
       const l = e.target.closest('[data-lvl]');
       if (l) this.setLevel(l.dataset.lvl);
     });
     // boutons à maintenir (souris et tactile) : poste de commande à l'écran et touches du panneau Commandes
     el.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('[data-ax][data-dir]');
-      if (!b) return;
+      if (!b || this.pilot) return;
       const k = b.dataset.ax, d = +b.dataset.dir;
       e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* */ }
       this.hold[k] = d; b.classList.add('on');
@@ -364,6 +369,16 @@ export class FreeCrane {
       if (k === 'Pause') { this.action(this.paused ? 'resume' : 'pause'); return; }
       if (this.paused) { if (k === 'Escape') this.action('resume'); return; }
       if (this.menuOpen()) return;
+      // démonstration : la grue ne répond pas aux touches ; Entrée = Continuer, Échap = Arrêter
+      if (this.pilot) {
+        if (KEYMAP[k] || k === ' ') e.preventDefault();
+        if (e.repeat) return;
+        if (k === 'Enter') { e.preventDefault(); this.autoRelease(); } else if (k === 'Escape') this.autoEnd();
+        else if (k >= '1' && k <= '5' && k.length === 1) this.setCam(CAMS[+k - 1][0]);
+        else if (k === 'c') this.nextCam();
+        else if (k === 'm') this.action('mute');
+        return;
+      }
       if (KEYMAP[k]) { this.keys.add(k); e.preventDefault(); return; }
       if (e.repeat) return;
       if (k === 's') this.action(this.stabOutT() ? 'stab-in' : 'stab-out');
@@ -427,6 +442,7 @@ export class FreeCrane {
   }
   exit() {
     if (this.app.tour && this.app.tour.on) this.app.tour.close();
+    this.stopDemo();
     this.on = false;
     $('#free').classList.add('hidden');
     document.body.classList.remove('free-on', 'in-play', 'free-ex');
@@ -472,7 +488,9 @@ export class FreeCrane {
   // ---------------------------------------------------------------- exercices
   showMenu() {
     const best = this.app.store.get('freeEx', {}) || {};
-    $('#fr-cards').innerHTML = EXERCISES.map((ex, i) => `<button type="button" class="fr-card" data-ex="${ex.id}">
+    const demo = EXERCISES.find(hasDemo);
+    $('#fr-cards').innerHTML = (demo ? `<button type="button" class="fr-card fr-card-free fr-card-demo" data-demo="${demo.id}"><span class="fr-card-pic">${exercisePlanSVG(demo, FREE_LOADS)}<span class="fr-card-big">${icon('play')}</span></span>
+        <b>Démonstration d'une mission</b><span class="fr-card-d">La grue fait seule l'exercice « ${esc(demo.t)} ». La voix explique chaque geste.</span><span class="fr-card-m"><span class="tag">À voir d'abord</span><span class="tag">2 min</span></span></button>` : '') + EXERCISES.map((ex, i) => `<button type="button" class="fr-card" data-ex="${ex.id}">
         <span class="fr-card-pic">${exercisePlanSVG(ex, FREE_LOADS)}<span class="fr-card-n">${i + 1}</span></span>
         <b>${esc(ex.t)}</b><span class="fr-card-d">${esc(ex.d)}</span>
         <span class="fr-card-m"><span class="tag">${ex.level}</span><span class="tag">${ex.dur}</span>${best[ex.id] !== undefined ? `<span class="tag best">Meilleur : ${best[ex.id]} / 100</span>` : ''}</span></button>`).join('')
@@ -483,17 +501,125 @@ export class FreeCrane {
     const b = $('#fr-cards .fr-card'); if (b) b.focus({ preventScroll: true });
   }
   hideMenu() { $('#fr-menu').classList.add('hidden'); document.body.classList.remove('free-menu'); }
-  startEx(id) {
+  // demo : démonstration de la mission (src/pilote.js) ; les stabilisateurs partent rentrés, le pilote les sort
+  startEx(id, demo = false) {
     this.hideMenu();
     if (this.paused) this.setPaused(false);
+    this.stopDemo();
     const ex = EXERCISES.find((e) => e.id === id) || null;
     this.ex = ex;
     document.body.classList.toggle('free-ex', !ex);
-    this.reset(!!(ex && ex.start && ex.start.stab));
+    demo = demo && hasDemo(ex);
+    this.reset(!demo && !!(ex && ex.start && ex.start.stab));
     this.cams.reset(); this.cam = 'cameraman'; this.setCam('cameraman', true);
+    if (demo) {
+      this.app.narrator.stop();
+      this.pilot = new Pilot(this);
+      document.body.classList.add('auto-demo');
+      this.syncLevel();
+      this.lastMsg = null; this.msg(`Démonstration : ${ex.t}.`);
+      return;
+    }
     if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d}`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
     // premier exercice : visite guidée de l'écran (une fois ; « Ne plus afficher » mémorisé)
     if (this.app.tour) requestAnimationFrame(() => requestAnimationFrame(() => this.app.tour.auto()));
+  }
+  // ---------------------------------------------------------------- démonstration (comme le chariot élévateur)
+  // La voix de la démonstration parle même si la narration des pages est coupée ; le bouton Son la coupe
+  // (réglage demoVoice, mémorisé).
+  demoVoice() { return this.app.settings.demoVoice !== false; }
+  // Explication d'un geste : la phrase s'affiche et se dit ; la grue repart après une courte respiration, pendant
+  // que la voix parle. La phrase suivante attend la fin de celle-ci (voix, ou temps de lecture si le son est coupé).
+  autoCaption(a) {
+    let el = $('#auto-cap');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop">Arrêter</button><button type="button" id="auto-cap-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
+      $('#free #hud').appendChild(el);
+      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease());
+      el.querySelector('#auto-cap-stop').addEventListener('click', () => this.autoEnd());
+    }
+    $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
+    if (a.target) { const t = $(a.target); if (t && t.offsetParent) t.classList.add('auto-hl'); }
+    $('#auto-cap-t').textContent = a.cap;
+    this.placeCaption();
+    el.classList.remove('hidden', 'run'); void el.offsetWidth;
+    // temps de lecture (son coupé) : environ 15 caractères par seconde
+    const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
+    const spoken = (this.device() === 'kb' && a.kb) || a.say || a.cap;
+    const now = performance.now();
+    this.autoCapEnd = now + dur * 1000;
+    // filet : une voix qui ne finit pas ne bloque pas la démonstration
+    this.autoCapMax = now + (Math.max(dur, spoken.length / 12) + 8) * 1000;
+    this.autoCapIdle = 0;
+    el.style.setProperty('--auto-dur', `${dur}s`);
+    el.classList.add('run');
+    if (this.demoVoice()) { this.app.narrator.prepare([spoken]); this.app.narrator.sayAll([spoken]); }
+  }
+  // en haut, entre les deux colonnes : la grue reste visible pendant que la phrase est dite
+  placeCaption() {
+    const el = $('#auto-cap');
+    if (!el) return;
+    const hud = $('#free #hud').getBoundingClientRect();
+    const box = (s) => { const e = $(s); return e && e.offsetParent && !e.classList.contains('collapsed') ? e.getBoundingClientRect() : null; };
+    const L = box('#hud-steps'), R = box('#hud-tr');
+    let x0 = L ? L.right + 10 : hud.left + 12, x1 = R ? R.left - 10 : hud.right - 12;
+    if (x1 - x0 < 280) { x0 = hud.left + 12; x1 = hud.right - 12; }
+    const w = Math.min(640, x1 - x0);
+    el.style.left = `${Math.round((x0 + x1) / 2 - hud.left)}px`;
+    el.style.width = `${Math.round(w)}px`;
+    el.classList.toggle('narrow', w < 440 || innerHeight < 560);
+  }
+  // La phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
+  autoBusy() {
+    const el = $('#auto-cap');
+    if (!el || el.classList.contains('hidden')) return false;
+    const now = performance.now(), nr = this.app.narrator;
+    const busy = now < this.autoCapMax && (now < this.autoCapEnd || (this.demoVoice() && nr.speaking));
+    if (busy) this.autoCapIdle = 0;
+    else if (!this.autoCapIdle) this.autoCapIdle = now;
+    else if (now - this.autoCapIdle > 1500) this.autoCaptionHide();
+    return busy;
+  }
+  // Continuer : la phrase s'arrête, la démonstration enchaîne
+  autoRelease() {
+    if (!this.pilot) return;
+    this.app.narrator.stop();
+    this.autoCaptionHide();
+    this.pilot.release();
+  }
+  autoCaptionHide() {
+    this.autoCapEnd = this.autoCapMax = 0;
+    const el = $('#auto-cap');
+    if (el) el.classList.add('hidden');
+    $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
+  }
+  // fin de la démonstration (ou Arrêter) : la grue s'arrête ; revoir, ou faire l'exercice
+  stopDemo() {
+    if (!this.pilot) return;
+    this.pilot = null;
+    this.autoCaptionHide();
+    this.app.narrator.stop();
+    document.body.classList.remove('auto-demo');
+    this.stopAll();
+    this.syncLevel();
+  }
+  autoEnd() {
+    if (!this.pilot) return;
+    const ex = this.ex;
+    this.stopDemo();
+    this.done = true;
+    this.syncStep();
+    $('#fr-over').classList.remove('win');
+    $('#fr-over').classList.add('demo');
+    $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'À vous de faire l\'exercice';
+    $('#fr-over-t').textContent = 'Démonstration terminée';
+    $('#fr-over-p').textContent = ex ? `${ex.t}. ${ex.d}` : '';
+    $('#fr-over-b').innerHTML = '';
+    $('#fr-over').classList.remove('hidden');
+    const go = $('#fr-over [data-fr="ex-again"]'); if (go) go.focus({ preventScroll: true });
+    if (this.demoVoice()) this.app.narrator.sayAll([DEMO_END]);
   }
   // appareil utilisé : manette branchée, écran tactile ou clavier
   device() {
@@ -707,7 +833,7 @@ export class FreeCrane {
     if (this.stepI >= ex.steps.length) { this.finish(); return; }
     this.syncStep();
     const nx = ex.steps[this.stepI];
-    this.app.speakPage(this.keyText(nx.text, false));
+    if (!this.pilot) this.app.speakPage(this.keyText(nx.text, false));
   }
   score() {
     let p = 100;
@@ -716,6 +842,7 @@ export class FreeCrane {
   }
   finish() {
     this.done = true;
+    if (this.pilot) { this.syncStep(); return; }   // démonstration : pas de note ; le pilote finit son plan
     this.stopAll();
     this.syncStep();
     const sc = this.score(), best = this.app.store.get('freeEx', {}) || {};
@@ -723,6 +850,7 @@ export class FreeCrane {
     if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('freeEx', best); }
     const win = sc >= 70;
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer l\'exercice';
+    $('#fr-over').classList.remove('demo');
     $('#fr-over').classList.toggle('win', win);
     $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice terminé';
     $('#fr-over-p').textContent = win ? 'Lisez le bilan : chaque écart retire des points.' : 'Sous 70 points, recommencez l\'exercice. Le bilan présente chaque écart.';
@@ -733,7 +861,7 @@ export class FreeCrane {
   // Terminer (pratique libre, comme la conduite libre du chariot) : bilan des fautes, sans note
   endFree() {
     this.stopAll();
-    $('#fr-over').classList.remove('win');
+    $('#fr-over').classList.remove('win', 'demo');
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer';
     $('#fr-over-t').textContent = 'Pratique libre terminée';
     $('#fr-over-p').textContent = 'Lisez le bilan : il présente chaque écart et le bon geste.';
@@ -870,7 +998,7 @@ export class FreeCrane {
     el.className = `fr-msg ${level}`;
     void el.offsetWidth; el.classList.add('toast');
     // un même conseil n'est lu qu'une fois par parcours
-    if (speak && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(this.keyText(t, false)); }
+    if (speak && !this.pilot && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(this.keyText(t, false)); }
   }
 
   setCam(k) {
@@ -968,7 +1096,15 @@ export class FreeCrane {
     const tr = this.app.truck;
     if (a === 'stab') a = this.stabOutT() ? 'stab-in' : 'stab-out';
     if (a === 'cam-menu') { this.camMenu(); return; }
+    // démonstration : les boutons de la grue sont au pilote ; le bouton Son coupe ou remet la voix de la démonstration
+    if (this.pilot && !this.autoActing && ['stab-out', 'stab-in', 'hook', 'stow', 'stop', 'inspect', 'finish'].includes(a)) return;
+    if (a === 'mute' && this.pilot) {
+      const S = this.app.settings; S.demoVoice = !this.demoVoice(); this.app.store.set('settings', S);
+      if (!S.demoVoice) this.app.narrator.stop();
+      return;
+    }
     if (a === 'mute') { this.app.uiAct('voice'); return; }
+    if (a === 'demo') { $('#fr-over').classList.add('hidden'); this.startEx(this.ex && hasDemo(this.ex) ? this.ex.id : EXERCISES.find(hasDemo).id, true); return; }
     if (a === 'finish') { this.endFree(); return; }
     if (a === 'stab-out') {
       if (this.stabOutT()) return;
@@ -989,7 +1125,7 @@ export class FreeCrane {
     if (a === 'stop') { this.stopAll(); this.msg(FREE_MSG.stop); return; }
     if (a === 'reset') { this.startEx(this.ex ? this.ex.id : 'libre'); return; }
     if (a === 'pause') { this.setPaused(true); return; }
-    if (a === 'tour') { this.setPaused(false); if (this.app.tour) this.app.tour.open(); return; }
+    if (a === 'tour') { this.setPaused(false); this.stopDemo(); if (this.app.tour) this.app.tour.open(); return; }
     if (a === 'cam-next') { this.nextCam(); return; }
     if (a === 'resume') { this.setPaused(false); return; }
     if (a === 'quit') { this.setPaused(false); this.app.selectTab('home'); return; }
@@ -1065,6 +1201,11 @@ export class FreeCrane {
     const inp = this.inputs();
     if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.syncGuideText(); this.layout(); return; }
     this.time += dt;
+    // démonstration : le pilote remplace la personne aux commandes (mêmes entrées)
+    if (this.pilot) {
+      Object.assign(inp, this.pilot.input(dt));
+      if (this.pilot.done) this.autoEnd();
+    }
     if (this.lastMsg && (this.msgT -= dt) <= 0) {
       this.addLog(this.lastMsg, this.lastLevel ? `cl-${this.lastLevel}` : '');
       this.lastMsg = null; const el = $('#fr-msg'); el.innerHTML = ''; el.className = 'fr-msg';
@@ -1300,7 +1441,7 @@ export class FreeCrane {
     if ($('#timer').textContent !== tm) $('#timer').textContent = tm;
     const cn = { cameraman: 'Cinéma', crochet: 'Crochet', poste: 'Poste', orbite: 'Orbite', dessus: 'Dessus' }[this.cam] || 'Caméra';
     if ($('#cam-label').textContent !== cn) $('#cam-label').textContent = cn;
-    const voice = !!this.app.settings.narrSlides, mb = $('#mute-btn');
+    const voice = this.pilot ? this.demoVoice() : !!this.app.settings.narrSlides, mb = $('#mute-btn');
     if (mb.classList.contains('off') === voice) { mb.classList.toggle('off', !voice); mb.innerHTML = `${icon(voice ? 'volume' : 'mute')} <span class="b-t">Son</span>`; mb.setAttribute('aria-pressed', String(voice)); }
     // panneau Commandes : la ligne du mouvement en cours s'allume
     for (const r of this.ctrlRows || []) r.classList.toggle('on', Math.abs(this.vel[r.dataset.axis] || 0) > 0.02);
@@ -1354,7 +1495,7 @@ export class FreeCrane {
     const el = $('#free');
     el.style.left = `${r.left}px`; el.style.top = `${r.top}px`;
     el.style.setProperty('--fr-pad-h', `${padH}px`);
-    requestAnimationFrame(() => this.fitPanels());
+    requestAnimationFrame(() => { this.fitPanels(); this.placeCaption(); });
   }
   // Commandes : à droite, sous l'Évaluation, au-dessus du plan ; le contenu se réduit pour tenir (jamais de
   // barre de défilement). Communication : s'arrête au-dessus de l'État de la grue.
