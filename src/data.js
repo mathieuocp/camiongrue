@@ -157,6 +157,7 @@ export const SAFETY = [
       "**Respectez la distance d'approche minimale**, qui dépend de la tension (CSTC, art. 5.2.1). Elle est de **3 m** sous 125 000 V et de **5 m** jusqu'à 250 000 V. Elle passe à **8 m** jusqu'à 550 000 V et à **12 m** au-delà.",
       "**Placez le camion-grue** pour que la flèche reste hors de cette distance, même toute déployée. Ainsi, même après une fausse manœuvre, la flèche reste hors de cette distance.",
       "**Sinon, réglez le limiteur de portée** en hauteur, en portée et en rotation. Il arrête la flèche avant la distance d'approche. Vérifiez-le **à vide et lentement**.",
+      "**Gardez les yeux sur la ligne** : le limiteur ne détecte pas les fils. Il arrête la flèche seulement aux limites que vous avez réglées.",
       "**Hors d'un chantier**, par exemple chez un client, respectez les mêmes distances. Le risque d'électrisation est le même partout.",
       "**Si la tension est inconnue**, appelez le **distributeur d'électricité**, par exemple Hydro-Québec, avant de lever. Il connaît la tension et peut couper la ligne.",
     ],
