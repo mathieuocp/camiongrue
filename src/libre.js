@@ -20,8 +20,9 @@
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
 import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, INSPECT_TOUR, INSPECT_END, exerciseEndVoice } from './data.js';
-import { padMap, PAD_MOVES, inputValue, buttonIndex, padMapHTML, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
+import { padMap, PAD_MOVES, inputValue, buttonIndex, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
+import { padIconsSVG, padMapBoxHTML } from './manette.js';
 import { icon } from './phone-ui.js';
 import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.js';
 import { CraneCam, CAMS } from './libre-cam.js';
@@ -519,8 +520,14 @@ export class FreeCrane {
     for (const [, k] of String(t).matchAll(/\{(\w+)\}/g)) {
       const C = CMD[k];
       if (!C) continue;
-      if (C.ax) out.push(...$$(`#free [data-ax="${C.ax[0]}"]${C.ax[1] ? `[data-dir="${C.ax[1]}"]` : ''}`));
-      else {
+      if (C.ax) {
+        out.push(...$$(`#free [data-ax="${C.ax[0]}"]${C.ax[1] ? `[data-dir="${C.ax[1]}"]` : ''}`));
+        // manette dessinée : le manche ou la gâchette du mouvement
+        const P = padMoveCmd(C.ax[0], C.ax[1] ? (C.ax[1] * (PAD_MOVES[C.ax[0]].sign || 1) > 0 ? 'pos' : 'neg') : null);
+        const ids = { G: ['ls'], D: ['rs'], RT: ['rt'], LT: ['lt'], 'LT RT': ['lt', 'rt'] }[P.mark] || [];
+        for (const id of ids) out.push(...$$(`#ctrl-body .pad-icons .pbtn[data-b="${id}"]`));
+      } else {
+        out.push(...$$(`#ctrl-body .pad-icons .pbtn[data-b="${padMap().buttons[C.btn]}"]`));
         const sel = { stab: `${this.stabOutT() ? '[data-fr="stab-in"]' : '[data-fr="stab-out"]'}, #ctrl-body [data-fr="stab"], #hud-dash [data-fr="stab"]`, stow: '[data-fr="stow"]', inspect: '[data-fr="inspect"]', hook: '[data-fr="hook"]', stop: '[data-fr="stop"]' }[C.btn];
         if (sel) out.push(...$$(sel.split(', ').map((x) => `#free ${x}`).join(', ')));
       }
@@ -601,6 +608,7 @@ export class FreeCrane {
     $$('#ctrl-body .hl').forEach((b) => b.classList.remove('hl'));
     for (const b of this.cmdEls(now)) {
       b.classList.add('want');
+      if (b.classList.contains('pbtn')) b.classList.add('hl');   // bouton de la manette dessinée : il clignote
       const row = b.closest('.crow');
       if (row) { row.classList.add('hl'); b.querySelectorAll('kbd, .pb').forEach((k) => k.classList.add('hl')); }
     }
@@ -638,8 +646,18 @@ export class FreeCrane {
       if (!inner) return '';
       return attr ? `<button type="button" class="ck" ${attr} tabindex="-1">${inner}</button>` : `<span class="ck">${inner}</span>`;
     };
+    // manette : le dessin d'abord (chaque commande porte la fonction de la grue), puis la liste
+    // manette : le dessin seul (comme le chariot) ; chaque commande porte la fonction de la grue et celle
+    // à utiliser clignote. Clavier : la liste, la touche à droite.
+    if (pad) {
+      $('#ctrl-body').innerHTML = padIconsSVG();
+      $('#ctrl-mode').textContent = 'Manette';
+      this.ctrlRows = [];
+      this.nowKey = null; this.layoutKey = null;
+      return;
+    }
     $('#ctrl-body').innerHTML = rows.map(([l, keys, k]) => `<div class="crow"${k ? ` data-axis="${k}"` : ''}><span>${l}</span><span class="cks">${keys.map(cell).join('')}</span></div>`).join('')
-      + (pad ? '<div class="ctrl-mouse">La commande à utiliser clignote. Le bouton Menu ☰ ouvre la pause et la configuration de la manette.</div>'
+      + (pad ? '<div class="ctrl-mouse">La commande à utiliser clignote.</div>'
         : `<div class="ctrl-mouse">${icon('mouse')} Clavier et souris : maintenez une touche de ce tableau pour bouger la grue. Glissez dans la vue pour la tourner ; molette : zoom.</div>`);
     $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-axis]');
@@ -792,7 +810,7 @@ export class FreeCrane {
     try { localStorage.setItem('camiongrue.plan', mode); } catch { /* stockage indisponible */ }
   }
   setPaused(on) {
-    if (on) { const box = document.getElementById('fr-pad-map'); if (box) { box.innerHTML = padMapHTML(); bindPadMap(box, () => { box.innerHTML = padMapHTML(); if (this.app.refreshPad) this.app.refreshPad(); }); } }
+    if (on) { const box = document.getElementById('fr-pad-map'); if (box) { box.innerHTML = padMapBoxHTML(); bindPadMap(box, () => { box.innerHTML = padMapBoxHTML(); if (this.app.refreshPad) this.app.refreshPad(); }); } }
     this.paused = on;
     if (on) this.stopAll();
     const nr = this.app.narrator;
@@ -1353,6 +1371,10 @@ export class FreeCrane {
       if (!card.classList.contains('collapsed')) {
         const room = avail - (title ? title.offsetHeight + 12 : 30) - 14;
         body.style.zoom = 1;
+        // manette dessinée : le dessin prend la hauteur qui reste sous la légende (le zoom ne le réduirait pas :
+        // il occupe toute la largeur)
+        const svg = body.querySelector('.pad-icons');
+        if (svg) { svg.style.maxHeight = ''; const extra = body.scrollHeight - svg.getBoundingClientRect().height / zoomOf(card); svg.style.maxHeight = `${Math.max(70, room - extra)}px`; }
         const nat = body.scrollHeight;
         body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
       }

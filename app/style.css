@@ -712,3 +712,11 @@ body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); 
 .disclaimer .aib-part svg { width: 20px; height: 20px; }
 #tab-home .disclaimer > p:not(.lic-line) { flex: 1.4; }
 .disclaimer .lic-line a { white-space: nowrap; }
+
+/* Manette dessinée (demande 224, modèle du chariot) : panneau Commandes et réglage de la manette */
+#ctrl-body .pad-icons { margin: 0 0 6px; }
+.pad-draw .pad-icons { max-width: 440px; margin: 0 auto 8px; }
+/* Commandes : à droite, sous l'Évaluation et au-dessus du plan (fitPanels, src/libre.js) ; la colonne de gauche
+   garde Communication et l'État de la grue (le style du chariot place sa carte à gauche) */
+body:not(.mobile):not(.touch):not(.demo) #free #hud #ctrl-card { left: auto; right: var(--std-edge, 12px); }
+body.mobile .pad-draw .pad-icons { max-width: 280px; }
