@@ -21,6 +21,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `PARTS`, `QUIZ`, règles d'or, tableau de charge d'exemple `LOAD_CHART` et `capacityAt`).
 - `src/illustrations.js` : illustrations SVG faites pour la formation (diapositives, accidents, signaux).
 - `src/truck.js` : modèle 3D (pièces nommées = `PARTS[].id`), positions `TRANSPORT` et `WORK`.
+- **Personnages** (demande 214) : `src/personnage.js` = copie exacte de celui du chariot (personnage commun, casque CSA Z94.1 avec visière, bandeau et serre-nuque). Ne pas le modifier ici : le changer au chariot, puis le recopier. Galerie : https://mathieuocp.github.io/chariotelevateur/partage/galerie.html
 - `src/explore.js` : catalogue 3D des pièces, boutons de mouvement, quiz « nommer la pièce ».
 - `src/main.js` : application (menus, niveaux d'expérience, diapositives, outils, accidents, signaux, quiz,
   révision, taille du texte, texte de la narration).
