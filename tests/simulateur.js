@@ -95,7 +95,7 @@ const HELPERS = `
     const f = app.free, g = f.site.operator.g, V = app.camera.position.constructor;
     g.updateMatrixWorld(true);
     const hands = [];
-    g.traverse((o) => { if (o.isMesh && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius === 0.045) hands.push(o.getWorldPosition(new V())); });
+    for (const h of f.site.operator.hands) hands.push(h.getWorldPosition(new V()));   // mains du personnage commun (src/personnage.js)
     const knobs = app.truck.levers.map((l) => l.localToWorld(new V(0, 0.4, 0)));
     return hands.map((h) => Math.min(...knobs.map((k) => k.distanceTo(h))));
   });

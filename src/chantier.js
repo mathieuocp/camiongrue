@@ -12,8 +12,7 @@ import * as THREE from 'three';
 import { baliseQC } from './signalisation-qc.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { SLEW_X } from './truck.js';
-import { addFace } from './face.js';
-import { makeHardHat } from './hardhat.js';
+import { Personnage, makeHead, makeTorse } from './personnage.js';
 
 export const SITE = {
   zone: { x0: -10.5, x1: 8.5, z0: -9, z1: 11.5, gate: [-5, -3] },   // zone de levage balisée (entrée sur z1)
@@ -116,47 +115,19 @@ function decalArea(parent, name, cx, cz, wz, wx, y = 0.012) {
   return m;
 }
 
-// ---------------------------------------------------------------- personnages (style « bonhomme jouet »)
-function figure(vestColor = 0xff7a00) {
-  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
-  const g = new THREE.Group();
-  const vest = mat(vestColor, { emissive: vestColor, emissiveIntensity: 0.15 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.7, 12), vest); body.position.y = 1.15; g.add(body);
-  const sh = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), vest); sh.scale.y = 0.45; sh.position.y = 1.5; g.add(sh);
-  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.19, 0.06, 12), mat(0xeeeeee, { emissive: 0x777777 })); st.position.y = 1.05; g.add(st);
-  const headG = new THREE.Group(); headG.position.y = 1.65; g.add(headG);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat(0xd9a37a)); headG.add(head);
-  headG.add(makeHardHat(0.13, 0xffffff));
-  addFace(headG, 0.13);
-  const legs = [];
-  for (const lx of [-0.09, 0.09]) {
-    const leg = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.8, 0.14, 3, 0.05), mat(0x223355)); leg.geometry.translate(0, -0.4, 0);
-    leg.position.set(lx, 0.8, 0); leg.castShadow = true; g.add(leg); legs.push(leg);
-  }
-  // bras : manche, avant-bras et main alignés vers -y depuis l'épaule (longueur réglable)
-  const arm = (ax, len = 0.6) => {
-    const a = new THREE.Group(); a.position.set(ax, 1.46, 0);
-    const k = len / 0.6;
-    const sl = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.3 * k, 0.1, 3, 0.04), vest); sl.position.y = -0.14 * k;
-    const fa = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.28 * k, 0.09, 3, 0.035), mat(0x34495e)); fa.position.y = -0.42 * k;
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 9), mat(0xd9a37a)); hd.position.y = -len;
-    a.add(sl, fa, hd); sl.castShadow = fa.castShadow = true; g.add(a); return a;
-  };
-  body.castShadow = head.castShadow = true;
-  return { g, legs, arm, headG };
-}
+// ---------------------------------------------------------------- personnages : personnage commun des formations (src/personnage.js)
 
 // Travailleur en dossard : patrouille hors de la zone (roulotte ↔ côté avant) ; enter() : il entre dans la zone
 // par l'entrée, va vérifier le calage avant droit, attend, puis ressort et reprend sa patrouille.
 export class Walker {
   constructor(parent) {
-    const f = figure();
+    const f = this.fig = new Personnage({ role: 'pieton' });
     this.g = f.g; parent.add(f.g);
     this.legs = f.legs;
-    this.arms = [f.arm(-0.25), f.arm(0.25)];
+    this.arms = f.arms;
     this.reset();
   }
-  reset() { this.mode = 'patrol'; this.path = SITE.patrol; this.i = 0; this.dir = 1; [this.x, this.z] = this.path[0]; this.wait = 2; this.phase = 0; this.h = Math.PI / 2; this.sync(); }
+  reset() { this.mode = 'patrol'; this.path = SITE.patrol; this.i = 0; this.dir = 1; [this.x, this.z] = this.path[0]; this.wait = 2; this.phase = 0; this.amp = 0; this.h = Math.PI / 2; this.sync(); }
   enter() {
     if (this.mode !== 'patrol') return;
     this.mode = 'enter';
@@ -179,28 +150,24 @@ export class Walker {
         }
       } else { this.x += dx / d * step; this.z += dz / d * step; this.h = Math.atan2(dx, dz); moving = true; }
     }
-    this.phase = moving ? this.phase + dt * 7 : this.phase * 0.85;
+    if (moving) this.phase += dt * 7;
+    this.amp = moving ? Math.min(1, this.amp + dt * 6) : this.amp * 0.85;
     this.sync();
   }
   sync() {
     this.g.position.set(this.x, 0, this.z); this.g.rotation.y = this.h;
-    const s = Math.sin(this.phase) * 0.5;
-    this.legs[0].rotation.x = s; this.legs[1].rotation.x = -s; this.arms[0].rotation.x = -s * 0.8; this.arms[1].rotation.x = s * 0.8;
+    this.fig.marche(this.phase, this.amp);
   }
 }
 
 // Opérateur debout sur le marchepied, face au banc de leviers (regarde vers +z), mains sur 2 leviers.
 // hands : positions des pommeaux (repère du monde).
 function buildOperator(parent, hands) {
-  const O = SITE.operator, f = figure(0xf2b705);
+  const O = SITE.operator, f = new Personnage({ role: 'operateur' });
   f.g.position.set(O.x, O.step, O.z); parent.add(f.g);
-  const base = f.g.position;
-  [-0.25, 0.25].forEach((ax, i) => {
-    const sh = new THREE.Vector3(base.x + ax, base.y + 1.46, base.z);   // épaule (le groupe n'est pas tourné)
-    const tgt = hands[i], dir = tgt.clone().sub(sh), len = dir.length() - 0.03;
-    const a = f.arm(ax, len);
-    a.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.normalize());
-  });
+  f.headG = f.head;     // la vue « poste » cache la tête
+  // le groupe n'est pas tourné : point de la main = pommeau − position du personnage
+  hands.forEach((h, i) => f.atteindre(i, h.clone().sub(f.g.position)));
   // marchepied grillagé (2 pieds)
   const sm = M(0x4b5258, { m: 0.6, r: 0.5 });
   box(0.66, 0.05, 0.62, sm, parent, O.x, O.step - 0.025, O.z);
@@ -324,8 +291,8 @@ export function buildSite(parent, hands) {
     box(0.04, 0.8, cb.z1 - cb.z0 - 0.3, glass, g, cb.x1 + 0.01, cb.h - 0.62, zc);
     for (const s of [-1, 1]) box(0.9, 0.62, 0.04, glass, g, cb.x1 - 0.6, cb.h - 0.62, zc + s * ((cb.z1 - cb.z0) / 2 + 0.005));
     // chauffeur (tête et épaules derrière la vitre)
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), M(0xd9a37a)); hd.position.set(cb.x1 - 0.65, cb.h - 0.62, zc - 0.45); g.add(hd);
-    box(0.3, 0.3, 0.45, M(0x34495e), g, cb.x1 - 0.7, cb.h - 0.95, zc - 0.45);
+    const hd = makeHead(0.12); hd.position.set(cb.x1 - 0.65, cb.h - 0.62, zc - 0.45); hd.rotation.y = Math.PI / 2; g.add(hd);
+    const tr = makeTorse(0xff7a00); tr.position.set(cb.x1 - 0.68, cb.h - 0.62 - 0.12 - 0.6, zc - 0.45); tr.rotation.y = Math.PI / 2; g.add(tr);
     for (const x of [bd.x0 + 0.9, bd.x0 + 2.2, cb.x0 + 0.9]) for (const s of [-1, 1]) {
       const w = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 20), tire); w.rotation.x = Math.PI / 2; w.position.set(x, 0.48, zc + s * 1.02); w.castShadow = true; g.add(w);
     }
