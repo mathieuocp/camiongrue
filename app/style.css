@@ -578,7 +578,7 @@ body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
 #hud #hud-tr .fr-acts { margin-top: 6px; }
 #hud #hud-tr .fr-acts .icon-btn { flex: 1 1 0; justify-content: center; min-height: 36px; }
 #hud #hud-tr .fr-acts .icon-btn.want { border-color: #f2c200; box-shadow: 0 0 0 2px rgba(242, 194, 0, .55); animation: guide-pulse 1s ease-in-out infinite; }
-#hud #fr-mute.off { color: var(--muted); }
+#hud #mute-btn.off { color: var(--muted); }
 /* Commandes : chaque touche est aussi un bouton (souris) */
 #hud #ctrl-body .crow { gap: 8px; padding: 1px 6px; font-size: 13px; line-height: 1.35; }
 #hud #ctrl-body .cks { display: inline-flex; gap: 4px; align-items: center; }
