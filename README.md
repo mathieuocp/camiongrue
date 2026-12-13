@@ -185,4 +185,5 @@ npm run style:check    # style du simulateur de chariot élévateur à jour ?
 
 Voir `CLAUDE.md` pour la structure du code et les règles de rédaction.
 - **0.8.29** : Homogénéité avec le chariot élévateur : après un contact avec une ligne électrique, aucune distance chiffrée (« loin du camion-grue, de la charge et des câbles » ; demande 172) ; ligne de licence au bas de l'accueil et section « Sources et licence » dans les Outils du formateur, avec la Note de l'auteur (demandes 174, 176, 202) ; zoom à deux doigts permis partout sauf pendant la pratique de la grue, vue 3D nommée pour les lecteurs d'écran (demande 196) ; règle 200 au CLAUDE.md ; style du chariot synchronisé. Inspection avant usage : 6 points gardés (demande 186 : aucun regroupement sans perte).
+- **0.8.31** : Bas de l'accueil plus compact : plus de ligne vide sous la licence, une seule taille de texte, pictogrammes plus discrets (demande 218 du chariot).
 - **0.8.30** : Consignes : ton des guides de la CNESST, chaque consigne suivie de sa raison technique (demande 157 du chariot) ; site inchangé.
