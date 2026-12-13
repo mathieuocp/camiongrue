@@ -211,7 +211,7 @@ export class FreeCrane {
           <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
           <div class="btn-row">
             <button type="button" class="icon-btn" data-fr="cam-menu" title="Choisir la caméra (C : vue suivante ; touches 1 à 5)" aria-haspopup="menu" aria-expanded="false">${icon('camera')} <span id="cam-label">Caméra</span></button>
-            <button type="button" class="icon-btn" data-fr="mute" id="fr-mute" title="Narration : la voix lit les consignes" aria-label="Narration">${icon('volume')}</button>
+            <button type="button" class="icon-btn" data-fr="mute" id="mute-btn" title="Son : couper ou remettre la voix qui lit les consignes (M)" aria-label="Son">${icon('volume')} <span class="b-t">Son</span></button>
             <button type="button" class="icon-btn" data-fr="pause" title="Pause : bilan, niveau, manette, exercices, quitter (touche Pause)" aria-label="Pause">${icon('pause')}</button>
           </div>
           <div id="cam-menu" role="menu" aria-label="Caméras" hidden>${CAMS.map(([k, n, key, t]) => `<button type="button" role="menuitem" data-cam="${k}" title="${t}">${n} (${key})</button>`).join('')}</div>
@@ -373,6 +373,7 @@ export class FreeCrane {
       else if (k >= '1' && k <= '5' && k.length === 1) this.setCam(CAMS[+k - 1][0]);
       else if (k === 'c') this.nextCam();
       else if (k === 'i') this.action('inspect');
+      else if (k === 'm') this.action('mute');
     });
     addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; this.keys.delete(k); this.slow = e.shiftKey; });
     addEventListener('blur', () => { this.keys.clear(); this.hold = {}; });
@@ -640,6 +641,7 @@ export class FreeCrane {
       ...(pad ? [['Vue suivante', [['C', act('cam-next'), () => padButtonCmd('cam')]]], ['Tourner la vue (maintenir)', [['', '', () => padButtonCmd('camL')], ['', '', () => padButtonCmd('camR')]]]]
         : [['Vue suivante · vues 1 à 5', [['C', act('cam-next'), null], ['1 à 5', '', null]]], ['Mouvement lent (maintenir)', [['Maj', '', null]]]]),
       ['Pause', [['Pause', act('pause'), () => padButtonCmd('pause')]]],
+      ...(pad ? [] : [['Son : couper · remettre', [['M', act('mute'), null]]]]),
     ];
     const cell = ([k, attr, P]) => {
       const inner = pad ? (P ? chip(P()) : '') : kb(k);
@@ -1298,8 +1300,8 @@ export class FreeCrane {
     if ($('#timer').textContent !== tm) $('#timer').textContent = tm;
     const cn = { cameraman: 'Cinéma', crochet: 'Crochet', poste: 'Poste', orbite: 'Orbite', dessus: 'Dessus' }[this.cam] || 'Caméra';
     if ($('#cam-label').textContent !== cn) $('#cam-label').textContent = cn;
-    const voice = !!this.app.settings.narrSlides, mb = $('#fr-mute');
-    if (mb.classList.contains('off') === voice) { mb.classList.toggle('off', !voice); mb.innerHTML = icon(voice ? 'volume' : 'mute'); mb.setAttribute('aria-pressed', String(voice)); }
+    const voice = !!this.app.settings.narrSlides, mb = $('#mute-btn');
+    if (mb.classList.contains('off') === voice) { mb.classList.toggle('off', !voice); mb.innerHTML = `${icon(voice ? 'volume' : 'mute')} <span class="b-t">Son</span>`; mb.setAttribute('aria-pressed', String(voice)); }
     // panneau Commandes : la ligne du mouvement en cours s'allume
     for (const r of this.ctrlRows || []) r.classList.toggle('on', Math.abs(this.vel[r.dataset.axis] || 0) > 0.02);
     const hk = $('#fr-hook'), hl = this.load ? 'Décrocher' : 'Accrocher';
