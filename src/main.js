@@ -568,7 +568,9 @@ class App {
     const marks = HOME_MARKS.map(([w, tab]) => ({ at: hv.indexOf(w), tab })).filter((m) => m.at >= 0);
     const endAt = (k) => (k + 1 < marks.length ? marks[k + 1].at : (hv.indexOf('.', marks[k].at) + 1 || hv.length));
     const sec = stepOf('safety'), sc = cleanVoice(sec.voice), sv = forVoice(sc).toLowerCase(), slides = DECKS.safety.list;
-    const smarks = (sec.cards || []).map(([w, t]) => ({ at: sv.indexOf(w), i: slides.findIndex((s) => s.t === t) })).filter((m) => m.at >= 0 && m.i >= 0);
+    // mots cherchés dans l'ordre, après « vignettes du haut » (un mot dit plus tôt dans la phrase ne compte pas)
+    let sFrom = Math.max(0, sv.indexOf('vignettes du haut'));
+    const smarks = (sec.cards || []).map(([w, t]) => { const at = sv.indexOf(w, sFrom); if (at >= 0) sFrom = at + w.length; return { at, i: slides.findIndex((s) => s.t === t) }; }).filter((m) => m.at >= 0 && m.i >= 0);
     const sEnd = (k) => (k + 1 < smarks.length ? smarks[k + 1].at : (sv.indexOf('.', smarks[k].at) + 1 || sv.length));
     const golds = GOLDEN_RULES.map((g) => cleanVoice(g.v));
     const hl = { k: -1, t: 0 };

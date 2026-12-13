@@ -21,11 +21,13 @@ export const STEPS = [
   // Les lois et responsabilités sont les premières fiches de la section Sécurité (comme le cadre légal du chariot).
   { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 90,
     lead: 'Objectif : connaître vos obligations et celles de l’employeur. Vous apprendrez aussi à lire le tableau de charge et à calculer un calage. Vous trouverez la distance d’approche minimale d’une ligne électrique. Vous pourrez alors décider si un levage est sécuritaire.',
-    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous apprendrez ensuite à lire le tableau de charge et à calculer un calage. Vous verrez aussi comment trouver la distance d'approche minimale d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre.",
-    // demande 243 (comme le chariot) : pendant la présentation lue, la vignette du thème nommé s'éclaire (mot repère → titre)
-    cards: [['vos obligations', 'Vos obligations'], ["celles de l'employeur", "Les obligations de l'employeur"], ['droit de refus', 'Le droit de refus'],
-      ['qualification exigée', 'Règlements et normes'], ['tableau de charge', 'Lever dans la capacité du tableau'], ['calage', 'Stabiliser le camion sur un sol ferme'],
-      ["distance d'approche", 'Garder la distance des lignes électriques'], ['décider si un levage', 'Planifier le levage']] },
+    voice: "Section 1 : la sécurité. Vous apprendrez vos obligations et celles de l'employeur. Vous apprendrez aussi à lire le tableau de charge, à calculer un calage et à décider si un levage est sécuritaire. Les vignettes du haut de l'écran ouvrent quinze thèmes. Les cinq premières sont Formation, Travailleur, Employeur, Refus et Normes. Les cinq suivantes sont Planifier, Zone, Électricité, Contact et Stabilisateurs. Les cinq dernières sont Capacité, Élingues, Position, Plateau et Inspection. Chaque vignette présente d'abord le risque, puis les règles à suivre.",
+    // demande 243 et demande 144 du chariot : la voix dit le mot écrit sous chaque vignette, dans l'ordre affiché ;
+    // la vignette nommée s'éclaire au même moment (mot repère → titre ; recherche dans l'ordre après « vignettes du haut »)
+    cards: [['formation', 'Pourquoi cette formation'], ['travailleur', 'Vos obligations'], ['employeur', "Les obligations de l'employeur"], ['refus', 'Le droit de refus'],
+      ['normes', 'Règlements et normes'], ['planifier', 'Planifier le levage'], ['zone', 'Écarter les personnes de la zone'], ['électricité', 'Garder la distance des lignes électriques'],
+      ['contact', 'Contact avec une ligne électrique : que faire'], ['stabilisateurs', 'Stabiliser le camion sur un sol ferme'], ['capacité', 'Lever dans la capacité du tableau'],
+      ['élingues', 'Choisir et placer les élingues'], ['position', 'Se placer hors du trajet de la charge'], ['plateau', 'Monter sur le plateau et arrimer'], ['inspection', 'Inspecter la grue chaque jour']] },
   { tab: 'discover', n: 2, title: 'Le camion-grue', icon: 'grue', goal: 'Connaître ses pièces', min: 20,
     lead: 'Objectif : nommer les pièces du camion-grue, dire à quoi elles servent et montrer leurs mouvements dans le bon ordre.',
     voice: "Section 2 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Les boutons de mouvement sortent les stabilisateurs, tournent la grue, lèvent la flèche et descendent le crochet." },
