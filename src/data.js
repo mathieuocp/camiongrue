@@ -21,7 +21,11 @@ export const STEPS = [
   // Les lois et responsabilités sont les premières fiches de la section Sécurité (comme le cadre légal du chariot).
   { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 90,
     lead: 'Objectif : connaître vos obligations et celles de l’employeur. Vous apprendrez aussi à lire le tableau de charge et à calculer un calage. Vous trouverez la distance d’approche minimale d’une ligne électrique. Vous pourrez alors décider si un levage est sécuritaire.',
-    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous apprendrez ensuite à lire le tableau de charge et à calculer un calage. Vous verrez aussi comment trouver la distance d'approche minimale d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre." },
+    voice: "Section 1 : la sécurité. Les premières vignettes présentent vos obligations et celles de l'employeur, le droit de refus et la qualification exigée. Vous apprendrez ensuite à lire le tableau de charge et à calculer un calage. Vous verrez aussi comment trouver la distance d'approche minimale d'une ligne électrique et décider si un levage est sécuritaire. Chaque vignette présente d'abord le risque, puis les règles à suivre.",
+    // demande 243 (comme le chariot) : pendant la présentation lue, la vignette du thème nommé s'éclaire (mot repère → titre)
+    cards: [['vos obligations', 'Vos obligations'], ["celles de l'employeur", "Les obligations de l'employeur"], ['droit de refus', 'Le droit de refus'],
+      ['qualification exigée', 'Règlements et normes'], ['tableau de charge', 'Lever dans la capacité du tableau'], ['calage', 'Stabiliser le camion sur un sol ferme'],
+      ["distance d'approche", 'Garder la distance des lignes électriques'], ['décider si un levage', 'Planifier le levage']] },
   { tab: 'discover', n: 2, title: 'Le camion-grue', icon: 'grue', goal: 'Connaître ses pièces', min: 20,
     lead: 'Objectif : nommer les pièces du camion-grue, dire à quoi elles servent et montrer leurs mouvements dans le bon ordre.',
     voice: "Section 2 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Les boutons de mouvement sortent les stabilisateurs, tournent la grue, lèvent la flèche et descendent le crochet." },
@@ -64,6 +68,8 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, souvent près des personnes et des lignes électriques. Cette formation présente les règles pour lever une charge en sécurité. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
 // Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
 // (mot repère du texte → onglet), dans l'ordre du texte.
+// Réglages, choix de la voix : phrase d'essai (enregistrée comme les autres)
+export const VOICE_TEST = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue.";
 export const HOME_MARKS = [['de la sécurité', 'safety'], ['pièces', 'discover'], ['prévention', 'accidents'], ['signaux', 'signals'], ['révision', 'synth'], ['simulateur', 'grue']];
 
 // ------------------------------------------------------------------ Vignettes

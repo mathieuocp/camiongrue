@@ -133,7 +133,9 @@ export class GuidedTour {
     const nr = this.app.narrator;
     let cur = null;
     const lit = (k) => { const s = st.segs[k]; if (!s) return; if (s.hl !== '=') cur = s.hl; this.mark(cur); };
-    if (nr.enabled) nr.sayAll(st.segs.map((s) => s.say), (k) => { if (this.on && this.list[this.i] === st) lit(k); });
+    // la voix attend un premier geste de la personne (règle des navigateurs, comme le chariot)
+    const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (nr.enabled && active) nr.sayAll(st.segs.map((s) => s.say), (k) => { if (this.on && this.list[this.i] === st) lit(k); });
     else { const s = st.segs.find((x) => x.hl && x.hl !== '='); this.mark(s ? s.hl : null); }
     el.querySelector('#tour-next').focus({ preventScroll: true });
   }
