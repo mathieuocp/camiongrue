@@ -1,5 +1,5 @@
 // Test du simulateur de la grue (Playwright) : menu des exercices, 5 caméras, opérateur au poste,
-// exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), fautes notées (ligne électrique,
+// exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), démonstration d'une mission (src/pilote.js), fautes notées (ligne électrique,
 // travailleur dans la zone), tour d'inspection, plan du chantier. Captures : tests/captures/simulateur-*.png
 // Usage : node tests/simulateur.js
 const path = require('path');
@@ -70,7 +70,7 @@ const HELPERS = `
   // ---------------------------------------------------------------- menu
   const menu = await p.evaluate(() => ({ open: !document.querySelector('#fr-menu').classList.contains('hidden'), cards: document.querySelectorAll('#fr-cards .fr-card').length, plans: document.querySelectorAll('#fr-cards svg.ex-plan').length }));
   await p.screenshot({ path: path.join(OUT, 'simulateur-menu.png') });
-  check(menu.open && menu.cards === 7 && menu.plans === 6, 'menu des exercices : 6 exercices (avec plan) et la pratique libre', menu);
+  check(menu.open && menu.cards === 8 && menu.plans === 7, 'menu des exercices : démonstration, 6 exercices (avec plan) et la pratique libre', menu);
 
   // ---------------------------------------------------------------- caméras
   await p.evaluate(() => app.free.startEx('palette'));
@@ -152,6 +152,33 @@ const HELPERS = `
   await p.screenshot({ path: path.join(OUT, 'simulateur-pieton.png') });
   check(pd.hook === 'bac' && pd.mode === 'enter' && pd.inZone && pd.step === 2, 'travailleur : il entre dans la zone quand la charge décolle ; étape « Arrêtez »', pd);
   check(pd.fault, 'travailleur dans la zone : mouvement de la grue = faute', pd);
+
+  // ---------------------------------------------------------------- démonstration d'une mission (src/pilote.js)
+  // le pilote fait seul l'exercice « Palette au DÉPÔT A » : aucune faute, aucun contact, palette posée, pas de surcharge
+  const demo = await p.evaluate(() => {
+    const f = app.free, out = { pct: 0, caps: 0 };
+    app.settings.demoVoice = false;
+    f.showMenu(); document.querySelector('#fr-cards [data-demo]').click();
+    out.on = !!f.pilot && document.body.classList.contains('auto-demo');
+    const cap0 = f.autoCaption.bind(f); f.autoCaption = (a) => { out.caps++; cap0(a); };
+    for (let i = 0; i < 9000 && f.pilot; i++) {
+      app.truck.update(1 / 30, 0); f.update(1 / 30);
+      if (f.load && !f.loadRest) out.pct = Math.max(out.pct, f.evalState(app.truck.state).pct);
+    }
+    f.autoCaption = cap0;
+    const L = f.loads.find((l) => l.def.id === 'blocs'), D = { x: -0.6, z: 8.8 };
+    Object.assign(out, { end: !f.pilot, step: f.stepI, score: f.score(), faults: Object.keys(f.faults), hits: f.hits.length, hooked: !!f.load,
+      L: [+L.x.toFixed(2), +L.y.toFixed(2), +L.z.toFixed(2)], dist: +Math.hypot(L.x - D.x, L.z - D.z).toFixed(2),
+      over: !document.querySelector('#fr-over').classList.contains('hidden') && document.querySelector('#fr-over').classList.contains('demo'),
+      best: (app.store.get('freeEx', {}) || {}).palette, pct: +out.pct.toFixed(2) });
+    return out;
+  });
+  await p.screenshot({ path: path.join(OUT, 'simulateur-demo.png') });
+  check(demo.on && demo.end && demo.over, 'démonstration : la grue fait la mission seule, bilan « Démonstration terminée »', demo);
+  check(demo.step === 4 && !demo.hooked && demo.L[1] < 0.02 && demo.dist < 1, 'démonstration : palette posée et décrochée dans le DÉPÔT A, toutes les étapes validées', demo);
+  check(demo.score === 100 && !demo.faults.length && !demo.hits, 'démonstration : aucun écart, aucun contact', demo);
+  check(demo.pct > 0.1 && demo.pct < 0.9, 'démonstration : charge sous 90 % de la capacité (pas de surcharge)', demo);
+  check(demo.caps >= 8, 'démonstration : chaque geste est expliqué (phrases)', demo);
 
   // ---------------------------------------------------------------- tour d'inspection
   const ins = await p.evaluate(() => { const f = app.free; f.startEx('inspection'); f.action('inspect'); __ap.run(30); return { tour: !!f.cams.tour, msg: document.querySelector('#fr-msg').textContent }; });

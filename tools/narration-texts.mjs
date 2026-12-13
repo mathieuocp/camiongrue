@@ -1,7 +1,7 @@
 // Liste des phrases dites par la narration, avec leur clé d'enregistrement (assets/voix/<clé>.mp3).
 // Sortie JSON : [{ key, text }]. Lu par tools/gen-voices.py (voir .github/workflows/narration.yml).
 // Doit suivre TOUS les appels de la voix (décision D14) : speakPage() de src/main.js, src/explore.js et src/libre.js,
-// msg(texte, true) de src/libre.js (lu par speakPage) et la visite guidée (src/tour.js).
+// msg(texte, true) de src/libre.js (lu par speakPage), la visite guidée (src/tour.js) et la démonstration (src/pilote.js).
 import { register } from 'node:module';
 // les modèles 3D importent des images (logos) : Node les remplace par une chaîne vide
 register('./images-vides.mjs', import.meta.url);
@@ -10,6 +10,7 @@ const { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, Q
 const { exercises } = await import('../src/libre-ex.js');
 const { partVoice } = await import('../src/explore.js');
 const { tourTexts } = await import('../src/tour.js');
+const { pilotTexts } = await import('../src/pilote.js');
 const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 
 // texte lu d'une consigne du simulateur : même transformation que FreeCrane.keyText(t, false) (src/libre.js)
@@ -41,6 +42,7 @@ const texts = [
   ...EX.flatMap((ex) => [`${ex.t}. ${ex.d}`, ...ex.steps.map((st) => said(st.text))]),   // exercices notés
   ...scores.map((sc) => exerciseEndVoice(sc >= 70, sc)),        // fin d'un exercice noté
   ...tourTexts(),   // visite guidée de l'écran du simulateur
+  ...pilotTexts(),  // démonstration d'une mission (src/pilote.js)
 ].filter(Boolean);
 
 const seen = new Map();

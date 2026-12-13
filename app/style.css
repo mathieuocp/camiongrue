@@ -732,3 +732,24 @@ body:not(.phone-ui) .level-btn > span { font-size: 1.08em; }
 /* mode classe : la mention prend toute la largeur, le bouton Débuter passe dessous */
 body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions { grid-column: 1 / -1; }
 .level-pick .lv-link { text-align: left; }
+
+/* Démonstration d'une mission (demande 237, src/pilote.js ; styles .auto-cap et body.auto-demo copiés du chariot) */
+#free .fr-card-demo .fr-card-pic { position: relative; }
+#free .fr-card-demo .fr-card-big { position: absolute; inset: 0; height: auto; pointer-events: none; }
+#free .fr-card-demo .fr-card-big .i { width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--sae-marine); box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+#fr-over .fr-demo-again { display: none; }
+#fr-over.demo .fr-demo-again { display: inline-flex; }
+#fr-over.demo [data-fr="libre"] { display: none; }
+/* pendant la démonstration, le poste de commande à l'écran est au pilote (grisé, comme la console) */
+body.auto-demo #free .fr-pad { filter: grayscale(.85); opacity: .45; pointer-events: none; }
+body.auto-demo #free .fr-pad .fr-cams { pointer-events: auto; }
+#free #auto-cap { z-index: 40; }
+/* téléphone à l'horizontale : la phrase porte déjà la démonstration ; le bandeau du haut couvrirait la Communication */
+@media (max-height: 560px) { body.auto-demo #free #hud::before { display: none; } #free #auto-cap { top: 8px; } }
+@media (max-height: 500px) {
+  #free #auto-cap { grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 6px 10px 9px; border-top-width: 4px; }
+  #free #auto-cap p { font-size: 15px; line-height: 1.25; }
+  #free #auto-cap .auto-cap-acts button { min-height: 34px; font-size: 13px; padding: 0 10px; }
+}
+/* Classique et Claire : la phrase est sur fond blanc ; le bouton Arrêter garde un contour lisible */
+body:not(.theme-nuit) #free #auto-cap #auto-cap-stop { background: #fff; color: var(--sae-marine, #1e516d); border: 1px solid var(--sae-marine, #1e516d); }
