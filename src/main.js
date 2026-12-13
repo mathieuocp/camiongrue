@@ -843,7 +843,7 @@ class App {
     this.caseIdx = i;
     const order = shuffle(c.a.map((_, k) => k));
     box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma simplifie la situation pour la formation.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma simplifie la situation pour la formation.</figcaption></figure></div>
-      <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)} · ${c.year}</div><h3>${esc(c.title)}</h3>
+      <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)}${c.year ? ` · ${c.year}` : ''}</div><h3>${esc(c.title)}</h3>${c.risk ? `<p class="cg-risk">${esc(c.risk)}</p>` : ''}
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
         <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
         <div class="cg-q"><h4>${esc(c.q)}</h4><div class="quiz-a">${order.map((k) => `<button data-k="${k}">${esc(c.a[k])}</button>`).join('')}</div></div>

@@ -77,6 +77,7 @@ body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 .cg-case .sec-text { overflow: auto; font-size: .98em; padding-right: 6px; }
 .cg-case .xs-ref { font-size: .8em; text-transform: uppercase; letter-spacing: .05em; color: var(--sae-bleu); font-weight: 700; }
 .cg-case h4 { margin: 12px 0 6px; color: var(--sae-marine); }
+.cg-case .cg-risk { margin: -2px 0 6px; font-weight: 700; color: var(--sae-rouge); } /* sous-titre : le risque (demande 246) */
 .cg-facts { margin: 0; padding-left: 1.3em; } .cg-facts li { margin-bottom: 5px; }
 .cg-q { margin-top: 8px; padding: 10px 12px; background: var(--surface); border-left: 4px solid var(--sae-bleu-clair); }
 .cg-q .quiz-a { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -464,6 +464,16 @@ export const CASE_ILLUS = {
     + arrow(126, 126, 80, 126, { c: RED, w: 1.6 }) + ground(4, 236, 130) + person(38, 130, 30)
     + txt(120, 150, 'Crochet décalé : la charge part vers le crochet', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
   ),
+  // élingues qui glissent : la pile de panneaux tombe sur le plateau de la semi-remorque
+  elingues: svg(
+    `<path d="M96 6 V34" stroke="${GRY}"/><rect x="91" y="32" width="10" height="7" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M96 39 L70 62" stroke="${BLU}" stroke-width="1.6"/><path d="M96 39 L128 50" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2"/>`
+    + `<g transform="rotate(-14 96 70)">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<rect x="62" y="${60 + k * 3.2}" width="68" height="3.2" fill="#c9a66b" stroke="${INK}" stroke-width=".5"/>`).join('')}</g>`
+    + arrow(140, 62, 140, 100, { c: RED, w: 1.6 })
+    + `<rect x="40" y="112" width="140" height="8" fill="#7d8389" stroke="${INK}"/><circle cx="60" cy="126" r="6" fill="${INK}"/><circle cx="160" cy="126" r="6" fill="${INK}"/>`
+    + ground(4, 236, 132) + person(212, 132, 30) + no(196, 92)
+    + txt(120, 150, 'Une élingue glisse : la pile tombe', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
+  ),
 };
 
 // ------------------------------------------------------------------ Signaux à bras (ASME B30.5 et B30.22, CSA Z150 et Z150.3)
