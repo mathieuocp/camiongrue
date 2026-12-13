@@ -47,7 +47,10 @@ export class Narrator {
     }
   }
 
-  get recordings() { return (typeof window !== 'undefined' && window.VOIX) || {}; }
+  // choix de la voix (Réglages, demande 243) : 'enregistree' = enregistrements du Québec ; 'appareil' = voix de l'ordinateur seulement
+  setVoice(kind) { this.device = kind === 'appareil'; }
+  get recordings() { return (!this.device && typeof window !== 'undefined' && window.VOIX) || {}; }
+  get recordedTotal() { return Object.keys((typeof window !== 'undefined' && window.VOIX) || {}).length; }
   get recordedCount() { return Object.keys(this.recordings).length; }
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 

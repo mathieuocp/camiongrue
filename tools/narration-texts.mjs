@@ -5,7 +5,7 @@
 import { register } from 'node:module';
 // les modèles 3D importent des images (logos) : Node les remplace par une chaîne vide
 register('./images-vides.mjs', import.meta.url);
-const { STEPS, WELCOME_VOICE, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, hookedLoad, FREE_MISSIONS, SIGNAL_RULES, RADIO,
+const { STEPS, WELCOME_VOICE, VOICE_TEST, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, hookedLoad, FREE_MISSIONS, SIGNAL_RULES, RADIO,
   FREE_FAULTS, INSPECT_TOUR, PLACEMENT_VOICE, exerciseEndVoice } = await import('../src/data.js');
 const { exercises } = await import('../src/libre-ex.js');
 const { partVoice } = await import('../src/explore.js');
@@ -22,6 +22,7 @@ const scores = Array.from({ length: 26 }, (_, i) => 100 - 4 * i);   // notes pos
 const slide = (s) => [`${s.t}. ${s.d}`, ...s.p, 'Appuyez sur Suivant pour continuer.'];
 const texts = [
   WELCOME_VOICE,
+  VOICE_TEST,
   ...STEPS.map((s) => s.voice),
   ...THEORY.flatMap(slide),
   ...SAFETY.flatMap(slide),

@@ -92,6 +92,11 @@ push, pull request vers `main`, **fusion**, vérification du déploiement GitHub
 Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
 `tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()`.
 `forVoice` (`src/voice-text.js`) ne lit pas les références entre parenthèses (LSST, CSA…).
+Comme le chariot (demande 243) : `watchNarrHL()` (`src/main.js`) éclaire (`narr-hl`) ce que la voix nomme : sections du menu
+à l'accueil (`HOME_MARKS`), vignettes de la Sécurité (`cards` de l'étape `safety`, position `N.progress()`), règle d'or lue
+(`#gold-grid .gold`). Menu rentré (`nav-rail`) ou masqué : la commande de narration va au coin supérieur droit (`#narr-dock`,
+`placeNarr`, `src/phone-ui.js`). Réglages : `#opt-voix` (voix enregistrée ou voix de l'ordinateur ; une seule voix est
+enregistrée). La voix attend un premier geste (`navigator.userActivation.hasBeenActive`, `speakPage` et `src/tour.js`).
 
 ## Taille du texte (A− / A+) : le menu ne grossit pas avec le contenu (consigne du propriétaire)
 
