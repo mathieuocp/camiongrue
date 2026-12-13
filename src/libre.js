@@ -1374,7 +1374,13 @@ export class FreeCrane {
         // manette dessinée : le dessin prend la hauteur qui reste sous la légende (le zoom ne le réduirait pas :
         // il occupe toute la largeur)
         const svg = body.querySelector('.pad-icons');
-        if (svg) { svg.style.maxHeight = ''; const extra = body.scrollHeight - svg.getBoundingClientRect().height / zoomOf(card); svg.style.maxHeight = `${Math.max(70, room - extra)}px`; }
+        // s'il reste moins de 110 px, le plan se replie le temps de la manette (comme l'aide à l'approche du chariot)
+        if (svg) {
+          svg.style.maxHeight = '';
+          const extra = body.scrollHeight - svg.getBoundingClientRect().height / zoomOf(card), h = room - extra;
+          if (h < 110 && vis(map) && !map.classList.contains('collapsed')) { map.classList.add('collapsed'); map.dataset.autoFold = '1'; return this.fitPanels(); }
+          svg.style.maxHeight = `${Math.max(70, h)}px`;
+        } else if (map && map.dataset.autoFold) { map.classList.remove('collapsed'); delete map.dataset.autoFold; return this.fitPanels(); }
         const nat = body.scrollHeight;
         body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
       }

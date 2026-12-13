@@ -14,8 +14,8 @@ import { Narrator, NARR_RATES } from './narrator.js';
 import { startTypo } from './typo.js';
 import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
 import { icon } from './phone-ui.js';
-import { padMap, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
-import { padMapBoxHTML } from './manette.js';
+import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
+import { padIconsSVG } from './manette.js';
 import { GuidedTour } from './tour.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
@@ -984,7 +984,10 @@ class App {
   // Manette : tableau de réglage (Outils) et colonne Manette du tableau des commandes, selon la disposition
   refreshPad() {
     const box = document.getElementById('pad-map');
-    if (box) { box.innerHTML = padMapBoxHTML(); bindPadMap(box, () => this.refreshPad()); }
+    if (box) { box.innerHTML = padMapHTML(); bindPadMap(box, () => this.refreshPad()); }
+    // manette dessinée au-dessus du tableau : elle suit la disposition choisie
+    const draw = document.getElementById('pad-draw');
+    if (draw) draw.innerHTML = padIconsSVG();
     const M = padMap(), low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
     document.querySelectorAll('[data-pad]').forEach((td) => {
       const [kind, ids] = td.dataset.pad.split(':');
