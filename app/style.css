@@ -759,3 +759,9 @@ body.auto-demo #free .fr-pad .fr-cams { pointer-events: auto; }
 }
 /* Classique et Claire : la phrase est sur fond blanc ; le bouton Arrêter garde un contour lisible */
 body:not(.theme-nuit) #free #auto-cap #auto-cap-stop { background: #fff; color: var(--sae-marine, #1e516d); border: 1px solid var(--sae-marine, #1e516d); }
+
+/* Demande 243 : Réglages, choix de la voix du narrateur (enregistrée ou voix de l'ordinateur) */
+.opt-voix-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.opt-voix-row select { font: inherit; padding: 4px 8px; border: 1px solid var(--line, #babbbd); border-radius: 4px; background: var(--surface, #fff); color: inherit; }
+.opt-voix-row button { font: inherit; padding: 4px 12px; }
+body.theme-nuit .opt-voix-row select { background: #1d242e; color: #e3e8ee; border-color: #3a4656; }

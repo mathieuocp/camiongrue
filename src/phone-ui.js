@@ -216,7 +216,8 @@ export function installPhoneUI(app, o) {
   function placeNarr(phone) {
     if (!inl) return;
     // bureau, iPad, téléviseur : bloc d'outils du bas du menu de gauche, sur toutes les pages où le menu est affiché
-    const host = phone ? $('.ab-actions', nav) : body.classList.contains('with-nav') ? home.parent : dock;
+    // menu rentré en rail (demande 243, comme le chariot) ou menu masqué : coin supérieur droit (#narr-dock)
+    const host = phone ? $('.ab-actions', nav) : body.classList.contains('with-nav') && !body.classList.contains('nav-rail') ? home.parent : dock;
     const on = !inl.classList.contains('hidden');
     if (dock.classList.contains('on') !== (host === dock && on)) dock.classList.toggle('on', host === dock && on);
     if (inl.parentNode !== host) { if (host === home.parent) host.insertBefore(inl, home.next); else host.insertBefore(inl, host.firstChild); }
