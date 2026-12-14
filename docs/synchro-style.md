@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `ac5267a` — 2026-12-13
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `ac5267a` — 2026-12-14
 
 Fichiers copiés tels quels :
 
