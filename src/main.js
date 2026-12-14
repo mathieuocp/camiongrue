@@ -1003,9 +1003,11 @@ class App {
     // choix de la voix (demande 243) : enregistrée (voix du Québec) ou voix de l'appareil ; mémorisé sur le poste
     const vx = $('#opt-voix');
     if (vx) {
-      vx.value = S.voix === 'appareil' ? 'appareil' : 'enregistree';
-      this.narrator.setVoice(vx.value);
-      vx.addEventListener('change', (e) => { S.voix = e.target.value; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_TEST, true); });
+      // voix par défaut : homme, vitesse 1× (demande 259, comme le chariot) ; un choix fait dans les Réglages est gardé
+      if (!S.voixChosen) S.voix = 'homme';
+      this.narrator.setVoice(S.voix);
+      vx.value = this.narrator.kind;
+      vx.addEventListener('change', (e) => { S.voix = e.target.value; S.voixChosen = true; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_TEST, true); });
       $('#opt-voix-test').addEventListener('click', () => this.narrator.say(VOICE_TEST, true));
     }
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
