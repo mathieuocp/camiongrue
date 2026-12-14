@@ -8,11 +8,11 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.48">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.49">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.8.48">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.48">
-<link rel="stylesheet" href="app/style.css?v=0.8.48">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.8.49">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.49">
+<link rel="stylesheet" href="app/style.css?v=0.8.49">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -133,6 +133,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           </div>
           <div class="home-actions">
             <button class="primary big" id="level-go" data-act="level-go">Débuter la section 1</button>
+            <button type="button" class="home-voice off" id="home-voice" data-act="voice" aria-pressed="false" title="Une voix lit chaque page. Vous pouvez la couper à tout moment."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="hv-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Écouter la narration</span></button>
           </div>
         </div>
         <figure class="home-fig" id="home-fig"></figure>
@@ -362,6 +363,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/camion-grue.js?v=0.8.48"></script>
+<script src="app/camion-grue.js?v=0.8.49"></script>
 </body>
 </html>
