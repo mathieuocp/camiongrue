@@ -18,9 +18,13 @@ import { icon } from './phone-ui.js';
 import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
 import { padIconsSVG } from './manette.js';
 import { GuidedTour } from './tour.js';
+import { exercises } from './libre-ex.js';
+import { exercisePlanSVG } from './chantier.js';
+import { hasDemo } from './pilote.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, VOICE_TEST, HOME_MARKS, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
+  FREE_LOADS,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -30,6 +34,10 @@ const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--
 const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
 const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Étoiles des défis (même barème que le chariot) : réussi (70 et plus) = 1, 85 et plus = 2, 95 et plus = 3
+const PASS = 70;
+const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : 1);
+const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
 const store = {
   get(k, d) { try { const v = localStorage.getItem('camiongrue-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('camiongrue-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
@@ -343,7 +351,7 @@ class App {
     // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
     if (t === 'help' && (this.currentTab !== 'help' || this.mode !== 'menu')) {
       const xp = this.mode === 'explore', fr = this.mode === 'free';
-      this.helpFrom = { tab: xp ? 'discover' : fr ? 'grue' : (this.quizFrom && this.mode === 'quiz' ? this.quizFrom : this.currentTab || 'home') };
+      this.helpFrom = { tab: xp ? 'discover' : fr ? 'grue' : (this.quizFrom && this.mode === 'quiz' ? this.quizFrom : this.currentTab || 'home'), free: fr };
     }
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
@@ -358,21 +366,18 @@ class App {
     }
     this.setNavOpen(false);
     this.closeQuizInvite();
-    if (t === 'discover' || t === 'grue') this.ensure3D();
-    if (t === 'discover' || t === 'grue') {
+    if (t === 'discover') {
+      this.ensure3D();
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
       this.syncNavToggle();
       this.currentTab = t;
-      if (t === 'discover') {
-        if (this.mode === 'free') this.free.exit();
-        if (this.mode !== 'explore') this.explorer.start(null);
-      } else {
-        if (this.mode === 'explore') this.explorer.exit(null);
-        if (this.mode !== 'free') this.free.start();
-      }
+      if (this.mode === 'free') this.free.exit();
+      if (this.mode !== 'explore') this.explorer.start(null);
       this.enterStep(t);
       return;
     }
+    // Simulateur (demande 266, comme le chariot) : page d'entrée à 4 cartes ; la grue s'ouvre au choix d'une carte (openSim)
+    if (t === 'grue') this.markDefis();
     if (this.mode === 'explore') this.explorer.exit(null);
     if (this.mode === 'free') this.free.exit();
     this.mode = 'menu';
@@ -710,7 +715,9 @@ class App {
     this.syncLevel();
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
-      if (!head || st.practice) continue;
+      if (!head) continue;
+      // Simulateur : à part, c'est la pratique (en-tête mince, sans numéro, comme le chariot)
+      if (st.practice) { head.classList.add('slim'); head.innerHTML = `${ico(st.icon)}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.obj}</p></div>`; continue; }
       const num = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
       const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" aria-label="Tout décocher" data-reset="${st.tab}" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
@@ -721,6 +728,7 @@ class App {
     this.buildAccidents();
     this.buildSignals();
     this.buildSynth();
+    this.buildSim();
     this.syncSteps();
     this.syncVoiceBtn();
     this.selectTab('home');
@@ -1015,6 +1023,86 @@ class App {
   }
 
   // ------------------------------------------------------------- révision
+  // ------------------------------------------------------------- Simulateur : page d'entrée (demande 266)
+  // Même page que le chariot : 4 cartes (Regarder d'abord, 1 · Découvrir, 2 · Apprendre, 3 · Pratiquer), puis les
+  // défis par niveau, avec étoiles (meilleure note gardée sur ce poste, freeEx) et durée. Les cartes montrent le plan
+  // de l'exercice (chantier, cibles numérotées) ; Découvrir montre la manette dessinée.
+  defiGroups() {
+    const all = exercises(FREE_LOADS).map((ex, i) => [ex, i]);
+    return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({ t: lv, k: k + 1, items: all.filter(([ex]) => ex.level === lv) })).filter((g) => g.items.length);
+  }
+  defiStars(id) { const b = (store.get('freeEx', {}) || {})[id]; return typeof b === 'number' && b >= PASS ? starsFor(b) : 0; }
+  buildSim() {
+    const EX = exercises(FREE_LOADS), demo = EX.find(hasDemo), first = this.defiGroups()[0].items[0][0];
+    // plan carré élargi en 16 : 9 (le sol continue de chaque côté) pour remplir l'image de la carte
+    const plan = (ex) => exercisePlanSVG(ex, FREE_LOADS).replace(/class="ex-plan" viewBox="0 0 ([\d.]+) ([\d.]+)"([^>]*)>/, (m, w, h, rest) => {
+      const W = (+h * 16) / 9, x = (+w - W) / 2;
+      return `class="vcard-img ex-plan" viewBox="${x.toFixed(1)} 0 ${W.toFixed(1)} ${h}" preserveAspectRatio="xMidYMid slice"${rest}><rect x="${x.toFixed(1)}" width="${W.toFixed(1)}" height="${h}" fill="#d8d2c6"/>`;
+    });
+    const won = (ex) => this.defiStars(ex.id);
+    const choice = (attrs, pic, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
+        <span class="vcard-pic sim-pic">${pic}<span class="seen-mark" aria-label="Visite faite">✓</span></span>
+        <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
+        <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
+    $('#ex-free').innerHTML = `<div class="choice3${demo ? ' choice4' : ''}">
+      ${demo ? choice(`data-sim="demo"`, plan(demo), 'Regarder d\'abord', 'Démonstration d\'une mission', 'La grue fait seule la mission. La voix explique chaque geste.', 'Regarder', 'auto-card') : ''}
+      ${choice('data-sim="tour"', `<span class="sim-pad">${padIconsSVG()}</span>`, '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto-defis', plan(first), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${choice('data-sim="libre"', plan({ steps: [] }), '3 · Pratiquer', 'Pratique libre', 'Sans consigne. Bilan à la fin.', 'Simulateur')}
+    </div>`;
+    const card = (ex) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-sim="${ex.id}">
+      <span class="vcard-pic sim-pic">${plan(ex)}<span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+      <h3>${esc(ex.t)}</h3><span class="meta"><span class="tag">${esc(ex.dur)}</span></span></button>`;
+    const group = (g) => { const n = g.items.length * 3, w = g.items.reduce((t, [ex]) => t + won(ex), 0);
+      return `<div class="lvl-group${w === n ? ' lvl-full' : ''}"><h4 class="lvl-t lvl-${g.k}">${g.t}<span>★ ${w} / ${n}</span></h4><div class="cards">${g.items.map(([ex]) => card(ex)).join('')}</div></div>`; };
+    $('#ex-list').innerHTML = this.defiGroups().map(group).join('');
+    $$('#tab-grue [data-sim]').forEach((b) => b.addEventListener('click', () => this.openSim(b.dataset.sim)));
+    $('#tab-grue [data-goto-defis]').addEventListener('click', () => {
+      const f = $('#ex-list .defi-card');
+      (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
+    });
+  }
+  // étoiles et compteurs « ★ n / max » mis à jour sans reconstruire la page
+  markDefis() {
+    if (!$('#ex-list')) return;
+    $$('#ex-list .defi-card').forEach((b) => {
+      const k = this.defiStars(b.dataset.sim);
+      b.classList.toggle('seen', k > 0);
+      const st = b.querySelector('.defi-stars'); if (st) { st.innerHTML = starRow(k); st.setAttribute('aria-label', `${k} étoile${k > 1 ? 's' : ''} sur 3`); }
+    });
+    $$('#ex-list .lvl-group').forEach((g) => {
+      const cards = [...g.querySelectorAll('.defi-card')], n = cards.length * 3, w = cards.reduce((t, b) => t + this.defiStars(b.dataset.sim), 0);
+      const sp = g.querySelector('.lvl-t span'); if (sp) sp.textContent = `★ ${w} / ${n}`;
+      g.classList.toggle('lvl-full', n > 0 && w === n);
+    });
+    const dc = $('#tab-grue .discover-card'); if (dc) dc.classList.toggle('seen', !!store.get('tourSeen', false));
+  }
+  // Carte choisie : la grue s'ouvre (demo : démonstration d'une mission ; tour : visite guidée de l'écran, puis le
+  // premier défi ; libre : pratique libre ; resume : retour dans la cour comme on l'a laissée ; sinon : un défi)
+  openSim(kind) {
+    if (!this.unlocked('grue')) { this.selectTab('grue'); return; }
+    this.ensure3D();
+    this.setNavOpen(false);
+    this.closeQuizInvite();
+    if (this.mode === 'explore') this.explorer.exit(null);
+    this.currentTab = 'grue';
+    $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'grue'));
+    this.syncNavToggle();
+    this.narrator.stop();
+    const f = this.free;
+    if (this.mode !== 'free') f.start();
+    if (kind === 'resume') { if (!f.ex && !f.done) f.showGoal(); return; }
+    if (kind === 'demo') { const d = exercises(FREE_LOADS).find(hasDemo); f.startEx(d ? d.id : 'libre', !!d); return; }
+    if (kind === 'tour') {
+      f.startEx('libre', false, true);
+      f.discovery = this.defiGroups()[0].items[0][0].id;
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (this.tour && f.on) this.tour.open(); if (!this.tour || !this.tour.on) f.discovery = null; }));
+      return;
+    }
+    f.startEx(kind);
+  }
+
   buildSynth() {
     const art = (a) => (a.sig ? signalSVG(a.sig) : SAFETY_ILLUS[a.th] || THEORY_ILLUS[a.th] || '');
     $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
@@ -1269,7 +1357,7 @@ class App {
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;
       case 'font-reset': this.stepScale(0); break;
-      case 'help-back': { const f = this.helpFrom || { tab: 'home' }; this.selectTab(f.tab === 'help' ? 'home' : f.tab); break; }
+      case 'help-back': { const f = this.helpFrom || { tab: 'home' }; if (f.free) this.openSim('resume'); else this.selectTab(f.tab === 'help' ? 'home' : f.tab); break; }
       case 'reset-all':
         // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
         if (window.confirm('Recommencer la formation ?\n\nToute la progression revient à zéro : sections consultées, vignettes, situations, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
@@ -1282,7 +1370,7 @@ class App {
         this.casesDone = {}; store.set('casesDone', {}); $$('#accidents [data-case]').forEach((b) => b.classList.remove('read'));
         store.set('read-theory', {}); for (const k of Object.keys(DECKS)) { this.read[k] = {}; store.set('read-' + k, {}); $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read')); }
         store.set('ready', {}); this.buildSynth();
-        store.set('partsSeen', []);
+        store.set('partsSeen', []); store.set('freeEx', {}); this.markDefis();
         if (this.explorer) { this.explorer.seen.clear(); $$('.xp-item.seen').forEach((b) => b.classList.remove('seen')); this.explorer.syncProgress(); }
         this.syncSteps(); this.flash('Progression effacée : sections, vignettes, situations, pièces, quiz et « Suis-je prêt ? ».'); break;
       default: break;

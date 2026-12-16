@@ -41,10 +41,10 @@ export const STEPS = [
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     voice: "Section 5 : la révision. Faites d'abord le quiz de révision. Relisez ensuite les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
-  { tab: 'grue', practice: true, title: 'Simulateur', head: 'Utilisation sécuritaire d’un camion-grue', icon: 'manette', goal: 'Appliquer les règles',
+  { tab: 'grue', practice: true, title: 'Simulateur', icon: 'manette', goal: 'Appliquer les règles',
     obj: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
-    lead: 'Dans cette mise en situation virtuelle, vous appliquez les règles de sécurité dans une cour. Vous sortez les stabilisateurs, puis vous levez une charge et vous la déposez. La vue cinéma montre le camion-grue de l’extérieur, comme pendant un travail avec une télécommande. La manœuvre s’apprend sur un vrai camion-grue, avec votre formateur.',
-    voice: "Section Simulateur. Cette mise en situation sert à appliquer les règles de sécurité. Vous êtes au poste de commande, du côté gauche du camion-grue. Sortez d'abord les stabilisateurs. Placez ensuite le crochet au-dessus d'une charge, accrochez la charge et levez-la. Pendant le levage, surveillez la portée et le pourcentage de la capacité. La vue cinéma montre le camion-grue de l'extérieur, comme pendant un travail avec une télécommande portée par le grutier." },
+    // page d'entrée (demande 266, comme le chariot) : la voix présente les 4 cartes dans l'ordre
+    voice: "Section Simulateur. Objectif : appliquer les règles de sécurité dans des situations de travail. La manœuvre d'un vrai camion-grue s'apprend avec votre formateur. Regardez d'abord la démonstration d'une mission : la grue fait seule la mission, et la voix explique chaque geste. Faites ensuite la découverte du simulateur : elle présente l'écran et les commandes, puis elle ouvre le premier défi. Faites les défis dans l'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la pratique libre. La pratique libre compte les écarts et présente un bilan à la fin." },
 ];
 export const THEORY_STEPS = 5;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);

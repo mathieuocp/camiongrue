@@ -114,7 +114,7 @@ const HELPERS = `
   check(gp.cam.z < gp.poste.z - 0.5, 'gros plan du poste de commande : vu du côté de l\'opérateur (côté gauche, -z)', gp);
 
   // ---------------------------------------------------------------- grue libre
-  await p.evaluate(() => app.selectTab('grue'));
+  await p.evaluate(() => app.openSim('libre'));
   await p.waitForTimeout(800);
   const free = await p.evaluate(() => {
     const f = app.free, t = app.truck, S = t.state, out = {};
