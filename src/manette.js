@@ -97,3 +97,55 @@ export function padIconsSVG() {
 export function padMapBoxHTML() {
   return `<div class="pad-draw">${padIconsSVG()}</div>${padMapHTML()}`;
 }
+
+// Commandes de l'appareil utilisé, en dessin (fiche de départ d'un défi, src/depart.js ; comme le pont roulant) :
+// clavier (chaque touche porte le dessin de sa fonction), poste de commande à l'écran (tactile) ou manette ; puis la
+// légende des couleurs. Les marques des touches font partie du dessin (aucun nom de touche dans une phrase).
+const FN = [
+  ['slew', MOVE_COL.slew, 'Rotation'], ['a1', MOVE_COL.a1, 'Flèche principale'], ['a2', MOVE_COL.a2, 'Flèche secondaire'],
+  ['ext', MOVE_COL.ext, 'Rallonges'], ['drop', MOVE_COL.drop, 'Treuil'], ['stab', ACT.stab[1], 'Stabilisateurs'],
+  ['hook', ACT.hook[1], 'Accrocher · décrocher'], ['stow', ACT.stow[1], 'Ranger la grue'], ['stop', ACT.stop[1], 'Arrêt'],
+];
+const legendHTML = (ks) => `<ul class="cg-leg">${FN.filter(([k]) => ks.includes(k)).map(([k, c, n]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="${c}"/>${ic(k, 12, 12, 0.8, k === 'stab' ? 'dark' : '')}</svg>${n}</li>`).join('')}</ul>`;
+
+function keyboardSVG() {
+  // [marque, x, y, largeur, fonction, sens]
+  const K = [
+    ['Échap', 8, 8, 58, 'stop'],
+    ['R', 168, 62, 44, 'a2', 'aU'], ['T', 216, 62, 44, 'ext', 'aR'], ['Y', 264, 62, 44, 'drop', 'aU'], ['P', 456, 62, 44, 'stow'],
+    ['S', 98, 110, 44, 'stab'], ['F', 194, 110, 44, 'a2', 'aD'], ['G', 242, 110, 44, 'ext', 'aL'], ['H', 290, 110, 44, 'drop', 'aD'],
+    ['Espace', 150, 158, 220, 'hook'],
+    ['↑', 600, 110, 44, 'a1', 'aU'], ['←', 552, 158, 44, 'slew', 'aL'], ['↓', 600, 158, 44, 'a1', 'aD'], ['→', 648, 158, 44, 'slew', 'aR'],
+  ];
+  const col = (f) => (MOVE_COL[f] || (ACT[f] && ACT[f][1]) || '#5b6470');
+  // touches inutilisées : le clavier reste reconnaissable
+  const blank = [];
+  for (let i = 0; i < 10; i++) { const x = 24 + i * 48; if (![168, 216, 264, 456].includes(x)) blank.push([x, 62]); }
+  for (let i = 0; i < 9; i++) { const x = 50 + i * 48; if (![98, 194, 242, 290].includes(x)) blank.push([x, 110]); }
+  const keys = K.map(([m, x, y, w, f, a]) => `<g class="kb-k"><rect x="${x}" y="${y}" width="${w}" height="42" rx="7" fill="${col(f)}" stroke="#11161c" stroke-width="2"/>
+    <text x="${x + 5}" y="${y + 14}" style="fill:#fff;font:700 14px sans-serif">${m}</text>
+    ${ic(f, x + w / 2 - (a ? 6 : 0) + (m.length > 1 && m.length < 4 ? 0 : 0), y + 28, 0.62, f === 'stab' ? 'dark' : '')}${a ? ic(a, x + w / 2 + 13, y + 28, 0.45) : ''}</g>`).join('');
+  return `<svg class="cg-kb" viewBox="0 0 700 208" role="img" aria-label="Clavier : chaque touche montre le mouvement ou la fonction de la grue">
+    <rect x="1" y="1" width="508" height="206" rx="12" fill="#2b3038"/><rect x="540" y="96" width="159" height="111" rx="12" fill="#2b3038"/>
+    ${blank.map(([x, y]) => `<rect x="${x}" y="${y}" width="44" height="42" rx="7" fill="#454c57"/>`).join('')}
+    <rect x="98" y="158" width="48" height="42" rx="7" fill="#454c57"/><rect x="374" y="158" width="128" height="42" rx="7" fill="#454c57"/>
+    ${keys}</svg>`;
+}
+
+function touchSVG() {
+  // poste de commande à l'écran : un groupe par commande, deux boutons
+  const G = [['stab', ['aD', 'aU']], ['slew', ['aL', 'aR']], ['a1', ['aU', 'aD']], ['a2', ['aU', 'aD']], ['ext', ['aR', 'aL']], ['drop', ['aU', 'aD']], ['hook', null]];
+  const col = (f) => (MOVE_COL[f] || ACT[f][1]);
+  return `<svg class="cg-touch" viewBox="0 0 700 120" role="img" aria-label="Poste de commande à l'écran : maintenez un bouton pour bouger la grue">
+    ${G.map(([f, ar], i) => { const x = 6 + i * 99;
+      return `<g><rect x="${x}" y="4" width="92" height="112" rx="10" fill="#2b3038"/><rect x="${x}" y="4" width="8" height="112" rx="3" fill="${col(f)}"/>
+        ${ic(f, x + 50, 26, 0.9, '')}
+        ${(ar || [null]).map((a, j) => `<rect x="${x + 16}" y="${46 + j * 34}" width="68" height="28" rx="6" fill="${col(f)}"/>${a ? ic(a, x + 50, 60 + j * 34, 0.7) : ''}`).join('')}</g>`; }).join('')}
+  </svg>`;
+}
+
+export function controlsArt(dev) {
+  if (dev === 'pad') return `<figure class="cg-ctl cg-ctl-pad">${padIconsSVG()}</figure>`;
+  if (dev === 'touch') return `<figure class="cg-ctl cg-ctl-touch">${touchSVG()}</figure>${legendHTML(['stab', 'slew', 'a1', 'a2', 'ext', 'drop', 'hook'])}`;
+  return `<figure class="cg-ctl cg-ctl-kb">${keyboardSVG()}</figure>${legendHTML(FN.map(([k]) => k))}`;
+}

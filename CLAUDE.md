@@ -28,6 +28,12 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/libre.js` : pratique « Grue libre » (cour, charges `FREE_LOADS`, poste de commande à l'écran, clavier,
   manette `src/gamepad.js` copiée du chariot, limiteur, pendule de la charge, vues poste / dessus / orbite).
   Rotation : `slew` positif = antihoraire vue de dessus = vers la **gauche** de l'opérateur qui regarde la charge.
+- Départ d'un défi (`src/depart.js`, demande 270, comme le chariot et le pont) : inspection avant utilisation en pages
+  (cartes dessinées de `src/inspection-art.js`, données `INSPECTION` de data.js, 4 par rangée, Conforme / Non conforme), puis
+  fiche de départ (plan du défi, consigne, commandes dessinées `controlsArt` de `src/manette.js`, niveau). Réglage
+  `settings.inspection`. Simulateur sans score affiché (demande 271) : bilan « réussi » ou « à reprendre » avec les écarts ;
+  la note interne sert seulement aux étoiles. Prochaine destination (demande 273) : flèche au-dessus de la cible et chevrons
+  au sol (`Targets.chevrons`, chantier.js) ; le Caméraman cadre la cible dans la partie libre entre les panneaux (`measureFree`).
 - `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
   rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de
   capacité du poste dans truck.js) ; poids sur les 4 stabilisateurs (`STAB_PADS`, masses `STAB_MASS`) avec le

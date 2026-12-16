@@ -1,5 +1,6 @@
 // Grue libre : caméras (adaptées du simulateur du chargeur, src/sim-camera.js de cette formation-là).
-// - Caméraman : suit le crochet ou la charge et montre aussi ce qui compte : la prochaine cible, le travailleur
+// - Caméraman : suit le crochet ou la charge et montre aussi ce qui compte : la prochaine cible (gardée dans la partie
+//   de la vue entre les panneaux, demande 273), le travailleur
 //   près de la charge ou dans la zone, la ligne électrique quand la grue s'en approche, les stabilisateurs
 //   quand ils bougent. Mouvements amortis, pas de saut.
 // - Poste : les yeux de l'opérateur debout au poste de commande (tête masquée) ; on voit ses mains sur les leviers.
@@ -198,7 +199,8 @@ export class CraneCam {
     const yawT = (s.yaw ?? side) + wrap(side - (s.yaw ?? side));
     const yaw = damp(s, 'yaw', yawT, 1.1, dt);
     const pt = damp(s, 'pitch', pitch, 1.0, dt);
-    const v = f.viewRect(), fr = { x: 0, y: 0, w: v.width * 0.8, h: v.height * 0.58 };
+    // cadre : la partie libre entre les colonnes de panneaux (FreeCrane.measureFree), la charge et la destination dedans
+    const v = f.viewRect(), fr = { x: 0, y: 0, w: Math.min(v.width * 0.8, f.freeW || v.width * 0.8), h: v.height * 0.58 };
     cam.fov = 50;
     const dir = dirFrom(yaw + u.yaw, clamp(pt + u.pitch, 0.05, 1.3));
     const dist = clamp(fitDistance(cam, pts, center, dir, v.width, v.height, fr, 0.85, 6), 13, 42);

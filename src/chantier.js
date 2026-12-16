@@ -200,6 +200,33 @@ export class Targets {
       }
       return { t, ring, col, cv, tex, sp, arrow, label: null };
     });
+    // Chevrons au sol (demande 273, comme le chariot) : 3 chevrons jaunes près de la charge (ou sous le crochet),
+    // tournés vers la prochaine destination, qui s'allument l'un après l'autre ; masqués tout près du but
+    const shape = new THREE.Shape();   // chevron : pointe vers +z
+    shape.moveTo(0, 0.55); shape.lineTo(0.5, -0.05); shape.lineTo(0.25, -0.05); shape.lineTo(0, 0.25);
+    shape.lineTo(-0.25, -0.05); shape.lineTo(-0.5, -0.05); shape.closePath();
+    const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2); geo.scale(1, 1, -1);
+    this.chev = new THREE.Group(); this.chev.visible = false; this.chev.renderOrder = 2; parent.add(this.chev);
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf2c200, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+      m.position.z = i * 0.55; m.renderOrder = 2; this.chev.add(m);
+    }
+    this.chev.scale.setScalar(1.4);
+  }
+  // from : charge ou crochet {x, z} ; floor(x, z) : hauteur de la surface sous le premier chevron
+  chevrons(from, t, floor = () => 0) {
+    const it = this.items[0], c = this.chev;
+    c.visible = false;
+    if (!from || !it.t.visible) return;
+    const p = it.t.position, dx = p.x - from.x, dz = p.z - from.z, d = Math.hypot(dx, dz);
+    const r = 1.4;
+    if (d < r + 2.2) return;
+    const a = Math.atan2(dx, dz);
+    c.visible = true;
+    const x = from.x + Math.sin(a) * r, z = from.z + Math.cos(a) * r;
+    c.position.set(x, floor(x, z) + 0.05, z);
+    c.rotation.y = a;
+    c.children.forEach((m, i) => { const ph = (t * 2.2 - i * 0.33) % 1; m.material.opacity = 0.95 * (0.25 + 0.75 * Math.max(0, Math.sin(ph * Math.PI))); });
   }
   // list : [{ x, z, y?, label, r? }] (au plus deux)
   set(list) {

@@ -18,6 +18,7 @@ import { icon } from './phone-ui.js';
 import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
 import { padIconsSVG } from './manette.js';
 import { GuidedTour } from './tour.js';
+import { Depart } from './depart.js';
 import { exercises } from './libre-ex.js';
 import { exercisePlanSVG } from './chantier.js';
 import { hasDemo } from './pilote.js';
@@ -156,7 +157,7 @@ class App {
   set mode(v) { this._mode = v; this.syncZoom(); }
 
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, look: 'nuit' }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, look: 'nuit', inspection: true }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée (comme le chariot)
     if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
@@ -169,6 +170,7 @@ class App {
     // Toute action de l'utilisateur termine la préparation de la 3D avant d'être traitée (ensure3D).
     this.narrator = new Narrator();
     this.tour = new GuidedTour(this, store);   // visite guidée de l'écran du simulateur (src/tour.js)
+    this.depart = new Depart(this);   // départ d'un défi : inspection en cartes, puis fiche de départ (src/depart.js)
     this.narrator.setEnabled(true);
     this.bindUI();
     this.applyLook();
@@ -1079,13 +1081,23 @@ class App {
     const dc = $('#tab-grue .discover-card'); if (dc) dc.classList.toggle('seen', !!store.get('tourSeen', false));
   }
   // Carte choisie : la grue s'ouvre (demo : démonstration d'une mission ; tour : visite guidée de l'écran, puis le
-  // premier défi ; libre : pratique libre ; resume : retour dans la cour comme on l'a laissée ; sinon : un défi)
+  // premier défi ; libre : pratique libre ; resume : retour dans la cour comme on l'a laissée ; sinon : un défi,
+  // précédé de l'inspection en cartes et de la fiche de départ, src/depart.js, comme le chariot)
   openSim(kind) {
     if (!this.unlocked('grue')) { this.selectTab('grue'); return; }
     this.ensure3D();
     this.setNavOpen(false);
     this.closeQuizInvite();
     if (this.mode === 'explore') this.explorer.exit(null);
+    const defi = !['demo', 'tour', 'libre', 'resume'].includes(kind) && exercises(FREE_LOADS).find((e) => e.id === kind);
+    if (defi) {
+      if (this.mode === 'free') this.free.exit();
+      this.depart.open(defi, (id, demo, faults) => this.enterSim(id, demo, faults));
+      return;
+    }
+    this.enterSim(kind);
+  }
+  enterSim(kind, demoOf = false, faults = []) {
     this.currentTab = 'grue';
     $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'grue'));
     this.syncNavToggle();
@@ -1100,7 +1112,7 @@ class App {
       requestAnimationFrame(() => requestAnimationFrame(() => { if (this.tour && f.on) this.tour.open(); if (!this.tour || !this.tour.on) f.discovery = null; }));
       return;
     }
-    f.startEx(kind);
+    f.startEx(kind, demoOf, false, faults);
   }
 
   buildSynth() {
@@ -1160,6 +1172,7 @@ class App {
     $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
     this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); this.fitHome(); save(); requestAnimationFrame(() => this.fitSlideText()); };
+    $('#opt-inspection').checked = S.inspection !== false; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-still').checked = !!S.stillIllus; document.body.classList.toggle('still-illus', !!S.stillIllus);
     $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); save(); };

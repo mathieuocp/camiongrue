@@ -13,8 +13,8 @@
 // la vue Orbite suit l'action (le camion et la charge restent dans le cadre).
 // Chantier (src/chantier.js) : zone balisée, ligne électrique, camion de livraison, plateforme, travailleur,
 // opérateur au poste. Caméras (src/libre-cam.js) : Caméraman, Poste, Crochet, Orbite, Dessus.
-// Exercices notés (src/libre-ex.js) : menu de cartes, étapes, cibles au sol, plan, fautes et bilan (100 points,
-// réussi à 70). Démonstration d'une mission (src/pilote.js) : la grue fait seule l'exercice « Palette au DÉPÔT A ». Pratique libre : les missions courtes (FREE_MISSIONS), fautes comptées sans note.
+// Exercices (src/libre-ex.js) : menu de cartes, étapes, cibles au sol, plan, fautes et bilan (réussi ou à reprendre,
+// avec la liste des écarts ; aucun score affiché, demande 271). Démonstration d'une mission (src/pilote.js) : la grue fait seule l'exercice « Palette au DÉPÔT A ». Pratique libre : les missions courtes (FREE_MISSIONS), fautes comptées sans note.
 // Repère : x = avant du camion, y = hauteur, z = côté droit. Poste de commande du côté gauche (-z).
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
@@ -190,7 +190,7 @@ export class FreeCrane {
       <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? -1 : 1}">${a.flip ? a.neg : a.pos}<kbd>${a.flip ? a.kl[1] : a.kl[0]}</kbd></button>
       <button type="button" class="fr-hold" data-ax="${a.k}" data-dir="${a.flip ? 1 : -1}">${a.flip ? a.pos : a.neg}<kbd>${a.flip ? a.kl[0] : a.kl[1]}</kbd></button></div>`;
     // Panneaux de conduite du chariot élévateur (mêmes ID et classes que son #hud, style app/style-chariot.css) :
-    // Communication (en haut à gauche), Évaluation (en haut à droite), Commandes (à droite, sous l'Évaluation),
+    // Communication (en haut à gauche), Vue et son (en haut à droite), Commandes (à droite, sous Vue et son),
     // Plan (en bas à droite), État de la grue (en bas à gauche). Le poste de commande à l'écran (.fr-pad)
     // sert seulement sur un écran tactile, comme les commandes tactiles du chariot.
     el.innerHTML = `
@@ -209,8 +209,7 @@ export class FreeCrane {
           <div class="comm-hist"><small class="comm-ht">Historique</small><ol id="comm-log"></ol></div>
         </div>
         <div id="hud-tr" class="panel">
-          <div class="ptitle">Évaluation</div>
-          <div class="score-line"><span id="score-l">Score</span><b id="score">100</b></div>
+          <div class="ptitle">Vue et son</div>
           <div class="btn-row">
             <button type="button" class="icon-btn" data-fr="cam-menu" title="Choisir la caméra (C : vue suivante ; touches 1 à 5)" aria-haspopup="menu" aria-expanded="false">${icon('camera')} <span id="cam-label">Caméra</span></button>
             <button type="button" class="icon-btn" data-fr="mute" id="mute-btn" title="Son : couper ou remettre la voix qui lit les consignes (M)" aria-label="Son">${icon('volume')} <span class="b-t">Son</span></button>
@@ -473,7 +472,8 @@ export class FreeCrane {
   // Les exercices (défis) se choisissent sur la page Simulateur (app.buildSim, demande 266) : la grue s'ouvre
   // au choix d'une carte. noTour : la visite guidée ne s'ouvre pas seule (carte « Découvrir » : elle l'ouvre déjà).
   // demo : démonstration de la mission (src/pilote.js) ; les stabilisateurs partent rentrés, le pilote les sort
-  startEx(id, demo = false, noTour = false) {
+  // faults : écarts de l'inspection en cartes (src/depart.js), reportés au bilan
+  startEx(id, demo = false, noTour = false, faults = []) {
     if (!this.on) this.start();
     if (this.paused) this.setPaused(false);
     this.stopDemo();
@@ -492,7 +492,8 @@ export class FreeCrane {
       return;
     }
     // fiche de départ (comme le chariot) : la consigne et le seuil de réussite ; la voix lit la consigne
-    if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d} Réussite : 70 points sur 100.`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
+    for (const id2 of faults) this.fault(id2);
+    if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d}`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
     // premier exercice : visite guidée de l'écran (une fois ; « Ne plus afficher » mémorisé)
     if (this.app.tour && !noTour) requestAnimationFrame(() => requestAnimationFrame(() => this.app.tour.auto()));
   }
@@ -522,8 +523,9 @@ export class FreeCrane {
     const spoken = (this.device() === 'kb' && a.kb) || a.say || a.cap;
     const now = performance.now();
     this.autoCapEnd = now + dur * 1000;
-    // filet : une voix qui ne finit pas ne bloque pas la démonstration
-    this.autoCapMax = now + (Math.max(dur, spoken.length / 12) + 8) * 1000;
+    // avec la voix, l'étape suivante attend la fin de la phrase (demande 269) ; garde-fou : 25 s, une voix qui
+    // ne finit pas ne bloque pas la démonstration
+    this.autoCapMax = now + Math.max(dur, 25) * 1000;
     this.autoCapIdle = 0;
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');
@@ -815,6 +817,7 @@ export class FreeCrane {
     const nx = ex.steps[this.stepI];
     if (!this.pilot) this.app.speakPage(this.keyText(nx.text, false));
   }
+  // note interne (étoiles de la page Simulateur, réussi ou à reprendre) : jamais affichée (demande 271)
   score() {
     let p = 100;
     for (const f of Object.values(this.faults)) p -= (f.grave ? COST.grave : COST.tip) * Math.min(3, f.n);
@@ -833,11 +836,12 @@ export class FreeCrane {
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer l\'exercice';
     $('#fr-over').classList.remove('demo');
     $('#fr-over').classList.toggle('win', win);
-    $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice terminé';
-    $('#fr-over-p').textContent = win ? 'Lisez le bilan : chaque écart retire des points.' : 'Sous 70 points, recommencez l\'exercice. Le bilan présente chaque écart.';
+    // bilan sans score (demande 271) : réussi ou à reprendre, avec la liste des écarts
+    $('#fr-over-t').textContent = win ? 'Exercice réussi' : 'Exercice à reprendre';
+    $('#fr-over-p').textContent = win ? 'Lisez le bilan : il présente chaque écart et le bon geste.' : 'Recommencez l\'exercice. Le bilan présente chaque écart et le bon geste.';
     $('#fr-over-b').innerHTML = this.summaryHTML();
     $('#fr-over').classList.remove('hidden');
-    this.app.speakPage(exerciseEndVoice(win, sc));
+    this.app.speakPage(exerciseEndVoice(win));
   }
   // Terminer (pratique libre, comme la conduite libre du chariot) : bilan des fautes, sans note
   endFree() {
@@ -873,7 +877,7 @@ export class FreeCrane {
     const F = Object.values(this.faults), grave = F.filter((f) => f.grave), tips = F.filter((f) => !f.grave);
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
     const ex = this.ex;
-    const head = ex ? `<p class="fr-score"><b>${this.score()}</b><span>points sur 100</span><span class="fr-score-t">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</span></p>` : '<p class="fr-p-note">Pratique libre : les écarts sont comptés, sans note.</p>';
+    const head = ex ? `<p class="fr-p-note">${esc(ex.t)} · étape ${Math.min(this.stepI + 1, ex.steps.length)} sur ${ex.steps.length}</p>` : '<p class="fr-p-note">Pratique libre : chaque écart est noté.</p>';
     return `${head}${grave.length ? `<h4>Écarts graves</h4><ul class="bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<h4>Conseils</h4><ul>${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p>Aucun écart jusqu\'ici.</p>')}${grave.length ? '<p class="fr-p-note">Dans un vrai levage, un écart grave peut causer un renversement, une électrisation ou la chute de la charge.</p>' : ''}`;
   }
   // inspection avant usage : la caméra fait le tour des points à vérifier
@@ -1185,7 +1189,7 @@ export class FreeCrane {
     // démonstration : le pilote remplace la personne aux commandes (mêmes entrées)
     if (this.pilot) {
       Object.assign(inp, this.pilot.input(dt));
-      if (this.pilot.done) this.autoEnd();
+      if (this.pilot.done && !this.autoBusy()) this.autoEnd();   // la dernière phrase est dite jusqu'au bout
     }
     if (this.lastMsg && (this.msgT -= dt) <= 0) {
       this.addLog(this.lastMsg, this.lastLevel ? `cl-${this.lastLevel}` : '');
@@ -1207,6 +1211,7 @@ export class FreeCrane {
     this.checkMission();
     this.syncGuideText();
     this.site.targets.pulse(this.time);
+    this.site.targets.chevrons(this.focus(), this.time, (x, z) => this.floorAt(x, z, this.load));   // chevrons vers la destination
     this.updateCam(dt);
     this.syncHud();
     this.layout();
@@ -1430,12 +1435,7 @@ export class FreeCrane {
     $('#fr-pct').textContent = stow ? 'Rangée' : `${pct} %${ev.pct >= 1 ? ' : bloqué' : ''}`;
     $('#fr-load').textContent = this.load ? (ev.lifted ? kg(ev.lifted) : 'posée') : '0 kg';
     $('#fr-reach').textContent = stow ? '–' : `${fr(ev.r)} m`;
-    // Évaluation : score (exercice) ou fautes (pratique libre), caméra, narration (sans chronomètre, demande 244)
-    const nf = Object.values(this.faults).reduce((n, f) => n + f.n, 0);
-    const sl = this.ex ? 'Score' : 'Écarts', sv = String(this.ex ? this.score() : nf);
-    if ($('#score-l').textContent !== sl) $('#score-l').textContent = sl;
-    if ($('#score').textContent !== sv) $('#score').textContent = sv;
-    $('#score').classList.toggle('fr-bad', !this.ex && nf > 0);
+    // Vue et son : caméra, narration (pas de score affiché, demande 271 ; sans chronomètre, demande 244)
     const cn = { cameraman: 'Cinéma', crochet: 'Crochet', poste: 'Poste', orbite: 'Orbite', dessus: 'Dessus' }[this.cam] || 'Caméra';
     if ($('#cam-label').textContent !== cn) $('#cam-label').textContent = cn;
     const voice = this.pilot ? this.demoVoice() : !!this.app.settings.narrSlides, mb = $('#mute-btn');
@@ -1494,9 +1494,18 @@ export class FreeCrane {
     const el = $('#free');
     el.style.left = `${r.left}px`; el.style.top = `${r.top}px`;
     el.style.setProperty('--fr-pad-h', `${padH}px`);
-    requestAnimationFrame(() => { this.fitPanels(); this.placeCaption(); });
+    requestAnimationFrame(() => { this.fitPanels(); this.placeCaption(); this.measureFree(); });
   }
-  // Commandes : à droite, sous l'Évaluation, au-dessus du plan ; le contenu se réduit pour tenir (jamais de
+  // largeur de la partie de la vue que les colonnes de panneaux ne couvrent pas, centrée sur la vue : le caméraman
+  // y cadre la charge et la prochaine destination (demande 273 : la destination reste dans l'image)
+  measureFree() {
+    const v = this.viewRect(), cx = v.left + v.width / 2, vis = (e) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none';
+    let L = v.left, R = v.left + v.width;
+    for (const id of ['hud-steps', 'hud-bl']) { const e = $('#' + id); if (vis(e)) { const r = e.getBoundingClientRect(); if (r.right < cx) L = Math.max(L, r.right); } }
+    for (const id of ['hud-tr', 'ctrl-card', 'map-panel']) { const e = $('#' + id); if (vis(e)) { const r = e.getBoundingClientRect(); if (r.left > cx) R = Math.min(R, r.left); } }
+    this.freeW = Math.max(v.width * 0.3, 2 * Math.min(cx - L, R - cx) - 24);
+  }
+  // Commandes : à droite, sous Vue et son, au-dessus du plan ; le contenu se réduit pour tenir (jamais de
   // barre de défilement). Communication : s'arrête au-dessus de l'État de la grue.
   fitPanels() {
     const hud = $('#free #hud').getBoundingClientRect(), vis = (e) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none';

@@ -26,6 +26,13 @@ const SIZES = [[1261, 632], [1366, 768], [1920, 1080], 'iPad (gen 7)'];
       'révision': () => menu('synth'),
       'réglages': () => menu('help'),
       quiz: () => p.evaluate(() => { const a = window.app; a.selectTab('synth'); document.querySelector('#tab-synth [data-act="quiz"][data-kind="review"]').click(); }),
+      // départ d'un défi (src/depart.js) : inspection en pages (pourquoi, tour visuel, élingues et essais, résultat),
+      // puis la fiche de départ
+      'inspection 1': () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('grue'); a.settings.inspection = true; a.openSim('palette'); }),
+      'inspection 2': () => p.evaluate(() => document.querySelector('#insp-submit').click()),
+      'inspection 3': () => p.evaluate(() => { document.querySelectorAll('#insp-list [data-v="ok"]').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),
+      'inspection 4': () => p.evaluate(() => { document.querySelectorAll('#insp-list [data-v="ok"]').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),
+      'fiche de départ': () => p.evaluate(() => document.querySelector('#insp-submit').click()),
     };
     for (const [name, go] of Object.entries(pages)) {
       try { await go(); } catch (e) { out.push(`${label} ${name} : impossible d'ouvrir la page (${e.message.split('\n')[0]})`); continue; }

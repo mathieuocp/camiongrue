@@ -16,7 +16,6 @@ const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 // texte lu d'une consigne du simulateur : même transformation que FreeCrane.keyText(t, false) (src/libre.js)
 const said = (t) => String(t).replace(/\s*\{(\w+)\}/g, '').replace(/\s+([.,])/g, '$1').replace(/ : :/g, ' :');
 const EX = exercises(FREE_LOADS);
-const scores = Array.from({ length: 26 }, (_, i) => 100 - 4 * i);   // notes possibles (pénalités de 12 et de 4)
 
 // vignettes : une partie par point (src/main.js, slideVoice), puis la fin de page dite
 const slide = (s) => [`${s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : []), 'Appuyez sur Suivant pour continuer.'];
@@ -41,7 +40,7 @@ const texts = [
   ...INSPECT_TOUR,                                              // visite d'inspection (inspect)
   PLACEMENT_VOICE.ok, PLACEMENT_VOICE.todo,                     // résultat du test de placement
   ...EX.flatMap((ex) => [`${ex.t}. ${ex.d}`, ...ex.steps.map((st) => said(st.text))]),   // exercices notés
-  ...scores.map((sc) => exerciseEndVoice(sc >= 70, sc)),        // fin d'un exercice noté
+  exerciseEndVoice(true), exerciseEndVoice(false),              // fin d'un exercice (sans score)
   ...tourTexts(),   // visite guidée de l'écran du simulateur
   ...pilotTexts(),  // démonstration d'une mission (src/pilote.js)
 ].filter(Boolean);
