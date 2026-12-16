@@ -6,7 +6,7 @@ import { register } from 'node:module';
 // les modèles 3D importent des images (logos) : Node les remplace par une chaîne vide
 register('./images-vides.mjs', import.meta.url);
 const { STEPS, WELCOME_VOICE, VOICE_TEST, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, hookedLoad, FREE_MISSIONS, SIGNAL_RULES, RADIO,
-  FREE_FAULTS, INSPECT_TOUR, PLACEMENT_VOICE, exerciseEndVoice } = await import('../src/data.js');
+  FREE_FAULTS, PLACEMENT_VOICE, exerciseEndVoice } = await import('../src/data.js');
 const { exercises } = await import('../src/libre-ex.js');
 const { partVoice } = await import('../src/explore.js');
 const { tourTexts } = await import('../src/tour.js');
@@ -37,10 +37,9 @@ const texts = [
   ...Object.values(FREE_MSG).map(said),
   ...FREE_LOADS.map((L) => said(hookedLoad(L))),
   ...Object.values(FREE_FAULTS).map((f) => f.m && said(f.m)),   // msg(F.m, true)
-  ...INSPECT_TOUR,                                              // visite d'inspection (inspect)
   PLACEMENT_VOICE.ok, PLACEMENT_VOICE.todo,                     // résultat du test de placement
   ...EX.flatMap((ex) => [`${ex.t}. ${ex.d}`, ...ex.steps.map((st) => said(st.text))]),   // exercices notés
-  exerciseEndVoice(true), exerciseEndVoice(false),              // fin d'un exercice (sans score)
+  exerciseEndVoice(true), exerciseEndVoice(false),              // fin d'un défi (sans score ni verdict)
   ...tourTexts(),   // visite guidée de l'écran du simulateur
   ...pilotTexts(),  // démonstration d'une mission (src/pilote.js)
 ].filter(Boolean);

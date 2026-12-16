@@ -1,6 +1,6 @@
 // Grue libre : caméras (adaptées du simulateur du chargeur, src/sim-camera.js de cette formation-là).
 // - Caméraman : suit le crochet ou la charge et montre aussi ce qui compte : la prochaine cible (gardée dans la partie
-//   de la vue entre les panneaux, demande 273), le travailleur
+//   de la vue qu'aucun élément affiché ne couvre, demandes 273 et 277 : FreeCrane.measureFree), le travailleur
 //   près de la charge ou dans la zone, la ligne électrique quand la grue s'en approche, les stabilisateurs
 //   quand ils bougent. Mouvements amortis, pas de saut.
 // - Poste : les yeux de l'opérateur debout au poste de commande (tête masquée) ; on voit ses mains sur les leviers.
@@ -8,6 +8,9 @@
 // - Orbite : vue libre autour du camion (glisser, molette, pincement) ; Dessus : plan, l'avant du camion en haut.
 // Glisser (souris, doigt) ou boutons supérieurs de la manette : la vue tourne ; elle revient doucement au plan
 // après 4 s sans geste (sauf Orbite). Changement de vue : fondu de 0,9 s.
+// Plan « Objectif » (demande 277, le même dans les quatre formations) : au début d'un défi et à chaque nouvelle
+// destination, dans la vue Cinéma, la caméra cadre environ 3 s ce qui doit être déplacé (crochet ou charge) et sa
+// destination, puis revient en douceur (1 s) à la vue de conduite. Toute commande l'interrompt aussitôt.
 import * as THREE from 'three';
 import { SLEW_X } from './truck.js';
 import { fitDistance, dirFrom, ease, reducedMotion } from './cadrage.js';
@@ -22,6 +25,7 @@ export const CAMS = [
 ];
 const IDLE_RETURN = 4;
 const BLEND = 0.9;
+const OBJ = { in: 0.9, hold: 3, out: 1 };   // plan Objectif : entrée, fin du plan, retour (s)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -44,24 +48,32 @@ export class CraneCam {
     this.orbit = { yaw: -0.75, pitch: 0.42, dist: 19, target: new THREE.Vector3(-1, 1.6, 1.5) };
     this.reset();
   }
-  reset() { this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.tour = null; }
+  reset() { this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.obj = null; }
   set(mode) {
     if (mode === this.mode) return;
     const cam = this.f.app.camera;
     this.blend = reducedMotion() ? null : { t: 0, p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
     if (!this.blend) this.snap = true;
-    this.mode = mode; this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1;
+    this.mode = mode; this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.obj = null;
   }
   drag(dx, dy) {
+    this.cancelObjectif();
     if (this.mode === 'orbite') { const o = this.orbit; o.yaw -= dx * 0.006; o.pitch = clamp(o.pitch + dy * 0.005, 0.05, 1.4); return; }
     const u = this.u; u.yaw = wrap(u.yaw - dx * 0.006); u.pitch = clamp(u.pitch + dy * 0.004, -0.5, 0.9); u.idle = 0;
   }
   zoomBy(k) {
+    this.cancelObjectif();
     if (this.mode === 'orbite') { this.orbit.dist = clamp(this.orbit.dist * k, 6, 45); this.userZoom = true; return; }
     this.zoom = clamp(this.zoom * k, 0.55, 1.9); this.u.idle = 0;
   }
-  // tour d'inspection : une suite de plans (eye, look, text), dur secondes chacun
-  startTour(shots, dur, onShot, onEnd) { this.tour = { shots, dur, i: -1, t: 0, onShot, onEnd }; this.s = {}; }
+  // plan Objectif : pts() donne les points à cadrer (ce qui se déplace et sa destination), relus à chaque image
+  objectif(pts) {
+    if (this.mode !== 'cameraman' || reducedMotion()) return;
+    this.obj = { t: 0, pts, out: null, k0: 0, k: 0 };
+  }
+  // une commande : le plan s'arrête et la caméra revient à la vue de conduite (1 s)
+  cancelObjectif() { const O = this.obj; if (O && O.out === null) { O.out = O.t; O.k0 = O.k; } }
+  get objectifOn() { return !!this.obj; }
 
   update(dt) {
     const f = this.f, cam = f.app.camera, u = this.u;
@@ -77,15 +89,14 @@ export class CraneCam {
     const pad = f.camYaw || 0;
     if (pad) { if (this.mode === 'orbite') this.orbit.yaw -= pad * 1.4 * Math.min(dt, 0.1); else { u.yaw = wrap(u.yaw - pad * 1.4 * Math.min(dt, 0.1)); u.idle = 0; } }
     const head = f.site && f.site.operator.headG;
-    if (head) head.visible = this.mode !== 'poste' || !!this.tour;
+    if (head) head.visible = this.mode !== 'poste';
     cam.up.set(0, 1, 0);
     cam.near = 0.1;
-    if (this.tour) this.tourShot(cam, Math.min(dt, 0.1));
-    else if (this.mode === 'poste') this.poste(cam, dt);
+    if (this.mode === 'poste') this.poste(cam, dt);
     else if (this.mode === 'crochet') this.crochet(cam, dt);
     else if (this.mode === 'orbite') this.orb(cam, dt);
     else if (this.mode === 'dessus') this.top(cam, dt);
-    else this.operator(cam, dt);
+    else { this.operator(cam, dt); if (this.obj) this.objShot(cam, Math.min(dt, 0.1)); }
     // fondu de la vue précédente vers la nouvelle
     if (this.blend) {
       const B = this.blend; B.t += dt;
@@ -103,15 +114,46 @@ export class CraneCam {
   // pas de caméra sous le sol
   keep(p) { p.y = Math.max(p.y, 0.8); return p; }
 
-  tourShot(cam, dt) {
-    const T = this.tour;
-    T.t += dt;
-    const i = Math.floor(T.t / T.dur);
-    if (i >= T.shots.length) { const end = T.onEnd; this.tour = null; this.s = {}; if (end) end(); return; }
-    if (i !== T.i) { T.i = i; if (T.onShot) T.onShot(T.shots[i], i); }
-    const sh = T.shots[i], eye = typeof sh.eye === 'function' ? sh.eye() : sh.eye, look = typeof sh.look === 'function' ? sh.look() : sh.look;
-    const s = this.s, p = dampV(s, 'te', eye, 0.8, dt), l = dampV(s, 'tl', look, 0.6, dt);
-    cam.fov = 50; cam.position.copy(this.keep(p)); cam.lookAt(l);
+  // Plan Objectif : vue un peu plus haute, de côté par rapport au trajet (ce qui bouge → destination), du côté où
+  // se trouve déjà la caméra ; mélangée à la vue de conduite (déjà calculée dans cam) selon k (entrée, plan, retour)
+  objShot(cam, dt) {
+    const O = this.obj, f = this.f, s = this.s;
+    O.t += dt;
+    let k;
+    if (O.out !== null) k = O.k0 * (1 - ease((O.t - O.out) / OBJ.out));
+    else if (O.t < OBJ.hold) k = ease(O.t / OBJ.in);
+    else { O.out = OBJ.hold; O.k0 = 1; k = 1; }
+    if (O.out !== null && O.t - O.out >= OBJ.out) { this.obj = null; return; }
+    O.k = k;
+    const pts = O.pts();
+    if (!pts || pts.length < 2) { this.obj = null; return; }
+    const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(new THREE.Vector3());
+    if (O.yaw === undefined) {
+      const a = pts[0], b = pts[pts.length - 1], path = Math.atan2(b.x - a.x, b.z - a.z), cur = s.yaw ?? 0;
+      const y1 = path + Math.PI / 2, y2 = path - Math.PI / 2;
+      O.yaw = Math.abs(wrap(y1 - cur)) <= Math.abs(wrap(y2 - cur)) ? y1 : y2;
+    }
+    const v = f.viewRect(), fr = this.frame(v, 0.92);
+    const dir = dirFrom(O.yaw, 0.75);
+    const d = clamp(fitDistance(cam, pts, c, dir, v.width, v.height, fr, 0.8, 6), 8, 45);
+    const P = c.clone().addScaledVector(dir, d);
+    const q0 = cam.quaternion.clone(), p0 = cam.position.clone();
+    cam.position.copy(this.keep(P)); cam.lookAt(c); this.shift(cam, v, fr, false);
+    const q1 = cam.quaternion.clone();
+    cam.position.lerpVectors(p0, cam.position, k);
+    cam.quaternion.slerpQuaternions(q0, q1, k);
+  }
+  // partie de la vue qu'aucun élément affiché ne couvre (FreeCrane.measureFree), réduite de « fill » pour garder de l'air
+  frame(v, fill = 1) {
+    const F = this.f.freeFr || { x: v.width * 0.1, y: v.height * 0.1, w: v.width * 0.8, h: v.height * 0.58 };
+    return { x: F.x, y: F.y, w: F.w * fill, h: F.h * fill, cx: F.x + F.w / 2, cy: F.y + F.h / 2 };
+  }
+  // le point visé (centre de l'image) passe au centre de la partie libre : la caméra tourne un peu (sans décaler la
+  // projection), décalage amorti pour qu'un panneau qui s'ouvre ne fasse pas sauter l'image
+  shift(cam, v, fr, step = true) {
+    const s = this.s, px = v.height / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)), dt = this.dtS || 0.016;
+    const ox = step ? damp(s, 'ox', fr.cx - v.width / 2, 0.6, dt) : s.ox ?? 0, oy = step ? damp(s, 'oy', fr.cy - v.height / 2, 0.6, dt) : s.oy ?? 0;
+    cam.rotateY(Math.atan(ox / px)); cam.rotateX(Math.atan(oy / px));
   }
 
   // l'opérateur au poste : yeux à la hauteur de sa tête, regard vers la charge (ou le crochet)
@@ -199,16 +241,17 @@ export class CraneCam {
     const yawT = (s.yaw ?? side) + wrap(side - (s.yaw ?? side));
     const yaw = damp(s, 'yaw', yawT, 1.1, dt);
     const pt = damp(s, 'pitch', pitch, 1.0, dt);
-    // cadre : la partie libre entre les colonnes de panneaux (FreeCrane.measureFree), la charge et la destination dedans
-    const v = f.viewRect(), fr = { x: 0, y: 0, w: Math.min(v.width * 0.8, f.freeW || v.width * 0.8), h: v.height * 0.58 };
+    // cadre : la partie de la vue qu'aucun élément affiché ne couvre (FreeCrane.measureFree), la charge et la destination dedans
+    const v = f.viewRect(), fr = this.frame(v, 0.88);
     cam.fov = 50;
     const dir = dirFrom(yaw + u.yaw, clamp(pt + u.pitch, 0.05, 1.3));
     const dist = clamp(fitDistance(cam, pts, center, dir, v.width, v.height, fr, 0.85, 6), 13, 42);
     const dS = damp(s, 'd', dist, 0.9, dt) * this.zoom;
     const c = dampV(s, 'c', center, 0.7, dt);
-    // le centre du cadre un peu plus haut que le milieu de l'image : le poste de commande à l'écran couvre le bas
+    // le centre du cadre au centre de la partie libre de l'écran
     const p = c.clone().addScaledVector(dir, dS);
-    cam.position.copy(this.keep(p)); cam.lookAt(c.x, c.y - dS * 0.06, c.z);
+    this.dtS = dt;
+    cam.position.copy(this.keep(p)); cam.lookAt(c); this.shift(cam, v, fr);
     this.what = what;
   }
 }

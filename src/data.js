@@ -680,21 +680,21 @@ export const hookedLoad = (L) => {
   const acc = L.f ? 'accrochée' : 'accroché', nom = `${L.f ? 'La' : 'Le'} ${L.n.charAt(0).toLowerCase()}${L.n.slice(1)}`;
   return `${L.virg ? `${nom}, ${kilos}, est ${acc}` : `${nom} de ${kilos} est ${acc}`}. ${HOOK_LIFT}`;
 };
-// Fautes notées des exercices (grave : 12 points ; conseil : 4 points ; au plus 3 fois par sujet)
+// Écarts des défis (note interne des étoiles du mode Individuel : grave 12, conseil 4, au plus 3 fois par sujet).
+// t : ce qui s'est passé ; m : message au moment de l'écart ; g : le bon geste, montré au bilan (« À améliorer »)
 export const FREE_FAULTS = {
-  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'La flèche ou la charge touche un obstacle. Arrêtez, éloignez-la de l’obstacle, puis repartez lentement.' },
-  heurt: { grave: true, t: 'La charge s’est balancée contre un obstacle.', m: 'La charge touche un obstacle en se balançant. Arrêtez et laissez-la se stabiliser.' },
-  ligne: { grave: true, t: 'La grue ou la charge est entrée dans la distance d’approche de 3 m de la ligne électrique.', m: 'La grue est à moins de 3 mètres de la ligne électrique. Arrêtez, puis éloignez la grue des fils.' },
-  pieton: { grave: true, t: 'La charge suspendue est passée à moins de 3 m d’une personne.', m: 'La charge passe près d’une personne. Arrêtez, puis gardez la charge à l’écart des personnes.' },
-  cabine: { grave: true, t: 'La charge est passée au-dessus de la cabine occupée du camion de livraison.', m: 'La charge passe au-dessus de la cabine, où le chauffeur est assis. Passez à côté de la cabine.' },
-  inspection: { grave: true, t: 'Les stabilisateurs sont sortis avant le tour d’inspection.', m: 'Faites d’abord l’inspection avant usage {I}.' },
-  'pieton-mouv': { t: 'La grue a bougé pendant qu’une personne était dans la zone de levage.', m: 'Une personne est dans la zone de levage. Arrêtez tous les mouvements {X}.' },
-  surcharge: { t: 'Le limiteur a bloqué un mouvement en surcharge.', m: '' },
-  vitesse: { t: 'La charge s’est balancée : les mouvements étaient trop brusques.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
-  biais: { t: 'Le câble était incliné pendant le levage.', m: '' },
+  contact: { grave: true, t: 'La flèche ou la charge a touché un obstacle.', m: 'La flèche ou la charge touche un obstacle. Arrêtez, éloignez-la de l’obstacle, puis repartez lentement.', g: 'Gardez la flèche et la charge loin des obstacles. Près d’un obstacle, bougez lentement.' },
+  heurt: { grave: true, t: 'La charge s’est balancée contre un obstacle.', m: 'La charge touche un obstacle en se balançant. Arrêtez et laissez-la se stabiliser.', g: 'Démarrez et arrêtez les mouvements en douceur. Une charge qui se balance frappe ce qui l’entoure.' },
+  ligne: { grave: true, t: 'La grue ou la charge est entrée dans la distance d’approche de 3 m de la ligne électrique.', m: 'La grue est à moins de 3 mètres de la ligne électrique. Arrêtez, puis éloignez la grue des fils.', g: 'Gardez toute la grue et la charge à plus de 3 m des fils. Un contact cause une électrisation.' },
+  pieton: { grave: true, t: 'La charge suspendue est passée à moins de 3 m d’une personne.', m: 'La charge passe près d’une personne. Arrêtez, puis gardez la charge à l’écart des personnes.', g: 'Arrêtez quand une personne approche de la charge. La chute de la charge peut l’atteindre.' },
+  cabine: { grave: true, t: 'La charge est passée au-dessus de la cabine occupée du camion de livraison.', m: 'La charge passe au-dessus de la cabine, où le chauffeur est assis. Passez à côté de la cabine.', g: 'Passez à côté de la cabine occupée. La chute de la charge peut atteindre le chauffeur.' },
+  'pieton-mouv': { t: 'La grue a bougé pendant qu’une personne était dans la zone de levage.', m: 'Une personne est dans la zone de levage. Arrêtez tous les mouvements {X}.', g: 'Arrêtez tous les mouvements quand une personne entre dans la zone. Reprenez quand elle est sortie.' },
+  surcharge: { t: 'Le limiteur a bloqué un mouvement en surcharge.', m: '', g: 'Lisez le tableau de charge avant le levage. Une charge trop lourde pour la portée cause un renversement.' },
+  vitesse: { t: 'La charge s’est balancée : les mouvements étaient trop brusques.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.', g: 'Démarrez et arrêtez les mouvements en douceur. Un mouvement brusque fait balancer la charge.' },
+  biais: { t: 'Le câble était incliné pendant le levage.', m: '', g: 'Placez le crochet à la verticale de la charge avant de lever. Un câble incliné fait balancer la charge.' },
   // inspection en cartes avant le défi (src/depart.js) : écarts reportés au bilan, sans message
-  'insp-manque': { grave: true, t: 'L’inspection avant utilisation n’a pas repéré la défectuosité.', m: '' },
-  'insp-faux': { t: 'L’inspection a signalé à tort un point conforme.', m: '' },
+  'insp-manque': { grave: true, t: 'L’inspection avant utilisation n’a pas repéré la défectuosité.', m: '', g: 'Regardez chaque dessin de l’inspection. Une grue défectueuse reste hors service.' },
+  'insp-faux': { t: 'L’inspection a signalé à tort un point conforme.', m: '', g: 'Retournez la carte pour lire le constat avant de répondre.' },
 };
 // Suite du message « charge accrochée » (aussi après le nom et le poids de la charge : hookedLoad)
 export const HOOK_LIFT = 'Levez lentement {Y}. Vérifiez le témoin du limiteur de moment de charge.';
@@ -727,21 +727,10 @@ export const FREE_MSG = {
   lineNear: 'La grue approche de la ligne électrique. Gardez plus de 3 m entre la grue et les fils : le limiteur de portée ne les détecte pas.',
   zoneWarn: 'Une personne est dans la zone de levage. Arrêtez les mouvements tant qu’elle y est.',
 };
-// Inspection avant usage de la grue libre : la caméra fait le tour de ces points (src/libre.js, inspect), la voix les lit.
-// Points 0 : le modèle 3D montre une plaque de calage sous chaque patin (truck.js, « calage »).
-export const INSPECT_TOUR = [
-  'Sol et calage : le sol est ferme et plat, avec une plaque de calage sous chaque patin.',
-  'Stabilisateurs et vérins : ils sont sans fuite ni fissure, et les goupilles sont en place.',
-  "Crochet, linguet et élingues : le linguet ferme le crochet. Les élingues n'ont ni coupure ni nœud.",
-  'Poste de commande : le limiteur et les témoins fonctionnent. Le tableau de charge est lisible.',
-  'Ligne électrique : repérez les fils, puis gardez toute la grue et la charge à plus de 3 mètres.',
-  'Zone de levage : elle est balisée et reste vide pendant le levage.',
-];
-export const INSPECT_END = "L'inspection est terminée. Si vous trouvez un défaut, mettez la grue hors service et avisez votre supérieur immédiat.";
 // Inspection avant utilisation, en cartes à dessin (comme le chariot et le pont roulant ; src/depart.js) : avant chaque
 // défi de la page Simulateur. 8 points, 4 par page : le tour visuel, grue rangée, puis les élingues et les essais.
 // Sources : fiche « Inspecter la grue chaque jour » (SAFETY ; CSTC, art. 2.15.1 : commandes, arrêt d'urgence,
-// limiteur, boyaux, vérins, axes, crochet, linguet) ; fiche des élingues ; tour d'inspection (INSPECT_TOUR).
+// limiteur, boyaux, vérins, axes, crochet, linguet) ; fiche des élingues.
 // ok : le point est conforme ; bad : les défectuosités possibles (une par dessin, src/inspection-art.js), une seule
 // est tirée au hasard.
 export const INSPECTION = [
@@ -754,8 +743,9 @@ export const INSPECTION = [
   { k: 'commandes', cat: 'Élingues et essais', t: 'Commandes et arrêt d’urgence', ok: 'Un levier relâché revient au neutre. L’arrêt d’urgence arrête tous les mouvements.', bad: ['Un levier relâché reste penché : la grue continue de bouger.', 'La grue continue de bouger après l’arrêt d’urgence.'] },
   { k: 'limiteur', cat: 'Élingues et essais', t: 'Limiteur de moment de charge', ok: 'À l’essai, le témoin passe au rouge et le limiteur bloque le mouvement.', bad: ['À l’essai, les témoins restent éteints : le limiteur ne fonctionne pas.'] },
 ];
-// Fin d'un exercice (src/libre.js, finish) : réussi ou à reprendre, sans score (demande 271).
-export const exerciseEndVoice = (win) => (win ? 'Exercice réussi. Lisez le bilan.' : 'Exercice à reprendre. Lisez le bilan, puis recommencez.');
+// Fin d'un défi (src/libre.js, finish) : évaluation formative, sans verdict ni seuil (demandes 271 et 275) ;
+// le bilan dit ce qui est à améliorer, avec le bon geste.
+export const exerciseEndVoice = (clean) => (clean ? 'Défi terminé. Aucun écart : félicitations.' : 'Défi terminé. Le bilan montre ce qui est à améliorer, avec le bon geste.');
 // Missions courtes de la grue libre : une à la fois, avec un retour de réussite. Le DÉPÔT est à environ 9 m de
 // la colonne : la palette et les madriers y vont ; la poutre (2 400 kg) dépasse la capacité à cette portée.
 export const FREE_MISSIONS = [

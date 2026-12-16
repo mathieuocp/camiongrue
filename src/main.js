@@ -35,8 +35,8 @@ const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--
 const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
 const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-// Étoiles des défis (même barème que le chariot) : réussi (70 et plus) = 1, 85 et plus = 2, 95 et plus = 3
-const PASS = 70;
+// Étoiles des défis, mode Individuel seulement (demandes 275 et 276) : un petit défi, sans seuil de réussite ;
+// défi terminé = 1 étoile, 85 et plus = 2, 95 et plus = 3 (note interne, jamais affichée)
 const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : 1);
 const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
 const store = {
@@ -462,6 +462,7 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
     this.syncLevel();
     this.syncMode();
+    this.markDefis();   // étoiles du mode Individuel ; mode Classe : crochet « fait » seulement (demande 276)
   }
   syncLevel() {
     const lv = this.settings.student ? this.settings.level : 'enseignant', l = levelOf(lv);
@@ -1033,7 +1034,9 @@ class App {
     const all = exercises(FREE_LOADS).map((ex, i) => [ex, i]);
     return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({ t: lv, k: k + 1, items: all.filter(([ex]) => ex.level === lv) })).filter((g) => g.items.length);
   }
-  defiStars(id) { const b = (store.get('freeEx', {}) || {})[id]; return typeof b === 'number' && b >= PASS ? starsFor(b) : 0; }
+  // mode Classe (demande 276) : aucune étoile ni point ; seulement le crochet des défis faits (freeExDone)
+  defiStars(id) { if (!this.settings.student) return 0; const b = (store.get('freeEx', {}) || {})[id]; return typeof b === 'number' ? starsFor(b) : 0; }
+  defiDone(id) { return !!(store.get('freeExDone', {}) || {})[id] || typeof (store.get('freeEx', {}) || {})[id] === 'number'; }
   buildSim() {
     const EX = exercises(FREE_LOADS), demo = EX.find(hasDemo), first = this.defiGroups()[0].items[0][0];
     // plan carré élargi en 16 : 9 (le sol continue de chaque côté) pour remplir l'image de la carte
@@ -1052,8 +1055,8 @@ class App {
       ${choice('data-goto-defis', plan(first), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${choice('data-sim="libre"', plan({ steps: [] }), '3 · Pratiquer', 'Pratique libre', 'Sans consigne. Bilan à la fin.', 'Simulateur')}
     </div>`;
-    const card = (ex) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-sim="${ex.id}">
-      <span class="vcard-pic sim-pic">${plan(ex)}<span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+    const card = (ex) => `<button class="card vcard defi-card${this.defiDone(ex.id) ? ' seen' : ''}" data-sim="${ex.id}">
+      <span class="vcard-pic sim-pic">${plan(ex)}<span class="seen-mark" aria-label="Défi fait">✓</span><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
       <h3>${esc(ex.t)}</h3><span class="meta"><span class="tag">${esc(ex.dur)}</span></span></button>`;
     const group = (g) => { const n = g.items.length * 3, w = g.items.reduce((t, [ex]) => t + won(ex), 0);
       return `<div class="lvl-group${w === n ? ' lvl-full' : ''}"><h4 class="lvl-t lvl-${g.k}">${g.t}<span>★ ${w} / ${n}</span></h4><div class="cards">${g.items.map(([ex]) => card(ex)).join('')}</div></div>`; };
@@ -1070,7 +1073,7 @@ class App {
     if (!$('#ex-list')) return;
     $$('#ex-list .defi-card').forEach((b) => {
       const k = this.defiStars(b.dataset.sim);
-      b.classList.toggle('seen', k > 0);
+      b.classList.toggle('seen', this.defiDone(b.dataset.sim));
       const st = b.querySelector('.defi-stars'); if (st) { st.innerHTML = starRow(k); st.setAttribute('aria-label', `${k} étoile${k > 1 ? 's' : ''} sur 3`); }
     });
     $$('#ex-list .lvl-group').forEach((g) => {
@@ -1422,7 +1425,7 @@ class App {
       const i = DECKS.safety.list.findIndex((s) => sheetKey(s) === k.slice(7));
       this.backToMenu('safety'); this.deckUser = true; if (i >= 0) this.showSlide('safety', i);
     };
-    body.innerHTML = `<h2>Résultat du test</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+    body.innerHTML = `<h2>Résultat du test</h2>${this.settings.student ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>` : ''}
       <p>${keys.length ? `Notions à revoir : ${keys.length}. Elles sont marquées « À revoir » dans les sections.` : 'Toutes vos réponses sont bonnes.'}</p>
       ${keys.length ? `<div class="quiz-todo"><b>À revoir</b><div class="qt-row">${keys.map((k) => `<button data-todo="${esc(k)}">${esc(name(k))}</button>`).join('')}</div></div>` : ''}
       <div class="modal-actions"><button id="qz-close">Accueil</button><button id="qz-parts" class="primary">Partie 2 : les pièces ${icon('forward')}</button></div>`;
@@ -1470,18 +1473,19 @@ class App {
   renderQuiz() {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
-      const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
       // un quiz ne bloque jamais (comme le chariot) : fait = étape franchie ; une question manquée ajoute la notion « À revoir »
       this.progressSet({ safety: 'safetyQuiz', review: 'review', signals: 'signalsQuiz', accidents: 'accidentsQuiz', placement: 'placement' }[this.quizKind]);
       const keys = [...new Set(Q.missed.map((m) => m.r && (m.r.startsWith('case:') ? m.r : 'safety:' + m.r)).filter(Boolean))];
       if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); store.set('progress', this.progress); this.syncSteps(); }
       if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
       const nextSt = this.nextSection({ safety: 'safety', review: 'synth', signals: 'signals', accidents: 'accidents' }[this.quizKind]);
-      body.innerHTML = `<h2>${this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
-        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? (nextSt ? 'Objectif atteint. Passez à la section suivante.' : 'Objectif atteint.') : keys.length ? 'Les notions manquées sont marquées « À revoir » dans les sections. Vous pouvez continuer.' : 'Revoyez les points ci-dessous. Vous pouvez continuer.'}</p>
+      // évaluation formative (demande 275) : pas de seuil ni de verdict ; mode Individuel : le résultat, pour savoir si
+      // l'on est en bonne voie ; mode Classe : aucun score (demande 276), seulement les points à revoir
+      const st = this.settings.student;
+      body.innerHTML = `<h2>${st ? 'Votre résultat' : 'Quiz terminé'}</h2>${st ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>` : ''}
+        <p>${!Q.missed.length ? 'Toutes les réponses sont bonnes. Félicitations.' : keys.length ? 'Les notions manquées sont marquées « À revoir » dans les sections.' : 'Revoyez les points ci-dessous.'}</p>
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q)}</b><br>${esc(m.e || '')}</li>`).join('')}</ul>` : ''}
-        <div class="modal-actions"><button id="qz-again">Recommencer</button>${nextSt && (ok || this.settings.student) ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(nextSt.tab); };
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
