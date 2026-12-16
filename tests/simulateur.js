@@ -93,7 +93,19 @@ const HELPERS = `
     click('#ex-free [data-sim="demo"]'); r.demo = app.mode === 'free' && !!f().pilot && f().ex.id === 'palette'; back();
     r.backPage = app.mode === 'menu' && !f().pilot;
     click('#ex-free [data-sim="libre"]'); r.libre = app.mode === 'free' && !f().ex && !f().pilot; back();
-    click('#ex-list [data-sim="ligne"]'); r.defi = app.mode === 'free' && f().ex && f().ex.id === 'ligne'; back();
+    // défi : inspection en cartes (4 par rangée), résultat, fiche de départ en images, puis la grue (demande 270)
+    click('#ex-list [data-sim="ligne"]');
+    r.insp = app.mode === 'depart' && !document.querySelector('#inspection').classList.contains('hidden');
+    click('#insp-submit');
+    const tops = [...document.querySelectorAll('#insp-list .ic')].map((c) => Math.round(c.getBoundingClientRect().top));
+    r.cards = tops.length; r.rows = new Set(tops).size; r.art = document.querySelectorAll('#insp-list .ic .ic-svg').length;
+    document.querySelectorAll('#insp-list .ic .choice button[data-v="ok"]').forEach((x) => x.click());
+    click('#insp-submit'); click('#insp-submit');
+    r.result = !!document.querySelector('#insp-list .insp-verdict') && !/points?\b|score|\(−/i.test(document.querySelector('#inspection').textContent);
+    click('#insp-submit');
+    const bf = document.querySelector('#brief');
+    r.brief = !bf.classList.contains('hidden') && !!bf.querySelector('#brief-img svg') && !!bf.querySelector('#brief-keys svg') && !bf.querySelector('table') && !/points?\b|score/i.test(bf.textContent);
+    click('#brief-go'); r.defi = app.mode === 'free' && f().ex && f().ex.id === 'ligne'; back();
     click('#ex-free [data-goto-defis]'); r.goto = app.mode === 'menu';
     click('#ex-free [data-sim="tour"]');
     await new Promise((res) => setTimeout(res, 400));
@@ -105,6 +117,8 @@ const HELPERS = `
   });
   check(cards.demo && cards.backPage, 'carte « Regarder d\'abord » : démonstration de la mission ; retour à la page', cards);
   check(cards.tour && cards.afterTour, 'carte « 1 · Découvrir » : visite guidée de l\'écran, puis le premier défi', cards);
+  check(cards.insp && cards.cards === 4 && cards.rows === 1 && cards.art === 4 && cards.result, 'défi : inspection avant utilisation en cartes dessinées (4 par rangée), résultat sans points', cards);
+  check(cards.brief, 'défi : fiche de départ en images (plan, commandes dessinées, sans tableau de touches ni score)', cards);
   check(cards.goto && cards.libre && cards.defi, 'cartes « 2 · Apprendre » (défile vers les défis), « 3 · Pratiquer » (pratique libre) et carte d\'un défi', cards);
 
   await p.evaluate(() => app.openSim('libre'));
@@ -140,6 +154,23 @@ const HELPERS = `
   });
   check(op.length === 2 && op.every((d) => d < 0.08), 'opérateur au poste : les 2 mains sur des pommeaux de leviers', op);
 
+  // ---------------------------------------------------------------- prochaine destination (demande 273)
+  // Caméraman : la destination reste dans la partie libre de la vue (entre les panneaux) ; flèche au-dessus de la
+  // cible et chevrons au sol tournés vers elle
+  const dest = await p.evaluate(async () => {
+    const f = app.free; f.setCam('cameraman'); f.cams.blend = null;
+    Object.assign(__ap.S, { slew: -1.2 }); Object.assign(app.truck.target, __ap.S); __ap.run(90);   // crochet loin de la cible
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    __ap.run(30);
+    const t = f.targetList[0], v = f.viewRect(), q = new (app.camera.position.constructor)(t.x, (t.y || 0) + 0.2, t.z).project(app.camera);
+    const x = v.left + (q.x + 1) / 2 * v.width, y = v.top + (1 - q.y) / 2 * v.height;
+    const r = (id) => document.getElementById(id).getBoundingClientRect();
+    const covered = ['hud-steps', 'hud-bl', 'hud-tr', 'ctrl-card', 'map-panel', 'hud-dash'].filter((id) => { const b = r(id); return x > b.left && x < b.right && y > b.top && y < b.bottom; });
+    return { x: Math.round(x), y: Math.round(y), covered, inView: x > v.left && x < v.left + v.width && y > v.top && y < v.top + v.height, arrow: f.site.targets.items[0].arrow.visible, chev: f.site.targets.chev.visible, d: +Math.hypot(f.focus().x - t.x, f.focus().z - t.z).toFixed(1) };
+  });
+  check(dest.inView && !dest.covered.length, 'Caméraman : la prochaine destination est dans la vue, hors des panneaux', dest);
+  check(dest.arrow && dest.chev, 'prochaine destination : flèche au-dessus de la cible et chevrons au sol', dest);
+
   // ---------------------------------------------------------------- exercice « Palette au DÉPÔT A »
   const ex = await p.evaluate(() => {
     const f = app.free, out = {};
@@ -150,6 +181,7 @@ const HELPERS = `
     __ap.lower(); f.action('hook'); __ap.run(10);
     out.done = f.done; out.score = f.score(); out.faults = Object.keys(f.faults);
     out.over = !document.querySelector('#fr-over').classList.contains('hidden');
+    out.noScore = !document.querySelector('#score') && !/points? sur|score|\(−\d/i.test(document.querySelector('#fr-over').textContent + document.querySelector('#free #hud').textContent);
     return out;
   });
   await p.waitForTimeout(400);
@@ -158,6 +190,7 @@ const HELPERS = `
   check(ex.s2 === 2 && ex.y > 0.2, 'exercice Palette : palette levée de plus de 20 cm, étape 3', ex);
   check(ex.s3 === 3, 'exercice Palette : palette au-dessus du DÉPÔT A, étape 4', ex);
   check(ex.done && ex.over && ex.score >= 70, 'exercice Palette : terminé, bilan affiché, réussi (70 points ou plus)', ex);
+  check(ex.noScore, 'simulateur sans score affiché : ni panneau Score, ni points au bilan (demande 271)', ex);
 
   // ---------------------------------------------------------------- ligne électrique (faute grave)
   const ln = await p.evaluate(() => {

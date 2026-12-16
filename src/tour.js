@@ -41,11 +41,11 @@ export function tourSteps(dev) {
       ...(touch ? [] : [S('#dv-lim', LIM)]),
       S('#dv-stop', `En cas de doute, appuyez sur Arrêt${key('Échap')} : tous les mouvements s'arrêtent.`),
     ] },
-    { title: 'Évaluation et plan', text: '100 points au départ. 70 pour réussir.', sel: ['#hud-tr', '#map-panel'], segs: [
-      S('#hud-tr .score-line', 'À droite se trouvent le score et le plan.'),
+    { title: 'Plan et caméra', text: 'Le chantier vu de dessus.', sel: ['#hud-tr', '#map-panel'], segs: [
+      S('#map-panel', 'À droite se trouvent la caméra et le plan.'),
       S('#fr-map', 'Le plan montre la zone balisée, la ligne électrique et le travailleur.'),
       S('#hud-tr .btn-row', `Le bouton Vue${keyIn('C')} change la caméra. Les deux autres boutons règlent la narration et la pause${key('Pause')}.`),
-      S('#hud-tr .fr-acts', "Le bouton Exercices ouvre la liste des exercices. La première carte montre une démonstration : la grue fait une mission seule."),
+      S('#hud-tr .fr-acts', "Le bouton Défis ouvre la liste des défis. La première carte montre une démonstration : la grue fait une mission seule."),
       S(null, 'Choisissez Commencer.'),
     ] },
   ];

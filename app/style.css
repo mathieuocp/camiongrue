@@ -869,3 +869,60 @@ body.theme-cahier #xp-top.low .xt-pic { aspect-ratio: 120 / 42; }
   .choice-card .sim-pic svg.vcard-img { height: auto; aspect-ratio: 1 / 1; }
   .choice-card .sim-pic .sim-pad { height: 100%; aspect-ratio: auto; }
 }
+
+/* Départ d'un défi (src/depart.js, demande 270) : inspection en cartes à dessin, 4 par rangée (comme le chariot et
+   le pont) ; la fenêtre défile au besoin, les boutons restent visibles */
+body:not(.mobile) #inspection .cg-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, 1fr)); }
+#inspection .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
+#inspection .modal-actions, #brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+#inspection .insp-lead { margin-bottom: 8px; }
+#inspection .flip-hint { margin: 0 0 10px; }
+.insp-recaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+@media (max-width: 800px) { body:not(.mobile) #inspection .cg-ic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .insp-recaps { grid-template-columns: 1fr; } }
+/* Fiche de départ : à gauche le plan du défi et la consigne ; à droite les commandes dessinées et le niveau */
+#brief .modal.cg-brief { overflow: auto; max-height: 100%; padding-bottom: 0; }
+body:not(.mobile) #brief .modal.cg-brief { display: block; width: min(1280px, 100%); max-width: none; }
+#brief .cg-brief #brief-title { margin: 0 0 2px; }
+#brief .cg-brief #brief-meta { margin: 0 0 10px; }
+.pb-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; }
+.pb-left, .pb-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#brief .pb-body #brief-text { grid-area: auto; margin: 0; font-size: 1.1em; }
+.pb-img { border-radius: 10px; border: 1px solid var(--line); overflow: hidden; background: #d8d2c6; }
+.pb-img svg { display: block; width: 100%; height: auto; max-height: calc(34vh / var(--ui-scale, 1)); }
+#brief .pb-body h4 { margin: 4px 0 0; }
+.cg-ctl { margin: 0; padding: 8px; border-radius: 10px; background: #1b222b; display: grid; place-items: center; }
+.cg-ctl svg { display: block; width: 100%; height: auto; max-height: calc(30vh / var(--ui-scale, 1)); }
+.cg-ctl .pi { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cg-ctl .pi .f { fill: #fff; stroke: none; }
+.cg-ctl .pi.dark { stroke: #1e516d; } .cg-ctl .pi.dark .f { fill: #1e516d; }
+.cg-leg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; font-size: .85em; line-height: 1.2; }
+@media (max-width: 1100px) { .cg-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cg-leg li { display: flex; align-items: center; gap: 6px; }
+.cg-leg svg { width: 22px; height: 22px; flex: none; }
+.cg-leg .pi { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .cg-leg .pi .f { fill: #fff; stroke: none; }
+.cg-leg .pi.dark { stroke: #1e516d; } .cg-leg .pi.dark .f { fill: #1e516d; }
+#brief .cg-lvl { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 0; padding: 0; border: 0; }
+#brief .cg-lvl-t { font-weight: 700; color: var(--muted); }
+#brief .bd-row { display: flex; gap: 6px; }
+#brief .bd-btn { padding: 8px 14px; }
+#brief .bd-btn.on { outline: 3px solid var(--accent, #2b7399); outline-offset: -1px; }
+@media (max-width: 900px) { .pb-body { grid-template-columns: 1fr; } }
+body:not(.mobile) #inspection .modal.insp-modal.steps-below > .insp-steps { grid-column: 1 / -1; justify-content: flex-start; margin-top: 0; }
+body:not(.mobile) #inspection .steps-below .insp-steps { flex-wrap: nowrap; gap: 4px; margin-bottom: 8px; }
+body:not(.mobile) #inspection .steps-below .insp-steps li { font-size: 13px; padding: 3px 10px 3px 3px; white-space: nowrap; }
+body:not(.mobile) #inspection .steps-below .insp-steps li span { width: 20px; height: 20px; font-size: 11px; }
+body:not(.mobile) #inspection .steps-below > h2 { font-size: 22px; margin-bottom: 4px; }
+#inspection .insp-recap li { padding-top: 4px; padding-bottom: 4px; margin: 3px 0; }
+#inspection .insp-cat { margin-top: 4px; }
+/* fiche de départ serrée (src/depart.js, fit) */
+#brief .cg-brief.tight #brief-title { display: inline; font-size: 1.5em; margin-right: 12px; }
+#brief .cg-brief.tight #brief-meta { display: inline; }
+#brief .cg-brief.tight .pb-body { margin-top: 8px; gap: 18px; }
+#brief .cg-brief.tight .pb-img svg { max-height: calc(26vh / var(--ui-scale, 1)); }
+#brief .cg-brief.tight .pb-body #brief-text { font-size: 15px; }
+#brief .cg-brief.tight .cg-leg li { font-size: 13px; }
+#brief .cg-brief.tight .modal-actions { flex-wrap: wrap; row-gap: 6px; padding-top: 6px; padding-bottom: 8px; margin-top: 6px; }
+#brief .cg-brief.tight .cg-lvl { flex-basis: 100%; }
+#brief .cg-brief.tight .bd-btn { padding: 4px 12px; min-height: 0; }
+#brief .cg-brief.tight .modal-actions button { padding-top: 6px; padding-bottom: 6px; white-space: nowrap; }
+body:not(.mobile) #inspection .cg-ic-grid .ic .choice button { padding-left: 2px; padding-right: 2px; gap: 3px; }

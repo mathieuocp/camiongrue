@@ -692,6 +692,9 @@ export const FREE_FAULTS = {
   surcharge: { t: 'Le limiteur a bloqué un mouvement en surcharge.', m: '' },
   vitesse: { t: 'La charge s’est balancée : les mouvements étaient trop brusques.', m: 'La charge se balance : ralentissez. Démarrez et arrêtez les mouvements en douceur.' },
   biais: { t: 'Le câble était incliné pendant le levage.', m: '' },
+  // inspection en cartes avant le défi (src/depart.js) : écarts reportés au bilan, sans message
+  'insp-manque': { grave: true, t: 'L’inspection avant utilisation n’a pas repéré la défectuosité.', m: '' },
+  'insp-faux': { t: 'L’inspection a signalé à tort un point conforme.', m: '' },
 };
 // Suite du message « charge accrochée » (aussi après le nom et le poids de la charge : hookedLoad)
 export const HOOK_LIFT = 'Levez lentement {Y}. Vérifiez le témoin du limiteur de moment de charge.';
@@ -735,9 +738,24 @@ export const INSPECT_TOUR = [
   'Zone de levage : elle est balisée et reste vide pendant le levage.',
 ];
 export const INSPECT_END = "L'inspection est terminée. Si vous trouvez un défaut, mettez la grue hors service et avisez votre supérieur immédiat.";
-// Fin d'un exercice noté : réussi à 70 points et plus (src/libre.js, finish). Pénalités de 12 ou de 4 points :
-// la note est un multiple de 4 ; tools/narration-texts.mjs enregistre chaque note possible.
-export const exerciseEndVoice = (win, sc) => `${win ? 'Exercice réussi' : 'Exercice terminé'}. ${sc} points sur 100.`;
+// Inspection avant utilisation, en cartes à dessin (comme le chariot et le pont roulant ; src/depart.js) : avant chaque
+// défi de la page Simulateur. 8 points, 4 par page : le tour visuel, grue rangée, puis les élingues et les essais.
+// Sources : fiche « Inspecter la grue chaque jour » (SAFETY ; CSTC, art. 2.15.1 : commandes, arrêt d'urgence,
+// limiteur, boyaux, vérins, axes, crochet, linguet) ; fiche des élingues ; tour d'inspection (INSPECT_TOUR).
+// ok : le point est conforme ; bad : les défectuosités possibles (une par dessin, src/inspection-art.js), une seule
+// est tirée au hasard.
+export const INSPECTION = [
+  { k: 'sol', cat: 'Tour visuel', t: 'Sol et calage', ok: 'Le sol est ferme et plat. Une plaque de calage est prête pour chaque patin.', bad: ['Le patin est au bord d’une tranchée, sur un sol mou, sans plaque de calage.'] },
+  { k: 'stab', cat: 'Tour visuel', t: 'Stabilisateurs', ok: 'Les goupilles sont en place. Les vérins sont sans fuite ni fissure.', bad: ['La goupille d’un stabilisateur manque.', 'Le vérin d’un stabilisateur perd de l’huile.'] },
+  { k: 'boyau', cat: 'Tour visuel', t: 'Boyaux hydrauliques', ok: 'Les boyaux sont sans fissure ni fuite.', bad: ['Un boyau est fissuré et perd de l’huile.'] },
+  { k: 'crochet', cat: 'Tour visuel', t: 'Crochet et linguet', ok: 'Le crochet est sans fissure ni déformation. Le linguet ferme le crochet.', bad: ['Le crochet est déformé : son ouverture est plus large que la normale.', 'Le linguet est cassé et reste ouvert.'] },
+  { k: 'elingue', cat: 'Élingues et essais', t: 'Élingues', ok: 'Les élingues sont sans coupure ni nœud. Leur étiquette est lisible.', bad: ['Une élingue a une coupure.', 'Une élingue a un nœud.'] },
+  { k: 'tableau', cat: 'Élingues et essais', t: 'Tableau de charge', ok: 'Le tableau de charge est en place et lisible au poste de commande.', bad: ['Le tableau de charge est absent : la capacité est inconnue.'] },
+  { k: 'commandes', cat: 'Élingues et essais', t: 'Commandes et arrêt d’urgence', ok: 'Un levier relâché revient au neutre. L’arrêt d’urgence arrête tous les mouvements.', bad: ['Un levier relâché reste penché : la grue continue de bouger.', 'La grue continue de bouger après l’arrêt d’urgence.'] },
+  { k: 'limiteur', cat: 'Élingues et essais', t: 'Limiteur de moment de charge', ok: 'À l’essai, le témoin passe au rouge et le limiteur bloque le mouvement.', bad: ['À l’essai, les témoins restent éteints : le limiteur ne fonctionne pas.'] },
+];
+// Fin d'un exercice (src/libre.js, finish) : réussi ou à reprendre, sans score (demande 271).
+export const exerciseEndVoice = (win) => (win ? 'Exercice réussi. Lisez le bilan.' : 'Exercice à reprendre. Lisez le bilan, puis recommencez.');
 // Missions courtes de la grue libre : une à la fois, avec un retour de réussite. Le DÉPÔT est à environ 9 m de
 // la colonne : la palette et les madriers y vont ; la poutre (2 400 kg) dépasse la capacité à cette portée.
 export const FREE_MISSIONS = [
