@@ -111,6 +111,9 @@ export class Explorer {
     const top = $('#xp-top');
     if (!top) return;
     const nKey = PARTS.filter((p) => p.s).length;
+    // en-tête de la section (numéro, titre, objectif) au-dessus des catégories, comme les autres sections et le chariot
+    const st = stepOf('discover');
+    if (!top.querySelector('.sec-head')) top.insertAdjacentHTML('afterbegin', `<header class="sec-head mode-head${st.n % 2 === 0 ? ' teal' : ''}"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${st.icon}"/></svg><span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.head || st.title)}</h2><p class="lead">${esc(st.lead)}</p></div></header>`);
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}" title="${esc(c)}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(CAT_SHORT[k] || c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi quatre noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
     const side = document.createElement('div');
@@ -485,10 +488,15 @@ export class Explorer {
     const put = (sel, l, t, w, h) => Object.assign($(sel).style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
     // barre du haut : agrandie avec le texte (zoom), donc placée en unités de la page agrandie
     const top = $('#xp-top');
+    const head = top.querySelector('.mode-head');
+    const low = H / k < 600;   // fenêtre basse : titre et objectif sur une ligne (comme le chariot), boutons du bas plus serrés
+    if (head) head.classList.toggle('one-line', low);
+    $('#xp-foot').classList.toggle('low', low);
+    top.classList.toggle('low', low);
     Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
     const barH = Math.round(top.getBoundingClientRect().height);
     const y1 = mt + g + barH, avail = H - y1 - mb;
-    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.68);
+    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * (low ? 0.66 : 0.68));
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
     put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
@@ -507,7 +515,7 @@ export class Explorer {
     const p = PARTS[this.idx];
     const nav = `<div class="xs-nav"><button data-act="xp-prev">◀ Précédente</button><span>${esc($('#xp-count').textContent)}</span><button data-act="xp-next" class="primary">Suivante ▶</button></div>`;
     if (!p) {
-      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le camion-grue</h2><p class="xs-goal">${esc(stepOf('discover').lead)}</p>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
+      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le camion-grue</h2>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
       ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du camion-grue : elle s'éclaire.</p></div>${nav}</div>`;
       this.placeSide();
       this.fitSheet();

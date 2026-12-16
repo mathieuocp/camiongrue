@@ -832,7 +832,6 @@ body.phone-ui #safety .sf-text { font-size: 15px; }
 
 /* Objectif sous le titre de chaque section (demande 263) : la ligne reste visible à toutes les tailles */
 .sec-head .lead { display: block !important; }
-#xp-sheet .xs-goal { margin: 0 0 .6em; padding-left: 10px; border-left: 4px solid var(--sae-bleu, #2b7399); font-weight: 600; color: var(--text); }
 #free .fr-menu-goal { margin: 0 0 6px; padding-left: 10px; border-left: 4px solid var(--sae-bleu, #2b7399); font-weight: 600; color: var(--text); }
 /* fenêtre basse : la zone du bas garde la navigation et la position ; le point se lit, surligné, dans la liste */
 #tab-safety.sec-tight2 #safety .sf-text { display: none; }
@@ -840,4 +839,19 @@ body.phone-ui #safety .sf-text { font-size: 15px; }
 /* téléphone, Le camion-grue : l'objectif reste visible en tête de la liste des pièces (les étapes restent cachées) */
 body.mobile:not(.xp-catalog) #xp-side .xp-guide { display: block; padding: 6px 10px; }
 body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-steps { display: none; }
-body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-goal { margin: 0; }
+body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-goal { display: block; margin: 0; }   /* téléphone : l’objectif en tête de la liste (comme le pont) */
+
+/* Le camion-grue (catalogue) : en-tête de la section au-dessus des catégories, même taille et même place que le
+   titre des autres sections (taille du texte de #menu, titres peu agrandis à 130 % et 150 %, comme le chariot) */
+#xp-top .mode-head { font-size: clamp(16px, 0.7vw + 7px, 24px); margin: 0 0 4px; }
+#xp-top .mode-head :is(.tab-title, .step-num) { zoom: var(--t-big); }
+#xp-top .mode-head .lead { zoom: var(--t-mid); font-size: 1.15rem; }
+#xp-top .mode-head.one-line { padding-bottom: 6px; align-items: center; }
+#xp-top .mode-head.one-line > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; }
+#xp-top .mode-head.one-line .step-num { font-size: 2.4em; }
+#xp-top .mode-head.one-line .tab-title { font-size: 1.8em; }
+#xp-top .mode-head.one-line .lead { margin: 0; font-size: 1rem; }
+#xp-foot.low .xs-nav { gap: 4px; }
+#xp-foot.low .xs-nav button { padding-top: 6px; padding-bottom: 6px; }
+body.theme-cahier #xp-top.low .xt-pic { aspect-ratio: 120 / 42; }
+#xp-foot.low .xt-side { width: 11em; }
