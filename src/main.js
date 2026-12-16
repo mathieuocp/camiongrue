@@ -469,6 +469,7 @@ class App {
     const r = this.resumeStep();
     if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
+    document.body.classList.toggle('student', !!this.settings.student);   // mode classe : cartes de parcours cachées (app/style.css)
   }
   resumeStep() {
     if (!this.settings.student) return null;
@@ -627,6 +628,9 @@ class App {
   // Illustration de la fiche : data-pt = point lu (0 : le risque, puis chaque règle). Chaque point qui se dessine a
   // sa petite scène (app/style.css, « scènes des illustrations »), jouée une fois (runIllus).
   setPoint(k, pt) {
+    this.deckPt = this.deckPt || {};
+    this.deckPt[k] = pt;
+    this.syncFoot(k, pt);
     const fig = $(`#slide-${k} .th-fig`);
     if (!fig) return;
     if (fig.dataset.pt === String(pt) && fig.illusAnims) return;
@@ -700,7 +704,7 @@ class App {
     const blank = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22960%22 height=%22640%22/%3E';
     $('#home-fig').innerHTML = `<img src="${this.homeImg || blank}" width="960" height="640" decoding="async" alt="Le camion-grue de la formation, stabilisateurs sortis et grue dépliée"><canvas id="home-3d" role="img" aria-label="Le camion-grue de la formation, en 3D : stabilisateurs sortis, grue dépliée sur le côté droit du camion."></canvas>`;
     // niveaux d'expérience (accueil)
-    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${l.badge ? `<i class="lv-badge" aria-hidden="true">${l.badge}</i>` : ''}${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     for (const st of STEPS) {
@@ -729,7 +733,14 @@ class App {
         <span class="th-mini">${D.illus[s.fig || s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
+      <div class="sec-foot" id="sec-foot-${k}">
+        <button type="button" class="sf-btn sf-prev" aria-label="Point précédent" title="Point précédent">${icon('back')}</button>
+        <div class="sf-body"><div class="sf-pos"></div><p class="sf-text" aria-live="polite"></p></div>
+        <button type="button" class="sf-btn sf-next primary" aria-label="Point suivant" title="Point suivant">${icon('forward')}</button>
+      </div>
     </div>`;
+    $(`#sec-foot-${k} .sf-prev`).addEventListener('click', () => this.deckStep(k, -1));
+    $(`#sec-foot-${k} .sf-next`).addEventListener('click', () => this.deckStep(k, 1));
     $('#slide-' + k).addEventListener('click', (e) => {
       const p = e.target.closest('.sec-text [data-pt]');
       if (!p) return;
@@ -746,7 +757,7 @@ class App {
     $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read'));
     this.markRead(k, DECKS[k].list[this.deckIdx[k]]);
   }
-  showSlide(k, i) {
+  showSlide(k, i, pt0 = 0) {
     const list = DECKS[k].list, n = list.length;
     i = (i + n) % n;
     this.deckIdx[k] = i;
@@ -768,13 +779,58 @@ class App {
       else { fb.innerHTML = '<div class="cg-tool"></div>'; TOOLS[s.tool](fb.firstChild); }
     }));
     this.markRead(k, s);
-    this.setPoint(k, 0);
+    const pt = pt0 < 0 ? s.p.length : pt0;
+    this.setPoint(k, pt);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.deckUser) this.speakSlide(k, s);
+    if (this.deckUser) this.speakSlide(k, s, pt);
+  }
+  // zone du bas (comme le chariot) : point suivant / précédent ; au bout de la fiche, premier point de la suivante
+  // (dernier point de la précédente)
+  deckStep(k, d) {
+    const list = DECKS[k].list, i = this.deckIdx[k] || 0, s = list[i], n = s.p.length + 1;
+    const pt = ((this.deckPt || {})[k] || 0) + d;
+    this.deckUser = true;
+    if (pt >= 0 && pt < n) {
+      this.setPoint(k, pt);
+      if (this.settings.narrSlides) this.speakSlide(k, s, pt);
+      return;
+    }
+    const j = i + (d > 0 ? 1 : -1);
+    if (j < 0 || j >= list.length) return;
+    this.showSlide(k, j, d > 0 ? 0 : -1);
+  }
+  // zone du bas : « TITRE  n / N » et le point en cours ; le point est en évidence dans la liste
+  syncFoot(k, pt) {
+    const foot = $(`#sec-foot-${k}`), s = DECKS[k].list[this.deckIdx[k] || 0];
+    if (!foot || !s) return;
+    const pts = [s.d, ...s.p], n = pts.length, i = this.deckIdx[k] || 0;
+    $$(`#slide-${k} .sec-text [data-pt]`).forEach((e) => e.classList.toggle('pt-on', +e.dataset.pt === pt));
+    foot.querySelector('.sf-pos').innerHTML = `<b>${esc(s.t)}</b><span>${pt + 1}&nbsp;/&nbsp;${n}</span>`;
+    foot.querySelector('.sf-text').innerHTML = strong(s.r || pts[pt] || '');
+    foot.querySelector('.sf-prev').disabled = i === 0 && pt === 0;
+    foot.querySelector('.sf-next').disabled = i === DECKS[k].list.length - 1 && pt === n - 1;
+  }
+  // hauteur du texte de la zone du bas : celle du point le plus long de la section (la zone ne saute pas d'un
+  // point à l'autre), au plus la hauteur permise par le style (au-delà, le texte du point défile)
+  footFit(k) {
+    const ft = $(`#sec-foot-${k} .sf-text`);
+    if (!ft) return;
+    if (ft.offsetParent === null || document.body.classList.contains('phone-ui') || $(`#tab-${k}`).classList.contains('sec-tight2')) { ft.style.minHeight = ''; return; }
+    const key = `${innerWidth}x${innerHeight}@${this.uiScale || 1}:${document.body.className}`;
+    this.footH = this.footH || {};
+    if (!this.footH[k] || this.footH[k].key !== key) {
+      const keep = ft.innerHTML;
+      ft.style.minHeight = '';
+      let h = 0;
+      for (const x of DECKS[k].list) for (const q of (x.r ? [x.r] : [x.d, ...x.p])) { ft.innerHTML = strong(q); h = Math.max(h, ft.scrollHeight); }
+      ft.innerHTML = keep;
+      this.footH[k] = { key, h };
+    }
+    const mx = parseFloat(getComputedStyle(ft).maxHeight);
+    ft.style.minHeight = Math.min(this.footH[k].h, isFinite(mx) ? mx : Infinity) + 'px';
   }
   slideText(s, i, n) {
-    return `<h3>${esc(s.t)}</h3><p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p, j) => `<li data-pt="${j + 1}">${strong(p)}</li>`).join('')}</ul>
-      <div class="cg-slnav"><button data-step-slide="-1">◀ Précédente</button><span>${i + 1} / ${n}</span><button class="primary" data-step-slide="1">Suivante ▶</button></div>`;
+    return `<h3>${esc(s.t)}</h3><p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p, j) => `<li data-pt="${j + 1}">${strong(p)}</li>`).join('')}</ul>`;
   }
   // Texte des fiches aussi gros que possible sans ascenseur (comme le chariot) : image dans le tiers de gauche,
   // texte dans les deux tiers de droite ; même taille de texte sur toutes les fiches d'une section (celle de la
@@ -788,7 +844,7 @@ class App {
       const t = sl && sl.querySelector(':scope > .sec-text');
       if (!t || sl.offsetParent === null) continue;
       const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && (fig.querySelector('.th-svg') || fig.querySelector('svg'));
-      const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); if (cap) cap.style.fontSize = ''; if (svg) svg.style.maxHeight = ''; tab.classList.remove('sec-tight'); };
+      const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); if (cap) cap.style.fontSize = ''; if (svg) svg.style.maxHeight = ''; tab.classList.remove('sec-tight', 'sec-tight2'); if (DECKS[d]) this.footFit(d); };
       if (innerWidth <= 1000 || innerWidth / k <= 700 || document.body.classList.contains('phone-ui')) { document.body.classList.remove('sec-stack'); unfit(); continue; }
       document.body.classList.remove('sec-stack');
       sl.classList.remove('sec-hug');
@@ -803,20 +859,29 @@ class App {
       };
       const fits = () => t.scrollHeight <= t.clientHeight + 1 && (col === fig || !col || col.scrollHeight <= room() + 1);
       const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); sl.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
+      if (DECKS[d]) this.footFit(d);
       const key = `${innerWidth}x${innerHeight}@${k}`;
       if (DECKS[d] && (!this.secFit[d] || this.secFit[d].key !== key)) {
         const keep = t.innerHTML, list = DECKS[d].list;
         const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); } return z; };
         const each = () => Math.min(...list.map((x, i) => { t.innerHTML = this.slideText(x, i, list.length); return need(); }));
-        tab.classList.remove('sec-tight');
-        let tight = false, z = each();
-        if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+        // fenêtre basse, par paliers (comme le chariot) : 1) en-tête et vignettes aplatis ; 2) seulement si la fiche
+        // garde moins de la moitié de la hauteur : la zone du bas garde la navigation et la position (le point se lit,
+        // surligné, dans la liste)
+        const deck = sl.parentElement;
+        let tight = 0, z = 1;
+        for (; tight <= 2; tight++) {
+          tab.classList.toggle('sec-tight', tight >= 1); tab.classList.toggle('sec-tight2', tight >= 2);
+          this.footFit(d); z = each();
+          if (z >= 1 || (tight === 1 && sl.offsetHeight >= deck.clientHeight * 0.5)) break;
+        }
+        tight = Math.min(tight, 2);
         t.innerHTML = keep;
         t.querySelectorAll('[data-step-slide]').forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(d, this.deckIdx[d] + +b.dataset.stepSlide); }));
         this.secFit[d] = { key, z, tight };
       }
       let z = 1;
-      if (DECKS[d]) { tab.classList.toggle('sec-tight', this.secFit[d].tight); z = this.secFit[d].z; }
+      if (DECKS[d]) { tab.classList.toggle('sec-tight', this.secFit[d].tight >= 1); tab.classList.toggle('sec-tight2', this.secFit[d].tight >= 2); this.footFit(d); z = this.secFit[d].z; }
       else tab.classList.remove('sec-tight');
       setAll(z);
       while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); }
@@ -1030,7 +1095,7 @@ class App {
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.mode === 'quiz') { this.backToMenu(this.quizFrom || 'synth'); return; }
       if (this.mode !== 'menu' || (e.target.closest && e.target.closest('input, select, textarea'))) return;
-      if (DECKS[this.currentTab] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { this.deckUser = true; this.showSlide(this.currentTab, this.deckIdx[this.currentTab] + (e.key === 'ArrowRight' ? 1 : -1)); }
+      if (DECKS[this.currentTab] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) this.deckStep(this.currentTab, e.key === 'ArrowRight' ? 1 : -1);
     });
   }
   syncMode() {

@@ -19,7 +19,7 @@
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, INSPECT_TOUR, INSPECT_END, exerciseEndVoice } from './data.js';
+import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, INSPECT_TOUR, INSPECT_END, exerciseEndVoice, stepOf } from './data.js';
 import { padMap, PAD_MOVES, inputValue, buttonIndex, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
 import { padIconsSVG, padMapBoxHTML } from './manette.js';
@@ -258,6 +258,7 @@ export class FreeCrane {
       </div>
       <div class="fr-menu hidden" id="fr-menu" role="dialog" aria-modal="true" aria-labelledby="fr-menu-t">
         <div class="fr-menu-box panel"><h3 id="fr-menu-t">Exercices de la grue</h3>
+          <p class="fr-menu-goal">${stepOf('grue').obj}</p>
           <p class="fr-menu-p">Choisissez un exercice. Chaque écart retire des points : 70 points pour réussir. Les points jaunes au sol montrent où aller.</p>
           <div class="fr-cards" id="fr-cards"></div></div>
       </div>

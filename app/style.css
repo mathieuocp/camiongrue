@@ -789,3 +789,69 @@ body.phone-ui .sec-head > .sec-tools:not(:has(> :not(.sec-reset))) { position: s
 /* sceau « En attente de révision par un formateur » (demande 261) : ambre, aiguilles d'horloge */
 .disclaimer .aib-human.aib-pending { color: #a8640a; }
 body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
+
+/* ===== Demande 263 (parité des quatre formations) ===== */
+/* Accueil, mode « En classe » (par défaut) : le formateur pilote la séance ; pas de choix « Je découvre /
+   J'utilise déjà ». Le choix revient en mode Individuel (règle du chariot). */
+body:not(.student) #tab-home .level-pick { display: none !important; }
+
+/* Sécurité : vignettes de la même famille que celles du chariot et du pont (dessin 2:1, mot dessous à toutes les
+   tailles, même largeur) ; la rangée défile si elle est plus large que l'écran. */
+#safety .sec-strip { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(104px, 1fr); gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 4px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); }
+#safety .sec-strip .sec-thumb { display: grid; grid-template-rows: auto auto; gap: 5px; align-content: start; padding: 5px 5px 7px; border-radius: 0; font-size: 1em; text-align: center; container-type: normal; }
+#safety .sec-strip .sec-thumb .th-mini, #tab-safety.sec-tight #safety .sec-strip .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+#safety .sec-strip .sec-thumb .th-word { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.2em; overflow: hidden;
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 15px; line-height: 1.1; letter-spacing: .01em;
+  white-space: normal; overflow-wrap: normal; hyphens: none; text-align: center; align-self: center; }
+#safety .sec-strip .sec-thumb .seen { top: 8px; right: 8px; }
+#safety .sec-strip .sec-thumb.on { box-shadow: inset 0 -5px 0 var(--sae-bleu, #2b7399); transform: none; }
+body.phone-ui #safety .sec-strip { grid-auto-columns: 132px; gap: 10px; scroll-snap-type: x proximity; }
+body.phone-ui #safety .sec-strip .sec-thumb .th-word { font-size: 14px; }
+
+/* Sécurité : zone du bas, une seule façon de passer au point suivant (comme le chariot) :
+   ‹ à gauche, « TITRE  n / N » et le point en cours, › à droite */
+#safety .sec-text [data-pt] { cursor: pointer; transition: background .2s, box-shadow .2s; }
+#safety .sec-text [data-pt].pt-on { background: var(--sel-bg); box-shadow: inset 0 0 0 3px var(--sae-bleu-clair, #78b9d9); color: var(--text); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { #safety .sec-text [data-pt] { transition: none; } }
+#safety .sec-foot { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; gap: 14px; padding: 10px 12px; background: var(--card-bg); border: 1px solid var(--line); border-top: 3px solid var(--sae-bleu, #2b7399); }
+#safety .sf-btn { display: grid; place-items: center; width: 64px; min-height: 56px; padding: 0; border-radius: 0; }
+#safety .sf-btn svg { width: 30px; height: 30px; }
+#safety .sf-btn:disabled { opacity: .35; cursor: default; }
+#safety .sf-body { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+#safety .sf-pos { display: flex; gap: 12px; align-items: baseline; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#safety .sf-pos span { font-variant-numeric: tabular-nums; color: var(--accent-ink, #1e516d); }
+#safety .sf-text, body:not(.phone-ui) .menu-main #safety .sf-text { margin: 0; font-size: var(--read, 18px); line-height: 1.45; color: var(--text); }
+body:not(.phone-ui) #safety .sf-text { max-height: 4.4em; overflow-y: auto; scrollbar-width: thin; }
+#tab-safety.sec-tight #safety .sec-foot { padding: 6px 10px; }
+#tab-safety.sec-tight #safety .sf-btn { min-height: 44px; }
+body:not(.phone-ui) #safety .sec-foot { position: sticky; bottom: 0; z-index: 3; }
+body.phone-ui #safety .sec-foot { gap: 10px; padding: 8px; }
+body.phone-ui #safety .sf-btn { width: 52px; min-height: 52px; }
+body.phone-ui #safety .sf-text { font-size: 15px; }
+
+/* Objectif sous le titre de chaque section (demande 263) : la ligne reste visible à toutes les tailles */
+.sec-head .lead { display: block !important; }
+#free .fr-menu-goal { margin: 0 0 6px; padding-left: 10px; border-left: 4px solid var(--sae-bleu, #2b7399); font-weight: 600; color: var(--text); }
+/* fenêtre basse : la zone du bas garde la navigation et la position ; le point se lit, surligné, dans la liste */
+#tab-safety.sec-tight2 #safety .sf-text { display: none; }
+#tab-safety.sec-tight2 #safety .sf-pos { font-size: 17px; justify-content: center; }
+/* téléphone, Le camion-grue : l'objectif reste visible en tête de la liste des pièces (les étapes restent cachées) */
+body.mobile:not(.xp-catalog) #xp-side .xp-guide { display: block; padding: 6px 10px; }
+body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-steps { display: none; }
+body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-goal { display: block; margin: 0; }   /* téléphone : l’objectif en tête de la liste (comme le pont) */
+
+/* Le camion-grue (catalogue) : en-tête de la section au-dessus des catégories, même taille et même place que le
+   titre des autres sections (taille du texte de #menu, titres peu agrandis à 130 % et 150 %, comme le chariot) */
+#xp-top .mode-head { font-size: clamp(16px, 0.7vw + 7px, 24px); margin: 0 0 4px; }
+#xp-top .mode-head :is(.tab-title, .step-num) { zoom: var(--t-big); }
+#xp-top .mode-head .lead { zoom: var(--t-mid); font-size: 1.15rem; }
+#xp-top .mode-head.one-line { padding-bottom: 6px; align-items: center; }
+#xp-top .mode-head.one-line > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; }
+#xp-top .mode-head.one-line .step-num { font-size: 2.4em; }
+#xp-top .mode-head.one-line .tab-title { font-size: 1.8em; }
+#xp-top .mode-head.one-line .lead { margin: 0; font-size: 1rem; }
+#xp-foot.low .xs-nav { gap: 4px; }
+#xp-foot.low .xs-nav button { padding-top: 6px; padding-bottom: 6px; }
+body.theme-cahier #xp-top.low .xt-pic { aspect-ratio: 120 / 42; }
+#xp-foot.low .xt-side { width: 11em; }
