@@ -155,3 +155,12 @@ Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`
 
 - GitHub : seulement `gh api` (REST). Pas de `gh pr`, pas de GraphQL.
 - Si un heredoc est bloqué par le vérificateur, écrire le script dans un fichier (outil Write) puis l'exécuter.
+
+## Corrections de texte des formateurs (demande 274, les quatre formations)
+
+`app/correcteur.js` : **copie exacte** du module du chariot (le modifier au chariot, puis le recopier dans les quatre). Réglages › Avancé
+(camion : Réglages) › « Corriger les textes » : le formateur touche un texte, le corrige, puis exporte un fichier
+`corrections-<dépôt>-<version>-<date>.md` (formation, version, endroit, Avant, Après ; mêmes données en JSON à la fin).
+Pour appliquer un fichier reçu : chercher chaque texte « Avant » dans `src/` (ou `index.html`) ; s'il a changé depuis la version
+indiquée, ajuster la correction au texte actuel (garder l'intention du formateur) ; respecter les règles de rédaction ; puis
+`npm run build`, tests, textes et narration, et publier. Signaler au propriétaire toute correction non appliquée et pourquoi.
