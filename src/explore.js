@@ -21,7 +21,7 @@ const INTRO = [
   "Les boutons de mouvement, sous la vue, font bouger les stabilisateurs, la colonne, les flèches, les rallonges et le crochet. Le bouton Transport range la grue.",
 ];
 // noms courts des tuiles de catégorie (le nom complet est dans l'infobulle)
-const CAT_SHORT = [null, null, null, null, null, 'Commandes'];
+const CAT_SHORT = [null, null, 'Commandes', null, null, null];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
 
 // Caméra : yaw 0 = côté droit (+z), π/2 = avant (cabine), π = côté gauche (-z, poste de commande), −π/2 = arrière.
@@ -252,10 +252,12 @@ export class Explorer {
   select(i) {
     this.hideLabel = false;
     this.userZoom = false;
-    const n = PARTS.length;
+    const n = PARTS.length, prev = this.idx >= 0 ? PARTS[this.idx] : null;
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.truck;
     clearTimeout(this.leverT);
+    // démonstration du levier interrompue (autre pièce choisie) : la flèche reprend sa position de travail
+    if (prev && WITH[prev.id] && Math.abs(crane.target.a1 - LEVER_LOW.a1) < 0.01) crane.setTarget({ a1: WORK.a1, a2: WORK.a2 });
     this.leverWide = false;
     this.leverAim = null;
     if (p.anim && !document.body.classList.contains('xp-quiz')) this.anim(p.anim, true);

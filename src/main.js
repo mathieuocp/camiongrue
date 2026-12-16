@@ -36,7 +36,8 @@ const store = {
 };
 // voix d'une vignette : une partie par point (le point lu est encadré), puis la fin de page dite (comme le chariot)
 const SLIDE_NEXT = 'Appuyez sur Suivant pour continuer.';
-const slideVoice = (s) => [`${s.t}. ${s.d}`, ...s.p, SLIDE_NEXT];
+// phrase clé (r, comme le chariot) : dite après les points, avant la fin de page ; affichée dans la zone du bas
+const slideVoice = (s) => [`${s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : []), SLIDE_NEXT];
 // paliers des boutons A− / A+ (taille de toute l'interface), comme le simulateur de chariot élévateur
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus, comme le chariot
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
@@ -499,7 +500,7 @@ class App {
   narrSheet() {
     const t = this.currentTab || 'home', st = stepOf(t);
     const sec = [];
-    const slide = (s) => ({ h: s.t, p: [s.d, ...s.p, s.img].filter(Boolean) });
+    const slide = (s) => ({ h: s.t, p: [s.d, ...s.p, s.r, s.img].filter(Boolean) });
     if (t === 'home') {
       sec.push({ h: 'Bienvenue', p: [WELCOME_VOICE] });
       sec.push({ h: 'Votre parcours', p: STEPS.filter((x) => x.voice).map((x) => x.voice) });

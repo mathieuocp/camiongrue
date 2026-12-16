@@ -19,7 +19,7 @@ const EX = exercises(FREE_LOADS);
 const scores = Array.from({ length: 26 }, (_, i) => 100 - 4 * i);   // notes possibles (pénalités de 12 et de 4)
 
 // vignettes : une partie par point (src/main.js, slideVoice), puis la fin de page dite
-const slide = (s) => [`${s.t}. ${s.d}`, ...s.p, 'Appuyez sur Suivant pour continuer.'];
+const slide = (s) => [`${s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : []), 'Appuyez sur Suivant pour continuer.'];
 const texts = [
   WELCOME_VOICE,
   VOICE_TEST,
