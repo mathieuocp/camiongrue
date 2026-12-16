@@ -8,11 +8,11 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.52">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.53">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.8.52">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.52">
-<link rel="stylesheet" href="app/style.css?v=0.8.52">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.8.53">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.53">
+<link rel="stylesheet" href="app/style.css?v=0.8.53">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -125,7 +125,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Utilisation sécuritaire d'un camion-grue</h2>
-          <p class="lead">Pour lever en sécurité, le camion-grue repose sur ses <b>stabilisateurs</b>. La charge reste dans la <b>capacité</b>, et la flèche reste loin des <b>lignes électriques</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. Elle vous prépare ensuite à la pratique avec votre formateur. La section <b>Simulateur</b> est une mise en situation virtuelle où vous appliquez les règles de sécurité. La manœuvre s'apprend sur un vrai camion-grue.</p>
+          <p class="lead">Pour lever en sécurité, la flèche reste loin des <b>lignes électriques</b>. Le camion-grue repose sur ses <b>stabilisateurs</b>, et la charge reste dans la <b>capacité</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. La section <b>Simulateur</b> est une mise en situation virtuelle où vous appliquez les règles de sécurité. La manœuvre s'apprend ensuite sur un vrai camion-grue, avec votre formateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -364,6 +364,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/camion-grue.js?v=0.8.52"></script>
+<script src="app/camion-grue.js?v=0.8.53"></script>
 </body>
 </html>
