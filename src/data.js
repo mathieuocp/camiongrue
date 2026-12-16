@@ -54,7 +54,7 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: 'Commencez par la section 1, une section à la fois.', badge: '1',
     path: 'Vous suivez les sections dans l\'ordre. Chaque section s\'ouvre quand la précédente est terminée.',
-    start: 'Débuter la section 1' },
+    start: 'Débuter' },
   { id: 'experimente', t: 'J\'utilise déjà', d: 'Commencez par le test de classement.', badge: '✓',
     path: 'Vous faites d\'abord un test de 32 questions sur toute la matière, puis le quiz des pièces. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
@@ -64,7 +64,7 @@ export const LEVELS = [
     start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
     path: 'Toutes les sections sont ouvertes. Les outils du formateur sont dans le menu des réglages.',
-    start: 'Débuter la section 1' },
+    start: 'Débuter' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 

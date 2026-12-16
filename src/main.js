@@ -473,7 +473,7 @@ class App {
     else if (p) p.textContent = l ? '' : 'Choisissez votre parcours.';  // le parcours choisi n'est pas répété sous les cartes (consigne du propriétaire, 14 déc.)
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep();
-    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
+    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter';
     document.body.dataset.level = lv || '';
     document.body.classList.toggle('student', !!this.settings.student);   // mode classe : cartes de parcours cachées (app/style.css)
   }
@@ -1046,7 +1046,7 @@ class App {
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
     $('#ex-free').innerHTML = `<div class="choice3${demo ? ' choice4' : ''}">
       ${demo ? choice(`data-sim="demo"`, plan(demo), 'Regarder d\'abord', 'Démonstration d\'une mission', 'La grue fait seule la mission. La voix explique chaque geste.', 'Regarder', 'auto-card') : ''}
-      ${choice('data-sim="tour"', `<span class="sim-pad">${padIconsSVG()}</span>`, '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-sim="tour"', '<img class="vcard-img" src="assets/cartes/commandes.svg" alt="" loading="lazy">', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-goto-defis', plan(first), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${choice('data-sim="libre"', plan({ steps: [] }), '3 · Pratiquer', 'Pratique libre', 'Sans consigne. Bilan à la fin.', 'Simulateur')}
     </div>`;
