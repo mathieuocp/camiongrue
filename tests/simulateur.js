@@ -1,4 +1,4 @@
-// Test du simulateur de la grue (Playwright) : menu des exercices, 5 caméras, opérateur au poste,
+// Test du simulateur de la grue (Playwright) : page d'entrée (4 cartes, défis par niveau, étoiles), 5 caméras, opérateur au poste,
 // exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), démonstration d'une mission (src/pilote.js), fautes notées (ligne électrique,
 // travailleur dans la zone), tour d'inspection, plan du chantier. Captures : tests/captures/simulateur-*.png
 // Usage : node tests/simulateur.js
@@ -63,14 +63,53 @@ const HELPERS = `
   p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(URL);
   await p.waitForFunction(() => window.app && app.mode, null, { timeout: 30000 });
-  await p.evaluate(() => app.selectTab('grue'));
+  // ---------------------------------------------------------------- page d'entrée (demande 266, comme le chariot)
+  await p.evaluate(() => { app.store.set('freeEx', {}); app.selectTab('grue'); });
+  await p.waitForTimeout(600);
+  const page = await p.evaluate(() => ({
+    mode: app.mode, shown: document.querySelector('#tab-grue').classList.contains('active'),
+    kicks: [...document.querySelectorAll('#ex-free .choice-card .free-kick')].map((e) => e.textContent),
+    groups: [...document.querySelectorAll('#ex-list .lvl-group .lvl-t')].map((e) => e.textContent),
+    defis: [...document.querySelectorAll('#ex-list .defi-card')].map((e) => e.dataset.sim),
+    stars: document.querySelectorAll('#ex-list .defi-stars i.on').length,
+  }));
+  await p.screenshot({ path: path.join(OUT, 'simulateur-page.png') });
+  check(page.mode === 'menu' && page.shown, 'page Simulateur : page du menu, la grue n\'est pas ouverte', page);
+  check(page.kicks.join('|') === 'Regarder d\'abord|1 · Découvrir|2 · Apprendre|3 · Pratiquer', 'page Simulateur : 4 cartes dans l\'ordre du chariot', page);
+  check(page.defis.join(',') === 'inspection,palette,limiteur,livraison,ligne,pieton' && page.groups.length === 2 && /★ 0 \/ 9/.test(page.groups[0]), 'défis par niveau (Débutant, Intermédiaire), ordre de progression gardé, ★ 0 / 9', page);
+  // étoiles : meilleure note gardée (70 = 1 ★, 85 = 2 ★, 95 = 3 ★ ; sous 70 = 0)
+  const st = await p.evaluate(() => {
+    app.store.set('freeEx', { inspection: 96, palette: 86, limiteur: 69, livraison: 70 }); app.markDefis();
+    const n = (id) => document.querySelectorAll(`#ex-list [data-sim="${id}"] .defi-stars i.on`).length;
+    const r = { inspection: n('inspection'), palette: n('palette'), limiteur: n('limiteur'), livraison: n('livraison'), lvl: document.querySelector('#ex-list .lvl-t span').textContent };
+    app.store.set('freeEx', {}); app.markDefis();
+    return r;
+  });
+  check(st.inspection === 3 && st.palette === 2 && st.limiteur === 0 && st.livraison === 1 && st.lvl === '★ 5 / 9', 'étoiles des défis : même barème que le chariot', st);
+  // chaque carte lance la bonne chose
+  const cards = await p.evaluate(async () => {
+    const f = () => app.free, r = {}, back = () => app.selectTab('grue'), click = (sel) => document.querySelector(sel).click();
+    app.settings.demoVoice = false;
+    click('#ex-free [data-sim="demo"]'); r.demo = app.mode === 'free' && !!f().pilot && f().ex.id === 'palette'; back();
+    r.backPage = app.mode === 'menu' && !f().pilot;
+    click('#ex-free [data-sim="libre"]'); r.libre = app.mode === 'free' && !f().ex && !f().pilot; back();
+    click('#ex-list [data-sim="ligne"]'); r.defi = app.mode === 'free' && f().ex && f().ex.id === 'ligne'; back();
+    click('#ex-free [data-goto-defis]'); r.goto = app.mode === 'menu';
+    click('#ex-free [data-sim="tour"]');
+    await new Promise((res) => setTimeout(res, 400));
+    r.tour = app.mode === 'free' && app.tour.on && !f().ex;
+    for (let i = 0; i < 8 && app.tour.on; i++) app.tour.go(1);
+    r.afterTour = !app.tour.on && f().ex && f().ex.id === 'inspection';
+    back();
+    return r;
+  });
+  check(cards.demo && cards.backPage, 'carte « Regarder d\'abord » : démonstration de la mission ; retour à la page', cards);
+  check(cards.tour && cards.afterTour, 'carte « 1 · Découvrir » : visite guidée de l\'écran, puis le premier défi', cards);
+  check(cards.goto && cards.libre && cards.defi, 'cartes « 2 · Apprendre » (défile vers les défis), « 3 · Pratiquer » (pratique libre) et carte d\'un défi', cards);
+
+  await p.evaluate(() => app.openSim('libre'));
   await p.waitForTimeout(1200);
   await p.evaluate(HELPERS);
-
-  // ---------------------------------------------------------------- menu
-  const menu = await p.evaluate(() => ({ open: !document.querySelector('#fr-menu').classList.contains('hidden'), cards: document.querySelectorAll('#fr-cards .fr-card').length, plans: document.querySelectorAll('#fr-cards svg.ex-plan').length }));
-  await p.screenshot({ path: path.join(OUT, 'simulateur-menu.png') });
-  check(menu.open && menu.cards === 8 && menu.plans === 7, 'menu des exercices : démonstration, 6 exercices (avec plan) et la pratique libre', menu);
 
   // ---------------------------------------------------------------- caméras
   await p.evaluate(() => app.free.startEx('palette'));
@@ -158,7 +197,7 @@ const HELPERS = `
   const demo = await p.evaluate(() => {
     const f = app.free, out = { pct: 0, caps: 0 };
     app.settings.demoVoice = false;
-    f.showMenu(); document.querySelector('#fr-cards [data-demo]').click();
+    app.openSim('demo');
     out.on = !!f.pilot && document.body.classList.contains('auto-demo');
     const cap0 = f.autoCaption.bind(f); f.autoCaption = (a) => { out.caps++; cap0(a); };
     for (let i = 0; i < 9000 && f.pilot; i++) {

@@ -855,3 +855,17 @@ body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-goal { display: block; margi
 #xp-foot.low .xs-nav button { padding-top: 6px; padding-bottom: 6px; }
 body.theme-cahier #xp-top.low .xt-pic { aspect-ratio: 120 / 42; }
 #xp-foot.low .xt-side { width: 11em; }
+
+/* Simulateur : page d'entrée du chariot (demande 266 ; classes et structure du chariot, style-chariot.css).
+   L'image d'une carte est le plan de l'exercice (SVG, chantier vu de dessus, cibles numérotées) ou, pour
+   « Découvrir », la manette dessinée avec la fonction de chaque commande. */
+.sim-pic { background: #d8d2c6; overflow: hidden; }
+.sim-pic svg.vcard-img { background: #d8d2c6; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: initial; }
+.sim-pic .sim-pad { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: #1b222b; }
+.sim-pic .sim-pad .pad-icons { width: 92%; height: 92%; }
+/* téléphone, petite hauteur : image à gauche de la carte (comme le chariot) ; le plan entier (carré) au milieu */
+@media (max-width: 900px), (max-height: 520px) {
+  .choice-card .sim-pic { display: flex; align-items: center; }
+  .choice-card .sim-pic svg.vcard-img { height: auto; aspect-ratio: 1 / 1; }
+  .choice-card .sim-pic .sim-pad { height: 100%; aspect-ratio: auto; }
+}

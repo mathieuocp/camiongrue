@@ -124,7 +124,7 @@ const ok = (m) => console.log('✔ ' + m);
     await p.screenshot({ path: path.join(OUT, `${tag}-modele-travail.png`) });
     // grue libre : ordre sécuritaire et limiteur
     const fr = await p.evaluate(() => {
-      app.selectTab('grue');
+      app.openSim('libre');
       const f = app.free, S = app.truck.state, T = app.truck.target;
       f.reset();
       const s0 = S.slew; f.hold.slew = 1; for (let i = 0; i < 20; i++) f.update(1 / 30); f.hold.slew = 0;

@@ -44,6 +44,7 @@ for (const s of D.STEPS) {
   lib(`data:STEPS.${s.tab}.goal`, s.goal);
   lib(`data:STEPS.${s.tab}.head`, s.head);
   add(`data:STEPS.${s.tab}.lead`, s.lead);
+  add(`data:STEPS.${s.tab}.obj`, s.obj);
   add(`data:STEPS.${s.tab}.voice`, s.voice);
 }
 for (const l of D.LEVELS) {

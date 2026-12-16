@@ -19,12 +19,12 @@
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
 import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
-import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, INSPECT_TOUR, INSPECT_END, exerciseEndVoice, stepOf } from './data.js';
+import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, INSPECT_TOUR, INSPECT_END, exerciseEndVoice } from './data.js';
 import { padMap, PAD_MOVES, inputValue, buttonIndex, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
 import { padIconsSVG, padMapBoxHTML } from './manette.js';
 import { icon } from './phone-ui.js';
-import { SITE, buildSite, Minimap, exercisePlanSVG, wireDist } from './chantier.js';
+import { SITE, buildSite, Minimap, wireDist } from './chantier.js';
 import { CraneCam, CAMS } from './libre-cam.js';
 import { exercises } from './libre-ex.js';
 import { CraneStatus } from './libre-etat.js';
@@ -222,7 +222,7 @@ export class FreeCrane {
             <button type="button" class="icon-btn" data-cam="dessus" title="Où suis-je ? Vue de dessus du chantier (5)" aria-label="Où suis-je ?">${icon('pin')} <span class="cs-t">Où suis-je ?</span></button>
             <button type="button" class="icon-btn" data-cam="orbite" title="Tour : glissez pour tourner autour du camion (4)" aria-label="Tour">${icon('orbit')} <span class="cs-t">Tour</span></button>
           </div>
-          <div class="btn-row fr-acts"><button type="button" class="icon-btn" data-fr="inspect" id="fr-insp" title="Inspection avant usage (I)">Inspection</button><button type="button" class="icon-btn" data-fr="menu" title="Menu des exercices">Exercices</button></div>
+          <div class="btn-row fr-acts"><button type="button" class="icon-btn" data-fr="inspect" id="fr-insp" title="Inspection avant usage (I)">Inspection</button><button type="button" class="icon-btn" data-fr="menu" title="Page du simulateur : les défis">Défis</button></div>
         </div>
         <div id="ctrl-card" class="panel">
           <div class="ptitle"><span>Commandes</span><span id="ctrl-mode">Clavier</span></div>
@@ -256,15 +256,9 @@ export class FreeCrane {
           <div class="dv dv-btn dv-stop" id="dv-stop" role="button" tabindex="0" data-fr="stop" title="Arrêt : tous les mouvements de la grue s'arrêtent (Échap)"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M8 12h8"/></svg><span>Arrêt</span></div>
         </div>
       </div>
-      <div class="fr-menu hidden" id="fr-menu" role="dialog" aria-modal="true" aria-labelledby="fr-menu-t">
-        <div class="fr-menu-box panel"><h3 id="fr-menu-t">Exercices de la grue</h3>
-          <p class="fr-menu-goal">${stepOf('grue').obj}</p>
-          <p class="fr-menu-p">Choisissez un exercice. Chaque écart retire des points : 70 points pour réussir. Les points jaunes au sol montrent où aller.</p>
-          <div class="fr-cards" id="fr-cards"></div></div>
-      </div>
       <div class="fr-over panel hidden" id="fr-over" role="dialog" aria-modal="true" aria-labelledby="fr-over-t">
         <h3 id="fr-over-t"></h3><p id="fr-over-p"></p><div class="fr-bilan" id="fr-over-b"></div>
-        <div class="fr-p-acts"><button type="button" class="primary" data-fr="ex-again">${icon('replay')}Recommencer l'exercice</button><button type="button" class="fr-demo-again" data-fr="demo">${icon('play')}Revoir la démonstration</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="libre">Pratique libre</button></div>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="ex-again">${icon('replay')}Recommencer l'exercice</button><button type="button" class="fr-demo-again" data-fr="demo">${icon('play')}Revoir la démonstration</button><button type="button" data-fr="menu">Défis</button><button type="button" data-fr="libre">Pratique libre</button></div>
       </div>
       <div class="fr-pause panel hidden" id="fr-pause" role="dialog" aria-modal="true" aria-labelledby="fr-pause-t">
         <h3 id="fr-pause-t">Pause</h3>
@@ -272,7 +266,7 @@ export class FreeCrane {
         <div class="fr-bilan" id="fr-hits"></div>
         <div class="fr-p-lvl" role="radiogroup" aria-label="Niveau">${Object.entries(FREE_LEVELS).map(([k, l]) => `<button type="button" role="radio" data-lvl="${k}"><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
         <details class="fr-p-pad"><summary>Manette : configuration</summary><div class="pad-map-box" id="fr-pad-map"></div></details>
-        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="menu">Exercices</button><button type="button" data-fr="tour">Visite guidée de l'écran</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
+        <div class="fr-p-acts"><button type="button" class="primary" data-fr="resume">${icon('play')}Reprendre</button><button type="button" data-fr="reset">${icon('replay')}Recommencer</button><button type="button" data-fr="menu">Défis</button><button type="button" data-fr="tour">Visite guidée de l'écran</button><button type="button" data-fr="quit">${icon('close')}Quitter la pratique</button></div>
       </div>
       <div class="fr-pad panel" role="group" aria-label="Poste de commande de la grue">
         <div class="fr-grp fr-stb"><span class="fr-lab"><span class="fr-full">Stabilisateurs</span><span class="fr-short">Stabilis.</span></span>
@@ -293,10 +287,6 @@ export class FreeCrane {
       if (b) this.action(b.dataset.fr);
       const c = e.target.closest('[data-cam]');
       if (c) { this.setCam(c.dataset.cam); this.camMenu(false); }
-      const x = e.target.closest('[data-ex]');
-      if (x) this.startEx(x.dataset.ex);
-      const dm = e.target.closest('[data-demo]');
-      if (dm) this.startEx(dm.dataset.demo, true);
       const l = e.target.closest('[data-lvl]');
       if (l) this.setLevel(l.dataset.lvl);
     });
@@ -421,7 +411,7 @@ export class FreeCrane {
     this.group.visible = true;
     for (const m of this.app.truck.cargo || []) m.visible = false;
     const tr = this.app.truck;
-    if (!this.started) { this.reset(); this.showMenu(); }
+    if (!this.started) this.reset();
     else if (this.saved) {
       // retour dans la cour : la grue et les charges sont comme on les a laissées
       Object.assign(tr.state, this.saved); Object.assign(tr.target, this.saved); tr.update(0, 0);
@@ -435,6 +425,7 @@ export class FreeCrane {
     this.layoutKey = null;
   }
   exit() {
+    this.discovery = null;
     if (this.app.tour && this.app.tour.on) this.app.tour.close();
     this.stopDemo();
     this.on = false;
@@ -471,7 +462,6 @@ export class FreeCrane {
     this.walker.reset();
     this.cams.tour = null;
     $('#fr-over').classList.add('hidden');
-    this.hideMenu();
     if (this.paused) this.setPaused(false);
     const t = tr.tipW.clone();
     this.hk = { x: t.x, y: t.y - tr.state.drop, z: t.z, vx: 0, vz: 0, rest: false };
@@ -480,24 +470,11 @@ export class FreeCrane {
     this.msg(stab ? 'Les stabilisateurs sont au sol : vous pouvez utiliser la grue.' : FREE_MSG.start, !stab);
   }
   // ---------------------------------------------------------------- exercices
-  showMenu() {
-    const best = this.app.store.get('freeEx', {}) || {};
-    const demo = EXERCISES.find(hasDemo);
-    $('#fr-cards').innerHTML = (demo ? `<button type="button" class="fr-card fr-card-free fr-card-demo" data-demo="${demo.id}"><span class="fr-card-pic">${exercisePlanSVG(demo, FREE_LOADS)}<span class="fr-card-big">${icon('play')}</span></span>
-        <b>Démonstration d'une mission</b><span class="fr-card-d">La grue fait seule l'exercice « ${esc(demo.t)} ». La voix explique chaque geste.</span><span class="fr-card-m"><span class="tag">À voir d'abord</span><span class="tag">2 min</span></span></button>` : '') + EXERCISES.map((ex, i) => `<button type="button" class="fr-card" data-ex="${ex.id}">
-        <span class="fr-card-pic">${exercisePlanSVG(ex, FREE_LOADS)}<span class="fr-card-n">${i + 1}</span></span>
-        <b>${esc(ex.t)}</b><span class="fr-card-d">${esc(ex.d)}</span>
-        <span class="fr-card-m"><span class="tag">${ex.level}</span><span class="tag">${ex.dur}</span>${best[ex.id] !== undefined ? `<span class="tag best">Meilleur : ${best[ex.id]} / 100</span>` : ''}</span></button>`).join('')
-      + `<button type="button" class="fr-card fr-card-free" data-ex="libre"><span class="fr-card-pic"><span class="fr-card-big">${icon('play')}</span></span><b>Pratique libre</b><span class="fr-card-d">Toutes les charges, sans note. Cinq missions courtes, une à la fois.</span><span class="fr-card-m"><span class="tag">Sans limite</span></span></button>`;
-    $('#fr-menu').classList.remove('hidden');
-    document.body.classList.add('free-menu');
-    this.stopAll();
-    const b = $('#fr-cards .fr-card'); if (b) b.focus({ preventScroll: true });
-  }
-  hideMenu() { $('#fr-menu').classList.add('hidden'); document.body.classList.remove('free-menu'); }
+  // Les exercices (défis) se choisissent sur la page Simulateur (app.buildSim, demande 266) : la grue s'ouvre
+  // au choix d'une carte. noTour : la visite guidée ne s'ouvre pas seule (carte « Découvrir » : elle l'ouvre déjà).
   // demo : démonstration de la mission (src/pilote.js) ; les stabilisateurs partent rentrés, le pilote les sort
-  startEx(id, demo = false) {
-    this.hideMenu();
+  startEx(id, demo = false, noTour = false) {
+    if (!this.on) this.start();
     if (this.paused) this.setPaused(false);
     this.stopDemo();
     const ex = EXERCISES.find((e) => e.id === id) || null;
@@ -514,9 +491,10 @@ export class FreeCrane {
       this.lastMsg = null; this.msg(`Démonstration : ${ex.t}.`);
       return;
     }
-    if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d}`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
+    // fiche de départ (comme le chariot) : la consigne et le seuil de réussite ; la voix lit la consigne
+    if (ex) { this.lastMsg = null; this.msg(`${ex.t}. ${ex.d} Réussite : 70 points sur 100.`); this.app.speakPage(`${ex.t}. ${ex.d}`); }
     // premier exercice : visite guidée de l'écran (une fois ; « Ne plus afficher » mémorisé)
-    if (this.app.tour) requestAnimationFrame(() => requestAnimationFrame(() => this.app.tour.auto()));
+    if (this.app.tour && !noTour) requestAnimationFrame(() => requestAnimationFrame(() => this.app.tour.auto()));
   }
   // ---------------------------------------------------------------- démonstration (comme le chariot élévateur)
   // La voix de la démonstration parle même si la narration des pages est coupée ; le bouton Son la coupe
@@ -850,6 +828,7 @@ export class FreeCrane {
     const sc = this.score(), best = this.app.store.get('freeEx', {}) || {};
     const prev = best[this.ex.id];
     if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('freeEx', best); }
+    if (this.app.markDefis) this.app.markDefis();   // étoiles de la page Simulateur
     const win = sc >= 70;
     $('#fr-over [data-fr="ex-again"]').lastChild.nodeValue = 'Recommencer l\'exercice';
     $('#fr-over').classList.remove('demo');
@@ -1131,7 +1110,7 @@ export class FreeCrane {
     if (a === 'cam-next') { this.nextCam(); return; }
     if (a === 'resume') { this.setPaused(false); return; }
     if (a === 'quit') { this.setPaused(false); this.app.selectTab('home'); return; }
-    if (a === 'menu') { if (this.paused) this.setPaused(false); $('#fr-over').classList.add('hidden'); this.showMenu(); return; }
+    if (a === 'menu') { if (this.paused) this.setPaused(false); $('#fr-over').classList.add('hidden'); this.app.selectTab('grue'); return; }
     if (a === 'libre') { this.startEx('libre'); return; }
     if (a === 'ex-again') { this.startEx(this.ex ? this.ex.id : 'libre'); return; }
     if (a === 'inspect') { this.inspect(); return; }
@@ -1369,7 +1348,7 @@ export class FreeCrane {
     const L = this.load;
     return L ? new THREE.Vector3(L.x, L.y + L.h / 2, L.z) : new THREE.Vector3(this.hk.x, this.hk.y - 0.4, this.hk.z);
   }
-  menuOpen() { return !$('#fr-menu').classList.contains('hidden') || !$('#fr-over').classList.contains('hidden'); }
+  menuOpen() { return !$('#fr-over').classList.contains('hidden'); }
   updateCam(dt) {
     this.tipW = this.tipOf(this.app.truck.state);
     this.cams.update(dt);

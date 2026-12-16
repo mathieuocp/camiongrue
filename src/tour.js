@@ -87,7 +87,7 @@ export class GuidedTour {
     addEventListener('resize', () => { if (this.on) this.place(); });
   }
   // premier exercice : la visite s'ouvre seule, une fois
-  auto() { if (!this.store.get('tourOff', false) && !this.store.get('tourSeen', false)) this.open(); }
+  auto() { if (!this.on && !this.store.get('tourOff', false) && !this.store.get('tourSeen', false)) this.open(); }
   open() {
     const a = this.app, f = a.free;
     if (!f || !f.on) return;
@@ -112,7 +112,11 @@ export class GuidedTour {
     this.app.narrator.stop();
     this.el.classList.add('hidden');
     document.body.classList.remove('tour-on');
-    if (this.app.free) this.app.free.paused = false;
+    const f = this.app.free;
+    if (f) f.paused = false;
+    if (this.app.markDefis) this.app.markDefis();
+    // carte « 1 · Découvrir » (comme le chariot) : la fin de la visite ouvre le premier défi
+    if (f && f.on && f.discovery) { const id = f.discovery; f.discovery = null; f.startEx(id, false, true); }
   }
   go(d) {
     const n = this.i + d;
