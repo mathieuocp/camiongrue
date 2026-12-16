@@ -35,12 +35,12 @@ export const PAD_BUTTONS = {
 };
 export const PAD_ACTIONS = {
   hook: 'Accrocher · décrocher', stop: 'Arrêt', stow: 'Ranger la grue', stab: 'Stabilisateurs (sortir · rentrer)',
-  inspect: 'Inspection avant usage', cam: 'Vue suivante', camL: 'Tourner la vue à gauche (maintenir)', camR: 'Tourner la vue à droite (maintenir)', pause: 'Pause',
+  cam: 'Vue suivante', camL: 'Tourner la vue à gauche (maintenir)', camR: 'Tourner la vue à droite (maintenir)', pause: 'Pause',
 };
 // tirer vers vous = monter (comme la levée du chariot élévateur et du chargeur) ; manche à gauche = rotation à gauche
 export const PAD_DEFAULT = {
   moves: { slew: ['lx', false], a1: ['ly', false], a2: ['ry', false], ext: ['rx', false], drop: ['trig', false] },
-  buttons: { hook: 'a', stop: 'b', stow: 'x', stab: 'y', inspect: 'up', cam: 'view', camL: 'lb', camR: 'rb', pause: 'menu' },
+  buttons: { hook: 'a', stop: 'b', stow: 'x', stab: 'y', cam: 'view', camL: 'lb', camR: 'rb', pause: 'menu' },
 };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -50,7 +50,7 @@ export function padMap() {
   const s = load(), m = clone(PAD_DEFAULT);
   for (const k of Object.keys(PAD_MOVES)) { const v = s.moves && s.moves[k]; if (v && PAD_INPUTS[v[0]]) m.moves[k] = [v[0], !!v[1]]; }
   for (const k of Object.keys(PAD_ACTIONS)) { const v = s.buttons && s.buttons[k]; if (PAD_BUTTONS[v]) m.buttons[k] = v; }
-  // fonction ajoutée après l'enregistrement (ex. Inspection) : son bouton par défaut, sinon le premier bouton libre
+  // fonction ajoutée après l'enregistrement (ex. une nouvelle commande) : son bouton par défaut, sinon le premier bouton libre
   for (const k of Object.keys(PAD_ACTIONS)) {
     if (s.buttons && PAD_BUTTONS[s.buttons[k]]) continue;
     if (Object.keys(m.buttons).some((o) => o !== k && m.buttons[o] === m.buttons[k])) {

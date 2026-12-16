@@ -84,7 +84,7 @@ export class Depart {
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1], items = INSPECTION.filter((c) => c.cat === cat);
       html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du camion-grue, grue rangée.' : 'Vérifiez les élingues. Ensuite, essayez les commandes à vide.'} Choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
-        <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid cg-ic-grid${this.flipped ? '' : ' hint'}" style="--ic-cols:${items.length}">`;
+        <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid cg-ic-grid${this.flipped ? '' : ' hint'}" style="--ic-cols:${items.length > 4 ? Math.ceil(items.length / 2) : items.length}">`;   // 6 = 3 + 3, 8 = 4 + 4 (demande 278)
       for (const it of items) {
         const a = I.answers[it.k], bad = it.k === I.defect;
         html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.k}">

@@ -1,6 +1,6 @@
 // Test du simulateur de la grue (Playwright) : page d'entrée (4 cartes, défis par niveau, étoiles), 5 caméras, opérateur au poste,
 // exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), démonstration d'une mission (src/pilote.js), fautes notées (ligne électrique,
-// travailleur dans la zone), tour d'inspection, plan du chantier. Captures : tests/captures/simulateur-*.png
+// travailleur dans la zone), plan « Objectif » (demande 277), mode Classe sans points (demande 276), plan du chantier. Captures : tests/captures/simulateur-*.png
 // Usage : node tests/simulateur.js
 const path = require('path');
 const fs = require('fs');
@@ -77,15 +77,23 @@ const HELPERS = `
   check(page.mode === 'menu' && page.shown, 'page Simulateur : page du menu, la grue n\'est pas ouverte', page);
   check(page.kicks.join('|') === 'Regarder d\'abord|1 · Découvrir|2 · Apprendre|3 · Pratiquer', 'page Simulateur : 4 cartes dans l\'ordre du chariot', page);
   check(page.defis.join(',') === 'inspection,palette,limiteur,livraison,ligne,pieton' && page.groups.length === 2 && /★ 0 \/ 9/.test(page.groups[0]), 'défis par niveau (Débutant, Intermédiaire), ordre de progression gardé, ★ 0 / 9', page);
-  // étoiles : meilleure note gardée (70 = 1 ★, 85 = 2 ★, 95 = 3 ★ ; sous 70 = 0)
+  // étoiles, mode Individuel seulement (demandes 275 et 276) : défi terminé = 1 ★, 85 = 2 ★, 95 = 3 ★, sans seuil de réussite
   const st = await p.evaluate(() => {
-    app.store.set('freeEx', { inspection: 96, palette: 86, limiteur: 69, livraison: 70 }); app.markDefis();
+    app.setLevel('decouvre');
+    app.store.set('freeEx', { inspection: 96, palette: 86, limiteur: 40, livraison: 70 }); app.markDefis();
     const n = (id) => document.querySelectorAll(`#ex-list [data-sim="${id}"] .defi-stars i.on`).length;
-    const r = { inspection: n('inspection'), palette: n('palette'), limiteur: n('limiteur'), livraison: n('livraison'), lvl: document.querySelector('#ex-list .lvl-t span').textContent };
-    app.store.set('freeEx', {}); app.markDefis();
+    const vis = (e) => !!e && getComputedStyle(e).display !== 'none';
+    const r = { inspection: n('inspection'), palette: n('palette'), limiteur: n('limiteur'), livraison: n('livraison'), lvl: document.querySelector('#ex-list .lvl-t span').textContent,
+      starsShown: vis(document.querySelector('#ex-list .defi-stars')) };
+    // mode Classe : aucune étoile ni compteur ; le crochet « fait » reste
+    app.setLevel('enseignant');
+    r.cls = { stars: document.querySelectorAll('#ex-list .defi-stars i.on').length, starsShown: vis(document.querySelector('#ex-list .defi-stars')), countShown: vis(document.querySelector('#ex-list .lvl-t span')),
+      mark: vis(document.querySelector('#ex-list [data-sim="palette"] .seen-mark')) };
+    app.store.set('freeEx', {}); app.store.set('freeExDone', {}); app.markDefis();
     return r;
   });
-  check(st.inspection === 3 && st.palette === 2 && st.limiteur === 0 && st.livraison === 1 && st.lvl === '★ 5 / 9', 'étoiles des défis : même barème que le chariot', st);
+  check(st.inspection === 3 && st.palette === 2 && st.limiteur === 1 && st.livraison === 1 && st.lvl === '★ 6 / 9' && st.starsShown, 'mode Individuel : étoiles des défis, sans seuil (défi terminé = 1 ★)', st);
+  check(!st.cls.stars && !st.cls.starsShown && !st.cls.countShown && st.cls.mark, 'mode Classe : aucune étoile ni compteur ; crochet sur les défis faits (demande 276)', st.cls);
   // chaque carte lance la bonne chose
   const cards = await p.evaluate(async () => {
     const f = () => app.free, r = {}, back = () => app.selectTab('grue'), click = (sel) => document.querySelector(sel).click();
@@ -111,7 +119,7 @@ const HELPERS = `
     await new Promise((res) => setTimeout(res, 400));
     r.tour = app.mode === 'free' && app.tour.on && !f().ex;
     for (let i = 0; i < 8 && app.tour.on; i++) app.tour.go(1);
-    r.afterTour = !app.tour.on && f().ex && f().ex.id === 'inspection';
+    r.afterTour = !app.tour.on && f().ex && f().ex.id === 'inspection' && !document.querySelector('#fr-insp');
     back();
     return r;
   });
@@ -181,6 +189,9 @@ const HELPERS = `
     __ap.lower(); f.action('hook'); __ap.run(10);
     out.done = f.done; out.score = f.score(); out.faults = Object.keys(f.faults);
     out.over = !document.querySelector('#fr-over').classList.contains('hidden');
+    out.title = document.querySelector('#fr-over-t').textContent;
+    out.verdict = /réussi|reprendre|échec|objectif atteint/i.test(document.querySelector('#fr-over').textContent);
+    out.stored = (app.store.get('freeEx', {}) || {}).palette !== undefined;
     out.noScore = !document.querySelector('#score') && !/points? sur|score|\(−\d/i.test(document.querySelector('#fr-over').textContent + document.querySelector('#free #hud').textContent);
     return out;
   });
@@ -189,7 +200,8 @@ const HELPERS = `
   check(ex.hook === 'blocs' && ex.s1 === 1, 'exercice Palette : palette accrochée, étape 2', ex);
   check(ex.s2 === 2 && ex.y > 0.2, 'exercice Palette : palette levée de plus de 20 cm, étape 3', ex);
   check(ex.s3 === 3, 'exercice Palette : palette au-dessus du DÉPÔT A, étape 4', ex);
-  check(ex.done && ex.over && ex.score >= 70, 'exercice Palette : terminé, bilan affiché, réussi (70 points ou plus)', ex);
+  check(ex.done && ex.over && ex.title === 'Défi terminé' && !ex.verdict, 'exercice Palette : terminé, bilan « Défi terminé », sans verdict ni seuil (demande 275)', ex);
+  check(!ex.stored, 'mode Classe : aucune note gardée au défi terminé (demande 276)', ex);
   check(ex.noScore, 'simulateur sans score affiché : ni panneau Score, ni points au bilan (demande 271)', ex);
 
   // ---------------------------------------------------------------- ligne électrique (faute grave)
@@ -252,13 +264,43 @@ const HELPERS = `
   check(demo.pct > 0.1 && demo.pct < 0.9, 'démonstration : charge sous 90 % de la capacité (pas de surcharge)', demo);
   check(demo.caps >= 8, 'démonstration : chaque geste est expliqué (phrases)', demo);
 
-  // ---------------------------------------------------------------- tour d'inspection
-  const ins = await p.evaluate(() => { const f = app.free; f.startEx('inspection'); f.action('inspect'); __ap.run(30); return { tour: !!f.cams.tour, msg: document.querySelector('#fr-msg').textContent }; });
-  await p.waitForTimeout(9500);
-  await p.screenshot({ path: path.join(OUT, 'simulateur-inspection.png') });
-  const ins2 = await p.evaluate(() => { const f = app.free; __ap.run(800); return { done: f.inspected, step: f.stepI }; });
-  check(ins.tour && /calage/i.test(ins.msg), 'inspection : la caméra fait le tour, message du premier point (sol et calage)', ins);
-  check(ins2.done && ins2.step === 1, 'inspection : terminée, étape suivante (stabilisateurs)', ins2);
+  // ---------------------------------------------------------------- plan « Objectif » (demande 277)
+  // au début d'un défi : la caméra cadre ce qui se déplace et la destination dans la partie libre de l'écran (aucun
+  // élément affiché dessus), environ 3 s, puis revient à la vue de conduite ; une commande l'interrompt
+  const OBJ_CHECK = `(() => {
+    const f = app.free, v = f.viewRect(), V = app.camera.position.constructor;
+    app.camera.updateMatrixWorld();
+    const pts = f.objPts().filter((q, i) => i % 2 === 0).map((q) => { const s = q.clone().project(app.camera); return { x: v.left + (s.x + 1) / 2 * v.width, y: v.top + (1 - s.y) / 2 * v.height }; });
+    const els = [...document.querySelectorAll('#free #hud > *'), document.querySelector('#tour .tour-card')].filter((e) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none' && (e.closest('#tour') ? app.tour.on : true));
+    const covered = [];
+    for (const q of pts) for (const e of els) { const b = e.getBoundingClientRect(); if (q.x > b.left && q.x < b.right && q.y > b.top && q.y < b.bottom) covered.push(e.id || e.className); }
+    const inView = pts.every((q) => q.x > v.left && q.x < v.left + v.width && q.y > v.top && q.y < v.top + v.height);
+    return { n: pts.length, inView, covered, k: f.cams.obj ? +f.cams.obj.k.toFixed(2) : null };
+  })()`;
+  await p.evaluate(() => { app.free.startEx('palette'); app.free.layoutKey = null; });
+  await p.waitForTimeout(300);
+  const ob1 = await p.evaluate(`(() => { __ap.run(45); return ${OBJ_CHECK}; })()`);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-objectif.png') });
+  const ob2 = await p.evaluate(() => { __ap.run(120); return { off: !app.free.cams.obj }; });
+  const ob3 = await p.evaluate(() => {
+    const f = app.free; f.startEx('palette'); __ap.run(20);
+    const on = !!f.cams.obj; f.hold = { slew: 1 }; __ap.run(1); f.hold = {};
+    const out = f.cams.obj ? f.cams.obj.out !== null : true; __ap.run(35);
+    return { on, out, off: !f.cams.obj };
+  });
+  // étape suivante : nouvelle destination = nouveau plan Objectif
+  const ob4 = await p.evaluate(() => { const f = app.free; f.startEx('palette'); __ap.run(130); const before = !!f.cams.obj; __ap.hookTo('blocs'); __ap.lift(0.6); return { before, step: f.stepI, on: !!f.cams.obj, t: f.targetList[0] && f.targetList[0].label }; });
+  // visite guidée ouverte : la carte de la visite ne cache pas l'objectif
+  await p.evaluate(() => { app.free.startEx('palette'); app.tour.open(); });
+  await p.waitForTimeout(500);
+  const ob5 = await p.evaluate(`(() => { app.free.showObjectif(); __ap.run(45); return { tour: app.tour.on, ...${OBJ_CHECK} }; })()`);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-objectif-visite.png') });
+  await p.evaluate(() => app.tour.close());
+  check(ob1.k > 0.9 && ob1.inView && !ob1.covered.length, 'plan Objectif : crochet et destinations dans la vue, hors de tout élément affiché', ob1);
+  check(ob2.off, 'plan Objectif : retour à la vue de conduite après environ 4 s', ob2);
+  check(ob3.on && ob3.out && ob3.off, 'plan Objectif : une commande l\'interrompt, retour en 1 s', ob3);
+  check(!ob4.before && ob4.step === 2 && ob4.on && ob4.t === 2, 'plan Objectif : rejoué à une nouvelle destination (étape suivante)', ob4);
+  check(ob5.tour && ob5.inView && !ob5.covered.length, 'plan Objectif pendant la visite guidée : hors de la carte et des panneaux', ob5);
 
   // plan du chantier dessiné
   const map = await p.evaluate(() => { const c = document.querySelector('#fr-map'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return { w: c.width, n }; });

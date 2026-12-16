@@ -512,15 +512,21 @@ body.nav-tight2b #side-nav .brand { margin-bottom: 0; }
 #free .fr-card-m { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 10px 0; }
 #free .fr-card .tag { font-size: .78em; padding: 1px 6px; border: 1px solid var(--sae-bleu-clair, #78b9d9); color: var(--sae-marine); }
 #free .fr-card .tag.best { background: var(--sae-marine); color: #fff; border-color: var(--sae-marine); }
-#free .fr-over { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(540px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; z-index: 4; display: grid; gap: 8px; padding: 16px 18px; border-top: 6px solid #c4313a; }
+#free .fr-over { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(540px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; z-index: 4; display: grid; gap: 8px; padding: 16px 18px; border-top: 6px solid var(--sae-bleu, #1f6fb5); }
 #free .fr-over.hidden { display: none; }
-#free .fr-over.win { border-top-color: var(--sae-marine); }
 #free .fr-over p { margin: 0; }
 #free .fr-bilan { font-size: .92em; line-height: 1.4; }
 #free .fr-bilan h4 { margin: 8px 0 2px; font-size: 1em; color: var(--sae-marine); }
 #free .fr-bilan ul { margin: 2px 0; padding-left: 1.2em; }
 #free .fr-bilan ul.bad li { color: #b3261e; }
 #free .fr-bilan p { margin: 4px 0; }
+/* bilan formatif (demande 275) : chaque écart, puis le bon geste */
+#free .fr-bilan ul.fr-ameliorer { list-style: none; padding: 0; display: grid; gap: 6px; }
+#free .fr-ameliorer li { padding: 4px 0 4px 10px; border-left: 3px solid #e0a100; }
+#free .fr-ameliorer li.fr-grave { border-left-color: #c4313a; }
+#free .fr-ameliorer .fr-ecart { display: block; }
+#free .fr-ameliorer .fr-geste { display: flex; gap: 5px; align-items: flex-start; margin-top: 2px; color: var(--good-ink); font-weight: 600; }
+#free .fr-ameliorer .fr-geste svg { width: 1em; height: 1em; flex: none; margin-top: .2em; }
 #free .fr-score { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 #free .fr-score b { font-size: 2.2em; color: var(--sae-marine); font-family: 'Barlow Condensed', sans-serif; }
 #free .fr-score-t { flex-basis: 100%; color: var(--muted); font-size: .9em; }
@@ -872,7 +878,8 @@ body.theme-cahier #xp-top.low .xt-pic { aspect-ratio: 120 / 42; }
 
 /* Départ d'un défi (src/depart.js, demande 270) : inspection en cartes à dessin, 4 par rangée (comme le chariot et
    le pont) ; la fenêtre défile au besoin, les boutons restent visibles */
-body:not(.mobile) #inspection .cg-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, 1fr)); }
+/* demande 278 : cartes plus petites (environ 220 px de large à 100 %), centrées, avec de l'air ; 6 cartes = 3 + 3, 8 = 4 + 4 */
+body:not(.mobile) #inspection .cg-ic-grid { grid-template-columns: repeat(var(--ic-cols, 4), minmax(0, 224px)); justify-content: center; gap: 16px 22px; }
 #inspection .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
 #inspection .modal-actions, #brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
 #inspection .insp-lead { margin-bottom: 8px; }
@@ -926,3 +933,10 @@ body:not(.mobile) #inspection .steps-below > h2 { font-size: 22px; margin-bottom
 #brief .cg-brief.tight .bd-btn { padding: 4px 12px; min-height: 0; }
 #brief .cg-brief.tight .modal-actions button { padding-top: 6px; padding-bottom: 6px; white-space: nowrap; }
 body:not(.mobile) #inspection .cg-ic-grid .ic .choice button { padding-left: 2px; padding-right: 2px; gap: 3px; }
+/* cartes étroites (demande 278) : Conforme au-dessus de Non conforme, le texte n'est jamais coupé */
+body:not(.mobile) #inspection .cg-ic-grid .ic .choice { grid-template-columns: 1fr; }
+
+/* Mode Classe (demande 276) : aucune étoile ni compteur ; le crochet marque les défis faits.
+   Mode Individuel : les étoiles des défis, sans crochet. */
+body:not(.student) .defi-stars, body:not(.student) #ex-list .lvl-t span { display: none; }
+body.student .defi-card .seen-mark { display: none; }

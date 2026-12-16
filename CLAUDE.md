@@ -31,9 +31,14 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Départ d'un défi (`src/depart.js`, demande 270, comme le chariot et le pont) : inspection avant utilisation en pages
   (cartes dessinées de `src/inspection-art.js`, données `INSPECTION` de data.js, 4 par rangée, Conforme / Non conforme), puis
   fiche de départ (plan du défi, consigne, commandes dessinées `controlsArt` de `src/manette.js`, niveau). Réglage
-  `settings.inspection`. Simulateur sans score affiché (demande 271) : bilan « réussi » ou « à reprendre » avec les écarts ;
-  la note interne sert seulement aux étoiles. Prochaine destination (demande 273) : flèche au-dessus de la cible et chevrons
-  au sol (`Targets.chevrons`, chantier.js) ; le Caméraman cadre la cible dans la partie libre entre les panneaux (`measureFree`).
+  `settings.inspection`. Pas de tour d'inspection en 3D (retiré : il doublait l'inspection en cartes). Évaluation formative
+  (demandes 271 et 275) : aucun score ni seuil ; bilan « Défi terminé », puis « À améliorer » (chaque écart avec son bon geste,
+  `FREE_FAULTS[].g`). Points et étoiles seulement en mode Individuel (demande 276) ; mode Classe : crochet des défis faits
+  (`freeExDone`), quiz sans score. Prochaine destination (demande 273) : flèche au-dessus de la cible et chevrons au sol
+  (`Targets.chevrons`, chantier.js). Caméraman (demande 277) : cadre dans la partie de l'écran qu'aucun élément affiché ne
+  couvre (`measureFree` : rectangles réels du HUD, de la visite guidée, etc. ; `CraneCam.frame`/`shift`) ; plan « Objectif »
+  (`CraneCam.objectif`, environ 3 s, ce qui se déplace et sa destination) au début d'un défi et à chaque nouvelle destination,
+  interrompu par toute commande, puis retour en 1 s. Grilles de cartes (demande 278) : 6 = 3 + 3, 8 = 4 + 4, cartes d'environ 220 px.
 - `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
   rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de
   capacité du poste dans truck.js) ; poids sur les 4 stabilisateurs (`STAB_PADS`, masses `STAB_MASS`) avec le

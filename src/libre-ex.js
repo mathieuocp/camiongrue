@@ -24,10 +24,10 @@ export function exercises(LOADS) {
   const live = (id, label) => { const f0 = L0(id, label), f1 = atLoad(id, label); return (F) => (F ? f1(F) : f0()); };
   return [
     {
-      id: 'inspection', t: 'Inspection et mise en place', dur: '4 min', level: 'Débutant',
-      d: 'Faites le tour du camion-grue avant de l’utiliser, puis sortez les stabilisateurs. Dépliez ensuite la grue et rangez-la.',
+      // id 'inspection' gardé (étoiles déjà enregistrées) ; l'inspection se fait en cartes avant le défi (src/depart.js)
+      id: 'inspection', t: 'Mise en place de la grue', dur: '3 min', level: 'Débutant',
+      d: 'Sortez les stabilisateurs sur le calage. Dépliez ensuite la grue au-dessus du point 1, puis rangez-la.',
       steps: [
-        { text: 'Faites l’inspection avant usage {I}. La caméra montre les points à vérifier.', check: (F) => F.inspected },
         { text: 'Sortez les stabilisateurs {S}. Les patins descendent sur le calage.', check: (F) => F.stabReady() },
         { text: 'Dépliez la grue en montant la flèche secondaire {R}. Placez ensuite le crochet au-dessus du point 1 avec la rotation {ROT} et les rallonges {RAL}.', dest: at(3.0, 3.8, 1, 0.8), check: (F) => Math.hypot(F.hk.x - 3.0, F.hk.z - 3.8) < 0.8 },
         { text: 'Descendez le crochet {H} à environ 1 mètre du sol, au-dessus du point 1.', dest: at(3.0, 3.8, 1, 0.8), check: (F) => Math.hypot(F.hk.x - 3.0, F.hk.z - 3.8) < 0.9 && F.hk.y - 0.73 < 1.3 },

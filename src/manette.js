@@ -20,7 +20,6 @@ const IC = {
   stow: '<rect x="1.5" y="15.5" width="21" height="4.5" rx="1"/><path d="M5 15.5v-4.5h3.5M8.5 11l12.5 1.6M8.5 11l11.5-3"/><path d="M15 3.5v4M13 5.5l2 2 2-2"/>',
   // stabilisateurs : les pattes sortent et descendent jusqu'aux patins
   stab: '<rect x="7" y="4" width="10" height="6" rx="1"/><path d="M7 7H3v10M17 7h4v10M1 18.5h4M19 18.5h4"/><path d="M12 12v8M9.5 17.5 12 20l2.5-2.5"/>',
-  inspect: '<rect x="4.5" y="4" width="15" height="17.5" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M8.5 13l2.5 2.5 5-5"/>',
   cam: '<rect x="2.5" y="7" width="13.5" height="10" rx="2"/><path d="M16 10.5l5.5-3v9l-5.5-3z"/>',
   camL: '<path d="M7.5 12s2.8-5 8-5 8 5 8 5-2.8 5-8 5-8-5-8-5z"/><circle cx="12.6" cy="12" r="2.7" class="f"/><path d="M5 12H.8M3 9.6.8 12 3 14.4"/>',
   camR: '<path d="M16.5 12s-2.8-5-8-5-8 5-8 5 2.8 5 8 5 8-5 8-5z"/><circle cx="11.4" cy="12" r="2.7" class="f"/><path d="M19 12h4.2M21 9.6l2.2 2.4-2.2 2.4"/>',
@@ -34,7 +33,7 @@ const IC = {
 // couleur de chaque mouvement et de chaque fonction (mêmes couleurs sur le dessin et dans la liste)
 const MOVE_COL = { slew: '#2f6fd6', a1: '#d9342b', a2: '#e0700f', ext: '#2e9e4f', drop: '#7b4fd0' };
 const ACT = {
-  hook: ['hook', '#2e9e4f'], stop: ['stop', '#d9342b'], stow: ['stow', '#7b4fd0'], stab: ['stab', '#f5a300', 1], inspect: ['inspect', '#1f6f8b'],
+  hook: ['hook', '#2e9e4f'], stop: ['stop', '#d9342b'], stow: ['stow', '#7b4fd0'], stab: ['stab', '#f5a300', 1],
   cam: ['cam', '#f2c200', 1], camL: ['camL', '#1f6f8b'], camR: ['camR', '#1f6f8b'], pause: ['pause', '#2a3039'],
 };
 // sens du côté « pos » de chaque mouvement (flèche dessinée sur la gâchette)
