@@ -428,6 +428,14 @@ export class Minimap {
         const m = 12, out = u < m || u > W - m || v < m || v > H - m;
         if (out) { const dx = u - hu, dy = v - hv, f = Math.min(Math.abs((dx > 0 ? W - m - hu : m - hu) / (dx || 1e-6)), Math.abs((dy > 0 ? H - m - hv : m - hv) / (dy || 1e-6))); u = hu + dx * f; v = hv + dy * f; }
         if (!k) { x.strokeStyle = 'rgba(0,150,190,.9)'; x.lineWidth = 2; x.beginPath(); x.arc(u, v, 9 + 4 * pulse, 0, 7); x.stroke(); }
+        // nouvelle destination (demande 281) : second anneau plus ample pendant 3 s, puis la pulsation normale ;
+        // animations réduites : anneau fixe
+        const cue = !k && F.destCue ? F.destCue - performance.now() : 0;
+        if (cue > 0) {
+          const still = F.motionStill && F.motionStill(), ph = still ? 0.5 : (performance.now() % 750) / 750;
+          x.strokeStyle = `rgba(90,190,255,${(still ? 0.95 : (1 - ph) * Math.min(1, cue / 600)).toFixed(3)})`;
+          x.lineWidth = 3; x.beginPath(); x.arc(u, v, still ? 17 : 10 + 18 * ph, 0, 7); x.stroke();
+        }
         x.fillStyle = k ? '#5a6068' : '#f2c200'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.2;
         x.beginPath(); x.arc(u, v, 7.5, 0, 7); x.fill(); x.stroke();
         x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 9px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(t.label ?? ''), u, v + 0.5);

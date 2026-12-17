@@ -481,7 +481,7 @@ export class FreeCrane {
     demo = demo && hasDemo(ex);
     this.reset(!demo && !!(ex && ex.start && ex.start.stab));
     this.cams.reset(); this.cam = 'cameraman'; this.setCam('cameraman', true);
-    this.objKey = null;
+    this.objKey = null; this.destCue = 0;
     if (demo) {
       this.app.narrator.stop();
       this.pilot = new Pilot(this);
@@ -703,7 +703,7 @@ export class FreeCrane {
     $('#fr-now').innerHTML = now ? this.keyText(now, true, dev) : (this.done ? 'Lisez le bilan.' : '');
     const sub = hint && base && hint !== base ? `<b>${this.ex ? `Étape ${this.stepI + 1}` : `Mission ${this.mi + 1}`} :</b> ${this.keyText(base, true, dev)}` : '';
     $('#fr-sub').innerHTML = sub;
-    if (this.lastMsg) $('#fr-msg').innerHTML = this.keyText(this.lastMsg, true, dev);
+    if (this.lastMsg) $('#fr-msg').innerHTML = (this.lastIco ? icon(this.lastIco, 'fr-msg-ico') + ' ' : '') + this.keyText(this.lastMsg, true, dev);
     $$('#free .want').forEach((b) => b.classList.remove('want'));
     $$('#ctrl-body .hl').forEach((b) => b.classList.remove('hl'));
     for (const b of this.cmdEls(now)) {
@@ -788,9 +788,31 @@ export class FreeCrane {
     }
     this.targetList = T;
     this.site.targets.set(T);
-    // nouvelle destination (début du défi, étape suivante) : plan Objectif (demande 277)
+    // nouvelle destination : plan Objectif au début du défi seulement (demande 277) ; ensuite la caméra ne bouge
+    // pas : message, cible du plan qui pulse plus fort, consigne mise en évidence (demande 281)
     const key = T.length ? `${ex.id}|${T[0].label}` : '';
-    if (key && key !== this.objKey && !this.done) { this.objKey = key; this.showObjectif(); }
+    if (key && key !== this.objKey && !this.done) {
+      const first = !this.objKey;
+      this.objKey = key;
+      if (first) this.showObjectif(); else this.cueDest(T[0]);
+    }
+  }
+  // animations réduites : réglage « Figer les animations » ou préférence du système
+  motionStill() { return document.body.classList.contains('still-illus') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // prochaine destination signalée sans mouvement de caméra (demande 281, les quatre formations)
+  cueDest(t) {
+    if (this.pilot || !t) return;
+    this.msg(`Prochaine destination : point ${t.label}.`, false, '', 'target');
+    this.destIcoShown = $('#fr-msg use[href="#i-target"]') ? 'target' : '';   // vérifié par tests/simulateur.js
+    this.destCue = performance.now() + 3000;
+    const n = $('#hud .comm-now');
+    if (!n) return;
+    n.classList.remove('dest-new');
+    void n.offsetWidth;
+    n.classList.add('dest-new');
+    n.classList.toggle('dest-still', this.motionStill());
+    clearTimeout(this.destT);
+    this.destT = setTimeout(() => n.classList.remove('dest-new', 'dest-still'), 3000);
   }
   // plan Objectif : ce qui se déplace (crochet ou charge accrochée) et la ou les destinations
   objPts() {
@@ -975,12 +997,13 @@ export class FreeCrane {
     this.showGoal();
   }
 
-  msg(t, speak = false, level = '') {
+  // ico : pictogramme devant le texte (phone-ui.js, SPRITE), jamais un nom de touche
+  msg(t, speak = false, level = '', ico = '') {
     if (t === this.lastMsg) { this.msgT = Math.max(this.msgT || 0, 4); return; }
     if (this.lastMsg) this.addLog(this.lastMsg, this.lastLevel ? `cl-${this.lastLevel}` : '');
-    this.lastMsg = t; this.lastLevel = level; this.msgT = level ? 9 : 7;
+    this.lastMsg = t; this.lastLevel = level; this.lastIco = ico; this.msgT = level ? 9 : 7;
     const el = $('#fr-msg');
-    el.innerHTML = this.keyText(t);
+    el.innerHTML = (ico ? icon(ico, 'fr-msg-ico') + ' ' : '') + this.keyText(t);
     el.className = `fr-msg ${level}`;
     void el.offsetWidth; el.classList.add('toast');
     // un même conseil n'est lu qu'une fois par parcours

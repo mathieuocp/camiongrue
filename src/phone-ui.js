@@ -44,6 +44,7 @@ const SPRITE = {
   // pratique de la grue (panneaux du chariot) : Où suis-je ?, tour, terminer, souris
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   orbit: '<ellipse cx="12" cy="13" rx="9" ry="4.2"/><path d="m17.5 7.2 2.6 2.1-3 1.3"/><rect x="9.5" y="7" width="5" height="6" rx="1"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
   flag: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
   mouse: '<rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3"/>',
 };

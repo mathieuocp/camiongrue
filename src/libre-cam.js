@@ -8,8 +8,8 @@
 // - Orbite : vue libre autour du camion (glisser, molette, pincement) ; Dessus : plan, l'avant du camion en haut.
 // Glisser (souris, doigt) ou boutons supérieurs de la manette : la vue tourne ; elle revient doucement au plan
 // après 4 s sans geste (sauf Orbite). Changement de vue : fondu de 0,9 s.
-// Plan « Objectif » (demande 277, le même dans les quatre formations) : au début d'un défi et à chaque nouvelle
-// destination, dans la vue Cinéma, la caméra cadre environ 3 s ce qui doit être déplacé (crochet ou charge) et sa
+// Plan « Objectif » (demande 277, le même dans les quatre formations) : au début d'un défi seulement (demande 281 :
+// une nouvelle destination se signale par un message et le plan, sans bouger la caméra), dans la vue Cinéma, la caméra cadre environ 3 s ce qui doit être déplacé (crochet ou charge) et sa
 // destination, puis revient en douceur (1 s) à la vue de conduite. Toute commande l'interrompt aussitôt.
 import * as THREE from 'three';
 import { SLEW_X } from './truck.js';
