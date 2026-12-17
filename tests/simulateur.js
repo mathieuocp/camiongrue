@@ -77,7 +77,7 @@ const HELPERS = `
   check(page.mode === 'menu' && page.shown, 'page Simulateur : page du menu, la grue n\'est pas ouverte', page);
   check(page.kicks.join('|') === 'Regarder d\'abord|1 · Découvrir|2 · Apprendre|3 · Pratiquer', 'page Simulateur : 4 cartes dans l\'ordre du chariot', page);
   check(page.defis.join(',') === 'inspection,palette,limiteur,livraison,ligne,pieton' && page.groups.length === 2 && /★ 0 \/ 9/.test(page.groups[0]), 'défis par niveau (Débutant, Intermédiaire), ordre de progression gardé, ★ 0 / 9', page);
-  // étoiles, mode Individuel seulement (demandes 275 et 276) : défi terminé = 1 ★, 85 = 2 ★, 95 = 3 ★, sans seuil de réussite
+  // étoiles, mode Individuel seulement (demandes 275 et 276) : défi terminé = 1 ★, 75 = 2 ★, 95 = 3 ★, sans seuil de réussite
   const st = await p.evaluate(() => {
     app.setLevel('decouvre');
     app.store.set('freeEx', { inspection: 96, palette: 86, limiteur: 40, livraison: 70 }); app.markDefis();

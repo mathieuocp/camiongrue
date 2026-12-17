@@ -36,8 +36,8 @@ const fr = (n, d = 1) => n.toFixed(d).replace('.', ',');
 const kg = (n) => `${Math.round(n).toLocaleString('fr-CA')} kg`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Étoiles des défis, mode Individuel seulement (demandes 275 et 276) : un petit défi, sans seuil de réussite ;
-// défi terminé = 1 étoile, 85 et plus = 2, 95 et plus = 3 (note interne, jamais affichée)
-const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : 1);
+// défi terminé = 1 étoile, 75 et plus = 2, 95 et plus = 3 (note interne, jamais affichée)
+const starsFor = (score) => (score >= 95 ? 3 : score >= 75 ? 2 : 1);
 const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
 const store = {
   get(k, d) { try { const v = localStorage.getItem('camiongrue-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
