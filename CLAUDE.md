@@ -37,8 +37,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (`freeExDone`), quiz sans score. Prochaine destination (demande 273) : flèche au-dessus de la cible et chevrons au sol
   (`Targets.chevrons`, chantier.js). Caméraman (demande 277) : cadre dans la partie de l'écran qu'aucun élément affiché ne
   couvre (`measureFree` : rectangles réels du HUD, de la visite guidée, etc. ; `CraneCam.frame`/`shift`) ; plan « Objectif »
-  (`CraneCam.objectif`, environ 3 s, ce qui se déplace et sa destination) au début d'un défi et à chaque nouvelle destination,
-  interrompu par toute commande, puis retour en 1 s. Grilles de cartes (demande 278) : 6 = 3 + 3, 8 = 4 + 4, cartes d'environ 220 px.
+  (`CraneCam.objectif`, environ 3 s, ce qui se déplace et sa destination) au début d'un défi seulement (et au retour de la
+  visite guidée), interrompu par toute commande, puis retour en 1 s. Nouvelle destination (demande 281) : la caméra ne
+  bouge pas ; `cueDest()` (`src/libre.js`) affiche « Prochaine destination : point N. » avec le pictogramme cible
+  (`msg(…, ico)`), la cible du plan pulse plus fort 3 s (`destCue`, `Minimap.draw`) et la consigne « À faire maintenant »
+  s'éclaire une fois (`.comm-now.dest-new` ; animations réduites : `.dest-still`, cadre fixe). Grilles de cartes (demande 278) : 6 = 3 + 3, 8 = 4 + 4, cartes d'environ 220 px.
 - `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
   rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de
   capacité du poste dans truck.js) ; poids sur les 4 stabilisateurs (`STAB_PADS`, masses `STAB_MASS`) avec le

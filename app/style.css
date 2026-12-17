@@ -579,6 +579,14 @@ body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
 #free #hud #hud-steps { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4590B7 transparent; }
 @media (max-height: 500px) and (orientation: landscape) { #free #hud #hud-steps.collapsed #fr-sub { display: none; } }
 #hud #fr-msg { margin: 0; }
+/* nouvelle destination (demande 281) : la consigne « À faire maintenant » s'éclaire une fois (2 s), sans boucle ;
+   animations réduites : cadre fixe pendant 3 s. Pictogramme du message (cible) */
+#hud .comm-now { border-radius: 8px; }
+#hud .comm-now.dest-new { animation: dest-new 2s ease-out 1; }
+@keyframes dest-new { 0%, 35% { background: rgba(90, 190, 255, .28); box-shadow: 0 0 0 2px rgba(90, 190, 255, .9); } 100% { background: transparent; box-shadow: 0 0 0 2px rgba(90, 190, 255, 0); } }
+#hud .comm-now.dest-new.dest-still { animation: none; background: rgba(90, 190, 255, .2); box-shadow: 0 0 0 2px rgba(90, 190, 255, .9); }
+@media (prefers-reduced-motion: reduce) { #hud .comm-now.dest-new { animation: none; background: rgba(90, 190, 255, .2); box-shadow: 0 0 0 2px rgba(90, 190, 255, .9); } }
+#hud #fr-msg .fr-msg-ico { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: #5abeff; stroke-width: 2.2; }
 #hud .fr-key { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 4px; font: 800 .9em 'Barlow', sans-serif; line-height: 1.35; text-align: center; background: var(--accent, #78b9d9); color: #111; border: 1px solid #2b7399; text-shadow: none; }
 #hud .fr-chip { display: inline-grid; vertical-align: -0.2em; margin: 0 3px; text-shadow: none; }
 #hud .fr-say { font-weight: 700; color: #a9d6ee; }

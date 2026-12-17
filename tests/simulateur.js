@@ -1,6 +1,6 @@
 // Test du simulateur de la grue (Playwright) : page d'entrée (4 cartes, défis par niveau, étoiles), 5 caméras, opérateur au poste,
 // exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), démonstration d'une mission (src/pilote.js), fautes notées (ligne électrique,
-// travailleur dans la zone), plan « Objectif » (demande 277), mode Classe sans points (demande 276), plan du chantier. Captures : tests/captures/simulateur-*.png
+// travailleur dans la zone), plan « Objectif » (demande 277, départ seulement ; nouvelle destination : demande 281), mode Classe sans points (demande 276), plan du chantier. Captures : tests/captures/simulateur-*.png
 // Usage : node tests/simulateur.js
 const path = require('path');
 const fs = require('fs');
@@ -288,8 +288,18 @@ const HELPERS = `
     const out = f.cams.obj ? f.cams.obj.out !== null : true; __ap.run(35);
     return { on, out, off: !f.cams.obj };
   });
-  // étape suivante : nouvelle destination = nouveau plan Objectif
-  const ob4 = await p.evaluate(() => { const f = app.free; f.startEx('palette'); __ap.run(130); const before = !!f.cams.obj; __ap.hookTo('blocs'); __ap.lift(0.6); return { before, step: f.stepI, on: !!f.cams.obj, t: f.targetList[0] && f.targetList[0].label }; });
+  // étape suivante : nouvelle destination = pas de plan Objectif (demande 281) ; message avec pictogramme, cible du
+  // plan qui pulse plus fort, consigne mise en évidence
+  const ob4 = await p.evaluate(() => {
+    const f = app.free; f.startEx('palette'); __ap.run(130); const before = !!f.cams.obj; __ap.hookTo('blocs'); __ap.lift(0.6);
+    // le message peut déjà être passé à l'historique (un conseil le remplace dans l'emplacement unique)
+    const m = document.querySelector('#fr-msg'), log = (f.log || []).map((L) => L.t);
+    return { before, step: f.stepI, on: !!f.cams.obj, t: f.targetList[0] && f.targetList[0].label,
+      msg: [m.textContent.trim(), ...log].find((x) => /Prochaine destination/.test(x)) || m.textContent.trim(),
+      ico: f.destIcoShown === 'target',
+      hl: !!document.querySelector('#hud .comm-now.dest-new'), cue: f.destCue > performance.now() };
+  });
+  await p.screenshot({ path: path.join(OUT, 'simulateur-destination.png') });
   // visite guidée ouverte : la carte de la visite ne cache pas l'objectif
   await p.evaluate(() => { app.free.startEx('palette'); app.tour.open(); });
   await p.waitForTimeout(500);
@@ -299,7 +309,8 @@ const HELPERS = `
   check(ob1.k > 0.9 && ob1.inView && !ob1.covered.length, 'plan Objectif : crochet et destinations dans la vue, hors de tout élément affiché', ob1);
   check(ob2.off, 'plan Objectif : retour à la vue de conduite après environ 4 s', ob2);
   check(ob3.on && ob3.out && ob3.off, 'plan Objectif : une commande l\'interrompt, retour en 1 s', ob3);
-  check(!ob4.before && ob4.step === 2 && ob4.on && ob4.t === 2, 'plan Objectif : rejoué à une nouvelle destination (étape suivante)', ob4);
+  check(!ob4.before && ob4.step === 2 && !ob4.on && ob4.t === 2, 'nouvelle destination (étape suivante) : aucun plan de caméra', ob4);
+  check(/Prochaine destination : point 2/.test(ob4.msg) && ob4.ico && ob4.hl && ob4.cue, 'nouvelle destination : message avec pictogramme, plan qui pulse plus fort, consigne mise en évidence', ob4);
   check(ob5.tour && ob5.inView && !ob5.covered.length, 'plan Objectif pendant la visite guidée : hors de la carte et des panneaux', ob5);
 
   // plan du chantier dessiné
