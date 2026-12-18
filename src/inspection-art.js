@@ -67,6 +67,35 @@ const miniCrane = (moving) => `<g transform="translate(146 0) scale(.48)">
     ${moving ? `<path d="M20 30 q27 -22 54 0" stroke="${INK}" stroke-width="3" fill="none"/>${head(74, 30, 40, 1.8)}` : `<path d="M22 26 H72 M22 34 H72" stroke="${INK}" stroke-width="3"/>`}
   </g>`;
 
+
+// Extincteur sur son support, avec le manomètre agrandi à droite. state : 'ok', 'low' (aiguille dans le rouge),
+// 'empty' (support vide).
+function extinguisher(state) {
+  const plate = `<rect x="40" y="14" width="16" height="104" fill="${DARK}" stroke="${INK}" stroke-width="1.2"/>`;
+  const straps = (open) => [44, 86].map((y) => open
+    ? `<path d="M56 ${y} h10 l8 -6" stroke="${INK}" stroke-width="3" fill="none"/>`
+    : `<rect x="54" y="${y - 3}" width="42" height="6" fill="${DARK}" stroke="${INK}" stroke-width="1"/>`).join('');
+  let s = plate;
+  if (state === 'empty') return s + straps(true) + tag('SUPPORT', 70, 112);
+  s += `<rect x="58" y="34" width="34" height="80" rx="8" fill="${RED}" stroke="${INK}" stroke-width="1.4"/>
+    <rect x="63" y="56" width="24" height="30" fill="${PAPER}" stroke="${INK}" stroke-width=".8"/>
+    <text x="75" y="74" fill="${INK}" font-size="9" font-weight="800" text-anchor="middle">ABC</text>
+    <rect x="67" y="24" width="16" height="11" fill="${DARK}" stroke="${INK}" stroke-width="1.1"/>
+    <path d="M70 24 L58 16 M80 22 L96 14" stroke="${INK}" stroke-width="3"/>
+    <path d="M92 40 q14 20 4 44" stroke="${INK}" stroke-width="2.6" fill="none"/>
+    <circle cx="84" cy="28" r="4" fill="${PAPER}" stroke="${INK}" stroke-width="1"/>${straps(false)}`;
+  // manomètre agrandi : zone rouge à gauche, verte au centre, rouge à droite ; aiguille
+  const cx = 150, cy = 62, r = 30, pt = (a, rr = r) => `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy - rr * Math.sin(a)).toFixed(1)}`;
+  const arc = (a0, a1, c) => `<path d="M${pt(a0, r - 6)} A${r - 6} ${r - 6} 0 0 1 ${pt(a1, r - 6)}" stroke="${c}" stroke-width="8" fill="none"/>`;
+  const needle = state === 'low' ? Math.PI * 0.9 : Math.PI / 2;
+  s += `<path d="M88 28 L${cx - r} ${cy - 8}" stroke="${INK}" stroke-width=".75" stroke-dasharray="3 2"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${PAPER}" stroke="${INK}" stroke-width="1.6"/>
+    ${arc(Math.PI, Math.PI * 0.7, RED)}${arc(Math.PI * 0.7, Math.PI * 0.3, GRN)}${arc(Math.PI * 0.3, 0, RED)}
+    <path d="M${cx} ${cy} L${pt(needle, r - 9)}" stroke="${INK}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="3" fill="${INK}"/>
+    ${tag('MANOMÈTRE', cx, cy + r + 12, 'middle')}`;
+  return s;
+}
+
 const ART = {
   // sol et calage : sol ferme et plaque sous le patin, ou bord de tranchée et sol mou, sans plaque
   sol: (bad, u) => svg(`${ground(u)}
@@ -128,6 +157,8 @@ const ART = {
     ${tag("ARRÊT D'URGENCE", 196, 124, 'end')}`),
 
   // essai du limiteur : le témoin passe au rouge et le mouvement est bloqué, ou les témoins restent éteints
+  ext_charge: (bad) => svg(extinguisher(bad ? 'low' : 'ok')),
+  ext_absent: (bad) => svg(extinguisher(bad ? 'empty' : 'ok')),
   limiteur: (bad) => svg(`
     <rect x="30" y="16" width="140" height="56" rx="6" fill="${DARK}" stroke="${INK}" stroke-width="1.4"/>
     ${[[64, GRN], [100, AMB], [136, RED]].map(([x, c], i) => `<circle cx="${x}" cy="44" r="14" fill="${!bad && i === 2 ? c : '#6b7077'}" stroke="${INK}" stroke-width="1.4"/>
@@ -160,6 +191,7 @@ const CARDS = {
   crochet: ['crochet', 'linguet'],
   elingue: ['coupure', 'noeud'],
   commandes: ['levier', 'urgence'],
+  extincteur: ['ext_charge', 'ext_absent'],
 };
 
 export function inspectionViews(id) { return (CARDS[id] || [id]).length; }

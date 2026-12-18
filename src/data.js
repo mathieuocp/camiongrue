@@ -254,7 +254,7 @@ export const SAFETY = [
     id: 'Inspection et entretien', t: 'Inspecter la grue chaque jour', w: 'Inspection', fig: 'Inspection quotidienne',
     d: "Un boyau fissuré ou un crochet déformé peut **céder sans avertir**. Une commande coincée peut garder la grue en mouvement. L'huile sous pression peut **percer la peau**.",
     p: [
-      "**Chaque jour d'utilisation, essayez** les commandes, l'**arrêt d'urgence** et le **limiteur** de moment de charge. Vérifiez aussi les boyaux, les vérins, les axes, le crochet et le **linguet** (CSTC, art. 2.15.1).",
+      "**Chaque jour d'utilisation, essayez** les commandes, l'**arrêt d'urgence** et le **limiteur** de moment de charge. Vérifiez aussi les boyaux, les vérins, les axes, le crochet, le **linguet** et l'**extincteur** (CSTC, art. 2.15.1 et annexe 9).",
       "**Remplissez la fiche d'inspection**. Si vous trouvez une défectuosité, mettez la grue hors service et avisez votre supérieur immédiat.",
       "**Cherchez les fuites avec un carton**, les mains à distance du boyau. Si de l’huile pénètre sous la peau, allez tout de suite à l’**hôpital**.",
       "**Inspection périodique** : une **personne qualifiée** inspecte la structure aux intervalles prévus par le fabricant (CSTC, art. 2.15.1). Les fissures de la structure se voient mal à l'inspection quotidienne. Le **registre** reste avec la grue.",
@@ -728,9 +728,10 @@ export const FREE_MSG = {
   zoneWarn: 'Une personne est dans la zone de levage. Arrêtez les mouvements tant qu’elle y est.',
 };
 // Inspection avant utilisation, en cartes à dessin (comme le chariot et le pont roulant ; src/depart.js) : avant chaque
-// défi de la page Simulateur. 8 points, 4 par page : le tour visuel, grue rangée, puis les élingues et les essais.
+// défi de la page Simulateur. 9 points en 3 pages : le tour visuel, grue rangée ; les élingues et le poste ; les essais.
 // Sources : fiche « Inspecter la grue chaque jour » (SAFETY ; CSTC, art. 2.15.1 : commandes, arrêt d'urgence,
-// limiteur, boyaux, vérins, axes, crochet, linguet) ; fiche des élingues.
+// limiteur, boyaux, vérins, axes, crochet, linguet) ; fiche des élingues ; extincteur : vérification journalière du
+// carnet de bord de la grue mobile (CSTC, annexe 9) ; extincteur chargé et facilement accessible (CSTC, art. 3.4.4).
 // ok : le point est conforme ; bad : les défectuosités possibles (une par dessin, src/inspection-art.js), une seule
 // est tirée au hasard.
 export const INSPECTION = [
@@ -738,10 +739,11 @@ export const INSPECTION = [
   { k: 'stab', cat: 'Tour visuel', t: 'Stabilisateurs', ok: 'Les goupilles sont en place. Les vérins sont sans fuite ni fissure.', bad: ['La goupille d’un stabilisateur manque.', 'Le vérin d’un stabilisateur perd de l’huile.'] },
   { k: 'boyau', cat: 'Tour visuel', t: 'Boyaux hydrauliques', ok: 'Les boyaux sont sans fissure ni fuite.', bad: ['Un boyau est fissuré et perd de l’huile.'] },
   { k: 'crochet', cat: 'Tour visuel', t: 'Crochet et linguet', ok: 'Le crochet est sans fissure ni déformation. Le linguet ferme le crochet.', bad: ['Le crochet est déformé : son ouverture est plus large que la normale.', 'Le linguet est cassé et reste ouvert.'] },
-  { k: 'elingue', cat: 'Élingues et essais', t: 'Élingues', ok: 'Les élingues sont sans coupure ni nœud. Leur étiquette est lisible.', bad: ['Une élingue a une coupure.', 'Une élingue a un nœud.'] },
-  { k: 'tableau', cat: 'Élingues et essais', t: 'Tableau de charge', ok: 'Le tableau de charge est en place et lisible au poste de commande.', bad: ['Le tableau de charge est absent : la capacité est inconnue.'] },
-  { k: 'commandes', cat: 'Élingues et essais', t: 'Commandes et arrêt d’urgence', ok: 'Un levier relâché revient au neutre. L’arrêt d’urgence arrête tous les mouvements.', bad: ['Un levier relâché reste penché : la grue continue de bouger.', 'La grue continue de bouger après l’arrêt d’urgence.'] },
-  { k: 'limiteur', cat: 'Élingues et essais', t: 'Limiteur de moment de charge', ok: 'À l’essai, le témoin passe au rouge et le limiteur bloque le mouvement.', bad: ['À l’essai, les témoins restent éteints : le limiteur ne fonctionne pas.'] },
+  { k: 'elingue', cat: 'Élingues et poste', t: 'Élingues', ok: 'Les élingues sont sans coupure ni nœud. Leur étiquette est lisible.', bad: ['Une élingue a une coupure.', 'Une élingue a un nœud.'] },
+  { k: 'tableau', cat: 'Élingues et poste', t: 'Tableau de charge', ok: 'Le tableau de charge est en place et lisible au poste de commande.', bad: ['Le tableau de charge est absent : la capacité est inconnue.'] },
+  { k: 'extincteur', cat: 'Élingues et poste', t: 'Extincteur', ok: 'L’extincteur est en place, bien fixé et facile à atteindre. L’aiguille du manomètre est dans le vert : il est chargé.', bad: ['L’aiguille du manomètre est dans le rouge : l’extincteur n’est pas chargé.', 'Le support est vide : l’extincteur manque.'] },
+  { k: 'commandes', cat: 'Essais', t: 'Commandes et arrêt d’urgence', ok: 'Un levier relâché revient au neutre. L’arrêt d’urgence arrête tous les mouvements.', bad: ['Un levier relâché reste penché : la grue continue de bouger.', 'La grue continue de bouger après l’arrêt d’urgence.'] },
+  { k: 'limiteur', cat: 'Essais', t: 'Limiteur de moment de charge', ok: 'À l’essai, le témoin passe au rouge et le limiteur bloque le mouvement.', bad: ['À l’essai, les témoins restent éteints : le limiteur ne fonctionne pas.'] },
 ];
 // Fin d'un défi (src/libre.js, finish) : évaluation formative, sans verdict ni seuil (demandes 271 et 275) ;
 // le bilan dit ce qui est à améliorer, avec le bon geste.

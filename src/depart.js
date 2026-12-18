@@ -69,7 +69,7 @@ export class Depart {
       html = `<div class="insp-why">
         <p class="insp-lead">Chaque jour d'utilisation, <b>inspectez le camion-grue</b> avant de le déplier.</p>
         <ul>
-          <li>D'abord le <b>tour visuel</b>, grue rangée. Ensuite, les <b>élingues</b> et les <b>essais</b> au poste de commande.</li>
+          <li>D'abord le <b>tour visuel</b>, grue rangée. Ensuite, les <b>élingues</b>, le <b>poste</b> et les <b>essais</b> au poste de commande.</li>
           <li>Un point <b>non conforme</b> : la grue reste <b>hors service</b>. Avisez votre supérieur immédiat.</li>
         </ul>
         <div class="insp-how"><b>Comment faire</b>
@@ -79,11 +79,11 @@ export class Depart {
             <li>Pas clair? <b>Cliquez sur la carte</b> pour lire le constat.</li>
           </ol>
         </div>
-        <p class="note insp-src">Source : CSTC, art. 2.15.1 ; manuel du fabricant.</p>
+        <p class="note insp-src">Source : CSTC, art. 2.15.1 et annexe 9 ; manuel du fabricant.</p>
       </div>`;
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1], items = INSPECTION.filter((c) => c.cat === cat);
-      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du camion-grue, grue rangée.' : 'Vérifiez les élingues. Ensuite, essayez les commandes à vide.'} Choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
+      html = `<p class="insp-lead">${['', 'Faites le tour du camion-grue, grue rangée.', 'Vérifiez les élingues, le tableau de charge et l’extincteur.', 'Essayez les commandes à vide.'][I.page] || ''} Choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
         <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat.</span></p><div class="ic-grid cg-ic-grid${this.flipped ? '' : ' hint'}" style="--ic-cols:${items.length > 4 ? Math.ceil(items.length / 2) : items.length}">`;   // 6 = 3 + 3, 8 = 4 + 4 (demande 278)
       for (const it of items) {
         const a = I.answers[it.k], bad = it.k === I.defect;
