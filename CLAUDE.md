@@ -152,7 +152,7 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
-Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
+Une image claire vaut mille mots, et c'est un langage universel. Les participants ne lisent pas tous bien
 le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
 enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 
@@ -169,9 +169,23 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 - Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
   de ses mots ?
 
+## Compétences communes aux quatre formations (compte claude.ai)
+
+Les règles d'écriture et de création communes au chariot élévateur, au pont roulant, au chargeur sur roues
+et au camion-grue sont dans un seul module, `redaction-formation-fr`, enregistré dans les compétences du
+compte claude.ai (une seule source, mise à jour une fois pour les quatre dépôts) :
+- **`/redaction-formation-fr`** : à appeler pour tout texte de formation (fiche, narration, quiz, bilan,
+  consigne, légende, accueil), qu'on le crée ou qu'on le révise ;
+- **`/formation-ecran`** (du même module) : pour concevoir ou mettre en page une section, une démonstration,
+  un modèle 3D ou une nouvelle formation.
+
+Ce dépôt garde seulement ce qui lui est propre : la terminologie de la machine (`/ste100-writer`,
+`references/francais-quebec.md`), `/publier`, `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs`.
+En cas de différence, ce CLAUDE.md l'emporte.
+
 ## Ton et rédaction (français du Québec)
 
-Pour tout texte destiné à l'apprenant : `/ste100-writer` et `/formation-ecran`.
+Terminologie de la machine : `/ste100-writer` (`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
 - **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - **Ton de la CNESST, adressé au participant** (demande 157 du chariot) : le ton des guides de la CNESST (`docs/sources/`), neutre, factuel,
   précis, mais avec « vous » et l'impératif (« Vérifiez l'angle… »), jamais l'infinitif. **Chaque consigne est suivie de sa raison
