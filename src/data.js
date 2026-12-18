@@ -367,7 +367,7 @@ export const ACCIDENTS = [
       "Demander à un collègue de guider la roue avec les mains",
     ],
     c: 0,
-    e: "Un mouvement de levier est rapide, même à basse vitesse : la main atteint l'arrêt d'urgence trop tard. Si la charge s'éloigne toujours de vous, une erreur de levier l'envoie loin de vous.",
+    e: "Un mouvement de levier est rapide, même à basse vitesse : la main atteint l'arrêt d'urgence trop tard. Choisissez une méthode où la charge s'éloigne toujours de vous : une erreur de levier l'éloigne alors de vous.",
     lessons: ["Déplacez toujours la charge en l’éloignant de vous et gardez un chemin de fuite derrière vous.", "Apprenez le sens de chaque levier à vide, avant de lever une charge."],
   },
   {
