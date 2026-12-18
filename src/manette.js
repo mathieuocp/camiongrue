@@ -24,6 +24,9 @@ const IC = {
   camL: '<path d="M7.5 12s2.8-5 8-5 8 5 8 5-2.8 5-8 5-8-5-8-5z"/><circle cx="12.6" cy="12" r="2.7" class="f"/><path d="M5 12H.8M3 9.6.8 12 3 14.4"/>',
   camR: '<path d="M16.5 12s-2.8-5-8-5-8 5-8 5 2.8 5 8 5 8-5 8-5z"/><circle cx="11.4" cy="12" r="2.7" class="f"/><path d="M19 12h4.2M21 9.6l2.2 2.4-2.2 2.4"/>',
   pause: '<path d="M8.5 6v12M15.5 6v12" stroke-width="3"/>',
+  // mouvement lent : un escargot (coquille et corps) ; son : le haut-parleur
+  slow: '<path d="M2.5 19.5h17.5a2 2 0 0 0 2-2"/><path d="M5 19.5a6.5 6.5 0 0 1 13 0"/><path d="M11.5 19.5a2.6 2.6 0 0 1 5.2 0"/><path d="M19.5 15.5l1.5-4M21.5 16l1-3.5"/>',
+  sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   // sens d'une commande : ↕ (manche ↑ ↓) et ↔ (manche ← →) ; flèches simples des gâchettes
   vert: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" stroke-width="2.6"/>',
   horz: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke-width="2.6"/>',
@@ -40,6 +43,8 @@ const ACT = {
 const POS_ARROW = { slew: ['aR', 'aL'], a1: ['aU', 'aD'], a2: ['aU', 'aD'], ext: ['aR', 'aL'], drop: ['aD', 'aU'] };
 const MARK = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', view: '⧉', menu: '☰', ls: 'L3', rs: 'R3' };
 
+// Panneau Commandes pendant la conduite (comme fnIcon du chariot) : le dessin de la fonction, en trait
+export const fnIcon = (k) => `<svg class="fn-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || ''}</svg>`;
 const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k] || ''}</g>`;
 const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const cross = (x, y, w, L) => `M${x - w},${y - L} h${2 * w} v${L - w} h${L - w} v${2 * w} h${w - L} v${L - w} h${-2 * w} v${w - L} h${w - L} v${-2 * w} h${L - w} Z`;

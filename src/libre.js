@@ -22,7 +22,7 @@ import { TRANSPORT, WORK, SLEW_X, SLEW_Y, STAB_PADS } from './truck.js';
 import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, exerciseEndVoice } from './data.js';
 import { padMap, PAD_MOVES, inputValue, buttonIndex, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
-import { padIconsSVG, padMapBoxHTML } from './manette.js';
+import { padIconsSVG, padMapBoxHTML, fnIcon } from './manette.js';
 import { icon } from './phone-ui.js';
 import { SITE, buildSite, Minimap, wireDist } from './chantier.js';
 import { CraneCam, CAMS } from './libre-cam.js';
@@ -329,6 +329,9 @@ export class FreeCrane {
       const sync = () => { const c = panel.classList.contains('collapsed'); btn.setAttribute('aria-expanded', String(!c)); btn.title = c ? 'Déplier ce panneau' : 'Replier ce panneau'; btn.setAttribute('aria-label', btn.title); };
       const toggle = () => {
         panel.classList.toggle('collapsed');
+        // repli automatique (manque de place) : la personne qui rouvre le panneau le garde ouvert
+        if (!panel.classList.contains('collapsed') && panel.dataset.autoFold) { delete panel.dataset.autoFold; panel.dataset.userOpen = '1'; }
+        else if (panel.classList.contains('collapsed')) delete panel.dataset.userOpen;
         const s2 = st.get('freeDrawers', {}) || {};
         s2[id] = panel.classList.contains('collapsed'); st.set('freeDrawers', s2);
         sync(); this.layoutKey = null;
@@ -338,6 +341,7 @@ export class FreeCrane {
       title.classList.add('drawer-head');
       title.appendChild(btn);
       panel.classList.toggle('collapsed', !!saved[id]);
+      panel.drawerSync = sync;
       sync();
     }
   }
@@ -765,21 +769,25 @@ export class FreeCrane {
     // [libellé, [[touche du clavier, attributs du bouton, commande de la manette]]]
     const ax = (k, d) => `data-ax="${k}" data-dir="${d}"`, act = (a) => `data-fr="${a}"`;
     const A = (k) => AXES.find((x) => x.k === k);
+    // [pictogramme, « nom court|infobulle », [[touche, attributs du bouton, commande de la manette]], mouvement, groupe]
+    // groupes de couleur (filet à gauche de la ligne) : mise en place, mouvements de la grue, charge et arrêt, vue
     const rows = [
-      ['Stabilisateurs : sortir · rentrer', [['S', act('stab'), () => padButtonCmd('stab')]]],
+      ['stab', 'Stabilisateurs|Stabilisateurs : sortir · rentrer', [['S', act('stab'), () => padButtonCmd('stab')]], null, 'prep'],
       ...['slew', 'a1', 'a2', 'ext', 'drop'].map((k) => {
         const a = A(k), f = a.flip;
         const p1 = f ? -1 : 1, p2 = -p1;
-        return [`${a.n} : ${(f ? a.neg : a.pos).replace(/[◀▶▲▼]\s*|\s*[◀▶▲▼]/g, '').toLowerCase()} · ${(f ? a.pos : a.neg).replace(/[◀▶▲▼]\s*|\s*[◀▶▲▼]/g, '').toLowerCase()}`,
-          [[a.kl[f ? 1 : 0], ax(k, p1), () => mv(k, p1)], [a.kl[f ? 0 : 1], ax(k, p2), () => mv(k, p2)]], k];
+        const clean = (t) => t.replace(/[◀▶▲▼]\s*|\s*[◀▶▲▼]/g, '').toLowerCase();
+        const t1 = f ? a.neg : a.pos, t2 = f ? a.pos : a.neg;
+        return [k, `${a.n}|${a.n} : ${clean(t1)} · ${clean(t2)}`,
+          [[a.kl[f ? 1 : 0], ax(k, p1), () => mv(k, p1)], [a.kl[f ? 0 : 1], ax(k, p2), () => mv(k, p2)]], k, 'move'];
       }),
-      ['Accrocher · décrocher', [['Espace', act('hook'), () => padButtonCmd('hook')]]],
-      ['Ranger la grue', [['P', act('stow'), () => padButtonCmd('stow')]]],
-      ['Arrêt de tous les mouvements', [['Échap', act('stop'), () => padButtonCmd('stop')]]],
-      ...(pad ? [['Vue suivante', [['C', act('cam-next'), () => padButtonCmd('cam')]]], ['Tourner la vue (maintenir)', [['', '', () => padButtonCmd('camL')], ['', '', () => padButtonCmd('camR')]]]]
-        : [['Vue suivante · vues 1 à 5', [['C', act('cam-next'), null], ['1 à 5', '', null]]], ['Mouvement lent (maintenir)', [['Maj', '', null]]]]),
-      ['Pause', [['Pause', act('pause'), () => padButtonCmd('pause')]]],
-      ...(pad ? [] : [['Son : couper · remettre', [['M', act('mute'), null]]]]),
+      ['hook', 'Accrocher · décrocher|Accrocher ou décrocher la charge', [['Espace', act('hook'), () => padButtonCmd('hook')]], null, 'load'],
+      ['stow', 'Ranger la grue|Ranger la grue', [['P', act('stow'), () => padButtonCmd('stow')]], null, 'load'],
+      ['stop', 'Arrêt|Arrêt de tous les mouvements', [['Échap', act('stop'), () => padButtonCmd('stop')]], null, 'load'],
+      ['cam', 'Vue|Vue suivante ; vues 1 à 5', [['C', act('cam-next'), null], ['1 à 5', '', null]], null, 'look'],
+      ['slow', 'Mouvement lent|Mouvement lent : maintenez la touche', [['Maj', '', null]], null, 'look'],
+      ['pause', 'Pause|Pause', [['Pause', act('pause'), () => padButtonCmd('pause')]], null, 'look'],
+      ['sound', 'Son|Son : couper ou remettre', [['M', act('mute'), null]], null, 'look'],
     ];
     const cell = ([k, attr, P]) => {
       const inner = pad ? (P ? chip(P()) : '') : kb(k);
@@ -796,9 +804,9 @@ export class FreeCrane {
       this.nowKey = null; this.layoutKey = null;
       return;
     }
-    $('#ctrl-body').innerHTML = rows.map(([l, keys, k]) => `<div class="crow"${k ? ` data-axis="${k}"` : ''}><span>${l}</span><span class="cks">${keys.map(cell).join('')}</span></div>`).join('')
-      + (pad ? '<div class="ctrl-mouse">La commande à utiliser clignote.</div>'
-        : `<div class="ctrl-mouse">${icon('mouse')} Clavier et souris : maintenez une touche de ce tableau pour bouger la grue. Glissez dans la vue pour la tourner ; molette : zoom.</div>`);
+    // une ligne par fonction : son dessin, son nom, puis les touches (une ligne sépare les groupes de couleur)
+    $('#ctrl-body').innerHTML = rows.map(([ic, l, keys, k, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}"${k ? ` data-axis="${k}"` : ''}><span class="c-ic">${fnIcon(ic)}</span><span class="c-l" title="${esc(l.split('|')[1])}">${l.split('|')[0]}</span><span class="cks">${keys.map(cell).join('')}</span></div>`).join('')
+      + `<div class="ctrl-mouse">${icon('mouse')} Maintenez une touche de ce tableau pour bouger la grue. Glissez dans la vue pour la tourner ; molette : zoom.</div>`;
     $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-axis]');
     this.nowKey = null; this.layoutKey = null;
@@ -1626,13 +1634,67 @@ export class FreeCrane {
     this.freeFr = fr.w > v.width * 0.25 && fr.h > v.height * 0.25 ? fr : null;
     this.freeCovers = covers.length;
   }
-  // Commandes : à droite, sous Vue et son, au-dessus du plan ; le contenu se réduit pour tenir (jamais de
-  // barre de défilement). Communication : s'arrête au-dessus de l'État de la grue.
+  // Colonne de gauche (comme le chariot, édition 1.0 bêta) : Communication en haut, Commandes juste dessous, État de
+  // la grue en bas. S'il manque de place : Communication rapetisse (sa liste défile), puis la liste des Commandes défile
+  // (texte jamais réduit), puis les Commandes se replient d'elles-mêmes (bouton du titre pour les rouvrir ; la
+  // personne qui les rouvre les garde ouvertes et c'est Communication qui rapetisse).
   fitPanels() {
     const hud = $('#free #hud').getBoundingClientRect(), vis = (e) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none';
     const zoomOf = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
     const card = $('#ctrl-card'), tr = $('#hud-tr'), map = $('#map-panel'), bl = $('#hud-bl'), cm = $('#hud-steps');
-    if (vis(card)) {
+    const desk = !document.body.classList.contains('mobile') && !document.body.classList.contains('touch');
+    if (desk && vis(cm) && card && getComputedStyle(card).display !== 'none') {
+      const z = zoomOf(card), zc = zoomOf(cm);
+      const top = cm.getBoundingClientRect().top;
+      const etat = $('#fr-etat'), etatOn = vis(bl) && !bl.classList.contains('collapsed') && vis(etat);
+      if (etat) etat.style.height = '';
+      const bottomOf = () => (vis(bl) ? bl.getBoundingClientRect().top - 10 : innerHeight - 12);
+      cm.style.maxHeight = '';
+      const cmNat = cm.getBoundingClientRect().height;
+      // Communication garde au moins l'objectif et « À faire maintenant » (la consigne en cours)
+      const now = cm.querySelector('.comm-now'), cmMin = Math.min(cmNat, now ? now.getBoundingClientRect().bottom - top + 12 : 200);
+      const title = card.querySelector('.ptitle'), body = $('#ctrl-body');
+      if (card.dataset.autoFold && !card.dataset.userOpen) { card.classList.remove('collapsed'); delete card.dataset.autoFold; }
+      if (bl && bl.dataset.autoFold && !bl.dataset.userOpen) { bl.classList.remove('collapsed'); delete bl.dataset.autoFold; if (bl.drawerSync) bl.drawerSync(); }
+      body.style.maxHeight = ''; body.style.overflowY = ''; card.style.maxHeight = '';
+      const svg0 = body.querySelector('.pad-icons'); if (svg0) svg0.style.maxHeight = '';
+      const cardNat = card.classList.contains('collapsed') ? card.getBoundingClientRect().height : (card.scrollHeight + 2) * z;
+      let space = bottomOf() - top - 10;
+      // il manque de la place : le schéma de l'État de la grue se réduit (170 px au moins), comme la Stabilité du chariot
+      const miss = cmMin + cardNat - space;
+      if (miss > 0 && etatOn) {
+        const ze = zoomOf(etat), h = etat.getBoundingClientRect().height / ze;
+        etat.style.height = `${Math.max(170, h - miss / ze)}px`;
+        space = bottomOf() - top - 10;
+      }
+      let cmH = Math.max(cmMin, Math.min(cmNat, space - cardNat));
+      // puis la liste des Commandes défile ; sous 96 px, elle se replie d'elle-même (sauf si la personne l'a rouverte :
+      // c'est alors Communication qui rapetisse)
+      if (!card.classList.contains('collapsed') && space - cmH < 96) {
+        if (card.dataset.userOpen) cmH = Math.max(Math.min(cmNat, 120), space - Math.min(cardNat, 200));
+        else { card.classList.add('collapsed'); card.dataset.autoFold = '1'; if (card.drawerSync) card.drawerSync(); cmH = Math.max(cmMin, Math.min(cmNat, space - card.getBoundingClientRect().height)); }
+      }
+      // en dernier recours, l'État de la grue se replie (comme la Stabilité du chariot)
+      if (card.classList.contains('collapsed') && vis(bl) && !bl.classList.contains('collapsed') && !bl.dataset.userOpen
+        && cmMin + card.getBoundingClientRect().height > space) {
+        bl.classList.add('collapsed'); bl.dataset.autoFold = '1'; if (bl.drawerSync) bl.drawerSync();
+        space = bottomOf() - top - 10;
+        cmH = Math.max(cmMin, Math.min(cmNat, space - card.getBoundingClientRect().height));
+      }
+      cm.style.maxHeight = `${cmH / zc}px`;
+      const cr = cm.getBoundingClientRect(), y = top + Math.min(cmH, cr.height) + 10, bottom = bottomOf();
+      card.style.top = `${(y - hud.top) / z}px`;
+      card.style.left = `${(cr.left - hud.left) / z}px`; card.style.right = 'auto'; card.style.width = `${cr.width / z}px`;
+      card.style.maxHeight = `${Math.max(40, (bottom - y) / z)}px`;
+      if (map && map.dataset.autoFold) { map.classList.remove('collapsed'); delete map.dataset.autoFold; }
+      if (!card.classList.contains('collapsed')) {
+        const rm = (bottom - y) / z - (title ? title.offsetHeight + 12 : 30) - 14;
+        // manette dessinée : le dessin prend la hauteur qui reste sous la légende
+        const svg = body.querySelector('.pad-icons');
+        if (svg) { const extra = body.scrollHeight - svg.getBoundingClientRect().height / z; svg.style.maxHeight = `${Math.max(70, rm - extra)}px`; }
+        if (body.scrollHeight > rm) { body.style.maxHeight = `${Math.max(40, rm)}px`; body.style.overflowY = 'auto'; this.ctrlScroll(); }
+      }
+    } else if (vis(card)) {
       const z = zoomOf(card);
       const y = (vis(tr) ? tr.getBoundingClientRect().bottom : hud.top + 12) + 10;
       card.style.top = `${(y - hud.top) / z}px`;
@@ -1681,7 +1743,7 @@ export class FreeCrane {
       // left = bord gauche (pas de translateX dans le style du chariot pour l'ordinateur) : centrée entre L et R
       dash.style.left = `${((L + R) / 2 - (d.width * k) / 2 - hud.left) / (z * k)}px`;
     }
-    if (vis(cm)) {
+    if (vis(cm) && !(desk && card && getComputedStyle(card).display !== 'none')) {
       const z = zoomOf(cm);
       // téléphone à l'horizontale : Communication à droite de l'État de la grue (comme le chariot)
       const phone = document.body.classList.contains('mobile') && innerHeight <= 500;

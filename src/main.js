@@ -20,9 +20,9 @@ import { padIconsSVG } from './manette.js';
 import { GuidedTour } from './tour.js';
 import { Depart } from './depart.js';
 import { exercises } from './libre-ex.js';
-import { exercisePlanSVG } from './chantier.js';
 import { hasDemo } from './pilote.js';
 import { FilmPlayer, filmOf } from './films.js';
+import { PROCEDURES, procMinutes } from './procedures.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, VOICE_TEST, HOME_MARKS, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
@@ -52,6 +52,23 @@ const slideVoice = (s) => [`${s.t}. ${s.d}`, ...s.p, ...(s.r ? [s.r] : []), SLID
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus, comme le chariot
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+
+// Durée estimée de chaque section pour le participant seul (édition 1.0 bêta, demande 290, les quatre formations),
+// en minutes, arrondie à 5 min. Calcul : mots narrés de la section (texte de la narration, narrSheet) ÷ 130 mots par
+// minute, plus la durée des films, plus 30 s par question de quiz (et par étape à remettre en ordre) ; Simulateur :
+// somme des durées des défis (libre-ex.js). Relevé du 18 déc. 2026 :
+// - Sécurité : 2734 mots (21 min) + quiz 10 questions (5 min) = 26 → 25 min
+// - Camion-grue : 1048 mots (8 min) + deux quiz des pièces, 10 questions chacun (10 min) = 18 → 20 min
+// - Prévention : 873 mots (6,7 min) + 2 films (2,8 min) + quiz 5 questions (2,5 min) = 12 → 10 min
+// - Signaux : 476 mots (3,7 min) + quiz 11 questions (5,5 min) = 9,2 → 10 min
+// - Révision : 148 mots (1,1 min) + quiz 10 questions (5 min) + 3 procédures à remettre en ordre,
+//   29 choix (21 étapes et 8 pièges) comptés comme des questions (14,5 min) = 20,6 → 20 min
+// - Simulateur : défis 3 + 4 + 5 + 5 + 5 + 3 = 25 min
+// À recalculer après un ajout de texte, de film, de quiz ou de défi.
+const DUREES = { safety: 25, discover: 20, accidents: 10, signals: 10, synth: 20, grue: 25 };
+// affichage commun aux quatre formations : « ≈ 25 min » sous une heure, « ≈ 1 h 50 » à partir d'une heure
+const durTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
+const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Environ ${h ? `${h} h` : ''}${h && r ? ` ${String(r).padStart(2, '0')}` : !h ? `${r} min` : ''}`; };
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
 const DECKS = {
@@ -158,7 +175,7 @@ class App {
   set mode(v) { this._mode = v; this.syncZoom(); }
 
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, look: 'nuit', inspection: true }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, look: 'nuit', inspection: true, readFocus: true }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les réglages (lookChosen) est gardée (comme le chariot)
     if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
@@ -190,6 +207,7 @@ class App {
     for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel']) addEventListener(ev, early, { capture: true, passive: true });
     requestAnimationFrame(() => setTimeout(() => this.ensure3D(), 0));
     setTimeout(() => this.ensure3D(), 250);
+    this.initHistory();
   }
   ensure3D() {
     if (this.ready3D) return;
@@ -281,6 +299,7 @@ class App {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
+    this.histSync();
     this.truck.update(dt, t);
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (this.mode === 'free') this.free.update(dt);
@@ -405,6 +424,109 @@ class App {
     this.narrator.stop();
     if (st) this.speakPage(t === 'home' ? WELCOME_VOICE : st.voice);
   }
+  // ------------------------------------------------------------- Historique du navigateur (comme le chariot)
+  // Chaque section, et chaque fenêtre qui couvre la page (quiz, quiz des pièces, départ d'un défi, grue,
+  // film, feuilles du téléphone), ajoute une entrée d'historique : le bouton Précédent du navigateur (ou le
+  // geste de retour du téléphone) ferme la fenêtre ou revient à la section précédente, au lieu de quitter la
+  // formation. La section est aussi dans l'adresse (#safety…) : un rechargement y revient.
+  histState() {
+    const b = document.body.classList, m = this.mode;
+    let ov = '';
+    if (m === 'quiz') ov = 'quiz';
+    else if (m === 'proc') ov = 'proc';
+    else if (m === 'free' && b.contains('film-on')) ov = 'film';
+    else if (m === 'depart' || m === 'free') ov = 'drive';
+    else if (m === 'explore' && b.contains('xp-quiz')) ov = 'xq';
+    else if (b.contains('phone-ui') && b.contains('nav-open')) ov = 'nav';
+    else if (b.contains('sheet-open')) ov = 'more';
+    else if ($('#narr-sheet') && !$('#narr-sheet').classList.contains('hidden')) ov = 'narr';
+    const tab = m === 'explore' ? 'discover' : (m === 'free' || m === 'depart') ? 'grue' : (this.currentTab || 'home');
+    return { tab, ov };
+  }
+
+  // section connue (Le camion-grue n'a pas de page #tab-… : c'est la vue 3D des pièces)
+  histTab(t) { return t === 'discover' || !!$('#tab-' + t); }
+  initHistory() {
+    this.hist = null;
+    this.histBusy = false;
+    const want = (location.hash || '').slice(1);
+    if (want && want !== 'home' && this.histTab(want) && this.unlocked(want)) this.selectTab(want);
+    this.hist = this.histState();
+    try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* adresse non modifiable */ }
+    addEventListener('popstate', (e) => this.histPop(e.state));
+    // la boucle 3D appelle aussi histSync ; ce relais couvre l'accueil avant la 3D (ou sans WebGL)
+    setInterval(() => this.histSync(), 250);
+  }
+
+  histSync() {
+    if (!this.hist || this.histBusy) return;
+    const w = this.histState(), h = this.hist;
+    if (w.tab === h.tab && w.ov === h.ov) return;
+    try {
+      if (h.ov && !w.ov) {
+        // fenêtre fermée par son propre bouton : on retire son entrée (sinon Précédent ne ferait rien)
+        this.histBusy = true;
+        history.back();
+        setTimeout(() => { if (this.histBusy) { this.histBusy = false; this.hist = this.histState(); history.replaceState(this.hist, '', '#' + this.hist.tab); } }, 600);
+        return;
+      }
+      if ((h.ov && w.ov) || (w.ov && w.tab !== h.tab && h.ov)) history.replaceState(w, '', '#' + w.tab);
+      else history.pushState(w, '', '#' + w.tab);
+    } catch (e) { /* historique indisponible */ }
+    this.hist = w;
+  }
+
+  histPop(st) {
+    if (this.histBusy) {
+      // retour lancé par histSync : la section a peut-être changé en même temps (ex. quiz → section)
+      this.histBusy = false;
+      this.hist = st || { tab: 'home', ov: '' };
+      this.histSync();
+      return;
+    }
+    const to = st || { tab: 'home', ov: '' }, cur = this.histState();
+    this.hist = to;   // pendant les changements ci-dessous, aucune nouvelle entrée
+    this.histBusy = true;
+    try {
+      if (cur.ov && cur.ov !== to.ov) {
+        const F = this.free;
+        if (cur.ov === 'drive' && this.mode === 'free' && F && !F.paused && !F.done && !(this.tour && this.tour.on)) {
+          // pendant la conduite : Précédent ouvre la pause, comme le bouton Pause (le défi n'est pas perdu)
+          F.action('pause');
+          this.histBusy = false;
+          this.hist = to;
+          try { history.pushState(cur, '', '#' + cur.tab); } catch (e) { /* */ }
+          this.hist = cur;
+          return;
+        }
+        this.closeOverlay(cur.ov);
+      }
+      if (this.mode === 'menu' || this.mode === 'explore') {
+        const t = to.tab || 'home';
+        if (t !== this.histState().tab && this.histTab(t) && this.unlocked(t)) this.selectTab(t);
+      }
+    } finally {
+      this.histBusy = false;
+      this.hist = this.histState();
+      try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* */ }
+    }
+  }
+
+  closeOverlay(ov) {
+    if (ov === 'nav') this.setNavOpen(false);
+    else if (ov === 'more') { if (this.phone && this.phone.setSheet) this.phone.setSheet(false); }
+    else if (ov === 'narr') this.closeNarrSheet();
+    else if (ov === 'quiz') this.backToMenu(this.quizFrom || 'synth');
+    else if (ov === 'proc') this.closeProcedure();
+    else if (ov === 'xq') this.explorer.start(null);
+    else if (ov === 'film') { if (this.films) this.films.close(); }
+    else if (ov === 'drive') {
+      if (this.tour && this.tour.on) this.tour.close();
+      // pause, défi terminé ou départ d'un défi : retour aux défis (comme le bouton « Défis »)
+      if (this.mode === 'free') this.selectTab('grue'); else this.backToMenu('grue');
+    }
+  }
+
   setNavOpen(on) {
     document.body.classList.toggle('nav-open', on);
     const tg = $('#nav-toggle'); if (tg) tg.setAttribute('aria-expanded', String(on));
@@ -642,6 +764,8 @@ class App {
       if (!box) return;
       const items = [box.querySelector('.th-danger'), ...box.querySelectorAll('ul > li')];
       items.forEach((el, n) => el && el.classList.toggle('reading', n === i));
+      // lecture guidée (comme le chariot, réglage readFocus) : pendant la narration, le point lu reste net, les autres pâlissent
+      box.classList.toggle('reading', i >= 0 && this.settings.readFocus !== false);
       if (i >= 0 && i <= s.p.length) this.setPoint(k, i);
     });
   }
@@ -727,6 +851,13 @@ class App {
     $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${l.badge ? `<i class="lv-badge" aria-hidden="true">${l.badge}</i>` : ''}${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
+    // durées estimées (DUREES) : sur la ligne de chaque section du menu (visible à l'accueil) et total à l'accueil
+    $$('#side-nav .tabs button[data-tab]').forEach((b) => {
+      const m = DUREES[b.dataset.tab];
+      if (m && !b.querySelector('.nav-dur')) b.insertAdjacentHTML('beforeend', `<span class="nav-dur" aria-label="Durée estimée : ${m} minutes">${durTxt(m)}</span>`);
+    });
+    const tot = Object.values(DUREES).reduce((a, m) => a + m, 0), ha = $('#tab-home .home-actions');
+    if (ha && !$('#home-total')) ha.insertAdjacentHTML('beforeend', `<span class="home-total" id="home-total" title="Durée estimée de toute la formation, à votre rythme">${durTotal(tot)}</span>`);
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
@@ -773,6 +904,9 @@ class App {
       if (this.settings.narrSlides) this.speakSlide(k, s, +p.dataset.pt);
     });
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
+    // la personne fait défiler le texte elle-même : tout le texte reprend le même éclairage (comme le chariot)
+    const unfocus = () => { const t = $(`#slide-${k} .sec-text`); if (t) t.classList.toggle('reading', false); };
+    ['wheel', 'touchmove'].forEach((ev) => $('#slide-' + k).addEventListener(ev, unfocus, { passive: true }));
     this.showSlide(k, 0);
   }
   resetDeck(k) {
@@ -1060,11 +1194,9 @@ class App {
   defiDone(id) { return !!(store.get('freeExDone', {}) || {})[id] || typeof (store.get('freeEx', {}) || {})[id] === 'number'; }
   buildSim() {
     const EX = exercises(FREE_LOADS), demo = EX.find(hasDemo), first = this.defiGroups()[0].items[0][0];
-    // plan carré élargi en 16 : 9 (le sol continue de chaque côté) pour remplir l'image de la carte
-    const plan = (ex) => exercisePlanSVG(ex, FREE_LOADS).replace(/class="ex-plan" viewBox="0 0 ([\d.]+) ([\d.]+)"([^>]*)>/, (m, w, h, rest) => {
-      const W = (+h * 16) / 9, x = (+w - W) / 2;
-      return `class="vcard-img ex-plan" viewBox="${x.toFixed(1)} 0 ${W.toFixed(1)} ${h}" preserveAspectRatio="xMidYMid slice"${rest}><rect x="${x.toFixed(1)}" width="${W.toFixed(1)}" height="${h}" fill="#d8d2c6"/>`;
-    });
+    // rendu 3D de la scène de chaque défi (assets/cartes/ex-<id>.jpg, tools/cartes.js ; édition 1.0 bêta, demande 290 :
+    // comme le chargeur, au lieu du plan numéroté, qui reste sur la fiche de départ)
+    const plan = (ex) => `<img class="vcard-img" src="assets/cartes/ex-${ex.id || 'libre'}.jpg?v=${VERSION}" alt="" loading="lazy">`;
     const won = (ex) => this.defiStars(ex.id);
     const choice = (attrs, pic, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
         <span class="vcard-pic sim-pic">${pic}<span class="seen-mark" aria-label="Visite faite">✓</span></span>
@@ -1153,6 +1285,79 @@ class App {
       b.classList.toggle('yes', ready[i]); b.setAttribute('aria-pressed', String(ready[i])); store.set('ready', ready);
     }));
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
+    this.buildProcs();
+  }
+
+  // ------------------------------------------------------------- Remettre les étapes en ordre (Révision, comme le chariot)
+  // Une carte par procédure (src/procedures.js) : l'illustration de la fiche de Sécurité du même thème
+  buildProcs() {
+    const done = store.get('procsDone', {}) || {};
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard proc-card${done[pr.id] ? ' done' : ''}" data-proc="${i}">
+      <span class="vcard-pic proc-pic">${SAFETY_ILLUS[pr.fig] || ''}</span>
+      <h3>${esc(pr.title)}</h3>
+      <span class="meta"><span class="tag">≈ ${procMinutes(pr)} min</span><span class="tag">${pr.steps.length} étapes</span>${done[pr.id] ? '<span class="tag ok">✔</span>' : ''}</span></button>`).join('');
+    $$('#proc-list [data-proc]').forEach((b) => b.addEventListener('click', () => this.startProcedure(PROCEDURES[+b.dataset.proc])));
+  }
+  startProcedure(pr) {
+    this.narrator.stop();
+    this.closeQuizInvite();
+    const opts = shuffle([...pr.steps.map((s, i) => ({ ...s, i, kind: 'step' })), ...pr.traps.map((s, i) => ({ ...s, i, kind: 'trap' }))]);
+    this.proc = { pr, opts, done: [], traps: new Set(), order: 0, trapErr: 0, fb: { cls: '', html: '' } };
+    this.procFrom = this.currentTab || 'synth';
+    this.mode = 'proc';
+    this.showScreen('#proc');
+    this.renderProcedure();
+  }
+  renderProcedure() {
+    const P = this.proc, pr = P.pr;
+    const body = $('#proc-body');
+    const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
+    const head = `<div class="proc-head"><h2>${esc(pr.title)}</h2></div>`, intro = `<p class="proc-intro">${esc(pr.intro)}</p>`;
+    if (P.done.length === pr.steps.length) {
+      // évaluation formative (demande 275) : aucun seuil ni verdict ; « À améliorer » dit ce qui reste à travailler
+      const done = store.get('procsDone', {}) || {}; done[pr.id] = true; store.set('procsDone', done);
+      const fix = [P.order ? `Étapes choisies hors séquence : ${P.order}. Suivez l'ordre de la procédure complète ci-dessous.` : '',
+        P.trapErr ? `Gestes à risque choisis : ${P.trapErr}. Relisez les étapes : chacune protège contre un risque.` : ''].filter(Boolean);
+      body.innerHTML = `${head}<div class="proc-sub">Procédure terminée</div>
+        ${fix.length ? `<div class="proc-fix"><b>À améliorer</b><ul>${fix.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : '<p class="good">Toutes les étapes sont dans l\'ordre, sans geste à risque.</p>'}
+        <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
+        <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Terminer</button></div>`;
+      $('#pr-again').onclick = () => this.startProcedure(pr);
+      $('#pr-close').onclick = () => this.closeProcedure();
+      this.buildProcs();
+      return;
+    }
+    const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
+    body.innerHTML = `${head}${intro}${P.fb.html ? `<div class="proc-fb ${P.fb.cls}">${P.fb.html}</div>` : ''}
+      ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} sur ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
+      <div class="proc-sub">Choisissez la prochaine étape</div>
+      <div class="proc-opts">${left.map((o) => { const hit = o.kind === 'trap' && P.traps.has(o.i); return `<button data-k="${o.kind}" data-i="${o.i}"${hit ? ' class="trap-hit" disabled' : ''}>${esc(o.t)}</button>`; }).join('')}</div>
+      <div class="modal-actions"><button id="pr-quit">Quitter</button></div>`;
+    $('#pr-quit').onclick = () => this.closeProcedure();
+    body.querySelectorAll('.proc-opts button').forEach((b) => b.addEventListener('click', () => this.chooseProcedure(b.dataset.k, +b.dataset.i)));
+  }
+  chooseProcedure(kind, i) {
+    const P = this.proc, pr = P.pr;
+    if (kind === 'trap') {
+      P.traps.add(i); P.trapErr++;
+      P.fb = { cls: 'bad', html: `<b class="bad">Geste à risque.</b> ${esc(pr.traps[i].why)}` };
+    } else {
+      const s = pr.steps[i];
+      const minRank = Math.min(...pr.steps.filter((_, j) => !P.done.includes(j)).map((x) => x.r));
+      if (s.r === minRank) {
+        P.done.push(i);
+        P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
+      } else {
+        P.order++;
+        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient plus tard.</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
+      }
+    }
+    this.renderProcedure();
+    const b = $('#proc-body'); if (b) b.scrollTop = 0;
+  }
+  closeProcedure() {
+    this.proc = null;
+    this.backToMenu(this.procFrom || 'synth');
   }
 
   // ------------------------------------------------------------- liaisons
@@ -1198,6 +1403,8 @@ class App {
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); this.fitHome(); save(); requestAnimationFrame(() => this.fitSlideText()); };
     $('#opt-inspection').checked = S.inspection !== false; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
+    $('#opt-focus').checked = S.readFocus !== false;
+    $('#opt-focus').onchange = (e) => { S.readFocus = e.target.checked; save(); if (!e.target.checked) $$('.sec-text.reading').forEach((t) => t.classList.toggle('reading', false)); };
     $('#opt-still').checked = !!S.stillIllus; document.body.classList.toggle('still-illus', !!S.stillIllus);
     $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); save(); };
     // choix de la voix (demande 243) : enregistrée (voix du Québec) ou voix de l'appareil ; mémorisé sur le poste
@@ -1221,6 +1428,7 @@ class App {
     document.addEventListener('pleinecran', () => this.syncFullscreenBtn());   // app/plein-ecran.js (iPhone, écran d'accueil)
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.mode === 'quiz') { this.backToMenu(this.quizFrom || 'synth'); return; }
+      if (e.key === 'Escape' && this.mode === 'proc') { this.closeProcedure(); return; }
       if (this.mode !== 'menu' || (e.target.closest && e.target.closest('input, select, textarea'))) return;
       if (DECKS[this.currentTab] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) this.deckStep(this.currentTab, e.key === 'ArrowRight' ? 1 : -1);
     });
@@ -1357,7 +1565,9 @@ class App {
       if (!t) return false;
       const rg = document.createRange(); rg.selectNodeContents(t);
       const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
-      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+      // durée estimée affichée (accueil) : c'est elle qui doit tenir à gauche des crochets
+      const d = b.querySelector('.nav-dur'), dr = d && d.offsetParent !== null ? d.getBoundingClientRect().right : 0;
+      return Math.max(dr, rg.getBoundingClientRect().right) > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
     });
     for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
   }

@@ -16,11 +16,11 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.69">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.70">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.8.69">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.69">
-<link rel="stylesheet" href="app/style.css?v=0.8.69">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.8.70">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.70">
+<link rel="stylesheet" href="app/style.css?v=0.8.70">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -167,6 +167,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span></span></button>
         <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication. Le quiz n'enregistre aucun nom ni aucun résultat.</p>
       </div>
+      <!-- Remettre les étapes en ordre (édition 1.0 bêta, comme le chariot) : src/procedures.js -->
+      <h3 class="synth-h">Remettre les étapes en ordre</h3>
+      <div id="proc-list" class="cards"></div>
       <h3 class="synth-h">Les 10 règles d'or</h3>
       <div class="gold-grid" id="gold-grid"></div>
       <div class="synth-cols">
@@ -194,6 +197,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <fieldset class="mode-set"><legend>Narration</legend>
           <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
           <label class="opt-voix-row">Voix du narrateur <select id="opt-voix"><option value="homme">Homme</option><option value="femme">Femme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
+          <label class="chk"><input type="checkbox" id="opt-focus"> Lecture guidée : le paragraphe choisi reste net, les autres pâlissent (Sécurité)</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations</label>
           <p class="note" id="voice-info"></p>
         </fieldset>
@@ -352,13 +356,19 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   </div>
 </div>
 
+<div id="proc" class="screen hidden">
+  <div class="panel proc-panel" role="dialog" aria-modal="true" aria-label="Remettre les étapes en ordre">
+    <div id="proc-body"></div>
+  </div>
+</div>
+
 <!-- ===================== LE CAMION-GRUE (3D) ===================== -->
 <div id="explore" class="hidden">
   <div id="xp-right">
     <div id="xp-card" class="panel"><div id="xq-body"></div></div>
     <div id="xp-side" class="panel">
       <div class="xp-head">
-        <h3>Les pièces du camion-grue</h3>
+        <div class="xp-title"><h3>Les pièces du camion-grue</h3><button type="button" class="xp-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettez toutes les pièces à « non vue »" aria-label="Remettre toutes les pièces à « non vue »"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg></button></div>
         <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
       </div>
       <div id="xp-list"></div>
@@ -369,6 +379,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       </div>
       <div class="xp-quizzes">
         <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms.">Quiz : nommer la pièce</button>
+        <button data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le camion-grue.">Quiz 3D : trouver la pièce</button>
       </div>
     </div>
   </div>
@@ -417,6 +428,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Camion-grue" defer></script>
-<script src="app/camion-grue.js?v=0.8.69"></script>
+<script src="app/camion-grue.js?v=0.8.70"></script>
 </body>
 </html>
