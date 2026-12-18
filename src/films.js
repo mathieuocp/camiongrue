@@ -114,7 +114,7 @@ export const FILMS = [
         { over: WK, only: 'slew', v: 0.3 }, { settle: 1.2 },
         { key: true, do: () => film.dropLoad(film.F.site.operator) },
         { wait: 1.6 },
-        { cap: 'La palette glisse et tombe sur le plateau, sur le travailleur.', bad: true },
+        { cap: 'La palette glisse et tombe sur le plateau : elle frappe le travailleur.', bad: true },
         { wait: 1.2 },
       ],
     },
