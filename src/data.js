@@ -163,7 +163,7 @@ export const SAFETY = [
       "**Si vous êtes sur le camion-grue, restez-y** sans toucher le sol. Une main sur le camion et un pied au sol font passer le courant par votre corps. Si la grue répond, éloignez la flèche de la ligne.",
       "**Faites reculer tout le monde loin du camion-grue, de la charge et des câbles**. Ne laissez personne s'approcher du camion ni le toucher.",
       "**Appelez le 911 et le distributeur d'électricité**, puis attendez que la ligne soit **hors tension**.",
-      "**Quittez le camion seulement en cas d'absolue nécessité**, par exemple un feu. Sautez alors **pieds joints**, loin de la machine. Ne descendez jamais par les marches : vous toucheriez la grue et le sol en même temps.",
+      "**Quittez le camion seulement en cas d'absolue nécessité**, par exemple un feu. Sautez alors **pieds joints**, loin de la machine. Par les marches, vous toucheriez la grue et le sol en même temps.",
       "**Éloignez-vous ensuite à petits pas**, les pieds rapprochés. Un grand pas fait passer le courant d'un pied à l'autre. Si vous êtes au sol avec la télécommande, éloignez-vous aussi à petits pas.",
     ],
     r: "Après un contact, restez sur le camion-grue et faites reculer tout le monde.",
@@ -214,13 +214,13 @@ export const SAFETY = [
     id: 'Zone de danger et personnes', t: 'Écarter les personnes de la zone', w: 'Zone', fig: 'Zone de travail et ÉPI',
     d: "La **zone de danger** couvre tout l'espace que la flèche, le crochet et la charge peuvent atteindre. Une charge qui **glisse** tombe tout droit sur ce qui se trouve dessous.",
     p: [
-      "**Ne laissez jamais personne sous une charge suspendue** (CSTC, art. 3.10.4). Une charge peut glisser à tout moment, du décollage jusqu'au dépôt.",
+      "**Gardez tout le monde hors de la zone sous la charge suspendue** (CSTC, art. 3.10.4). Une charge peut glisser à tout moment, du décollage jusqu'au dépôt.",
       "**Délimitez la zone** avec des cônes, des balises ou un ruban : les personnes y entrent seulement avec votre accord. Pendant le déchargement, gardez aussi le **plateau** dégagé : il se trouve sous le trajet de la charge.",
       "**Dirigez toujours la charge à l'écart des personnes** (CSTC, section 3.10). Pour la guider, restez au sol et tenez un câble de guidage.",
-      "**Levez seulement du matériel** : le crochet et la fourche ne lèvent jamais une personne.",
+      "**Levez seulement du matériel** avec le crochet et la fourche.",
       "**Portez votre équipement de protection** : casque, bottes, gants, lunettes et dossard haute visibilité. Le dossard vous rend visible du poste de commande.",
     ],
-    r: "Ne laissez jamais personne sous une charge suspendue et délimitez la zone.",
+    r: "Gardez tout le monde hors de la zone sous la charge, et délimitez-la.",
     img: "Vue de dessus : la zone de danger couvre la rotation complète de la flèche. Des cônes la délimitent.",
   },
   {
@@ -325,7 +325,7 @@ export const ACCIDENTS = [
     ],
     c: 0,
     e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. La position du camion, choisie avant de lever, vous protège. La flèche reste hors de la distance d'approche, même après une erreur de mouvement.",
-    lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, ne touchez jamais le camion et le sol en même temps. Le courant passerait par votre corps.", "Faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Le sol autour reste sous tension."],
+    lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, touchez le camion ou le sol, un seul à la fois. Le courant passerait par votre corps.", "Faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Le sol autour reste sous tension."],
   },
   {
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
@@ -540,7 +540,7 @@ export const QUIZ = [
     e: "Le camion-grue et le sol autour sont sous tension. Si vous touchez le camion et le sol en même temps, le courant traverse votre corps. Restez sur le camion et faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Appelez ensuite le 911 et Hydro-Québec." },
   { s: 'safety', r: 'Contact avec une ligne électrique : que faire', k: 'elec', q: "Un feu commence sur le camion en contact avec une ligne. Comment quittez-vous le camion ?",
     a: ["Je saute pieds joints loin du camion, puis je pars à petits pas", "Je descends par les marches, avec trois points d'appui", "Je saute, puis je cours le plus vite possible", "Je tiens la poignée et je pose un pied au sol"], c: 0,
-    e: "Si vous touchez le camion-grue et le sol en même temps, le courant passe par votre corps. Ne descendez donc jamais par les marches. Un grand pas fait le même effet, car la tension change d'un pied à l'autre. Sautez pieds joints loin du camion, puis éloignez-vous à petits pas." },
+    e: "Si vous touchez le camion-grue et le sol en même temps, le courant passe par votre corps. Évitez donc les marches. Un grand pas fait le même effet, car la tension change d'un pied à l'autre. Sautez pieds joints loin du camion, puis éloignez-vous à petits pas." },
   { s: 'safety', r: 'Stabilisateurs et calage', q: "Dans quel ordre sortent les stabilisateurs ?",
     a: ["Les bras à l'horizontale, puis les vérins au sol", "Les vérins au sol, puis les bras à l'horizontale", "Seulement du côté de la charge, puis la grue au complet", "Les bras et les vérins en même temps"], c: 0,
     e: "Si les vérins descendent d'abord, le bras se bloque, et la base d'appui reste étroite. Sortez les bras au complet, des deux côtés, puis descendez les vérins." },
@@ -640,7 +640,7 @@ export const GOLDEN_RULES = [
   { r: 'Gardez l’espace sous la charge et le plateau dégagés', art: { th: 'Personne sous la charge' } },
   { r: 'Déplacez toujours la charge en l’éloignant de vous', art: { th: 'Position du grutier' } },
   { r: 'Suivez un seul signaleur et arrêtez si le signal n’est pas clair', art: { sig: 'arret' } },
-  { r: 'Contact avec une ligne : ne touchez jamais le camion et le sol en même temps', art: { th: 'Contact avec une ligne électrique : que faire' } },
+  { r: 'Contact avec une ligne : un seul appui à la fois, le camion ou le sol', art: { th: 'Contact avec une ligne électrique : que faire' } },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
 export const READY = [

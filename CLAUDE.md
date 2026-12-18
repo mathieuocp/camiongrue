@@ -61,7 +61,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
   quatre (le modifier ici ou ailleurs, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).
   Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
-  d'accueil » ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
+  d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
   (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `tests/plein-ecran.js`.
 - `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
   rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de

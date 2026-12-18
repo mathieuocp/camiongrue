@@ -90,6 +90,19 @@ ok('balises du <head>');
     await p.evaluate(() => document.querySelector('.fs-btn').click());
     await p.keyboard.press('Escape');
     if (!(await p.evaluate(() => document.querySelector('#pe-aide').hidden))) fail(`iPhone ${tag} : Échap ne ferme pas l'aide`);
+    // feuille « Options » du téléphone : la ligne « Plein écran » ouvre l'aide (le bouton .fs-btn y est caché)
+    await p.evaluate(() => { const t = document.querySelector('#m-tabbar [data-tb="more"]') || document.querySelector('#ab-more'); if (t) t.click(); });
+    await p.waitForTimeout(400);
+    const rw = await p.evaluate(() => { const r = document.querySelector('#m-sheet .pe-row'); if (!r) return null; const b = r.getBoundingClientRect(); return { w: b.width, h: b.height }; });
+    if (!rw || rw.w < 100 || rw.h < 40) fail(`iPhone ${tag} : ligne « Plein écran » absente de la feuille Options ${JSON.stringify(rw)}`);
+    else {
+      await p.click('#m-sheet .pe-row');
+      await p.waitForTimeout(300);
+      const af = await p.evaluate(() => ({ aide: !document.querySelector('#pe-aide').hidden, sheet: document.body.classList.contains('sheet-open') }));
+      if (!af.aide || af.sheet) fail(`iPhone ${tag} : la ligne « Plein écran » doit fermer Options et ouvrir l'aide ${JSON.stringify(af)}`);
+      await p.click('#pe-aide [data-pe-fermer]');
+      ok(`iPhone ${tag} : ligne « Plein écran » dans Options`);
+    }
     if (errs.length) fail(`iPhone ${tag} : erreurs ${errs.join(' | ')}`);
     ok(`iPhone ${tag} : aide en images (${Math.round(m.r[2] - m.r[0])} × ${Math.round(m.r[3] - m.r[1])} px), fermeture`);
     await ctx.close();
@@ -116,7 +129,7 @@ ok('balises du <head>');
   {
     const { ctx, p, errs } = await open(devices['iPhone 13 landscape'], () => { Object.defineProperty(navigator, 'standalone', { get: () => true }); for (const k of ['requestFullscreen', 'webkitRequestFullscreen']) { delete Element.prototype[k]; } });
     const st = await p.evaluate(() => ({ app: pleinEcran.app, actif: pleinEcran.actif, cls: document.documentElement.classList.contains('pe-app'),
-      hidden: [...document.querySelectorAll('.fs-btn')].every((x) => getComputedStyle(x).display === 'none') }));
+      hidden: [...document.querySelectorAll('.fs-btn, .pe-row')].every((x) => getComputedStyle(x).display === 'none') }));
     if (!st.app || !st.actif || !st.cls || !st.hidden) fail(`mode application : bouton plein écran à cacher ${JSON.stringify(st)}`);
     await p.evaluate(() => pleinEcran.basculer());
     if (await p.$('#pe-aide')) fail('mode application : aucune aide attendue');
