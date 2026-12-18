@@ -1,5 +1,5 @@
 // Test des films de prévention (partie E, src/films.js) : le bouton « Voir le film » du cas, le passage
-// « Ce qui peut arriver » (contact avec la ligne électrique), le passage « Le bon geste » (la grue reste loin
+// « Situation dangereuse » (contact avec la ligne électrique), le passage « Méthode sécuritaire » (la grue reste loin
 // des fils, la palette est posée au dépôt C), l'écran de fin, le retour à la question du cas, la pause (Espace),
 // la sortie (Échap) et le simulateur remis comme avant.
 // Usage : node tests/films.js   (Playwright requis : npm i --no-save playwright)
@@ -70,7 +70,7 @@ async function logImage(p, name) {
   await logImage(p, 'films-cas.png'.replace('films-', '').replace('.png', ''));
   check(await p.locator('#case-slide .cg-film').isVisible(), 'Prévention : bouton « Voir le film » dans le cas de la ligne électrique');
 
-  // ---------------------------------------------------------------- passage « Ce qui peut arriver »
+  // ---------------------------------------------------------------- passage « Situation dangereuse »
   await p.click('#case-slide .cg-film');
   await p.waitForTimeout(300);
   const st = await p.evaluate(() => ({
@@ -81,7 +81,7 @@ async function logImage(p, name) {
     lineZ: app.free.site.lineG.position.z, zone: app.free.site.lineZone.visible,
     hooked: !!app.free.load,
   }));
-  check(st.film && st.ph === 'bad' && st.cap, 'film ouvert sur « Ce qui peut arriver », lecteur en bas');
+  check(st.film && st.ph === 'bad' && st.cap, 'film ouvert sur « Situation dangereuse », lecteur en bas');
   check(st.hud === 'none', 'panneaux du simulateur cachés pendant le film');
   check(st.segs === 2 && st.stops >= 2, `barre du film : 2 passages, ${st.stops} moments clés`);
   check(st.zone && st.hooked, 'zone de 3 m autour des fils visible, palette accrochée');
@@ -100,7 +100,7 @@ async function logImage(p, name) {
   check(r.s.contact && r.s.contact.d < 0.18, `contact avec un fil (${JSON.stringify(r.s.contact)})`);
   check(r.s.fell, 'opérateur électrisé : il tombe du marchepied');
 
-  // ---------------------------------------------------------------- passage « Le bon geste »
+  // ---------------------------------------------------------------- passage « Méthode sécuritaire »
   r = await stepUntil(p, 'film.t > 3');
   await shot(p, '1-bon-debut');
   r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /pose la palette/.test(film.F.pilot.a.cap || '')");
@@ -115,7 +115,7 @@ async function logImage(p, name) {
   });
   check(Math.abs(pal.x - -1.5) < 2.6 && Math.abs(pal.z - -7.2) < 1.2 && !pal.hooked, `palette posée au dépôt C et décrochée (${pal.x.toFixed(2)}, ${pal.z.toFixed(2)})`);
   await p.waitForTimeout(300);
-  check(await p.locator('#demo-end').isVisible(), 'écran de fin : le bon geste en résumé');
+  check(await p.locator('#demo-end').isVisible(), 'écran de fin : la méthode de travail sécuritaire en résumé');
   await p.screenshot({ path: path.join(OUT, 'films-1-fin.png') });
   await logImage(p, 'films-1-fin.png'.replace('films-', '').replace('.png', ''));
   console.log(`  durées (sans voix, phrases de 0,2 s) : passage 1 ${r.s.t_bad} s, passage 2 ${r.s.t_good} s`);

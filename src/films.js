@@ -1,6 +1,6 @@
 // Films de prévention (section 3, Prévention ; partie E de docs/signature-formation.md, comme le chariot élévateur
 // et le pont roulant). Chaque film reprend un cas de la CNESST (ACCIDENTS de src/data.js) dans la scène 3D du
-// simulateur : d'abord « Ce qui peut arriver » (rouge), jusqu'à l'incident sans s'y attarder, puis « Le bon geste »
+// simulateur : d'abord « Situation dangereuse » (rouge), jusqu'à l'incident sans s'y attarder, puis « Méthode sécuritaire »
 // (vert). Titre = le bon geste ; sous-titre « Risque : … » (E2). La question du cas reste la question du film (E4) :
 // test de classement, quiz de la Prévention et bouton « Répondre à la question » de la fin du film.
 // Pas de ralenti ni de reprise (demande de Mathieu, 18 déc. 2026 : la grue bouge déjà lentement).
@@ -143,16 +143,16 @@ export const FILMS = [
 
 // toutes les phrases dites (tools/narration-texts.mjs)
 export const FILM_VOICE = {
-  bad: (f, i) => `Situation ${i + 1} : ${f.title}. ${f.predict}`,
-  good: (f) => `La scène reprend, cette fois avec le bon geste : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`,
-  end: (f) => `Le bon geste : ${f.lesson.join(' ')}`,
+  bad: (f, i) => `Film ${i + 1} : ${f.title}. Voici d'abord une situation dangereuse. ${f.predict}`,
+  good: (f) => `Voici maintenant la méthode de travail sécuritaire : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`,
+  end: (f) => `La méthode de travail sécuritaire : ${f.lesson.join(' ')}`,
 };
 const planOf = (f, k) => f[k].plan({ F: null, contact() {} });
 export const filmTexts = () => [...new Set(FILMS.flatMap((f, i) => [FILM_VOICE.bad(f, i), FILM_VOICE.good(f), FILM_VOICE.end(f),
   ...['bad', 'good'].flatMap((k) => planOf(f, k).filter((a) => a.cap).map((a) => a.say || a.cap))]))];
 export const filmOf = (caseId) => FILMS.findIndex((f) => f.caseId === caseId);
 
-const LABEL = { bad: 'Ce qui peut arriver', good: 'Le bon geste' };
+const LABEL = { bad: 'Situation dangereuse', good: 'Méthode sécuritaire' };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -199,7 +199,7 @@ export class FilmPlayer {
     this.scene(P);
     F.wireD = 99;   // distance aux fils recalculée à la prochaine image (FreeCrane.rules)
     F.cams.reset(); F.cam = 'cameraman'; F.setCam('cameraman', true);
-    const intro = ph === 'bad' ? { cap: f.predict, say: FILM_VOICE.bad(f, this.i) } : { cap: `Cette fois, le bon geste : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`, say: FILM_VOICE.good(f) };
+    const intro = ph === 'bad' ? { cap: f.predict, say: FILM_VOICE.bad(f, this.i) } : { cap: `Méthode de travail sécuritaire : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`, say: FILM_VOICE.good(f) };
     F.pilot = new Pilot(F, [intro, ...P.plan(this)]);
     F.pilot.ang = P.ang || null;
     this.syncUI(true);
@@ -472,7 +472,7 @@ export class FilmPlayer {
     if (this.app.syncFilms) this.app.syncFilms();
     $('#demo-end-body').innerHTML = `<p class="de-num">Film ${this.i + 1} sur ${FILMS.length}</p>
       <h2 id="de-title">${esc(f.title)}</h2><p class="cg-risk">${esc(f.risk)}</p>
-      <h4>Le bon geste</h4><ul class="cg-lessons">${f.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <h4>La méthode de travail sécuritaire</h4><ul class="cg-lessons">${f.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="de-next">Répondez ensuite à la question du cas.</p>`;
     $('#demo-end [data-film="next"]').hidden = !FILMS[this.i + 1];
     $('#demo-end').classList.remove('hidden');
