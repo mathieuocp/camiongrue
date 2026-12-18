@@ -68,7 +68,7 @@ export const LEVELS = [
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, souvent près des lignes électriques et des personnes. Cette formation présente les règles pour lever une charge en sécurité. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, parfois près des lignes électriques et des personnes. Cette formation présente les règles pour lever une charge en sécurité. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
 // Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
 // (mot repère du texte → onglet), dans l'ordre du texte.
 // Réglages, choix de la voix : phrase d'essai (enregistrée comme les autres)
@@ -148,7 +148,7 @@ export const SAFETY = [
     p: [
       "**Respectez la distance d'approche minimale**, qui dépend de la tension (CSTC, art. 5.2.1). Elle est de **3 m** sous 125 000 V et de **5 m** jusqu'à 250 000 V. Elle passe à **8 m** jusqu'à 550 000 V et à **12 m** au-delà. Hors d'un chantier, par exemple chez un client, gardez les mêmes distances : le risque d'électrisation est le même partout.",
       "**Si la tension est inconnue**, appelez le **distributeur d'électricité**, par exemple Hydro-Québec, avant de lever. Il connaît la tension et peut couper la ligne.",
-      "**Placez le camion-grue** pour que la flèche reste hors de la distance d'approche, même toute déployée. Ainsi, une fausse manœuvre ne peut pas l'amener trop près.",
+      "**Placez le camion-grue** pour que la flèche reste hors de la distance d'approche, même toute déployée. Elle garde ainsi cette distance, même après une fausse manœuvre.",
       "**Sinon, réglez le limiteur de portée** en hauteur, en portée et en rotation. Il arrête la flèche avant la distance d'approche. Vérifiez-le **à vide et lentement**.",
       "**Gardez les yeux sur la ligne** : le limiteur ne détecte pas les fils. Il arrête la flèche seulement aux limites que vous avez réglées.",
     ],
@@ -190,7 +190,7 @@ export const SAFETY = [
       "**Calculez le poids total** : charge, moufle, élingues et accessoires. La grue porte tout ce qui pend sous la tête de flèche.",
       "**Mesurez la portée** au point de prise et au point de dépôt. Vérifiez ensuite le tableau de charge pour ces deux portées. Une charge permise au point de prise peut dépasser la capacité au dépôt.",
       "**Rapprochez le camion-grue** de la charge et du dépôt : plus la portée est courte, plus la capacité est grande.",
-      "**Respectez la vitesse de vent maximale** du fabricant. Mesurez le vent avec un **anémomètre**, à la hauteur du travail (CSTC, art. 2.15.1). Le vent souffle plus fort en hauteur, et un grand panneau léger agit comme une **voile**.",
+      "**Respectez la vitesse de vent maximale** du fabricant. Mesurez le vent avec un **anémomètre**, à la hauteur du travail (CSTC, art. 2.15.1). Le vent souffle plus fort en hauteur, et un grand panneau léger prend le vent comme une **voile**.",
       "**Arrêtez le levage** pendant les rafales ou un orage. Une rafale fait balancer la charge, et la foudre peut frapper la flèche.",
     ],
     r: "Avant de lever, connaissez le poids total, la portée de prise et celle du dépôt.",
@@ -324,7 +324,7 @@ export const ACCIDENTS = [
       "Utiliser la télécommande pour rester plus loin du camion",
     ],
     c: 0,
-    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. Une seule erreur de mouvement suffit à mettre le camion et le sol autour sous tension. C'est donc la position du camion, choisie avant de lever, qui vous protège.",
+    e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. La position du camion, choisie avant de lever, vous protège. La flèche reste hors de la distance d'approche, même après une erreur de mouvement.",
     lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, touchez le camion ou le sol, un seul à la fois. Le courant passerait par votre corps.", "Faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Le sol autour reste sous tension."],
   },
   {
@@ -367,7 +367,7 @@ export const ACCIDENTS = [
       "Demander à un collègue de guider la roue avec les mains",
     ],
     c: 0,
-    e: "Une erreur de levier arrive vite, même à basse vitesse, et la main n'a pas le temps d'atteindre l'arrêt d'urgence. Une méthode où la charge s'éloigne toujours de vous protège, même en cas d'erreur.",
+    e: "Un mouvement de levier est rapide, même à basse vitesse : la main atteint l'arrêt d'urgence trop tard. Choisissez une méthode où la charge s'éloigne toujours de vous : une erreur de levier l'éloigne alors de vous.",
     lessons: ["Déplacez toujours la charge en l’éloignant de vous et gardez un chemin de fuite derrière vous.", "Apprenez le sens de chaque levier à vide, avant de lever une charge."],
   },
   {
@@ -489,7 +489,7 @@ export const PARTS = [
   { id: 'verin2', g: 4, s: false, n: 'Vérin de la flèche secondaire', d: "Ce vérin plie et déplie la flèche secondaire.", r: "Un vérin qui descend seul sous charge indique une fuite interne. Arrêtez la grue et avisez votre supérieur immédiat." },
   { id: 'boyaux', g: 4, s: false, n: 'Boyaux hydrauliques', d: "Les boyaux amènent l'huile sous pression aux vérins.", r: "Si un boyau est fissuré ou gonflé, ou s'il fuit, mettez la grue hors service. Gardez vos mains à distance d’un boyau sous pression." },
   { id: 'reservoir', g: 4, s: false, n: 'Réservoir hydraulique', d: "Le réservoir contient l'huile de la grue. Une pompe entraînée par le moteur du camion envoie l'huile aux vérins.", r: "Vérifiez le niveau d'huile chaque jour, quand la grue est rangée." },
-  { id: 'acces', g: 5, s: true, n: 'Marchepied et poignées', d: "Le marchepied et les poignées servent à monter sur le plateau en sécurité.", r: "Gardez trois points d'appui pour monter sur le plateau et en descendre." },
+  { id: 'acces', g: 5, s: true, n: 'Marchepied et poignées', d: "Le marchepied et les poignées servent à monter sur le plateau.", r: "Gardez trois points d'appui pour monter sur le plateau et en descendre." },
   { id: 'plateau', g: 5, s: false, n: 'Plateau', d: "Le plateau transporte la cargaison derrière la grue.", r: "Gardez le plateau dégagé de toute personne pendant que la grue décharge." },
   { id: 'chassis', g: 5, s: true, n: 'Châssis', d: "Le châssis porte la grue, le plateau et les essieux. Il reçoit les forces de la grue pendant le levage.", r: "Si vous voyez une fissure dans le châssis ou le support de la grue, retirez le camion-grue du service." },
   { id: 'cabine', g: 5, s: false, n: 'Cabine', d: "La cabine sert à conduire le camion. Les leviers de la grue sont au poste de commande, sur le côté du camion.", r: "Avant de rouler, rangez la grue en position de transport et rentrez les stabilisateurs." },
@@ -567,7 +567,7 @@ export const QUIZ = [
     e: "Un jet d'huile très fin perce la peau, même à travers un gant. La pression peut aussi rester après l'arrêt de la pompe. Utilisez un carton." },
   { s: 'safety', r: 'Plateau : accès et arrimage', q: "Comment montez-vous sur le plateau ?",
     a: ["Par le marchepied, avec trois points d'appui", "Par le pneu arrière, avec les deux mains", "Par le stabilisateur sorti, en vous tenant", "Par le marchepied, un outil dans la main"], c: 0,
-    e: "Avec un outil dans la main, il reste seulement deux points d'appui. Montez par le marchepied et les poignées, les mains libres." },
+    e: "Montez par le marchepied et les poignées, les mains libres : vous gardez trois points d'appui. Avec un outil dans la main, il en reste seulement deux." },
   { s: 'safety', r: 'Plateau : accès et arrimage', q: "Un travailleur reste sur le plateau pendant que vous déchargez. Que faites-vous ?",
     a: ["J'arrête et je le fais descendre", "Je passe la charge à 3 m au-dessus de lui", "Je lève lentement et je klaxonne avant", "Je lui demande de surveiller la charge"], c: 0,
     e: "Une charge peut glisser des fourches ou des élingues à toute hauteur. Gardez toujours l'espace sous la charge et le plateau dégagés." },
@@ -597,7 +597,7 @@ export const QUIZ = [
     e: "Une traction de côté force la flèche dans un sens non prévu. Le limiteur de moment de charge mesure mal cette force. Au décollage, la charge se balance aussi vers le crochet. Placez d'abord le crochet au-dessus de la charge." },
   { s: 'safety', r: 'Planifier le levage', q: "Le client vous demande d'avancer le camion de 5 m avec la charge suspendue. Que faites-vous ?",
     a: ["Je dépose la charge, je range tout, puis j'avance", "J'avance lentement, en gardant la charge près du sol", "J'avance avec un signaleur devant le camion", "J'avance, les stabilisateurs à 10 cm du sol"], c: 0,
-    e: "Sans stabilisateurs au sol, le camion se renverse avec une charge bien plus petite. De plus, une charge suspendue balance quand le camion bouge. Déposez la charge, rangez la grue, puis avancez." },
+    e: "Sans stabilisateurs au sol, le camion se renverse avec une charge bien plus petite. Une charge suspendue balance aussi quand le camion bouge. Déposez la charge, rangez la grue, puis avancez." },
 
   // Étape 5
   { s: 'signals', q: "Qui peut donner le signal d'arrêt d'urgence ?",
@@ -605,7 +605,7 @@ export const QUIZ = [
     e: "Un seul signaleur guide les mouvements. Par contre, toute personne qui voit un danger peut demander l'arrêt d'urgence. Le grutier arrête alors tout de suite." },
   { s: 'signals', q: "Le signal n'est pas clair. Que fait le grutier ?",
     a: ["Il arrête et attend un signal clair", "Il fait le mouvement le plus probable", "Il finit le mouvement en cours, puis arrête", "Il klaxonne et continue lentement"], c: 0,
-    e: "Un mouvement deviné peut atteindre le signaleur ou une autre personne. Le grutier bouge seulement sur un signal clair." },
+    e: "Le grutier bouge seulement sur un signal clair. Un mouvement deviné peut atteindre le signaleur ou une autre personne." },
   { s: 'signals', q: "Pendant un guidage par radio, le grutier n'entend plus le signaleur. Que fait-il ?",
     a: ["Il arrête tous les mouvements", "Il finit le mouvement, lentement", "Il continue s'il voit la charge", "Il rappelle et continue le mouvement"], c: 0,
     e: "Le signaleur voit ce que le grutier ne voit pas : une personne, une ligne ou un obstacle. Quand la communication coupe, tous les mouvements s'arrêtent." },

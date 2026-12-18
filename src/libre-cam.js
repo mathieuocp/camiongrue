@@ -20,7 +20,7 @@ import { fitDistance, dirFrom, ease, reducedMotion } from './cadrage.js';
 import { SITE } from './chantier.js';
 
 export const CAMS = [
-  ['cameraman', 'Cinéma', '1', 'Vue cinéma : la caméra suit la charge et montre les points importants'],
+  ['cameraman', 'Cinéma', '1', 'Vue cinéma : la caméra suit la charge et montre sa destination'],
   ['crochet', 'Crochet', '2', 'Vue du crochet et de la charge, depuis la tête de flèche'],
   ['poste', 'Poste', '3', 'Vue du grutier au poste de commande'],
   ['orbite', 'Orbite', '4', 'Vue libre : glissez pour tourner autour du camion'],
