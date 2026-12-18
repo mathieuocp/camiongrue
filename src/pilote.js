@@ -19,6 +19,9 @@
 //   { lower: true }                      descendre la charge jusqu'à ce qu'elle soit posée
 //   { wait: s }
 //   { shot: 'nom', hold: s }             gros plan sur le bon geste (demande 283 ; FreeCrane.shotPts), pendant la suite
+// Films de prévention (src/films.js) : le plan est donné au pilote, et les phrases passent par le lecteur du film.
+//   { do: (F, pilote) => … }             événement de la scène (étincelle, chute, plan de caméra)
+//   { …mouvement…, stopIf: (F) => bool } le mouvement s'arrête dès que la condition est vraie (ex. contact avec un fil)
 import { SITE } from './chantier.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -81,9 +84,11 @@ export const pilotTexts = () => [...new Set([DEMO_END, ...Object.values(DEMO_PLA
 
 // ------------------------------------------------------------------ Pilote
 export class Pilot {
-  constructor(F) {
+  constructor(F, plan = null) {
     this.F = F;
-    this.plan = DEMO_PLANS[F.ex.id]();
+    // film de prévention : ses phrases s'affichent et se disent dans le lecteur du film
+    this.ui = F.film || null;
+    this.plan = plan || DEMO_PLANS[F.ex.id]();
     this.i = -1; this.done = false; this.log = [];
     this.next();
   }
@@ -95,6 +100,7 @@ export class Pilot {
     const a = this.a, F = this.F, S = F.app.truck.state;
     if (a.cap) { this.shown = false; this.showCap(); return; }
     if (a.shot) { F.closeShot(a.shot, a.hold); this.next(); return; }
+    if (a.do) { a.do(F, this); this.next(); return; }
     if (a.act) {
       // bouton de la console : l'application ignore ceux de la personne pendant la démonstration
       F.autoActing = true;
@@ -129,10 +135,12 @@ export class Pilot {
 
   // phrase affichée dès que la précédente est finie (voix ou temps de lecture)
   showCap() {
-    if (this.shown || this.F.autoBusy()) return;
-    this.F.autoCaption(this.a);
+    if (this.shown || this.busy()) return;
+    if (this.ui) this.ui.caption(this.a); else this.F.autoCaption(this.a);
     this.shown = true; this.t = 0;
   }
+
+  busy() { return this.ui ? this.ui.busy() : this.F.autoBusy(); }
 
   // Continuer (bouton, Entrée) : la démonstration enchaîne sans attendre
   release() { if (this.a && this.a.cap && this.shown) this.next(); }
@@ -158,10 +166,11 @@ export class Pilot {
   input(dt) {
     const F = this.F, S = F.app.truck.state;
     const inp = Object.fromEntries(AX.map((k) => [k, 0]));
-    F.autoBusy();   // efface la phrase finie
+    this.busy();   // efface la phrase finie
     if (this.done) return inp;
     const a = this.a;
     this.t += dt;
+    if (a.stopIf && a.stopIf(F)) { this.next(); return inp; }
     const v = a.v || 1;
     if (a.cap) {
       this.showCap();

@@ -41,6 +41,16 @@ SITE.boxes = [
   ...[-14, 14].map((x) => ({ x0: x - 0.2, x1: x + 0.2, z0: SITE.line.z - 0.2, z1: SITE.line.z + 0.2, h: 9.6, n: 'poteau' })),
 ];
 export const inZone = (x, z) => { const Z = SITE.zone; return x > Z.x0 && x < Z.x1 && z > Z.z0 && z < Z.z1; };
+// Films de prévention : la ligne électrique plus près ou plus loin du camion (z de son fil du milieu), puis remise
+// à sa place (LINE_Z0). Les calculs (wireDist, plans, poteaux) suivent SITE.line.z.
+export const LINE_Z0 = SITE.line.z;
+export function setLineZ(site, z) {
+  const dz = z - SITE.line.z;
+  if (!dz) return;
+  SITE.line.z = z;
+  for (const b of SITE.boxes) if (b.n === 'poteau') { b.z0 += dz; b.z1 += dz; }
+  if (site && site.lineG) site.lineG.position.z = z - LINE_Z0;
+}
 // distance la plus courte entre un point et les fils de la ligne électrique
 export function wireDist(p) {
   const L = SITE.line;
@@ -183,6 +193,9 @@ function buildOperator(parent, hands) {
   f.headG = f.head;     // la vue « poste » cache la tête
   // le groupe n'est pas tourné : point de la main = pommeau − position du personnage
   hands.forEach((h, i) => f.atteindre(i, h.clone().sub(f.g.position)));
+  // après une chute (film de prévention) : debout sur le marchepied, mains sur les leviers
+  const at = hands.map((h) => h.clone().sub(f.g.position));
+  f.remettre = () => { f.relever(); f.g.quaternion.identity(); f.g.position.set(O.x, O.step, O.z); at.forEach((h, i) => f.atteindre(i, h)); };
   // marchepied grillagé (2 pieds)
   const sm = M(0x4b5258, { m: 0.6, r: 0.5 });
   box(0.66, 0.05, 0.62, sm, parent, O.x, O.step - 0.025, O.z);
@@ -342,17 +355,23 @@ export function buildSite(parent, hands) {
     for (const s of [-1, 1]) box(bd.x1 - bd.x0, 0.12, 0.05, red, g, (bd.x0 + bd.x1) / 2, bd.h + 0.06, zc + s * ((bd.z1 - bd.z0) / 2 - 0.025));
   }
   // ---- ligne électrique : poteaux de bois, traverse, isolateurs, 3 fils
+  // groupe à part : les films de prévention (src/films.js) rapprochent ou éloignent la ligne du camion (setLineZ)
+  const lg = out.lineG = new THREE.Group(); g.add(lg);
   {
     const L = SITE.line, wood = M(0x6b4f34, { r: 0.9 });
     for (const x of [-42, -14, 14, 42]) {
-      cyl(0.16, 10, wood, g, x, 5, L.z);
-      box(0.14, 0.14, 2.0, wood, g, x, L.y + 0.25, L.z);
-      for (const dz of L.dz) cyl(0.05, 0.2, M(0x7da2b8, { r: 0.3 }), g, x, L.y + 0.1, L.z + dz, 8);
+      cyl(0.16, 10, wood, lg, x, 5, L.z);
+      box(0.14, 0.14, 2.0, wood, lg, x, L.y + 0.25, L.z);
+      for (const dz of L.dz) cyl(0.05, 0.2, M(0x7da2b8, { r: 0.3 }), lg, x, L.y + 0.1, L.z + dz, 8);
     }
     out.wireMat = new THREE.MeshStandardMaterial({ color: 0x24272b, roughness: 0.6, metalness: 0.3, emissive: 0x000000 });
     for (const dz of L.dz) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 84, 8), out.wireMat); w.rotation.z = Math.PI / 2; w.position.set(0, L.y, L.z + dz); g.add(w);
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 84, 8), out.wireMat); w.rotation.z = Math.PI / 2; w.position.set(0, L.y, L.z + dz); lg.add(w);
     }
+    // distance d'approche (3 m autour des fils), montrée seulement dans les films : volume rouge transparent
+    const zone = out.lineZone = new THREE.Mesh(new THREE.CylinderGeometry(L.min, L.min, 84, 40, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xd0201a, transparent: true, opacity: 0.07, depthWrite: false }));
+    zone.rotation.z = Math.PI / 2; zone.scale.z = (L.min + 0.6) / L.min; zone.position.set(0, L.y, L.z); zone.visible = false; lg.add(zone);
   }
   // ---- roulotte de chantier
   {
@@ -372,7 +391,7 @@ export function buildSite(parent, hands) {
   }
   // ---- panneaux
   sign(g, signTexture(['ZONE DE LEVAGE', 'ACCÈS INTERDIT'], { fg: '#c4313a', border: '#c4313a', icon: walker2D('#1d1f22') }), -6.2, Z.z1 + 0.4, Math.PI, 1.3, 0.85);
-  sign(g, signTexture(['DANGER', 'LIGNE ÉLECTRIQUE', 'RESTEZ À 3 m'], { bg: '#ffffff', fg: '#1d1f22', border: '#c4313a', icon: bolt2D('#1d1f22') }), -10, SITE.line.z + 0.6, 0, 1.3, 0.9);
+  sign(lg, signTexture(['DANGER', 'LIGNE ÉLECTRIQUE', 'RESTEZ À 3 m'], { bg: '#ffffff', fg: '#1d1f22', border: '#c4313a', icon: bolt2D('#1d1f22') }), -10, SITE.line.z + 0.6, 0, 1.3, 0.9);
   sign(g, signTexture(['ÉPI OBLIGATOIRES', 'casque · bottes · dossard']), SITE.trailer.x + 3.6, SITE.trailer.z - 1.9, Math.PI, 1.3, 0.8);
   sign(g, signTexture(['CHARGE SUSPENDUE', 'NE PAS PASSER DESSOUS'], { fg: '#c4313a', border: '#c4313a' }), 7.2, Z.z1 + 0.4, Math.PI, 1.3, 0.75);
   // ---- personnages, cibles

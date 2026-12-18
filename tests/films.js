@@ -1,0 +1,171 @@
+// Test des films de prévention (partie E, src/films.js) : le bouton « Voir le film » du cas, le passage
+// « Ce qui peut arriver » (contact avec la ligne électrique), le passage « Le bon geste » (la grue reste loin
+// des fils, la palette est posée au dépôt C), l'écran de fin, le retour à la question du cas, la pause (Espace),
+// la sortie (Échap) et le simulateur remis comme avant.
+// Usage : node tests/films.js   (Playwright requis : npm i --no-save playwright)
+// Les captures d'écran vont dans tests/captures/films-*.png (ignoré par git).
+const path = require('path');
+const fs = require('fs');
+const { chromium, devices } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const URL = 'file://' + path.join(ROOT, 'index.html');
+const OUT = path.join(__dirname, 'captures');
+fs.mkdirSync(OUT, { recursive: true });
+
+let fails = 0;
+const fail = (m) => { fails++; console.error('✖ ' + m); };
+const ok = (m) => console.log('✔ ' + m);
+const check = (c, m) => (c ? ok(m) : fail(m));
+
+// fait tourner la scène (1/30 s par pas) jusqu'à la condition, en notant la plus petite distance aux fils du passage
+async function stepUntil(p, cond, max = 6000) {
+  return p.evaluate(([cond, max]) => {
+    const F = app.free, film = app.films, done = new Function('F', 'film', 'return ' + cond);
+    const s = window.__fs || (window.__fs = { min: {}, contact: null, fell: false });
+    let i = 0;
+    for (; i < max && !done(F, film); i++) {
+      app.truck.update(1 / 30, 0); F.update(1 / 30);
+      if (film.on && film.ph && film.t > 0.3) s.min[film.ph] = Math.min(s.min[film.ph] ?? 99, F.wireD);   // après la mise en place de la scène
+      if (film.zap && !s.contact) s.contact = { t: +film.t.toFixed(2), d: +F.wireD.toFixed(3) };
+      if (film.zap && film.zap.fell) s.fell = true;
+      if (film.on && film.ph) s['t_' + film.ph] = +film.t.toFixed(2);
+    }
+    return { steps: i, reached: done(F, film), ph: film.ph, t: film.t && +film.t.toFixed(2), s };
+  }, [cond, max]);
+}
+// une image : le film est mis en pause le temps de la capture (la boucle de la page continue de dessiner)
+async function shot(p, name) {
+  await p.evaluate(() => { if (app.films.on) app.films.paused = true; });
+  await p.waitForTimeout(350);
+  await p.screenshot({ path: path.join(OUT, `films-${name}.png`) });
+  await logImage(p, name);
+  await p.evaluate(() => { if (app.films.on) app.films.paused = false; });
+}
+// FILMS_IMAGES_LOG=1 (tests automatiques) : l'image aussi dans le journal, en JPEG base64 entre deux repères,
+// pour la relire sans télécharger les captures
+async function logImage(p, name) {
+  if (!process.env.FILMS_IMAGES_LOG) return;
+  const buf = await p.screenshot({ type: 'jpeg', quality: 55 });
+  console.log(`=== IMAGE films-${name}.jpg ===\n${buf.toString('base64')}\n=== FIN IMAGE ===`);
+}
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const p = await ctx.newPage();
+  await p.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|fonts\.g|mp3|audio/i.test(m.text())) errs.push(m.text()); });
+  await p.goto(URL);
+  await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+  await p.evaluate(() => { app.ensure3D(); app.settings.demoVoice = false; app.selectTab('accidents'); app.showCase(app.caseIndex('ligne')); });
+  await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(OUT, 'films-cas.png') });
+  await logImage(p, 'films-cas.png'.replace('films-', '').replace('.png', ''));
+  check(await p.locator('#case-slide .cg-film').isVisible(), 'Prévention : bouton « Voir le film » dans le cas de la ligne électrique');
+
+  // ---------------------------------------------------------------- passage « Ce qui peut arriver »
+  await p.click('#case-slide .cg-film');
+  await p.waitForTimeout(300);
+  const st = await p.evaluate(() => ({
+    film: document.body.classList.contains('film-on') && !!app.films.on && app.mode === 'free',
+    ph: app.films.ph, cap: !document.querySelector('#demo-cap').classList.contains('hidden'),
+    hud: getComputedStyle(document.querySelector('#hud-steps')).display,
+    segs: document.querySelectorAll('#demo-tl .dtl-seg').length, stops: document.querySelectorAll('#demo-tl .dtl-stop').length,
+    lineZ: app.free.site.lineG.position.z, zone: app.free.site.lineZone.visible,
+    hooked: !!app.free.load,
+  }));
+  check(st.film && st.ph === 'bad' && st.cap, 'film ouvert sur « Ce qui peut arriver », lecteur en bas');
+  check(st.hud === 'none', 'panneaux du simulateur cachés pendant le film');
+  check(st.segs === 2 && st.stops >= 2, `barre du film : 2 passages, ${st.stops} moments clés`);
+  check(st.zone && st.hooked, 'zone de 3 m autour des fils visible, palette accrochée');
+  console.log('  début', JSON.stringify(st));
+  let r = await stepUntil(p, 'film.t > 2.5');
+  await shot(p, '1-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /mauvais levier/.test(film.F.pilot.a.cap || '')");
+  await stepUntil(p, 'film.t > ' + (r.t + 2.5));
+  await shot(p, '1-levier');
+  r = await stepUntil(p, 'film.zap && film.zap.t > 0.4');
+  await shot(p, '1-contact');
+  r = await stepUntil(p, 'film.zap && film.zap.t > 2.2');
+  await shot(p, '1-operateur');
+  r = await stepUntil(p, "film.ph === 'good'");
+  console.log('  passage 1', JSON.stringify(r.s));
+  check(r.s.contact && r.s.contact.d < 0.18, `contact avec un fil (${JSON.stringify(r.s.contact)})`);
+  check(r.s.fell, 'opérateur électrisé : il tombe du marchepied');
+
+  // ---------------------------------------------------------------- passage « Le bon geste »
+  r = await stepUntil(p, 'film.t > 3');
+  await shot(p, '1-bon-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /pose la palette/.test(film.F.pilot.a.cap || '')");
+  await shot(p, '1-bon-depot');
+  r = await stepUntil(p, 'film.ended', 9000);
+  console.log('  passage 2', JSON.stringify(r.s));
+  check(r.reached, 'le bon geste va jusqu\'au bout');
+  check(r.s.min.good > 3, `bon geste : la grue reste à plus de 3 m des fils (au plus près ${r.s.min.good && r.s.min.good.toFixed(2)} m)`);
+  const pal = await p.evaluate(() => {
+    const L = app.free.loads.find((l) => l.def.id === 'blocs');
+    return { x: L.x, z: L.z, y: L.y, hooked: !!app.free.load };
+  });
+  check(Math.abs(pal.x - -1.5) < 2.6 && Math.abs(pal.z - -7.2) < 1.2 && !pal.hooked, `palette posée au dépôt C et décrochée (${pal.x.toFixed(2)}, ${pal.z.toFixed(2)})`);
+  await p.waitForTimeout(300);
+  check(await p.locator('#demo-end').isVisible(), 'écran de fin : le bon geste en résumé');
+  await p.screenshot({ path: path.join(OUT, 'films-1-fin.png') });
+  await logImage(p, 'films-1-fin.png'.replace('films-', '').replace('.png', ''));
+  console.log(`  durées (sans voix, phrases de 0,2 s) : passage 1 ${r.s.t_bad} s, passage 2 ${r.s.t_good} s`);
+
+  // ---------------------------------------------------------------- retour à la question du cas, simulateur remis
+  await p.click('#demo-end [data-film="question"]');
+  await p.waitForTimeout(400);
+  const back = await p.evaluate(() => ({
+    off: !document.body.classList.contains('film-on') && !app.films.on && app.mode === 'menu',
+    asked: !!document.querySelector('#case-slide.cg-asked'),
+    lineZ: app.free.site.lineG.position.z, zone: app.free.site.lineZone.visible,
+    seen: !!(app.films.seen && app.films.seen.ligne),
+  }));
+  check(back.off && back.asked, 'retour à la page Prévention, question du cas ouverte');
+  check(back.lineZ === 0 && !back.zone, 'ligne électrique remise à sa place');
+  check(back.seen, 'film marqué comme vu');
+  await p.screenshot({ path: path.join(OUT, 'films-question.png') });
+  await logImage(p, 'films-question.png'.replace('films-', '').replace('.png', ''));
+  await p.evaluate(() => app.openSim('libre'));
+  await p.waitForTimeout(500);
+  const sim = await p.evaluate(() => ({ free: app.mode === 'free' && !app.films.on, loads: app.free.loads.every((l) => l.obj.visible && l.y > -1), hud: getComputedStyle(document.querySelector('#hud-steps')).display }));
+  check(sim.free && sim.loads && sim.hud !== 'none', 'simulateur : charges et panneaux revenus');
+  await p.evaluate(() => app.selectTab('accidents'));
+
+  // ---------------------------------------------------------------- pause (Espace) et sortie (Échap)
+  await p.evaluate(() => { app.showCase(app.caseIndex('ligne')); });
+  await p.click('#case-slide .cg-film');
+  await p.waitForTimeout(300);
+  await p.mouse.click(683, 300);
+  await p.keyboard.press('Space');
+  const paused = await p.evaluate(() => app.films.paused);
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(300);
+  const closed = await p.evaluate(() => !app.films.on && app.mode === 'menu');
+  check(paused, 'Espace met le film en pause');
+  check(closed, 'Échap ferme le film');
+  await ctx.close();
+
+  // ---------------------------------------------------------------- téléphone à l'horizontale
+  const c2 = await b.newContext({ ...devices['iPhone 13 landscape'] });
+  const p2 = await c2.newPage();
+  await p2.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));
+  p2.on('pageerror', (e) => errs.push('iPhone : ' + e.message));
+  await p2.goto(URL);
+  await p2.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+  await p2.evaluate(() => { app.ensure3D(); app.settings.demoVoice = false; app.films.open(0); });
+  await stepUntil(p2, 'film.t > 2.5');
+  await shot(p2, 'iphone-paysage');
+  const wide = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  check(!wide, 'iPhone à l\'horizontale : aucun débordement');
+  await c2.close();
+
+  await b.close();
+  if (errs.length) fail('erreurs dans la page : ' + errs.slice(0, 5).join(' | '));
+  console.log(fails ? `\n${fails} échec(s)` : '\nFilms de prévention : tout est bon');
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -11,6 +11,7 @@ const { exercises } = await import('../src/libre-ex.js');
 const { partVoice } = await import('../src/explore.js');
 const { tourTexts } = await import('../src/tour.js');
 const { pilotTexts } = await import('../src/pilote.js');
+const { filmTexts } = await import('../src/films.js');
 const { clean, forVoice, voiceKey } = await import('../src/voice-text.js');
 
 // texte lu d'une consigne du simulateur : même transformation que FreeCrane.keyText(t, false) (src/libre.js)
@@ -42,6 +43,7 @@ const texts = [
   exerciseEndVoice(true), exerciseEndVoice(false),              // fin d'un défi (sans score ni verdict)
   ...tourTexts(),   // visite guidée de l'écran du simulateur
   ...pilotTexts(),  // démonstration d'une mission (src/pilote.js)
+  ...filmTexts(),   // films de prévention (src/films.js)
 ].filter(Boolean);
 
 const seen = new Map();

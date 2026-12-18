@@ -962,3 +962,44 @@ body.student .defi-card .seen-mark { display: none; }
 .cg-case .th-fig.cg-good svg { max-height: 100%; min-height: 0; }
 .cg-case .cg-qe > .th-fig.cg-good { margin: 0 0 10px; max-width: 520px; }
 .cg-case .th-fig.cg-good figcaption .good { color: #2e7d32; }
+
+/* Films de prévention (partie E, src/films.js) : la scène du simulateur sans ses panneaux, la phrase en haut,
+   le lecteur du chariot élévateur en bas (#demo-cap, styles de base dans style-chariot.css), l'écran de fin #demo-end */
+body.film-on #free #hud > :not(#film-now):not(#demo-cap) { display: none !important; }
+body.film-on #free #hud::before, body.film-on #free #auto-cap, body.film-on #free .fr-pad { display: none !important; }
+/* téléphone à la verticale : le message « Tournez votre appareil » reste, comme au simulateur */
+#free #film-now { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: min(820px, calc(100% - 24px)); pointer-events: auto;
+  background: linear-gradient(180deg, rgba(22, 30, 42, .92), rgba(8, 12, 18, .88)); border: 1px solid rgba(255, 255, 255, .1); border-left: 5px solid #ff5a4e;
+  border-radius: 12px; padding: 12px 16px; color: #f2f5f8; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); zoom: var(--ui-scale); }
+#free #film-now.good { border-left-color: #34d07a; }
+#free #film-now .fn-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+#free #film-now .fn-tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #ff5a4e; color: #14171a; }
+#free #film-now .fn-tag.good { background: #34d07a; }
+#free #film-now .fn-risk { color: #ffb4ad; font-weight: 600; }
+#free #film-now.good .fn-risk { display: none; }
+#free #film-now .fn-line { margin: 6px 0 0; font-size: 20px; line-height: 1.35; font-weight: 600; }
+/* téléphone à l'horizontale : une phrase plus petite, la scène reste visible */
+@media (max-height: 500px) { #free #film-now { top: 6px; padding: 6px 12px; } #free #film-now .fn-head { font-size: 12px; } #free #film-now .fn-tag { font-size: 10px; } #free #film-now .fn-line { font-size: 15px; margin-top: 3px; } }
+#free #film-now.alert .fn-line { color: #ffb4ad; }
+#free #film-now.win .fn-line { color: #9ff0c1; }
+#free #demo-cap { pointer-events: auto; }
+#demo-cap .dtl-seg i { position: relative; overflow: visible; }
+#demo-cap .dtl-seg .dtl-stop { position: absolute; top: -3px; width: 3px; height: 11px; margin-left: -1.5px; border-radius: 2px; background: #ff5a4e; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+#demo-cap .dtl-seg.good .dtl-stop { background: #34d07a; }
+#demo-cap #dtl-range { pointer-events: none; }
+/* contact avec la ligne : un seul éclair qui s'éteint, sans clignotement */
+#film-flash { position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 40%, rgba(220, 240, 255, .85), rgba(120, 180, 255, .35) 60%, rgba(60, 110, 200, 0)); }
+#film-flash.on { animation: film-flash 1.2s ease-out forwards; }
+@keyframes film-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #film-flash.on { animation: none; opacity: 0; } }
+#demo-end h2 { margin: 2px 0 4px; }
+#demo-end .cg-risk { margin: 0 0 10px; color: #c62828; font-weight: 600; }
+#demo-end h4 { margin: 10px 0 4px; }
+#demo-end .cg-lessons { margin: 0; padding-left: 20px; }
+#demo-end .cg-lessons li { margin: 4px 0; }
+/* page Prévention : bouton du film à côté de la question */
+.cg-case .cg-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+body:not(.phone-ui):not(.sec-stack) .cg-case .cg-acts .cg-ask { margin-top: 0; }
+.cg-case .cg-film { font-size: calc(var(--read, 18px) * .9); }
+.cg-case.cg-asked .cg-acts .cg-film { display: none; }
+.cg-case .cg-film.seen::after { content: ' ✓'; }

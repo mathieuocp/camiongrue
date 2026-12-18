@@ -77,9 +77,10 @@ export class CraneCam {
   }
   // gros plan sur le point critique : pts() relu à chaque image ; o.yaw (direction de la caméra, sinon de côté),
   // o.pitch, o.min (distance minimale, m), o.hold, o.name (vérifié par les tests : this.shots)
+  // o.wide : plan d'ensemble (films de prévention, src/films.js), cadré comme le plan Objectif
   gros(pts, o = {}) {
     if (this.mode !== 'cameraman' || reducedMotion()) return false;
-    this.obj = { t: 0, pts, out: null, k0: 0, k: 0, tight: true, keep: true, hold: o.hold || GROS.hold, yaw: o.yaw, pitch: o.pitch ?? 0.38, min: o.min || 3, name: o.name };
+    this.obj = { t: 0, pts, out: null, k0: 0, k: 0, tight: !o.wide, keep: true, hold: o.hold || GROS.hold, yaw: o.yaw, pitch: o.pitch ?? 0.38, min: o.min || 3, name: o.name };
     (this.shots = this.shots || []).push(o.name || '?');
     return true;
   }

@@ -430,6 +430,7 @@ export class FreeCrane {
     this.layoutKey = null;
   }
   exit() {
+    if (this.film) this.film.cleanup();   // film de prévention (src/films.js) : la scène revient comme avant
     this.discovery = null;
     if (this.app.tour && this.app.tour.on) this.app.tour.close();
     this.stopDemo();
@@ -970,6 +971,7 @@ export class FreeCrane {
   }
   // fautes : comptées une fois par événement (délai de 3 s pour un même sujet)
   fault(id) {
+    if (this.film) return;   // film de prévention : rien n'est noté
     const F = FREE_FAULTS[id];
     if (!F || (this.ex && this.ex.allow && this.ex.allow.includes(id)) || this.done) return;
     const now = this.time;
@@ -1076,6 +1078,7 @@ export class FreeCrane {
 
   // ico : pictogramme devant le texte (phone-ui.js, SPRITE), jamais un nom de touche
   msg(t, speak = false, level = '', ico = '') {
+    if (this.film) return;   // film de prévention : seules ses phrases s'affichent
     if (t === this.lastMsg) { this.msgT = Math.max(this.msgT || 0, 4); return; }
     if (this.lastMsg) this.addLog(this.lastMsg, this.lastLevel ? `cl-${this.lastLevel}` : '');
     this.lastMsg = t; this.lastLevel = level; this.lastIco = ico; this.msgT = level ? 9 : 7;
@@ -1288,11 +1291,14 @@ export class FreeCrane {
     if (this.tourWas && !tourOn && this.ex && !this.done) this.showObjectif();
     this.tourWas = tourOn;
     if (this.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.syncHud(); this.syncGuideText(); this.layout(); return; }
+    // film de prévention en pause (src/films.js) : la scène et la voix s'arrêtent là où elles sont
+    if (this.film && this.film.paused) { tr.leverTilt = [0, 0, 0, 0, 0, 0]; this.updateCam(dt); this.layout(); return; }
     this.time += dt;
     // démonstration : le pilote remplace la personne aux commandes (mêmes entrées)
     if (this.pilot) {
       Object.assign(inp, this.pilot.input(dt));
-      if (this.pilot.done && !this.autoBusy()) this.autoEnd();   // la dernière phrase est dite jusqu'au bout
+      if (this.film) { if (this.pilot.done && !this.film.busy()) this.film.phaseDone(); }
+      else if (this.pilot.done && !this.autoBusy()) this.autoEnd();   // la dernière phrase est dite jusqu'au bout
     }
     if (this.lastMsg && (this.msgT -= dt) <= 0) {
       this.addLog(this.lastMsg, this.lastLevel ? `cl-${this.lastLevel}` : '');
@@ -1320,6 +1326,7 @@ export class FreeCrane {
     this.updateCam(dt);
     this.syncHud();
     this.layout();
+    if (this.film) this.film.tick(dt);   // après rules() : les effets du film (contact avec un fil) restent visibles
   }
 
   // un pas de physique : commandes (rampe), limiteur, obstacles, moufle et charge
