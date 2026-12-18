@@ -325,7 +325,7 @@ export const ACCIDENTS = [
     ],
     c: 0,
     e: "Un collègue, des gants ou une télécommande n'arrêtent pas un courant à haute tension. La position du camion, choisie avant de lever, vous protège. La flèche reste hors de la distance d'approche, même après une erreur de mouvement.",
-    lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, touchez le camion ou le sol, un seul à la fois. Le courant passerait par votre corps.", "Faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Le sol autour reste sous tension."],
+    lessons: ["Placez le camion-grue pour que la flèche, même toute déployée, reste hors de la distance d'approche.", "Avant de lever, appelez le distributeur d'électricité si la tension est inconnue. Appelez-le aussi si le travail doit se faire plus près. Il peut alors mettre la ligne hors tension.", "Après un contact, ne touchez jamais le camion et le sol en même temps. Le courant passerait par votre corps.", "Faites reculer tout le monde loin du camion-grue, de la charge et des câbles. Le sol autour reste sous tension."],
   },
   {
     id: 'fourches', ref: 'Rapport d’enquête de la CNESST EN004130', year: 2016, place: 'Livraison de matériaux',
