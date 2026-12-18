@@ -7,7 +7,8 @@
  * - Ordinateur, Android, iPad : l'API plein écran (requestFullscreen ou webkitRequestFullscreen).
  * - iPhone (aucune API pour une page) : le bouton plein écran ouvre une aide en images pour ajouter la formation
  *   à l'écran d'accueil ; ouverte depuis son icône, elle s'affiche sans barres du navigateur (app.webmanifest).
- * - Déjà ouverte depuis l'écran d'accueil : le bouton plein écran (.fs-btn) est caché.
+ * - Téléphone : la feuille « Options » (#m-sheet) reçoit une ligne « Plein écran » (.pe-row), car .fs-btn y est caché.
+ * - Déjà ouverte depuis l'écran d'accueil : le bouton plein écran (.fs-btn) et la ligne sont cachés.
  * Aucune fenêtre ne s'ouvre toute seule.
  * API : window.pleinEcran = { possible, actif, app, aideSeulement, basculer(), aide(), fermer() } ;
  * l'événement « pleinecran » (document) annonce tout changement (pour mettre le bouton à jour).
@@ -24,7 +25,7 @@
 
   const css = doc.createElement('style');
   css.textContent = `
-  html.pe-app .fs-btn, html.pe-aucun .fs-btn { display: none !important; }
+  html.pe-app .fs-btn, html.pe-aucun .fs-btn, html.pe-app .pe-row, html.pe-aucun .pe-row { display: none !important; }
   #pe-aide { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center;
     padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
     background: rgba(8, 12, 18, .62); }
@@ -156,7 +157,38 @@
     return Promise.resolve(false);
   }
 
+  // ---------- ligne de la feuille « Options » (téléphone) ----------
+  const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="width:22px;height:22px"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+  let row = null;
+  const majLigne = () => {
+    if (!row) return;
+    const on = !!fsEl();
+    row.querySelector('.pe-lab').firstChild.textContent = on ? 'Quitter le plein écran' : 'Plein écran';
+    row.querySelector('small').textContent = pe.aideSeulement ? "Ajoutez la formation à l'écran d'accueil." : 'Sans les barres du navigateur.';
+  };
+  const ligne = () => {
+    if (row && row.isConnected) return true;
+    const sh = doc.getElementById('m-sheet');
+    if (!sh) return false;
+    const font = sh.querySelector('.ms-font');
+    const grp = font ? font.parentNode : sh.querySelector('.ms-group');
+    if (!grp) return false;
+    row = doc.createElement('button');
+    row.type = 'button';
+    row.className = 'ms-row pe-row';
+    row.innerHTML = `<span class="ms-ico">${ICO}</span><span class="ms-lab pe-lab">Plein écran<small></small></span>`;
+    row.addEventListener('click', () => {
+      const ok = sh.querySelector('.ms-close');
+      if (ok) ok.click();
+      basculer();
+    });
+    if (font) font.after(row); else grp.appendChild(row);
+    majLigne();
+    return true;
+  };
+
   const etat = () => {
+    majLigne();
     root.classList.toggle('pe-app', app());
     root.classList.toggle('pe-aucun', !app() && !api && !ios);
     doc.dispatchEvent(new CustomEvent('pleinecran', { detail: { actif: pe.actif, app: app() } }));
@@ -169,6 +201,11 @@
     basculer, aide, fermer,
   };
   window.pleinEcran = pe;
+  if (!ligne()) {
+    const obs = new MutationObserver(() => { if (ligne()) obs.disconnect(); });
+    const go = () => { if (!ligne()) obs.observe(doc.body, { childList: true, subtree: true }); };
+    if (doc.body) go(); else doc.addEventListener('DOMContentLoaded', go);
+  }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => doc.addEventListener(ev, etat));
   ['fullscreen', 'standalone'].forEach((m) => { const q = mq(`(display-mode: ${m})`); if (q.addEventListener) q.addEventListener('change', etat); });
   etat();
