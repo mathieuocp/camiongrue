@@ -157,9 +157,11 @@ async function logImage(p, name) {
   await shot(p, '2-dessus');
   r = await stepUntil(p, 'film.fall && film.fall.t > 0.45');
   await shot(p, '2-chute');
-  r = await stepUntil(p, 'film.fall && film.fall.done && film.fall.t > 2');
+  r = await stepUntil(p, 'film.fall && film.fall.done');
+  await stepUntil(p, 'film.t > ' + (r.t + 1.5));
   await shot(p, '2-tombee');
   r = await stepUntil(p, "film.ph === 'good'");
+  check(r.reached, 'film 2 : le passage au bon geste arrive');
   console.log('  film 2, passage 1', JSON.stringify(r.s));
   check(r.s.op_bad !== undefined && r.s.op_bad < 0.6, `film 2 : la palette passe au-dessus du travailleur (${r.s.op_bad && r.s.op_bad.toFixed(2)} m)`);
   check(r.s.landed && Math.abs(r.s.landed.y - 1.38) < 0.05 && r.s.landed.fell, `film 2 : la palette tombe sur le plateau, le travailleur tombe (${JSON.stringify(r.s.landed)})`);

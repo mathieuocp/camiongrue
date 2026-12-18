@@ -342,7 +342,7 @@ export class FilmPlayer {
     L.y += Z.vy * dt;
     L.obj.rotation.x = -Z.side * Math.min(0.32, Z.t * 0.5);   // le paquet bascule du côté de la personne
     const fl = F.floorUnder(L, L.x, L.z);
-    if (Z.who && !Z.hit && L.y < Z.who.g.position.y + 1.9) { Z.hit = true; Z.who.tomber({ x: 0, z: Z.side }); }
+    if (Z.who && !Z.hit && L.y < Z.who.g.position.y + 2.7) { Z.hit = true; Z.who.tomber({ x: 0, z: Z.side }); }
     if (L.y <= fl) { L.y = fl; Z.done = true; L.obj.rotation.x = -Z.side * 0.22; }
     L.obj.position.set(L.x, L.y, L.z);
   }
