@@ -932,7 +932,7 @@ body:not(.mobile) #brief .modal.cg-brief { display: block; width: min(1280px, 10
 #brief .bd-btn.on { outline: 3px solid var(--accent, #2b7399); outline-offset: -1px; }
 @media (max-width: 900px) { .pb-body { grid-template-columns: 1fr; } }
 body:not(.mobile) #inspection .modal.insp-modal.steps-below > .insp-steps { grid-column: 1 / -1; justify-content: flex-start; margin-top: 0; }
-body:not(.mobile) #inspection .steps-below .insp-steps { flex-wrap: nowrap; gap: 4px; margin-bottom: 8px; }
+body:not(.mobile) #inspection .steps-below .insp-steps { flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 body:not(.mobile) #inspection .steps-below .insp-steps li { font-size: 13px; padding: 3px 10px 3px 3px; white-space: nowrap; }
 body:not(.mobile) #inspection .steps-below .insp-steps li span { width: 20px; height: 20px; font-size: 11px; }
 body:not(.mobile) #inspection .steps-below > h2 { font-size: 22px; margin-bottom: 4px; }
