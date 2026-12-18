@@ -370,7 +370,7 @@ export function buildSite(parent, hands) {
     }
     // distance d'approche (3 m autour des fils), montrée seulement dans les films : volume rouge transparent
     const zone = out.lineZone = new THREE.Mesh(new THREE.CylinderGeometry(L.min, L.min, 84, 40, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xd0201a, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0xd0201a, transparent: true, opacity: 0.07, depthWrite: false }));
     zone.rotation.z = Math.PI / 2; zone.scale.z = (L.min + 0.6) / L.min; zone.position.set(0, L.y, L.z); zone.visible = false; lg.add(zone);
   }
   // ---- roulotte de chantier

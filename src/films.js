@@ -223,7 +223,9 @@ export class FilmPlayer {
     this.zap = { t: 0, p, w, g, arcs, light };
     const fl = $('#film-flash');
     fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
-    F.cams.gros(() => [p, w, V(p.x, p.y - 2, p.z)], { name: 'film', hold: 1.6, min: 4 });
+    // l'arc et l'opérateur dans le même plan : le courant va du fil jusqu'à la personne aux leviers
+    const O = SITE.operator;
+    F.cams.gros(() => [p, w, V(O.x - 0.8, 0, O.z - 0.8), V(O.x + 0.8, 2, O.z + 0.4)], { name: 'film', hold: 4, min: 6 });
   }
   zapTick(dt) {
     const Z = this.zap;
@@ -250,7 +252,6 @@ export class FilmPlayer {
     if (Z.t > 0.25 && !Z.fell) {
       Z.fell = true;
       site.operator.tomber({ x: 0.15, z: -1 });
-      this.F.cams.gros(() => { const O = SITE.operator; return [V(O.x - 1.2, 0, O.z - 1.8), V(O.x + 1.2, 2.2, O.z + 0.6), V(this.F.tipW.x, 4, this.F.tipW.z)]; }, { name: 'film', hold: 3.2, min: 5, pitch: 0.3 });
     }
     site.operator.majChute(dt);
   }
@@ -329,6 +330,7 @@ export class FilmPlayer {
     $('#demo-tl').classList.toggle('paused', !!this.paused);
     const tag = $('#film-tag');
     tag.textContent = LABEL[this.ph]; tag.className = `fn-tag ${this.ph}`;
+    $('#film-now').classList.toggle('good', this.ph === 'good');
     const b = $('#demo-tl [data-film="play"]');
     if (b) { b.title = this.paused ? 'Lecture (Espace)' : 'Pause (Espace)'; b.setAttribute('aria-label', this.paused ? 'Lecture' : 'Pause'); }
   }

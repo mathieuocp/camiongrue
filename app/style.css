@@ -966,7 +966,8 @@ body.student .defi-card .seen-mark { display: none; }
 /* Films de prévention (partie E, src/films.js) : la scène du simulateur sans ses panneaux, la phrase en haut,
    le lecteur du chariot élévateur en bas (#demo-cap, styles de base dans style-chariot.css), l'écran de fin #demo-end */
 body.film-on #free #hud > :not(#film-now):not(#demo-cap) { display: none !important; }
-body.film-on #free #hud::before, body.film-on #free #auto-cap { display: none !important; }
+body.film-on #free #hud::before, body.film-on #free #auto-cap, body.film-on #free .fr-pad { display: none !important; }
+/* téléphone à la verticale : le message « Tournez votre appareil » reste, comme au simulateur */
 #free #film-now { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: min(820px, calc(100% - 24px)); pointer-events: auto;
   background: linear-gradient(180deg, rgba(22, 30, 42, .92), rgba(8, 12, 18, .88)); border: 1px solid rgba(255, 255, 255, .1); border-left: 5px solid #ff5a4e;
   border-radius: 12px; padding: 12px 16px; color: #f2f5f8; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); zoom: var(--ui-scale); }
@@ -977,6 +978,8 @@ body.film-on #free #hud::before, body.film-on #free #auto-cap { display: none !i
 #free #film-now .fn-risk { color: #ffb4ad; font-weight: 600; }
 #free #film-now.good .fn-risk { display: none; }
 #free #film-now .fn-line { margin: 6px 0 0; font-size: 20px; line-height: 1.35; font-weight: 600; }
+/* téléphone à l'horizontale : une phrase plus petite, la scène reste visible */
+@media (max-height: 500px) { #free #film-now { top: 6px; padding: 6px 12px; } #free #film-now .fn-head { font-size: 12px; } #free #film-now .fn-tag { font-size: 10px; } #free #film-now .fn-line { font-size: 15px; margin-top: 3px; } }
 #free #film-now.alert .fn-line { color: #ffb4ad; }
 #free #film-now.win .fn-line { color: #9ff0c1; }
 #free #demo-cap { pointer-events: auto; }
