@@ -107,8 +107,11 @@ const HELPERS = `
     click('#insp-submit');
     const tops = [...document.querySelectorAll('#insp-list .ic')].map((c) => Math.round(c.getBoundingClientRect().top));
     r.cards = tops.length; r.rows = new Set(tops).size; r.art = document.querySelectorAll('#insp-list .ic .ic-svg').length;
-    document.querySelectorAll('#insp-list .ic .choice button[data-v="ok"]').forEach((x) => x.click());
-    click('#insp-submit'); click('#insp-submit');
+    // chaque page de cartes : tout conforme, puis Suivant, jusqu'au résultat
+    for (let i = 0; i < 6 && !document.querySelector('#insp-list .insp-verdict'); i++) {
+      document.querySelectorAll('#insp-list .ic .choice button[data-v="ok"]').forEach((x) => x.click());
+      click('#insp-submit');
+    }
     r.result = !!document.querySelector('#insp-list .insp-verdict') && !/points?\b|score|\(−/i.test(document.querySelector('#inspection').textContent);
     click('#insp-submit');
     const bf = document.querySelector('#brief');
