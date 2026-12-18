@@ -960,6 +960,7 @@ class App {
   showCase(i, user = false) {
     const c = ACCIDENTS[i], box = $('#case-slide');
     this.caseIdx = i;
+    box.classList.remove('cg-asked', 'cg-done');   // nouveau cas : les faits d'abord, puis la question
     const order = shuffle(c.a.map((_, k) => k));
     box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma simplifie la situation pour la formation.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma simplifie la situation pour la formation.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)}${c.year ? ` · ${c.year}` : ''}</div><h3>${esc(c.title)}</h3>${c.risk ? `<p class="cg-risk">${esc(c.risk)}</p>` : ''}

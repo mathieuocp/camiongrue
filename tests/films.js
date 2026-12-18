@@ -26,7 +26,7 @@ async function stepUntil(p, cond, max = 6000) {
     let i = 0;
     for (; i < max && !done(F, film); i++) {
       app.truck.update(1 / 30, 0); F.update(1 / 30);
-      if (film.on && film.ph) s.min[film.ph] = Math.min(s.min[film.ph] ?? 99, F.wireD);
+      if (film.on && film.ph && film.t > 0.3) s.min[film.ph] = Math.min(s.min[film.ph] ?? 99, F.wireD);   // après la mise en place de la scène
       if (film.zap && !s.contact) s.contact = { t: +film.t.toFixed(2), d: +F.wireD.toFixed(3) };
       if (film.zap && film.zap.fell) s.fell = true;
       if (film.on && film.ph) s['t_' + film.ph] = +film.t.toFixed(2);
@@ -39,7 +39,15 @@ async function shot(p, name) {
   await p.evaluate(() => { if (app.films.on) app.films.paused = true; });
   await p.waitForTimeout(350);
   await p.screenshot({ path: path.join(OUT, `films-${name}.png`) });
+  await logImage(p, name);
   await p.evaluate(() => { if (app.films.on) app.films.paused = false; });
+}
+// FILMS_IMAGES_LOG=1 (tests automatiques) : l'image aussi dans le journal, en JPEG base64 entre deux repères,
+// pour la relire sans télécharger les captures
+async function logImage(p, name) {
+  if (!process.env.FILMS_IMAGES_LOG) return;
+  const buf = await p.screenshot({ type: 'jpeg', quality: 55 });
+  console.log(`=== IMAGE films-${name}.jpg ===\n${buf.toString('base64')}\n=== FIN IMAGE ===`);
 }
 
 (async () => {
@@ -55,6 +63,7 @@ async function shot(p, name) {
   await p.evaluate(() => { app.ensure3D(); app.settings.demoVoice = false; app.selectTab('accidents'); app.showCase(app.caseIndex('ligne')); });
   await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(OUT, 'films-cas.png') });
+  await logImage(p, 'films-cas.png'.replace('films-', '').replace('.png', ''));
   check(await p.locator('#case-slide .cg-film').isVisible(), 'Prévention : bouton « Voir le film » dans le cas de la ligne électrique');
 
   // ---------------------------------------------------------------- passage « Ce qui peut arriver »
@@ -104,6 +113,7 @@ async function shot(p, name) {
   await p.waitForTimeout(300);
   check(await p.locator('#demo-end').isVisible(), 'écran de fin : le bon geste en résumé');
   await p.screenshot({ path: path.join(OUT, 'films-1-fin.png') });
+  await logImage(p, 'films-1-fin.png'.replace('films-', '').replace('.png', ''));
   console.log(`  durées (sans voix, phrases de 0,2 s) : passage 1 ${r.s.t_bad} s, passage 2 ${r.s.t_good} s`);
 
   // ---------------------------------------------------------------- retour à la question du cas, simulateur remis
@@ -119,6 +129,7 @@ async function shot(p, name) {
   check(back.lineZ === 0 && !back.zone, 'ligne électrique remise à sa place');
   check(back.seen, 'film marqué comme vu');
   await p.screenshot({ path: path.join(OUT, 'films-question.png') });
+  await logImage(p, 'films-question.png'.replace('films-', '').replace('.png', ''));
   await p.evaluate(() => app.openSim('libre'));
   await p.waitForTimeout(500);
   const sim = await p.evaluate(() => ({ free: app.mode === 'free' && !app.films.on, loads: app.free.loads.every((l) => l.obj.visible && l.y > -1), hud: getComputedStyle(document.querySelector('#hud-steps')).display }));

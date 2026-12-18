@@ -143,6 +143,7 @@ export class FilmPlayer {
     F.reset(true);   // stabilisateurs sortis sur leur calage
     this.zapOff();
     this.scene(P);
+    F.wireD = 99;   // distance aux fils recalculée à la prochaine image (FreeCrane.rules)
     F.cams.reset(); F.cam = 'cameraman'; F.setCam('cameraman', true);
     const intro = ph === 'bad' ? { cap: f.predict, say: FILM_VOICE.bad(f, this.i) } : { cap: `Cette fois, le bon geste : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`, say: FILM_VOICE.good(f) };
     F.pilot = new Pilot(F, [intro, ...P.plan(this)]);

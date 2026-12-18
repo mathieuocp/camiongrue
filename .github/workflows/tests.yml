@@ -62,6 +62,8 @@ jobs:
       - name: Films de prévention
         if: ${{ !cancelled() }}
         run: npm run test:films
+        env:
+          FILMS_IMAGES_LOG: '1'   # images des films aussi dans le journal (relecture sans télécharger les captures)
 
       - name: Captures d'écran
         if: always()
