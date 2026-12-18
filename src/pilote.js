@@ -69,7 +69,7 @@ export const DEMO_PLANS = {
     { shot: 'pose', hold: 3 }, { lower: true, v: 0.4 }, { wait: 0.5 }, { act: 'hook' }, { wait: 0.4 },
     { move: { drop: -0.8 }, rel: true, v: 0.6 },
     { cap: 'La palette est posée dans le DÉPÔT A.',
-      say: 'La palette est posée dans le DÉPÔT A, puis décrochée. Ce levage respecte les règles. À vous de faire l\'exercice.' },
+      say: 'La palette est posée dans le DÉPÔT A, puis décrochée. À vous de faire l\'exercice.' },
     { wait: 0.3 },
   ],
 };
