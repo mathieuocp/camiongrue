@@ -767,11 +767,20 @@ body.auto-demo #free .fr-pad .fr-cams { pointer-events: auto; }
 #free #auto-cap { z-index: 40; }
 /* téléphone à l'horizontale : la phrase porte déjà la démonstration ; le bandeau du haut couvrirait la Communication */
 @media (max-height: 560px) { body.auto-demo #free #hud::before { display: none; } #free #auto-cap { top: 8px; } }
-@media (max-height: 500px) {
-  #free #auto-cap { grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 6px 10px 9px; border-top-width: 4px; }
-  #free #auto-cap p { font-size: 15px; line-height: 1.25; }
-  #free #auto-cap .auto-cap-acts button { min-height: 34px; font-size: 13px; padding: 0 10px; }
-}
+/* boutons de la phrase : pictogramme et mot */
+#free #auto-cap .auto-cap-acts button { display: inline-flex; align-items: center; gap: 7px; }
+#free #auto-cap .auto-cap-acts button .i { width: 18px; height: 18px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#free #auto-cap #auto-cap-stop .i { stroke: none; }
+/* Demande 282 : téléphone ou place insuffisante, bandeau compact posé sur le panneau Communication (placeCaption) ;
+   la grue et la cible restent visibles. Texte de lecture (pas de pastille), boutons en pictogrammes (mot en infobulle). */
+#free #auto-cap.compact { transform: translateX(-50%); grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 6px 8px 8px 10px; border-radius: 8px; border-top-width: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+#free #auto-cap.compact .auto-badge { display: none; }
+#free #auto-cap.compact p { font-size: 14px; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#free #auto-cap.compact .auto-cap-acts { gap: 6px; }
+#free #auto-cap.compact .auto-cap-acts button { min-height: 34px; min-width: 34px; padding: 0 7px; justify-content: center; }
+#free #auto-cap.compact .auto-cap-acts button span { display: none; }
+#free #auto-cap.compact .auto-cap-bar { height: 3px; }
+body.auto-demo.cap-dock #free #hud-steps { visibility: hidden; }
 /* Classique et Claire : la phrase est sur fond blanc ; le bouton Arrêter garde un contour lisible */
 body:not(.theme-nuit) #free #auto-cap #auto-cap-stop { background: #fff; color: var(--sae-marine, #1e516d); border: 1px solid var(--sae-marine, #1e516d); }
 
@@ -948,3 +957,8 @@ body:not(.mobile) #inspection .cg-ic-grid .ic .choice { grid-template-columns: 1
    Mode Individuel : les étoiles des défis, sans crochet. */
 body:not(.student) .defi-stars, body:not(.student) #ex-list .lvl-t span { display: none; }
 body.student .defi-card .seen-mark { display: none; }
+/* Prévention : bonne pratique en image avec la réponse (demande 283) */
+.cg-case .cg-figcol.cg-res > .th-fig.cg-good { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; margin: 10px 0 0; }
+.cg-case .th-fig.cg-good svg { max-height: 100%; min-height: 0; }
+.cg-case .cg-qe > .th-fig.cg-good { margin: 0 0 10px; max-width: 520px; }
+.cg-case .th-fig.cg-good figcaption .good { color: #2e7d32; }

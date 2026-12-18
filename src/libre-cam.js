@@ -11,6 +11,9 @@
 // Plan « Objectif » (demande 277, le même dans les quatre formations) : au début d'un défi seulement (demande 281 :
 // une nouvelle destination se signale par un message et le plan, sans bouger la caméra), dans la vue Cinéma, la caméra cadre environ 3 s ce qui doit être déplacé (crochet ou charge) et sa
 // destination, puis revient en douceur (1 s) à la vue de conduite. Toute commande l'interrompt aussitôt.
+// Gros plan (demande 283, les quatre) : `gros(pts, { hold })`, même mécanique, plus serré, sur le point critique au moment
+// clé : chaque bon geste de la démonstration seulement (patins sur le calage, crochet, essai à 15 cm, pose ; jamais pendant
+// un défi, demande 281). Entrée 0,9 s, environ 2,4 s, retour 1 s ; glisser ou zoomer l'arrête.
 import * as THREE from 'three';
 import { SLEW_X } from './truck.js';
 import { fitDistance, dirFrom, ease, reducedMotion } from './cadrage.js';
@@ -26,6 +29,7 @@ export const CAMS = [
 const IDLE_RETURN = 4;
 const BLEND = 0.9;
 const OBJ = { in: 0.9, hold: 3, out: 1 };   // plan Objectif : entrée, fin du plan, retour (s)
+export const GROS = { hold: 2.4 };          // gros plan : fin du plan (s), entrée et retour comme le plan Objectif
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -48,7 +52,7 @@ export class CraneCam {
     this.orbit = { yaw: -0.75, pitch: 0.42, dist: 19, target: new THREE.Vector3(-1, 1.6, 1.5) };
     this.reset();
   }
-  reset() { this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.obj = null; }
+  reset() { this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.obj = null; this.shots = []; }
   set(mode) {
     if (mode === this.mode) return;
     const cam = this.f.app.camera;
@@ -57,12 +61,12 @@ export class CraneCam {
     this.mode = mode; this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.obj = null;
   }
   drag(dx, dy) {
-    this.cancelObjectif();
+    this.cancelObjectif(true);
     if (this.mode === 'orbite') { const o = this.orbit; o.yaw -= dx * 0.006; o.pitch = clamp(o.pitch + dy * 0.005, 0.05, 1.4); return; }
     const u = this.u; u.yaw = wrap(u.yaw - dx * 0.006); u.pitch = clamp(u.pitch + dy * 0.004, -0.5, 0.9); u.idle = 0;
   }
   zoomBy(k) {
-    this.cancelObjectif();
+    this.cancelObjectif(true);
     if (this.mode === 'orbite') { this.orbit.dist = clamp(this.orbit.dist * k, 6, 45); this.userZoom = true; return; }
     this.zoom = clamp(this.zoom * k, 0.55, 1.9); this.u.idle = 0;
   }
@@ -71,8 +75,18 @@ export class CraneCam {
     if (this.mode !== 'cameraman' || reducedMotion()) return;
     this.obj = { t: 0, pts, out: null, k0: 0, k: 0 };
   }
-  // une commande : le plan s'arrête et la caméra revient à la vue de conduite (1 s)
-  cancelObjectif() { const O = this.obj; if (O && O.out === null) { O.out = O.t; O.k0 = O.k; } }
+  // gros plan sur le point critique : pts() relu à chaque image ; o.yaw (direction de la caméra, sinon de côté),
+  // o.pitch, o.min (distance minimale, m), o.hold, o.name (vérifié par les tests : this.shots)
+  gros(pts, o = {}) {
+    if (this.mode !== 'cameraman' || reducedMotion()) return false;
+    this.obj = { t: 0, pts, out: null, k0: 0, k: 0, tight: true, keep: true, hold: o.hold || GROS.hold, yaw: o.yaw, pitch: o.pitch ?? 0.38, min: o.min || 3, name: o.name };
+    (this.shots = this.shots || []).push(o.name || '?');
+    return true;
+  }
+  get shotName() { return this.obj && this.obj.tight ? this.obj.name : null; }
+  // une commande : le plan s'arrête et la caméra revient à la vue de conduite (1 s). Un gros plan reste (force : geste
+  // sur la vue, glisser ou zoomer)
+  cancelObjectif(force = false) { const O = this.obj; if (O && O.out === null && (!O.keep || force)) { O.out = O.t; O.k0 = O.k; } }
   get objectifOn() { return !!this.obj; }
 
   update(dt) {
@@ -120,9 +134,10 @@ export class CraneCam {
     const O = this.obj, f = this.f, s = this.s;
     O.t += dt;
     let k;
+    const hold = O.hold || OBJ.hold;
     if (O.out !== null) k = O.k0 * (1 - ease((O.t - O.out) / OBJ.out));
-    else if (O.t < OBJ.hold) k = ease(O.t / OBJ.in);
-    else { O.out = OBJ.hold; O.k0 = 1; k = 1; }
+    else if (O.t < hold) k = ease(O.t / OBJ.in);
+    else { O.out = hold; O.k0 = 1; k = 1; }
     if (O.out !== null && O.t - O.out >= OBJ.out) { this.obj = null; return; }
     O.k = k;
     const pts = O.pts();
@@ -133,9 +148,10 @@ export class CraneCam {
       const y1 = path + Math.PI / 2, y2 = path - Math.PI / 2;
       O.yaw = Math.abs(wrap(y1 - cur)) <= Math.abs(wrap(y2 - cur)) ? y1 : y2;
     }
-    const v = f.viewRect(), fr = this.frame(v, 0.92);
-    const dir = dirFrom(O.yaw, 0.75);
-    const d = clamp(fitDistance(cam, pts, c, dir, v.width, v.height, fr, 0.8, 6), 8, 45);
+    const v = f.viewRect(), fr = this.frame(v, O.tight ? 0.8 : 0.92);
+    const dir = dirFrom(O.yaw, O.tight ? O.pitch : 0.75);
+    // gros plan : le détail remplit la partie libre (diagonale de sa boîte), de 3 à 16 m
+    const d = O.tight ? clamp(fitDistance(cam, pts, c, dir, v.width, v.height, fr, 1.05, O.min), O.min, 16) : clamp(fitDistance(cam, pts, c, dir, v.width, v.height, fr, 0.8, 6), 8, 45);
     const P = c.clone().addScaledVector(dir, d);
     const q0 = cam.quaternion.clone(), p0 = cam.position.clone();
     cam.position.copy(this.keep(P)); cam.lookAt(c); this.shift(cam, v, fr, false);

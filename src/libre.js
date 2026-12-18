@@ -18,7 +18,7 @@
 // Repère : x = avant du camion, y = hauteur, z = côté droit. Poste de commande du côté gauche (-z).
 // slew positif = rotation antihoraire vue de dessus = vers la gauche de l'opérateur qui regarde la charge.
 import * as THREE from 'three';
-import { TRANSPORT, WORK, SLEW_X, SLEW_Y } from './truck.js';
+import { TRANSPORT, WORK, SLEW_X, SLEW_Y, STAB_PADS } from './truck.js';
 import { capacityAt, FREE_LOADS, hookedLoad, FREE_MSG, FREE_MISSIONS, FREE_LEVELS, FREE_FAULTS, exerciseEndVoice } from './data.js';
 import { padMap, PAD_MOVES, inputValue, buttonIndex, bindPadMap, padButtonCmd, padMoveCmd } from './padmap.js';
 import { findGamePad } from './gamepad.js';
@@ -55,6 +55,13 @@ const CMD = {
 };
 const TOKEN = /\s*\{(\w+)\}/g;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// direction des gros plans (yaw : 0 = depuis +z, π = depuis −z, côté du poste ; π/2 = depuis l'avant du camion ;
+// pitch : hauteur de la caméra). Travailleur : depuis l'avant, la cabine du camion de livraison ne le cache pas ;
+// ligne : de côté, les fils traversent l'image au-dessus de la flèche.
+// crochet, essai (démonstration, palette au point 1) : depuis le DÉPÔT A (vide à ce moment), le camion-grue en arrière-plan ;
+// essai : caméra basse, l'écart entre la palette et le sol se voit
+const SHOT_VIEW = { patin: { yaw: Math.PI + 0.55, pitch: 0.3 }, crochet: { yaw: -0.35, pitch: 0.4 }, essai: { yaw: -0.35, pitch: 0.15 },
+  ligne: { yaw: 0.5, pitch: 0.22, min: 8 }, cabine: { pitch: 0.5 }, pieton: { yaw: Math.PI / 2 + 0.3, pitch: 0.3 } };
 const SLOW = 0.3;           // Maj tenue au clavier : vitesse lente
 const BOOM_R = 0.16;        // demi-épaisseur des flèches (contrôle des obstacles)
 const STEP = 1 / 120;       // pas fixe de la physique (s)
@@ -507,7 +514,8 @@ export class FreeCrane {
     if (!el) {
       el = document.createElement('div');
       el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
-      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop">Arrêter</button><button type="button" id="auto-cap-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
+      // boutons : pictogramme et mot ; bandeau compact (téléphone) : pictogramme seul, le mot reste en infobulle (demande 282)
+      el.innerHTML = `<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop" title="Arrêter" aria-label="Arrêter">${icon('stop')}<span>Arrêter</span></button><button type="button" id="auto-cap-go" class="primary" title="Continuer" aria-label="Continuer">${icon('forward')}<span>Continuer</span></button></div><i class="auto-cap-bar"></i>`;
       $('#free #hud').appendChild(el);
       el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease());
       el.querySelector('#auto-cap-stop').addEventListener('click', () => this.autoEnd());
@@ -515,22 +523,26 @@ export class FreeCrane {
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
     if (a.target) { const t = $(a.target); if (t && t.offsetParent) t.classList.add('auto-hl'); }
     $('#auto-cap-t').textContent = a.cap;
-    this.placeCaption();
     el.classList.remove('hidden', 'run'); void el.offsetWidth;
+    this.placeCaption();
     // temps de lecture (son coupé) : environ 15 caractères par seconde
     const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
     const spoken = (this.device() === 'kb' && a.kb) || a.say || a.cap;
     const now = performance.now();
     this.autoCapEnd = now + dur * 1000;
-    // avec la voix, l'étape suivante attend la fin de la phrase (demande 269) ; garde-fou : 25 s, une voix qui
-    // ne finit pas ne bloque pas la démonstration
-    this.autoCapMax = now + Math.max(dur, 25) * 1000;
-    this.autoCapIdle = 0;
+    // avec la voix, l'étape suivante attend la fin de la phrase (demandes 269 et 282) : la phrase n'est jamais coupée.
+    // Garde-fou seulement si l'audio échoue sans jamais finir : bien plus long que la phrase dite à la vitesse la plus lente
+    // (environ 8 caractères par seconde), allongé du temps de pause (autoBusy).
+    const rate = this.app.narrator.rate || 1;
+    this.autoCapMax = now + Math.max(dur, 8 + spoken.length / (8 * rate)) * 1000;
+    this.autoCapIdle = 0; this.autoCapLast = now;
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');
     if (this.demoVoice()) { this.app.narrator.prepare([spoken]); this.app.narrator.sayAll([spoken]); }
   }
-  // en haut, entre les deux colonnes : la grue reste visible pendant que la phrase est dite
+  // en haut, entre les deux colonnes : la grue reste visible pendant que la phrase est dite.
+  // Téléphone ou place insuffisante (demande 282) : bandeau compact posé sur le panneau Communication (qui reprend
+  // la même étape), jamais au centre de l'écran sur la grue ; boutons en pictogrammes.
   placeCaption() {
     const el = $('#auto-cap');
     if (!el) return;
@@ -538,24 +550,42 @@ export class FreeCrane {
     const box = (s) => { const e = $(s); return e && e.offsetParent && !e.classList.contains('collapsed') ? e.getBoundingClientRect() : null; };
     const L = box('#hud-steps'), R = box('#hud-tr');
     let x0 = L ? L.right + 10 : hud.left + 12, x1 = R ? R.left - 10 : hud.right - 12;
-    if (x1 - x0 < 280) { x0 = hud.left + 12; x1 = hud.right - 12; }
-    const w = Math.min(640, x1 - x0);
+    const compact = x1 - x0 < 440 || innerHeight < 560 || document.body.classList.contains('phone-ui');
+    el.classList.toggle('compact', compact);
+    el.classList.toggle('narrow', compact);
+    el.style.top = '';
+    if (compact) {
+      // sur le panneau Communication s'il est en haut ; sinon le long du bord du haut
+      const C = $('#hud-steps') && $('#hud-steps').offsetParent ? $('#hud-steps').getBoundingClientRect() : null;
+      const dock = !!(C && C.top < hud.top + hud.height / 3 && C.width >= 220);
+      if (dock) { x0 = C.left; x1 = C.right; el.style.top = `${Math.round(C.top - hud.top)}px`; }
+      else { x0 = hud.left + 8; x1 = Math.min(hud.right - 8, x0 + 560); el.style.top = '6px'; }
+      // le bandeau remplace le panneau Communication pendant la démonstration (il reprend la même étape) :
+      // le panneau, haut sur téléphone, ne cache plus la grue
+      document.body.classList.toggle('cap-dock', dock && !el.classList.contains('hidden') && !!this.pilot);
+    } else document.body.classList.remove('cap-dock');
+    const w = compact ? x1 - x0 : Math.min(640, x1 - x0);
     el.style.left = `${Math.round((x0 + x1) / 2 - hud.left)}px`;
     el.style.width = `${Math.round(w)}px`;
-    el.classList.toggle('narrow', w < 440 || innerHeight < 560);
   }
   // La phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
   autoBusy() {
     const el = $('#auto-cap');
     if (!el || el.classList.contains('hidden')) return false;
     const now = performance.now(), nr = this.app.narrator;
+    // voix en pause (bouton de la narration, pause du simulateur) ou page cachée : le garde-fou attend d'autant
+    const gap = now - (this.autoCapLast || now);
+    this.autoCapLast = now;
+    if (nr.paused || gap > 250) this.autoCapMax += gap;
     const busy = now < this.autoCapMax && (now < this.autoCapEnd || (this.demoVoice() && nr.speaking));
     if (busy) this.autoCapIdle = 0;
     else if (!this.autoCapIdle) this.autoCapIdle = now;
-    else if (now - this.autoCapIdle > 1500) this.autoCaptionHide();
+    // bandeau compact (téléphone) : la dernière phrase reste affichée jusqu'à la suivante, à la place du panneau
+    else if (now - this.autoCapIdle > 1500 && !el.classList.contains('compact')) this.autoCaptionHide();
     return busy;
   }
-  // Continuer : la phrase s'arrête, la démonstration enchaîne
+  // Continuer (action de la personne) : la phrase s'arrête, la démonstration enchaîne à partir de l'instant présent
+  // (jamais de retour en arrière : la grue reste où elle est)
   autoRelease() {
     if (!this.pilot) return;
     this.app.narrator.stop();
@@ -566,6 +596,7 @@ export class FreeCrane {
     this.autoCapEnd = this.autoCapMax = 0;
     const el = $('#auto-cap');
     if (el) el.classList.add('hidden');
+    document.body.classList.remove('cap-dock');
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
   }
   // fin de la démonstration (ou Arrêter) : la grue s'arrête ; revoir, ou faire l'exercice
@@ -574,7 +605,7 @@ export class FreeCrane {
     this.pilot = null;
     this.autoCaptionHide();
     this.app.narrator.stop();
-    document.body.classList.remove('auto-demo');
+    document.body.classList.remove('auto-demo', 'cap-dock');
     this.stopAll();
     this.syncLevel();
   }
@@ -824,6 +855,52 @@ export class FreeCrane {
     return pts;
   }
   showObjectif() { if (this.cam === 'cameraman') this.cams.objectif(() => this.objPts()); }
+  // Gros plan sur le point critique (demande 283, les quatre) : chaque bon geste de la démonstration, au moment où il se
+  // fait (vue Cinéma seulement ; src/libre-cam.js, CraneCam.gros). Jamais pendant un défi : la caméra ne bouge pas quand la
+  // personne conduit (demande 281) ; l'écart est signalé par le message et le témoin. Les plans « pieton », « ligne »,
+  // « cabine » et « limiteur » restent disponibles pour une future démonstration.
+  closeShot(name, hold) {
+    if (!this.pilot || this.cam !== 'cameraman' || this.cams.shotName === name || !this.shotPts(name)) return false;
+    const v = SHOT_VIEW[name] || {};
+    return this.cams.gros(() => this.shotPts(name), { name, hold, ...v, yaw: typeof v.yaw === 'function' ? v.yaw(this) : v.yaw });
+  }
+  // un élément du poste de commande éclairé 3 s (même cadre que la démonstration)
+  flashHud(sel) {
+    const e = $(sel);
+    if (!e || !e.offsetParent) return;
+    e.classList.add('auto-hl');
+    clearTimeout(this.flashT);
+    this.flashT = setTimeout(() => { if (!this.pilot) e.classList.remove('auto-hl'); }, 3000);
+  }
+  // points à cadrer, relus à chaque image (null : plus rien à montrer)
+  shotPts(name) {
+    const L = this.load, h = this.hk, box = (B, k = 0) => (B ? [V(B.x - B.w / 2, B.y - k, B.z - B.d / 2), V(B.x + B.w / 2, B.y + B.h, B.z + B.d / 2)] : []);
+    const hook = h ? [V(h.x, h.y + 0.3, h.z), V(h.x, h.y - 0.8, h.z)] : [];
+    const P = STAB_PADS;
+    switch (name) {
+      // patin avant gauche (côté du poste) sur sa plaque de calage, et la poutre du stabilisateur
+      case 'patin': return [V(P.xf - 0.5, 0, -P.zw - 0.4), V(P.xf + 0.5, 0, -P.zw + 0.4), V(P.xf, 1.3, -P.zw), V(P.xf, 1.1, -P.zw + 1.2)];
+      // le crochet sur la charge (élingues)
+      case 'crochet': return L ? [...hook, ...box(L)] : null;
+      // essai de levage : la charge à environ 15 cm du sol, les élingues tendues
+      case 'essai': return L ? [...box(L, 0.25), V(L.x, L.y + L.h + 1.4, L.z)] : null;
+      // pose : la charge et l'aire de dépôt
+      case 'pose': { const D = SITE.depots.A; return L ? [...box(L), V(D.x - D.hx, 0, D.z - D.hz), V(D.x + D.hx, 0, D.z + D.hz)] : null; }
+      // travailleur dans la zone : la personne et la charge suspendue
+      // (la charge seulement si elle est proche : sinon le travailleur paraît trop petit)
+      case 'pieton': {
+        const W = this.walker, near = L && Math.hypot(L.x - W.x, L.z - W.z) < 6;
+        return [V(W.x - 0.8, 0, W.z - 0.8), V(W.x + 0.8, 2.1, W.z + 0.8), ...(near ? box(L) : [])];
+      }
+      // ligne électrique : le point de la grue le plus proche et le fil
+      case 'ligne': { const p = this.wireP, t = this.tipW || p; return [V(p.x, p.y, p.z), V(t.x, t.y, t.z), V(t.x, t.y - 2.5, t.z), V(p.x, SITE.line.y + 0.4, SITE.line.z - 0.6), V(p.x, SITE.line.y, SITE.line.z + 0.6)]; }
+      // cabine occupée du camion de livraison sous la charge
+      case 'cabine': { const C = SITE.delivery.cab; return [V(C.x0, 0.8, C.z0), V(C.x1, C.h, C.z1), ...(L ? box(L) : [])]; }
+      // limiteur : la charge reste au sol, le câble tendu
+      case 'limiteur': return L ? [...box(L), ...hook] : null;
+      default: return null;
+    }
+  }
   // historique du panneau Communication : messages passés et étapes réussies (le plus récent en haut)
   addLog(t, cls = '') {
     this.log = this.log || [];
@@ -848,7 +925,7 @@ export class FreeCrane {
     if (this.stepI >= ex.steps.length) { this.finish(); return; }
     this.syncStep();
     const nx = ex.steps[this.stepI];
-    if (!this.pilot) this.app.speakPage(this.keyText(nx.text, false));
+    if (!this.pilot) this.app.speakNext(this.keyText(nx.text, false));
   }
   // note interne : seulement pour les étoiles de la page Simulateur, en mode Individuel ; jamais affichée (demandes 271, 276)
   score() {
@@ -878,7 +955,7 @@ export class FreeCrane {
     $('#fr-over-p').hidden = !clean;
     $('#fr-over-b').innerHTML = this.summaryHTML(true);
     $('#fr-over').classList.remove('hidden');
-    this.app.speakPage(exerciseEndVoice(clean));
+    this.app.speakNext(exerciseEndVoice(clean));
   }
   // Terminer (pratique libre, comme la conduite libre du chariot) : bilan des fautes, sans note
   endFree() {
@@ -993,7 +1070,7 @@ export class FreeCrane {
     this.mi++;
     this.lastMsg = null;
     this.msg(ok, false, 'good');
-    this.app.speakPage(m.ok);
+    this.app.speakNext(m.ok);
     this.showGoal();
   }
 
@@ -1007,7 +1084,7 @@ export class FreeCrane {
     el.className = `fr-msg ${level}`;
     void el.offsetWidth; el.classList.add('toast');
     // un même conseil n'est lu qu'une fois par parcours
-    if (speak && !this.pilot && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakPage(this.keyText(t, false)); }
+    if (speak && !this.pilot && !this.spoken.has(t)) { this.spoken.add(t); this.app.speakNext(this.keyText(t, false)); }
   }
 
   setCam(k) {
@@ -1281,6 +1358,8 @@ export class FreeCrane {
           this.tried = { pct: Math.max(after.pct, before.pct), kg: after.lifted || before.lifted, t: 1.5 };
           const id = this.load && this.load.def.id;
           if ((id === 'poutre' && hanging) || id === 'beton') this.missionFlag = id;
+          // limiteur : témoin éclairé 3 s (demande 283 ; la caméra ne bouge pas pendant un défi, demande 281)
+          if (id && this.limitFlag !== id && !this.pilot) this.flashHud('#dv-lim');
           if (id) this.limitFlag = id;
         }
         if (why) { this.vel[a.k] = 0; blocked = blocked || why; T[a.k] = S[a.k]; continue; }

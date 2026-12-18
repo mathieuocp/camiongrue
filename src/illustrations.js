@@ -123,8 +123,8 @@ const doc = (x, y, w, h, title, sub) => `<path d="M${x} ${y} h${w - 8} l8 8 v${h
   + (sub ? txt(x + w / 2, y + h + 11, sub, { size: 6.5, anchor: 'middle', weight: 700 }) : '');
 
 // Camion dont la flèche touche une ligne (vignette « Contact » et étude de cas « ligne »)
-function lineContact(extra = '') {
-  const t = truck(110, 136, 8.5, { a1: 0.9, a2: -0.25, len2: 6.2, drop: 2.2 });
+function lineContact(extra = '', opt = {}) {
+  const t = truck(110, 136, 8.5, { a1: 0.9, a2: -0.25, len2: 6.2, drop: 2.2, ...opt });
   const [x, y] = t.tip;
   return `<path d="M18 ${y - 12} V136" stroke="${INK}" stroke-width="3"/><path d="M8 ${y - 6} h22" stroke="${INK}" stroke-width="2"/>`
     + `<path d="M18 ${y} Q${(18 + x) / 2} ${y + 3} ${x + 30} ${y}" stroke="${INK}" stroke-width="1.1"/>`
@@ -436,43 +436,113 @@ export const SAFETY_ILLUS = {
   })(),
 };
 
-// Études d'accidents : dessins des situations (pratique à risque)
+// Études d'accidents : dessins des situations (pratique à risque). Demande 283 : chaque élément nommé dans les faits
+// paraît dans le dessin (personne, poste, charge, pièce touchée) ; CASE_GOOD : la bonne pratique, montrée avec la réponse.
+const cap = (t) => txt(120, 153, t, { anchor: 'middle', size: 6.6, upper: false, weight: 700 });
+// télécommande tenue devant la taille (personne de côté, pieds en (x, base), hauteur h)
+const remote = (x, base, h) => { const y = base - h * 0.5; return `<rect x="${r2(x + 1)}" y="${r2(y)}" width="5" height="4" rx=".8" fill="${GRY}" stroke="${INK}" stroke-width=".5"/><path d="M${r2(x + 5)} ${r2(y)} v-4" stroke="${INK}" stroke-width=".6"/>`; };
+// étoile d'impact (contact)
+const hit = (x, y, r = 5) => `<path d="${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.45 : r; return `${k ? 'L' : 'M'}${r2(x + Math.cos(a) * rr)} ${r2(y + Math.sin(a) * rr)}`; }).join(' ')} Z" fill="${YEL}" stroke="${RED}" stroke-width=".7"/>`;
+// fourche à palettes et paquet sous la tête de flèche (x, y)
+const fork = (x, y, d = 14) => `<path d="M${x} ${y} V${y + d} H${x + 20}" stroke="${INK}" stroke-width="1.6"/><rect x="${x + 1}" y="${y + d - 12}" width="18" height="11" fill="#9da3a6" stroke="${INK}"/>`;
+// châssis de grue mobile (vu de côté) : x de l'arrière, base au sol
+const chassis = (x, base) => `<rect x="${x}" y="${base - 22}" width="44" height="14" fill="${YEL}" stroke="${INK}"/><rect x="${x + 30}" y="${base - 34}" width="14" height="12" fill="${CAB}" stroke="${INK}"/>`
+  + [x + 9, x + 35].map((c) => `<circle cx="${c}" cy="${base - 5}" r="5" fill="${INK}"/><circle cx="${c}" cy="${base - 5}" r="2" fill="#b8bec4"/>`).join('');
+// pile de panneaux de coffrage (8 panneaux)
+const pile = (x, y, rot = 0) => `<g transform="rotate(${rot} ${x + 34} ${y + 13})">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<rect x="${x}" y="${y + k * 3.2}" width="68" height="3.2" fill="#c9a66b" stroke="${INK}" stroke-width=".5"/>`).join('')}</g>`;
+const trailer = (y = 112) => `<rect x="40" y="${y}" width="140" height="8" fill="#7d8389" stroke="${INK}"/><circle cx="60" cy="${y + 14}" r="6" fill="${INK}"/><circle cx="160" cy="${y + 14}" r="6" fill="${INK}"/>`;
+
 export const CASE_ILLUS = {
+  // vue de dessus : camion, poste de commande (travailleur), manipulateur et roue qui viennent vers le poste
   poste: svg(
     `<rect x="20" y="40" width="130" height="30" fill="#8a7458" stroke="${INK}"/><circle cx="85" cy="55" r="7" fill="${CRANE}" stroke="${INK}"/>`
     + `<path d="M85 55 L126 102" stroke="${CRANE}" stroke-width="6"/><circle cx="134" cy="110" r="16" fill="${INK}"/><circle cx="134" cy="110" r="7" fill="#b8bec4"/>`
-    + `<rect x="96" y="70" width="30" height="6" fill="${GRY}"/><circle cx="110" cy="86" r="6" fill="${VEST}" stroke="${INK}"/><circle cx="110" cy="86" r="3" fill="${YEL}"/>`
-    + arrow(150, 124, 126, 96, { c: RED, w: 1.6 }) + no(168, 86) + txt(120, 148, 'Vue de dessus : la charge vient vers le poste', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
+    + `<rect x="96" y="70" width="30" height="6" fill="${GRY}"/>` + topPerson(110, 86)
+    + arrow(150, 124, 126, 96, { c: RED, w: 1.6 }) + no(168, 86)
+    + txt(26, 52, 'Camion', { size: 6.5, fill: '#fff' }) + txt(94, 66, 'Poste', { size: 6.5, fill: '#fff' }) + txt(102, 100, 'Travailleur', { size: 6, anchor: 'end' }) + txt(154, 134, 'Roue', { size: 6.5 })
+    + cap('Vue de dessus : la charge vient vers le poste')
   ),
+  // le paquet, levé sur la fourche, accroche la flèche et tombe sur le travailleur resté sur le plateau, sous la charge
   fourches: (() => {
-    const t = truck(2, 136, 10, { a1: 1.0, a2: -0.6, len2: 4.2, drop: 1.2, hookOn: false });
-    const [x, y] = t.tip;
-    return svg(t.s + ground(2, 238, 136) + `<path d="M${x} ${y} V${y + 16} H${x + 18}" stroke="${INK}" stroke-width="1.6"/>`
-      + `<g class="cg-fall"><rect x="${x + 1}" y="${y + 3}" width="18" height="12" fill="#9da3a6" stroke="${INK}"/></g>`
-      + person(x + 10, 120, 24) + arrow(x + 26, y + 6, x + 26, y + 36, { c: RED }) + no(x + 40, y + 20)
-      + txt(120, 153, 'Personne sur le plateau, sous la charge', { anchor: 'middle', size: 6.6, upper: false, weight: 700 }));
+    const t = truck(60, 136, 9, { a1: 1.25, a2: -0.7, len2: 1.6, hookOn: false }), [x, y] = t.tip;
+    return svg(t.s + ground(2, 238, 136) + `<g class="cg-fall">${fork(x, y)}</g>` + hit(x + 15, y + 8)
+      + person(x + 8, 136 - 1.4 * 9, 22) + remote(x + 8, 136 - 1.4 * 9, 22)
+      + arrow(x + 26, y + 18, x + 26, y + 36, { c: RED }) + no(x + 44, y + 20)
+      + cap('Sur le plateau, sous la charge : le paquet tombe'));
   })(),
-  ligne: svg(
-    lineContact() + ground(2, 238, 136) + person(212, 136, 26) + no(226, 98)
-    + txt(120, 153, 'Déchargement sous une ligne sous tension', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
-  ),
+  // contact : le courant passe de la flèche au camion, puis au travailleur qui touche les leviers
+  ligne: (() => {
+    const t = truck(110, 136, 8.5, { a1: 0.9, a2: -0.25, len2: 6.2, drop: 2.2 }), [x, y] = t.tip, ax = t.axis;
+    return svg(lineContact('', { load: [2.4, 1, KRAFT] })
+      + `<path d="M${x} ${y} L${ax} ${r2(136 - 3.1 * 8.5)} L${ax - 6} 112" stroke="${YEL}" stroke-width="2.4" stroke-dasharray="4 3"/>`
+      + ground(2, 238, 136) + person(ax - 12, 136, 24) + `<path d="M${ax - 10} 120 L${ax - 6} 112" stroke="${INK}" stroke-width="1.2"/>` + bolt(ax - 14, 92, 0.8) + no(226, 98)
+      + cap('Contact avec la ligne : le courant atteint le travailleur'));
+  })(),
+  // crochet décalé : la barge part vers le crochet et coince le travailleur contre le châssis de la grue
   balancier: svg(
-    `<path d="M150 10 L70 40" stroke="${INK}" stroke-width="4"/><path d="M70 40 V70" stroke="${GRY}"/>`
-    + `<rect x="66" y="66" width="8" height="6" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
-    + `<path d="M70 72 L100 96 M70 72 L166 96" stroke="${INK}" stroke-width=".8"/><rect x="96" y="96" width="74" height="22" fill="${KRAFT}" stroke="${INK}"/><circle cx="133" cy="107" r="3.5" fill="${YEL}" stroke="${INK}"/>`
-    + `<path d="M70 72 V130" stroke="${BLU}" stroke-dasharray="3 2"/><path d="M133 107 V130" stroke="${RED}" stroke-dasharray="3 2"/>`
-    + arrow(126, 126, 80, 126, { c: RED, w: 1.6 }) + ground(4, 236, 130) + person(38, 130, 30)
-    + txt(120, 150, 'Crochet décalé : la charge part vers le crochet', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
+    chassis(4, 130) + `<path d="M34 104 L72 24" stroke="${INK}" stroke-width="4"/><path d="M72 24 V66" stroke="${GRY}"/>`
+    + `<rect x="68" y="66" width="8" height="6" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M72 72 L100 96 M72 72 L166 96" stroke="${INK}" stroke-width=".8"/><rect x="96" y="96" width="74" height="22" fill="${KRAFT}" stroke="${INK}"/><circle cx="133" cy="107" r="3.5" fill="${YEL}" stroke="${INK}"/>`
+    + `<path d="M72 72 V130" stroke="${BLU}" stroke-dasharray="3 2"/><path d="M133 107 V130" stroke="${RED}" stroke-dasharray="3 2"/>`
+    + arrow(126, 124, 84, 124, { c: RED, w: 1.6 }) + ground(2, 236, 130) + person(56, 130, 28) + no(200, 70)
+    + txt(6, 98, 'Châssis', { size: 6.5 })
+    + cap('Crochet décalé : la barge balance vers le châssis')
   ),
-  // élingues qui glissent : la pile de panneaux tombe sur le plateau de la semi-remorque
+  // élingues qui glissent : la pile tombe sur le plateau et des panneaux sont projetés sur le travailleur
   elingues: svg(
     `<path d="M96 6 V34" stroke="${GRY}"/><rect x="91" y="32" width="10" height="7" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
     + `<path d="M96 39 L70 62" stroke="${BLU}" stroke-width="1.6"/><path d="M96 39 L128 50" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2"/>`
-    + `<g transform="rotate(-14 96 70)">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<rect x="62" y="${60 + k * 3.2}" width="68" height="3.2" fill="#c9a66b" stroke="${INK}" stroke-width=".5"/>`).join('')}</g>`
-    + arrow(140, 62, 140, 100, { c: RED, w: 1.6 })
-    + `<rect x="40" y="112" width="140" height="8" fill="#7d8389" stroke="${INK}"/><circle cx="60" cy="126" r="6" fill="${INK}"/><circle cx="160" cy="126" r="6" fill="${INK}"/>`
-    + ground(4, 236, 132) + person(212, 132, 30) + no(196, 92)
-    + txt(120, 150, 'Une élingue glisse : la pile tombe', { anchor: 'middle', size: 6.6, upper: false, weight: 700 })
+    + pile(62, 60, -14) + arrow(140, 62, 140, 100, { c: RED, w: 1.6 })
+    + `<rect x="162" y="86" width="22" height="3.2" fill="#c9a66b" stroke="${INK}" stroke-width=".5" transform="rotate(28 173 87)"/>` + arrow(168, 80, 192, 98, { c: RED, w: 1.4 })
+    + trailer() + ground(4, 236, 132) + person(202, 132, 30) + no(222, 74)
+    + cap('Une élingue glisse : la pile tombe, des panneaux sont projetés')
+  ),
+};
+
+// Bonne pratique de chaque cas (demande 283 : chaque bon geste est montré), affichée avec la réponse
+export const CASE_GOOD = {
+  // camion placé loin : flèche toute déployée hors de la distance d'approche (bande de 3 m sous les fils)
+  ligne: (() => {
+    const t = truck(100, 136, 8.5, { a1: 0.6, a2: -0.2, len2: 6.2, drop: 3.4, load: [2.4, 1, KRAFT] }), [x, y] = t.tip;
+    return svg(`<rect x="4" y="18" width="232" height="${r2(3 * 8.5)}" fill="${RED}" opacity=".12"/><path d="M4 ${r2(18 + 3 * 8.5)} H236" stroke="${RED}" stroke-width="1" stroke-dasharray="4 3"/>`
+      + `<path d="M4 18 H236" stroke="${INK}" stroke-width="1.2"/>` + bolt(14, 6, 0.6)
+      + arrow(226, 20, 226, r2(16 + 3 * 8.5), { c: RED, both: true, s: 3.5 }) + txt(222, 36, '3 m', { size: 6.5, anchor: 'end', fill: RED, upper: false })
+      + t.s + ground(2, 238, 136) + person(t.axis - 12, 136, 24)
+      + arrow(x, y - 4, x, r2(20 + 3 * 8.5), { c: GRN, both: true, s: 3.5 }) + ok(x + 14, y - 12)
+      + cap('Flèche toute déployée : hors de la distance d’approche'));
+  })(),
+  // commander du sol, hors du plateau et de l'espace sous la charge ; essai à 15 cm
+  fourches: (() => {
+    const t = truck(40, 136, 9, { a1: 0.75, a2: -0.55, len2: 3.4, hookOn: false }), [x, y] = t.tip, top = 136 - 1.4 * 9;
+    const d = r2(top - y - 3);
+    return svg(t.s + ground(2, 238, 136) + fork(x, y, d)
+      + person(196, 136, 28) + remote(196, 136, 28) + ok(214, 92)
+      + cap('Au sol, hors du plateau et de l’espace sous la charge'));
+  })(),
+  // vue de dessus : la charge s'éloigne du poste ; chemin de fuite libre derrière le travailleur
+  poste: svg(
+    `<rect x="20" y="40" width="130" height="30" fill="#8a7458" stroke="${INK}"/><circle cx="85" cy="55" r="7" fill="${CRANE}" stroke="${INK}"/>`
+    + `<path d="M85 55 L62 22" stroke="${CRANE}" stroke-width="6"/><circle cx="56" cy="16" r="12" fill="${INK}"/><circle cx="56" cy="16" r="5" fill="#b8bec4"/>`
+    + `<rect x="96" y="70" width="30" height="6" fill="${GRY}"/>` + topPerson(110, 86)
+    + arrow(66, 22, 40, 6, { c: GRN, w: 1.6 }) + `<path d="M110 94 V126" stroke="${GRN}" stroke-width="1.4" stroke-dasharray="3 2"/>` + head(110, 130, 0, 1, GRN)
+    + txt(116, 120, 'Chemin de fuite', { size: 6, fill: GRN }) + txt(26, 52, 'Camion', { size: 6.5, fill: '#fff' }) + txt(94, 66, 'Poste', { size: 6.5, fill: '#fff' }) + ok(170, 86)
+    + cap('La charge s’éloigne du poste')
+  ),
+  // pile élinguée aux deux bouts, de niveau ; travailleur loin du plateau pendant la descente
+  elingues: svg(
+    `<path d="M96 6 V34" stroke="${GRY}"/><rect x="91" y="32" width="10" height="7" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M96 39 L68 62 M96 39 L124 62" stroke="${BLU}" stroke-width="1.6"/>` + pile(62, 62)
+    + `<path d="M68 62 V88 M124 62 V88" stroke="${BLU}" stroke-width="1.6"/>`
+    + trailer() + ground(4, 236, 132) + person(222, 132, 30) + arrow(206, 116, 190, 116, { c: GRN, both: true, s: 3.5 }) + ok(222, 86)
+    + cap('Élingues aux deux bouts ; travailleur loin du plateau')
+  ),
+  // crochet à la verticale du centre de gravité ; personne hors du trajet possible de la charge
+  balancier: svg(
+    chassis(4, 130) + `<path d="M34 104 L133 24" stroke="${INK}" stroke-width="4"/><path d="M133 24 V66" stroke="${GRY}"/>`
+    + `<rect x="129" y="66" width="8" height="6" fill="${YEL}" stroke="${INK}" stroke-width=".6"/>`
+    + `<path d="M133 72 L100 96 M133 72 L166 96" stroke="${INK}" stroke-width=".8"/><rect x="96" y="96" width="74" height="22" fill="${KRAFT}" stroke="${INK}"/><circle cx="133" cy="107" r="3.5" fill="${YEL}" stroke="${INK}"/>`
+    + `<path d="M133 72 V130" stroke="${GRN}" stroke-dasharray="3 2"/>` + ground(2, 236, 130) + person(222, 130, 28) + ok(222, 86)
+    + cap('Crochet à la verticale du centre de gravité')
   ),
 };
 

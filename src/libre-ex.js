@@ -66,20 +66,20 @@ export function exercises(LOADS) {
     },
     {
       id: 'pieton', t: 'Un travailleur entre dans la zone', dur: '5 min', level: 'Intermédiaire', start: { stab: true }, walker: true,
-      d: 'Pendant le levage, un travailleur entre dans la zone balisée. Arrêtez les mouvements et reprenez quand il est sorti.',
+      d: 'Pendant le levage, un travailleur entre dans la zone balisée pour remettre le bon de livraison au chauffeur. Arrêtez les mouvements et reprenez quand il est sorti.',
       steps: [
         { text: 'Accrochez le bac à rebuts de 600 kg sur le camion de livraison, au point 1 {E}.', dest: live('bac', 1), check: hooked('bac') },
         { text: 'Levez le bac {Y}, puis amenez-le vers le DÉPÔT A, au point 2, avec la rotation {ROT}. Surveillez la zone de levage.', dest: atDepot('A', 2), check: (F) => F.walker.mode === 'enter' && F.walker.inZone() },
-        { text: 'Un travailleur entre dans la zone. Arrêtez tous les mouvements {X} et attendez qu’il en sorte.', check: (F) => F.walker.mode === 'out' && !F.walker.inZone() },
+        { text: 'Un travailleur entre dans la zone pour remettre le bon de livraison au chauffeur. Arrêtez tous les mouvements {X} et attendez qu’il en sorte.', check: (F) => F.walker.mode === 'out' && !F.walker.inZone() },
         { text: 'Le travailleur est sorti. Posez le bac dans le DÉPÔT A {H}, puis décrochez-le {E}.', dest: atDepot('A', 2), check: placed('bac', 'A') },
       ],
     },
     {
       id: 'limiteur', t: 'Respecter le blocage du limiteur', dur: '3 min', level: 'Débutant', start: { stab: true }, allow: ['surcharge'],
-      d: 'Essayez de lever le bloc de béton. Lisez le limiteur de moment de charge, puis rangez la grue.',
+      d: 'Le bloc de béton doit aller au DÉPÔT A. Faites d’abord l’essai de levage et lisez le limiteur de moment de charge.',
       steps: [
         { text: 'Accrochez le bloc de béton au point 1 {E}. Son étiquette indique son poids.', dest: live('beton', 1), check: hooked('beton') },
-        { text: 'Essayez de lever le bloc {Y} et lisez le limiteur de moment de charge.', check: (F) => F.limitFlag === 'beton' },
+        { text: 'Faites l’essai de levage : levez le bloc d’environ 15 centimètres {Y}. Lisez le limiteur de moment de charge.', check: (F) => F.limitFlag === 'beton' },
         { text: 'Le limiteur de moment de charge bloque le levage. Le bloc de 3 000 kg dépasse la capacité à cette portée. Laissez le bloc au sol et décrochez-le {E}.', check: (F) => !F.load },
         STOW,
       ],
