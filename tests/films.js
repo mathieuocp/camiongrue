@@ -29,6 +29,10 @@ async function stepUntil(p, cond, max = 6000) {
       if (film.on && film.ph && film.t > 0.3) s.min[film.ph] = Math.min(s.min[film.ph] ?? 99, F.wireD);   // après la mise en place de la scène
       if (film.zap && !s.contact) s.contact = { t: +film.t.toFixed(2), d: +F.wireD.toFixed(3) };
       if (film.zap && film.zap.fell) s.fell = true;
+      // charge suspendue : distance au sol jusqu'à l'opérateur (personne sous la charge)
+      const L = F.load, O = F.site.operator.g.position;
+      if (film.on && film.ph && L && !F.loadRest) s['op_' + film.ph] = Math.min(s['op_' + film.ph] ?? 99, Math.hypot(L.x - O.x, L.z - O.z));
+      if (film.fall && film.fall.done) s.landed = { y: +film.fall.L.y.toFixed(2), fell: !!F.site.operator.fallen };
       if (film.on && film.ph) s['t_' + film.ph] = +film.t.toFixed(2);
     }
     return { steps: i, reached: done(F, film), ph: film.ph, t: film.t && +film.t.toFixed(2), s };
@@ -135,6 +139,50 @@ async function logImage(p, name) {
   const sim = await p.evaluate(() => ({ free: app.mode === 'free' && !app.films.on, loads: app.free.loads.every((l) => l.obj.visible && l.y > -1), hud: getComputedStyle(document.querySelector('#hud-steps')).display }));
   check(sim.free && sim.loads && sim.hud !== 'none', 'simulateur : charges et panneaux revenus');
   await p.evaluate(() => app.selectTab('accidents'));
+
+  // ---------------------------------------------------------------- film 2 : sur le plateau, sous la charge
+  await p.evaluate(() => { window.__fs = null; app.showCase(app.caseIndex('fourches')); });
+  await p.waitForTimeout(300);
+  check(await p.locator('#case-slide .cg-film').isVisible(), 'Prévention : bouton « Voir le film » dans le cas de la fourche à palettes');
+  await p.click('#case-slide .cg-film');
+  await p.waitForTimeout(300);
+  const s2 = await p.evaluate(() => ({ i: app.films.i, ph: app.films.ph, hooked: !!app.free.load, opY: +app.free.site.operator.g.position.y.toFixed(2), lineZ: app.free.site.lineG.position.z, zone: app.free.site.lineZone.visible }));
+  check(s2.i === 1 && s2.ph === 'bad' && s2.hooked, 'film 2 ouvert, palette du plateau accrochée');
+  check(Math.abs(s2.opY - 1.38) < 0.05, `film 2 : le travailleur est debout sur le plateau (${s2.opY} m)`);
+  check(s2.lineZ === 0 && !s2.zone, 'film 2 : ligne à sa place, sans zone');
+  await stepUntil(p, 'film.t > 2.5');
+  await shot(p, '2-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /au-dessus de lui/.test(film.F.pilot.a.cap || '')");
+  await stepUntil(p, 'film.t > ' + (r.t + 3));
+  await shot(p, '2-dessus');
+  r = await stepUntil(p, 'film.fall && film.fall.t > 0.45');
+  await shot(p, '2-chute');
+  r = await stepUntil(p, 'film.fall && film.fall.done && film.fall.t > 2');
+  await shot(p, '2-tombee');
+  r = await stepUntil(p, "film.ph === 'good'");
+  console.log('  film 2, passage 1', JSON.stringify(r.s));
+  check(r.s.op_bad !== undefined && r.s.op_bad < 0.6, `film 2 : la palette passe au-dessus du travailleur (${r.s.op_bad && r.s.op_bad.toFixed(2)} m)`);
+  check(r.s.landed && Math.abs(r.s.landed.y - 1.38) < 0.05 && r.s.landed.fell, `film 2 : la palette tombe sur le plateau, le travailleur tombe (${JSON.stringify(r.s.landed)})`);
+  r = await stepUntil(p, 'film.t > 3');
+  const g2 = await p.evaluate(() => ({ opY: +app.free.site.operator.g.position.y.toFixed(2), up: !app.free.site.operator.fallen }));
+  check(g2.opY < 0.05 && g2.up, 'film 2, bon geste : l\'opérateur est debout au sol');
+  await shot(p, '2-bon-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /pose la palette/.test(film.F.pilot.a.cap || '')");
+  await shot(p, '2-bon-depot');
+  r = await stepUntil(p, 'film.ended', 9000);
+  console.log('  film 2, passage 2', JSON.stringify(r.s));
+  check(r.reached, 'film 2 : le bon geste va jusqu\'au bout');
+  check(r.s.op_good > 3, `film 2, bon geste : la palette reste à plus de 3 m de l'opérateur (au plus près ${r.s.op_good && r.s.op_good.toFixed(2)} m)`);
+  const pal2 = await p.evaluate(() => { const L = app.free.loads.find((l) => l.def.id === 'plateau-ar'); return { x: L.x, z: L.z, hooked: !!app.free.load }; });
+  check(Math.abs(pal2.x - -1.5) < 2.6 && Math.abs(pal2.z - -7.2) < 1.2 && !pal2.hooked, `film 2 : palette posée au dépôt C et décrochée (${pal2.x.toFixed(2)}, ${pal2.z.toFixed(2)})`);
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(OUT, 'films-2-fin.png') });
+  await logImage(p, '2-fin');
+  console.log(`  film 2, durées (sans voix) : passage 1 ${r.s.t_bad} s, passage 2 ${r.s.t_good} s`);
+  await p.click('#demo-end [data-film="menu"]');
+  await p.waitForTimeout(300);
+  const back2 = await p.evaluate(() => { const O = app.free.site.operator.g.position; return { off: !app.films.on && app.mode === 'menu', rot: app.free.loads.every((l) => !l.obj.rotation.x), opZ: +O.z.toFixed(2) }; });
+  check(back2.off && back2.rot && back2.opZ === -1.62, 'film 2 fermé : charges droites, opérateur remis au poste de commande');
 
   // ---------------------------------------------------------------- pause (Espace) et sortie (Échap)
   await p.evaluate(() => { app.showCase(app.caseIndex('ligne')); });

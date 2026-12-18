@@ -22,6 +22,9 @@ const WA1 = 0.75, WA2 = -0.75;   // flèches à la position de travail (comme sr
 // rangées hors de la scène. Dépôt : DÉPÔT C (sol).
 const P0 = [-3.6, -3.6];
 const DC = SITE.depots.C;
+// film 2 : palette à l'arrière du plateau ; travailleur debout sur le plateau, sur le trajet de la palette (même
+// rayon autour de la colonne, côté du dépôt C) ; au sol, l'opérateur se tient de l'autre côté, loin du trajet
+const BED0 = [-4.2, 0.3], WK = [-4.0, -0.9], OP_SOL = [-2.6, 3.0];
 // contact : un point de la grue (flèches, crochet, charge) à moins de 18 cm d'un fil
 const touch = (F) => F.wireD < 0.18;
 // plans de caméra : vue d'ensemble (camion et ligne) ; gros plan (FreeCrane.cams.gros)
@@ -81,6 +84,57 @@ export const FILMS = [
         { move: { drop: -0.8 }, rel: true, v: 0.6 },
         { do: wide(() => [...truckPts(), ...linePts(7)], 4) },
         { cap: 'La flèche est restée loin des fils pendant tout le levage.', good: true },
+        { wait: 0.6 },
+      ],
+    },
+  },
+  {
+    // rapport EN004130 : déchargement d'un paquet de matériaux, le travailleur reste debout sur le plateau, sous la
+    // charge, avec la télécommande ; le paquet tombe en partie sur lui. Ici, la palette est élinguée (le simulateur
+    // n'a pas de fourche) : le geste à retenir est la place du travailleur.
+    id: 'plateau', caseId: 'fourches',
+    title: 'Commander la grue du sol, loin sous la charge',
+    risk: 'Risque : chute de la charge',
+    predict: "Le travailleur décharge une palette avec la télécommande, debout sur le plateau du camion. Que peut-il arriver ?",
+    lesson: [
+      "Avec une télécommande, restez au sol, hors du plateau et de l'espace sous la charge.",
+      "Pendant le déchargement, gardez le plateau libre de toute personne.",
+      "Levez la charge d'environ 15 cm, puis vérifiez qu'elle est stable avant de continuer.",
+    ],
+    load: 'plateau-ar', at: BED0,
+    bad: {
+      dur: 30, keys: [0.55, 0.78], ang: { a1: 1.0, a2: -0.3 },   // flèche haute : la palette monte à 3 m au-dessus du plateau
+      setup: (film) => film.placePerson(film.F.site.operator, WK[0], WK[1], BED0[0], BED0[1]),
+      plan: (film) => [
+        { do: wide(() => [...truckPts(), V(WK[0], 3.2, WK[1])], 4.5) },
+        { cap: 'Il commande la grue avec la télécommande, debout sur le plateau, juste à côté de la palette.' },
+        { loadY: 4.4, v: 0.5 }, { settle: 2 },
+        { key: true, cap: 'Il tourne la grue : la palette passe au-dessus de lui.', say: 'Il tourne la grue. La palette passe au-dessus de lui.' },
+        { do: close(() => [V(WK[0] - 0.6, 1.38, WK[1] - 0.6), V(WK[0] + 0.6, 3.3, WK[1] + 0.6), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 1, film.F.load.z)] : [])], 4, { min: 5 }) },
+        { over: WK, only: 'slew', v: 0.3 }, { settle: 1.2 },
+        { key: true, do: () => film.dropLoad(film.F.site.operator) },
+        { wait: 1.6 },
+        { cap: 'La palette glisse et tombe sur le plateau, sur le travailleur.', bad: true },
+        { wait: 1.2 },
+      ],
+    },
+    good: {
+      dur: 50, keys: [0.1], ang: { a1: 1.0, a2: -0.75 },
+      setup: (film) => film.placePerson(film.F.site.operator, OP_SOL[0], OP_SOL[1], BED0[0], BED0[1]),
+      plan: () => [
+        { do: wide(() => [...truckPts(), V(OP_SOL[0], 0, OP_SOL[1]), V(DC.x, 0, DC.z)], 5) },
+        { key: true, cap: 'Il commande la grue du sol, loin du plateau et du trajet de la palette.' },
+        { cap: "Il lève la palette d'environ 15 cm, puis il arrête.", say: "Il lève la palette d'environ 15 centimètres, puis il arrête. Il vérifie qu'elle est stable." },
+        { shot: 'essai', hold: 3 }, { loadY: 1.53, v: 0.4 }, { settle: 3 }, { wait: 0.5 },
+        { loadY: 2.6, v: 0.5 },
+        { cap: "Il tourne lentement vers le dépôt. Personne n'est sous la palette." },
+        { over: [DC.x, DC.z], only: 'slew', v: 0.45 }, { settle: 4 },
+        { over: [DC.x, DC.z], only: 'ext', v: 0.6 }, { settle: 5 },
+        { cap: 'Il pose la palette dans le dépôt, puis il la décroche.' },
+        { lower: true, v: 0.4 }, { wait: 0.5 }, { act: 'hook' }, { wait: 0.4 },
+        { move: { drop: -0.8 }, rel: true, v: 0.6 },
+        { do: wide(() => [...truckPts(), V(OP_SOL[0], 0, OP_SOL[1]), V(DC.x, 0, DC.z)], 4) },
+        { cap: "Personne ne s'est trouvé sur le plateau ni sous la palette.", good: true },
         { wait: 0.6 },
       ],
     },
@@ -147,6 +201,7 @@ export class FilmPlayer {
     F.cams.reset(); F.cam = 'cameraman'; F.setCam('cameraman', true);
     const intro = ph === 'bad' ? { cap: f.predict, say: FILM_VOICE.bad(f, this.i) } : { cap: `Cette fois, le bon geste : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`, say: FILM_VOICE.good(f) };
     F.pilot = new Pilot(F, [intro, ...P.plan(this)]);
+    F.pilot.ang = P.ang || null;
     this.syncUI(true);
   }
 
@@ -158,15 +213,23 @@ export class FilmPlayer {
     for (const L of F.loads) {
       const mine = L.def.id === f.load;
       L.obj.visible = mine;
-      if (mine) { L.x = f.at[0]; L.z = f.at[1]; L.y = 0; }
+      if (mine) { L.x = f.at[0]; L.z = f.at[1]; }
       else { L.x = 60; L.z = 60; L.y = -40; }   // hors de la scène (et sous le sol : aucun plancher)
+      L.obj.rotation.set(0, 0, 0);
+    }
+    for (const L of F.loads) {
+      if (L.def.id === f.load) L.y = F.floorAt(L.x, L.z, L);   // au sol, ou sur le plateau du camion
       L.obj.position.set(L.x, L.y, L.z);
     }
+    this.fall = null;
     site.operator.remettre();
+    if (P.setup) P.setup(this);
     // grue dépliée au-dessus de la palette, crochet descendu sur elle, palette accrochée (le film commence au levage)
     const L = F.loads.find((l) => l.def.id === f.load);
-    const p = new Pilot(F, [{ wait: 0 }]), t = p.solve(L.x, L.z);
-    Object.assign(tr.state, { slew: t.slew, a1: WA1, a2: WA2, ext: t.ext });
+    const ang = P.ang || { a1: WA1, a2: WA2 }, p = new Pilot(F, [{ wait: 0 }]);
+    p.ang = ang;
+    const t = p.solve(L.x, L.z);
+    Object.assign(tr.state, { slew: t.slew, a1: ang.a1, a2: ang.a2, ext: t.ext });
     const tip = F.tipOf(tr.state);
     tr.state.drop = tip.y - (L.y + L.h + 0.15 + 0.73);
     Object.assign(tr.target, tr.state);
@@ -255,6 +318,42 @@ export class FilmPlayer {
     }
     site.operator.majChute(dt);
   }
+  // ---------------------------------------------------------------- charge qui tombe (film 2)
+  // la charge se décroche : elle tombe sur le plancher (plateau ou sol) en basculant ; la personne dessous tombe
+  dropLoad(who = null) {
+    const F = this.F, L = F.load;
+    if (!L) return;
+    F.load = null; F.loadRest = true; F.syncSlings();
+    this.fall = { L, vy: 0, t: 0, who, hit: false, side: who ? Math.sign((who.g.position.z - L.z) || 1) : 1 };
+    F.cams.gros(() => this.fallPts(), { name: 'film', hold: 4, min: 5 });
+  }
+  fallPts() {
+    const Z = this.fall, L = Z.L, O = Z.who ? Z.who.g.position : V(L.x, L.y, L.z);
+    return [V(L.x - 0.7, L.y, L.z - 0.7), V(L.x + 0.7, L.y + L.h, L.z + 0.7), V(O.x - 0.6, O.y, O.z - 0.6), V(O.x + 0.6, O.y + 1.9, O.z + 0.6)];
+  }
+  fallTick(dt) {
+    const Z = this.fall;
+    if (!Z) return;
+    if (Z.who) Z.who.majChute(dt);
+    if (Z.done) return;
+    const L = Z.L, F = this.F;
+    Z.t += dt;
+    Z.vy -= 9.8 * dt;
+    L.y += Z.vy * dt;
+    L.obj.rotation.x = -Z.side * Math.min(0.32, Z.t * 0.5);   // le paquet bascule du côté de la personne
+    const fl = F.floorUnder(L, L.x, L.z);
+    if (Z.who && !Z.hit && L.y < Z.who.g.position.y + 1.9) { Z.hit = true; Z.who.tomber({ x: 0, z: Z.side }); }
+    if (L.y <= fl) { L.y = fl; Z.done = true; L.obj.rotation.x = -Z.side * 0.22; }
+    L.obj.position.set(L.x, L.y, L.z);
+  }
+  // personnage (l'opérateur) à un endroit : debout, la télécommande devant lui, tourné vers (lx, lz)
+  placePerson(f, x, z, lx, lz) {
+    f.relever();
+    f.g.quaternion.identity();
+    f.g.position.set(x, this.F.floorAt(x, z), z);
+    f.g.rotation.set(0, Math.atan2(lx - x, lz - z), 0);
+    f.pose('telecommande');
+  }
   zapOff() {
     const Z = this.zap;
     if (Z) { Z.g.parent && Z.g.parent.remove(Z.g); Z.arcs.forEach((l) => l.geometry.dispose()); }
@@ -267,6 +366,7 @@ export class FilmPlayer {
     if (!this.on) return;
     this.t += dt;
     this.zapTick(dt);
+    this.fallTick(dt);
     if (this.gap > 0 && (this.gap -= dt) <= 0) { this.gap = 0; this.run('good'); return; }
     this.syncUI();
   }
@@ -402,7 +502,8 @@ export class FilmPlayer {
       F.stopDemo();
       setLineZ(F.site, LINE_Z0);
       F.site.lineZone.visible = false;
-      for (const L of F.loads) L.obj.visible = true;
+      for (const L of F.loads) { L.obj.visible = true; L.obj.rotation.set(0, 0, 0); }
+      this.fall = null;
       F.site.operator.remettre();
       F.started = false; F.saved = null;
       F.film = null;

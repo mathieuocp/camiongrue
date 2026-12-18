@@ -122,12 +122,13 @@ export class Pilot {
   }
 
   // tête de flèche au-dessus de (x, z) : rotation et sortie des rallonges, flèches à la position de travail
+  // flèches à la position de travail, ou aux angles this.ang (films de prévention, src/films.js : charge sur le plateau)
   solve(x, z) {
     const F = this.F, S = F.app.truck.state;
     const slew = Math.atan2(z, 0.95 - x), r = Math.hypot(x - 0.95, z);
     let ext = 0, be = 1e9;
     for (let e = 0; e <= 1.0001; e += 0.001) {
-      const d = Math.abs(F.app.truck.reach({ ...S, a1: WORK_A1, a2: WORK_A2, ext: e }) - r);
+      const d = Math.abs(F.app.truck.reach({ ...S, a1: this.ang ? this.ang.a1 : WORK_A1, a2: this.ang ? this.ang.a2 : WORK_A2, ext: e }) - r);
       if (d < be) { be = d; ext = e; }
     }
     return { slew, ext };
