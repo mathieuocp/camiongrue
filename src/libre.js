@@ -1317,7 +1317,7 @@ export class FreeCrane {
     tr.leverTilt = this.stowing ? null : [sg('slew'), sg('a1'), -sg('a2'), sg('ext'), sg('drop'), stabMv];
     tr.update(0, 0);   // pose du modèle (les leviers suivent leverTilt dans la boucle principale)
     this.syncGuide();
-    this.walker.update(dt);
+    this.walker.update(dt, this.load && !this.loadRest ? this.load : null);   // il ne marche pas vers une charge suspendue
     this.rules();
     this.checkMission();
     this.syncGuideText();
