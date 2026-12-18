@@ -3,6 +3,7 @@
 # 2. Le numéro de version doit être le même partout (package.json, src/version.js, index.html).
 # 3. Test de l'interface : sections sur 5 écrans (téléviseur, bureau, iPad, iPhone portrait et paysage), outils, modèle 3D.
 # 4. Débordements des pages et des fenêtres ; place de la commande de la narration (portés du chariot).
+# 5. Films de prévention (src/films.js) : contact avec la ligne, bon geste, écran de fin, retour au cas.
 # Les captures d'écran sont jointes à l'exécution (onglet « Summary », section Artifacts).
 name: Tests
 
@@ -57,6 +58,10 @@ jobs:
 
       - name: Place de la narration
         run: npm run test:narration
+
+      - name: Films de prévention
+        if: ${{ !cancelled() }}
+        run: npm run test:films
 
       - name: Captures d'écran
         if: always()

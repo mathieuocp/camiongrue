@@ -22,6 +22,7 @@ import { Depart } from './depart.js';
 import { exercises } from './libre-ex.js';
 import { exercisePlanSVG } from './chantier.js';
 import { hasDemo } from './pilote.js';
+import { FilmPlayer, filmOf } from './films.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, VOICE_TEST, HOME_MARKS, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
@@ -198,6 +199,7 @@ class App {
       this.truck = new Truck(this.scene, LOAD_CHART.rows);
       this.explorer = new Explorer(this);
       this.free = new FreeCrane(this);
+      this.films = new FilmPlayer(this);   // films de prévention (partie E, comme au chariot élévateur)
       this.home3d = new HomeTurntable(this);
       this.homePicture();
       this.truck.setTarget({ ...WORK });
@@ -962,7 +964,7 @@ class App {
     box.innerHTML = `<div class="cg-figcol"><figure class="th-fig" title="Ce schéma simplifie la situation pour la formation.">${CASE_ILLUS[c.id] || ''}<figcaption>Ce schéma simplifie la situation pour la formation.</figcaption></figure></div>
       <div class="sec-text cg-case-text"><div class="xs-ref">${esc(c.ref)}${c.year ? ` · ${c.year}` : ''}</div><h3>${esc(c.title)}</h3>${c.risk ? `<p class="cg-risk">${esc(c.risk)}</p>` : ''}
         <h4>Ce qui s'est passé</h4><ol class="cg-facts">${c.facts.map((f) => `<li>${strong(f)}</li>`).join('')}</ol>
-        <button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button>
+        <div class="cg-acts">${filmOf(c.id) >= 0 ? `<button type="button" class="cg-film${this.films && this.films.seen[c.id] ? ' seen' : ''}" data-film-case="${esc(c.id)}">▶ Voir le film</button>` : ''}<button type="button" class="primary cg-ask">Que fallait-il faire ? ▶</button></div>
         <div class="cg-q"><h4>${esc(c.q)}</h4><div class="quiz-a">${order.map((k) => `<button data-k="${k}">${esc(c.a[k])}</button>`).join('')}</div></div>
         <div class="cg-qe"></div>
         <div class="cg-slnav"><button data-case-step="-1">◀ Cas précédent</button><span>${i + 1} / ${ACCIDENTS.length}</span><button class="primary" data-case-step="1">Cas suivant ▶</button></div>
@@ -972,6 +974,8 @@ class App {
     // ordinateur : en 2 temps. Les faits d'abord, à la taille de lecture ; le bouton « Que fallait-il faire ? »
     // met ensuite la question et ses réponses à la place du schéma (tiers gauche). Téléphone : question sous les faits.
     const sideMode = () => innerWidth > 1000 && !document.body.classList.contains('phone-ui') && !document.body.classList.contains('sec-stack');
+    const fb = box.querySelector('.cg-film');
+    if (fb) fb.addEventListener('click', () => { this.ensure3D(); if (this.films) this.films.open(filmOf(c.id)); });
     box.querySelector('.cg-ask').addEventListener('click', () => {
       box.classList.add('cg-asked');
       if (sideMode()) { const col = box.querySelector('.cg-figcol'); col.classList.add('cg-res'); col.appendChild(box.querySelector('.cg-q')); }
@@ -1526,6 +1530,12 @@ class App {
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+  // films de prévention (src/films.js) : place du cas dans la page Prévention, et film vu sur sa vignette
+  caseIndex(id) { return ACCIDENTS.findIndex((c) => c.id === id); }
+  syncFilms() {
+    const seen = (this.films && this.films.seen) || {};
+    $$('#case-slide .cg-film').forEach((b) => b.classList.toggle('seen', !!seen[b.dataset.filmCase]));
   }
   backToMenu(tab) {
     this.mode = 'menu';
