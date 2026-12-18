@@ -13,7 +13,7 @@ import { HomeTurntable } from './home3d.js';
 import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { startTypo } from './typo.js';
-import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, signalSVG } from './illustrations.js';
+import { THEORY_ILLUS, SAFETY_ILLUS, CASE_ILLUS, CASE_GOOD, signalSVG } from './illustrations.js';
 import { icon } from './phone-ui.js';
 import { padMap, padMapHTML, bindPadMap, moveText, PAD_BUTTONS } from './padmap.js';
 import { padIconsSVG } from './manette.js';
@@ -621,6 +621,15 @@ class App {
     this.narrator.sayAll(Array.isArray(text) ? text : [text], onitem);
     this.watchNarrHL();
   }
+  // voix déclenchée par un événement (étape réussie, bilan, conseil) : elle attend la fin de la phrase en cours,
+  // jamais coupée (demande 282) ; seule une action de la personne coupe la voix (speakPage)
+  speakNext(text) {
+    if (!this.settings.narrSlides || !text) return;
+    const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (!active) return;
+    this.narrator.say(text);
+    this.watchNarrHL();
+  }
   // vignette lue : le point lu (le risque, puis chaque règle) est encadré pendant la lecture ; -1 : fin
   // from : point où la lecture commence (point touché dans la liste)
   speakSlide(k, s, from = 0) {
@@ -981,6 +990,13 @@ class App {
       if (box.querySelector('.cg-figcol .cg-q')) box.classList.add('cg-done');
       box.querySelector(':scope > .sec-text .cg-qe').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(c.e)}</div>
         <h4>Mesures de prévention</h4><ul class="cg-lessons">${c.lessons.map((l) => `<li>${strong(l)}</li>`).join('')}</ul>`;
+      // la bonne pratique en image (demande 283) : sous la question (ordinateur) ou en tête de l'explication
+      if (CASE_GOOD[c.id]) {
+        const good = `<figure class="th-fig cg-good">${CASE_GOOD[c.id]}<figcaption><b class="good">Bonne pratique</b></figcaption></figure>`;
+        const col = box.querySelector('.cg-figcol.cg-res');
+        if (col) col.insertAdjacentHTML('beforeend', good);
+        else box.querySelector(':scope > .sec-text .cg-qe').insertAdjacentHTML('afterbegin', good);
+      }
       this.casesDone[c.id] = true; store.set('casesDone', this.casesDone);
       this.todoClear('case:' + c.id);
       const th = $(`#accidents [data-case="${i}"]`); if (th) th.classList.add('read');
@@ -1197,6 +1213,7 @@ class App {
     this.syncMode();
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
+    document.addEventListener('pleinecran', () => this.syncFullscreenBtn());   // app/plein-ecran.js (iPhone, écran d'accueil)
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.mode === 'quiz') { this.backToMenu(this.quizFrom || 'synth'); return; }
       if (this.mode !== 'menu' || (e.target.closest && e.target.closest('input, select, textarea'))) return;
@@ -1229,11 +1246,11 @@ class App {
     if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !!n.paused); }
   }
   syncFullscreenBtn() {
-    const on = !!document.fullscreenElement;
+    const pe = window.pleinEcran, on = pe ? pe.actif : !!document.fullscreenElement;
     const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
     $$('.fs-btn').forEach((b) => {
       b.innerHTML = on ? svg(['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5']) : svg(['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5']);
-      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+      b.title = on ? 'Quitter le plein écran' : pe && pe.aideSeulement ? 'Plein écran : ajouter la formation à l\'écran d\'accueil' : 'Plein écran (F11)';
     });
   }
   // Taille de l'interface (comme le chariot) : en automatique, 150 % sur les écrans de 1800 px et plus
@@ -1365,7 +1382,7 @@ class App {
     switch (act) {
       case 'quiz': this.startQuiz(el.dataset.kind, el.dataset.from); break;
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else { const st = stepOf(this.currentTab || 'home'); this.speakPage(this.currentTab === 'home' ? WELCOME_VOICE : st && st.voice); } break;
-      case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
+      case 'fullscreen': if (window.pleinEcran) window.pleinEcran.basculer(); else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'mode-toggle': this.setStudent(!this.settings.student); break;
       case 'level-go': this.levelGo(); break;
       case 'narr-text': this.openNarrSheet(); break;

@@ -4,7 +4,8 @@
 // - cercle peint de la portée maximale ; aires DÉPÔT A (sol), plateforme B (dalle surélevée), DÉPÔT C (sol) ;
 // - camion de livraison (chauffeur dans la cabine), avec des charges sur son plateau ;
 // - ligne électrique derrière le camion (poteaux, 3 fils à 8,6 m) ; panneaux (zone, ligne, ÉPI) ;
-// - roulotte de chantier, travailleur en dossard (patrouille hors de la zone, entre dans la zone à l'exercice 5) ;
+// - roulotte de chantier et coffre à outils ; travailleur en dossard qui va de la roulotte au coffre, hors de la zone ;
+//   au défi « Un travailleur entre dans la zone », il entre pour remettre le bon de livraison au chauffeur (demande 283) ;
 // - opérateur au poste de commande, debout sur un marchepied, les mains sur les leviers ;
 // - cibles au sol des exercices (seulement les deux prochaines) et plan du chantier (minicarte).
 // Les boîtes d'obstacles (SITE.boxes) servent à la physique : la flèche et la charge ne les traversent pas.
@@ -25,8 +26,10 @@ export const SITE = {
   },
   delivery: { bed: { x0: -9, x1: -3.05, z0: 4.45, z1: 6.75, h: 1.2 }, cab: { x0: -2.95, x1: -1.1, z0: 4.5, z1: 6.7, h: 2.75 } },
   trailer: { x: -15.5, z: 15.6 },
-  patrol: [[-12.5, 13.6], [9, 13.6]],
-  enter: [[-4, 13.6], [-4, 11.0], [0.3, 8.0], [0.3, 3.7]],
+  patrol: [[-13.9, 13.1], [9, 13.1]],                               // porte de la roulotte ↔ coffre à outils
+  toolbox: { x: 9.2, z: 14.0 },
+  // vers la vitre du chauffeur du camion de livraison (côté du camion-grue), par l'entrée de la zone
+  enter: [[-4, 13.1], [-4, 11.0], [-0.2, 8.0], [-0.4, 4.0], [-1.75, 3.85]],
   operator: { x: 0.5, z: -1.62, step: 0.35 },
 };
 // obstacles (boîtes posées au sol) : x0 x1 z0 z1 h
@@ -117,14 +120,19 @@ function decalArea(parent, name, cx, cz, wz, wx, y = 0.012) {
 
 // ---------------------------------------------------------------- personnages : personnage commun des formations (src/personnage.js)
 
-// Travailleur en dossard : patrouille hors de la zone (roulotte ↔ côté avant) ; enter() : il entre dans la zone
-// par l'entrée, va vérifier le calage avant droit, attend, puis ressort et reprend sa patrouille.
+// Travailleur en dossard : va de la porte de la roulotte au coffre à outils et revient, hors de la zone (il s'arrête
+// face à la porte ou au coffre). enter() : il entre dans la zone par l'entrée pour remettre le bon de livraison au
+// chauffeur du camion de livraison (main levée vers la vitre, feuille à la main), puis ressort et reprend son trajet.
 export class Walker {
   constructor(parent) {
     const f = this.fig = new Personnage({ role: 'pieton' });
     this.g = f.g; parent.add(f.g);
     this.legs = f.legs;
     this.arms = f.arms;
+    // bon de livraison (feuille sur une planchette), dans la main droite pendant l'entrée dans la zone
+    this.paper = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.012, 0.27), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: 0.8 }));
+    this.paper.position.set(0, -0.08, 0.06); this.paper.rotation.x = Math.PI / 2; this.paper.visible = false;
+    f.hands[0].add(this.paper);
     this.reset();
   }
   reset() { this.mode = 'patrol'; this.path = SITE.patrol; this.i = 0; this.dir = 1; [this.x, this.z] = this.path[0]; this.wait = 2; this.phase = 0; this.amp = 0; this.h = Math.PI / 2; this.sync(); }
@@ -146,7 +154,7 @@ export class Walker {
         if (j === P.length - 1 || j === 0) {
           if (this.mode === 'enter' && j === P.length - 1) { this.dir = -1; this.wait = 7; }
           else if (this.mode === 'enter' && j === 0) { this.mode = 'out'; this.path = SITE.patrol; this.i = 0; this.dir = 1; this.wait = 1; }
-          else { this.dir = -this.dir; this.wait = j === 0 ? 6 : 4; }
+          else { this.dir = -this.dir; this.wait = j === 0 ? 6 : 4; this.h = 0; }   // face à la porte ou au coffre
         }
       } else { this.x += dx / d * step; this.z += dz / d * step; this.h = Math.atan2(dx, dz); moving = true; }
     }
@@ -154,9 +162,16 @@ export class Walker {
     this.amp = moving ? Math.min(1, this.amp + dt * 6) : this.amp * 0.85;
     this.sync();
   }
+  // à la vitre du chauffeur : il tend le bon de livraison
+  get handing() { return this.mode === 'enter' && this.dir === -1 && this.wait > 0 && this.i === this.path.length - 1; }
   sync() {
+    const hand = this.handing;
+    if (hand) this.h = 0;
     this.g.position.set(this.x, 0, this.z); this.g.rotation.y = this.h;
-    this.fig.marche(this.phase, this.amp);
+    this.paper.visible = this.mode === 'enter';
+    if (hand) { this.fig.repos(); this.fig.atteindre(0, new THREE.Vector3(-0.12, 1.78, 0.5)); this.fig.head.rotation.x = -0.2; }
+    else { if (this.wasHand) this.fig.repos(); this.fig.marche(this.phase, this.amp); }
+    this.wasHand = hand;
   }
 }
 
@@ -347,6 +362,13 @@ export function buildSite(parent, hands) {
     box(0.9, 1.9, 0.05, M(0x1e516d), g, T.x + 1.6, 1.3, T.z - 1.31);
     for (const dx of [-1.6, -0.2]) box(1.0, 0.7, 0.05, new THREE.MeshStandardMaterial({ color: 0x1c2a36, roughness: 0.15, metalness: 0.4 }), g, T.x + dx, 1.9, T.z - 1.31);
     for (const dx of [-2.4, 2.4]) box(0.3, 0.3, 2.2, M(0x2a2d31), g, T.x + dx, 0.15, T.z);
+  }
+  // ---- coffre à outils de chantier (but du trajet du travailleur)
+  {
+    const T = SITE.toolbox;
+    box(1.4, 0.75, 0.75, M(0xf2b705, { r: 0.6, m: 0.3 }), g, T.x, 0.42, T.z, 0.03);
+    box(1.44, 0.08, 0.79, M(0x2a2d31, { r: 0.6 }), g, T.x, 0.83, T.z);
+    for (const dx of [-0.6, 0.6]) box(0.12, 0.08, 0.7, M(0x2a2d31), g, T.x + dx, 0.04, T.z);
   }
   // ---- panneaux
   sign(g, signTexture(['ZONE DE LEVAGE', 'ACCÈS INTERDIT'], { fg: '#c4313a', border: '#c4313a', icon: walker2D('#1d1f22') }), -6.2, Z.z1 + 0.4, Math.PI, 1.3, 0.85);

@@ -18,6 +18,7 @@
 //   { settle: s }                        attendre que la charge ne se balance plus (s au plus)
 //   { lower: true }                      descendre la charge jusqu'à ce qu'elle soit posée
 //   { wait: s }
+//   { shot: 'nom', hold: s }             gros plan sur le bon geste (demande 283 ; FreeCrane.shotPts), pendant la suite
 import { SITE } from './chantier.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,6 +37,7 @@ export const DEMO_PLANS = {
       say: 'La zone de levage est balisée et reste vide pendant le levage. L\'opérateur sort les stabilisateurs avant de bouger la grue. Sans stabilisateurs, le camion-grue peut se renverser.',
       kb: 'La zone de levage est balisée et reste vide pendant le levage. L\'opérateur sort les stabilisateurs, touche S, avant de bouger la grue. Sans stabilisateurs, le camion-grue peut se renverser.' },
     { act: 'stab-out' }, { until: 'stab' },
+    { shot: 'patin', hold: 2.6 },
     { cap: 'Il tourne la grue vers la palette, puis il la déplie.', target: '#hud-dash .dd-slew',
       say: 'Les patins reposent sur les plaques de calage. Il tourne la grue vers la palette. Il la déplie ensuite en montant la flèche secondaire, puis il place la tête de flèche juste au-dessus de la palette.',
       kb: 'Les patins reposent sur les plaques de calage. Il tourne la grue vers la palette, touche Flèche gauche. Il la déplie ensuite en montant la flèche secondaire, touche R, puis il place la tête de flèche juste au-dessus de la palette.' },
@@ -45,11 +47,11 @@ export const DEMO_PLANS = {
     { cap: 'Il descend le crochet, puis il accroche la palette.', target: '#dv-hook',
       say: 'La tête de flèche est à la verticale de la palette. Il descend le crochet sur la palette, puis il l\'accroche.',
       kb: 'La tête de flèche est à la verticale de la palette. Il descend le crochet sur la palette, touche H, puis il l\'accroche, touche Espace.' },
-    { hookDown: 'blocs' }, { wait: 0.4 }, { act: 'hook' }, { wait: 0.6 },
+    { hookDown: 'blocs' }, { wait: 0.4 }, { act: 'hook' }, { shot: 'crochet', hold: 2.2 }, { wait: 1.2 },
     { cap: 'Il lève la palette d\'environ 15 cm, puis il arrête.', target: '#hud-bl',
       say: 'Il lève la palette d\'environ 15 centimètres, puis il arrête. Il vérifie les élingues et le témoin du limiteur de moment de charge.',
       kb: 'Il lève la palette d\'environ 15 centimètres, touche Y, puis il arrête. Il vérifie les élingues et le témoin du limiteur de moment de charge.' },
-    { loadY: 0.15, v: 0.5 }, { settle: 3 }, { wait: 1.2 },
+    { shot: 'essai', hold: 3.2 }, { loadY: 0.15, v: 0.5 }, { settle: 3 }, { wait: 0.6 },
     { cap: 'Le témoin reste au vert : la charge est sous 90 % de la capacité.', target: '#dv-lim',
       say: 'Le témoin du limiteur reste au vert : la palette pèse moins de 90 % de la capacité à cette portée. Les élingues tiennent la palette de niveau. Il peut continuer.' },
     { loadY: 0.5, v: 0.5 },
@@ -64,7 +66,7 @@ export const DEMO_PLANS = {
     { cap: 'La palette est immobile : il la pose, puis il la décroche.', target: '#dv-hook',
       say: 'Il attend que la palette ne se balance plus. Il la descend lentement et la pose dans le DÉPÔT A. Ensuite, il la décroche.',
       kb: 'Il attend que la palette ne se balance plus. Il la descend lentement, touche H, et la pose dans le DÉPÔT A. Ensuite, il la décroche, touche Espace.' },
-    { lower: true, v: 0.4 }, { wait: 0.5 }, { act: 'hook' }, { wait: 0.4 },
+    { shot: 'pose', hold: 3 }, { lower: true, v: 0.4 }, { wait: 0.5 }, { act: 'hook' }, { wait: 0.4 },
     { move: { drop: -0.8 }, rel: true, v: 0.6 },
     { cap: 'La palette est posée dans le DÉPÔT A.',
       say: 'La palette est posée dans le DÉPÔT A, puis décrochée. Ce levage respecte les règles. À vous de faire l\'exercice.' },
@@ -92,6 +94,7 @@ export class Pilot {
     if (!this.a) { this.done = true; return; }
     const a = this.a, F = this.F, S = F.app.truck.state;
     if (a.cap) { this.shown = false; this.showCap(); return; }
+    if (a.shot) { F.closeShot(a.shot, a.hold); this.next(); return; }
     if (a.act) {
       // bouton de la console : l'application ignore ceux de la personne pendant la démonstration
       F.autoActing = true;

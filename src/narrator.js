@@ -89,7 +89,7 @@ export class Narrator {
     if (!t) return;
     if (interrupt) this.stop();
     if (!this.current) this.segEnd();
-    if (this.current) { this.pending = t; return; }
+    if (this.current) { if (this.current.t !== t && !this.queue.includes(t)) this.pending = t; return; }
     this.start(t);
   }
 
@@ -141,7 +141,7 @@ export class Narrator {
   }
 
   start(t) {
-    const token = {};
+    const token = { t };
     this.current = token;
     this.paused = false;
     if (this.segCb) this.segCb(this.segIdx[this.segN++]);
@@ -149,7 +149,8 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.segEnd(); this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else { this.segEnd(); this.changed(); }
+      // la suite du texte en cours d'abord, puis la phrase en attente (demande 282 : rien n'est coupé ni sauté)
+      if (this.queue.length) this.start(this.queue.shift()); else if (this.pending) { const n = this.pending; this.pending = null; this.segEnd(); this.start(n); } else { this.segEnd(); this.changed(); }
     };
     const k = voiceKey(t);
     this.webLen = 0; this.curUrl = null; this.curText = forVoice(t); this.curClean = t;

@@ -42,6 +42,27 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   bouge pas ; `cueDest()` (`src/libre.js`) affiche « Prochaine destination : point N. » avec le pictogramme cible
   (`msg(…, ico)`), la cible du plan pulse plus fort 3 s (`destCue`, `Minimap.draw`) et la consigne « À faire maintenant »
   s'éclaire une fois (`.comm-now.dest-new` ; animations réduites : `.dest-still`, cadre fixe). Grilles de cartes (demande 278) : 6 = 3 + 3, 8 = 4 + 4, cartes d'environ 220 px.
+- Démonstration et narration (demande 282, les quatre) : la voix n'est jamais coupée par un événement automatique. Le pilote
+  (`src/pilote.js`) attend la fin de la phrase (`autoBusy`, garde-fou seulement si l'audio échoue, allongé pendant une pause) ;
+  « Démonstration terminée » s'ouvre après la dernière phrase ; les voix du simulateur déclenchées par un événement (étape
+  réussie, mission, bilan, conseil) passent par `app.speakNext()` (attendent la phrase en cours) ; seules les actions de la
+  personne (Continuer, Arrêter, page, carte) coupent la voix (`speakPage`, `narrator.stop`). Continuer reprend de l'instant
+  présent (aucun retour en arrière). Téléphone ou place insuffisante : la phrase devient un bandeau compact (`.compact`,
+  `placeCaption`) posé sur le panneau Communication, masqué pendant ce temps (`body.cap-dock`), boutons en pictogrammes.
+  Tests : `tests/simulateur.js` (voix lente simulée, Continuer, bandeau sur iPhone paysage).
+- Mises en situation et gros plans (demande 283, les quatre) : chaque situation part d'une tâche normale. Le travailleur à pied
+  va de la roulotte au coffre à outils (`SITE.patrol`, `SITE.toolbox`) et, au défi « Un travailleur entre dans la zone », entre
+  pour remettre le bon de livraison au chauffeur (`SITE.enter`, `Walker.handing`). Limiteur : essai de levage à 15 cm d'un bloc
+  destiné au DÉPÔT A (pas « essayez de lever »). Gros plans `CraneCam.gros` / `FreeCrane.closeShot(nom)` (`shotPts`, `SHOT_VIEW`,
+  fondu 0,9 s, environ 2,4 s) : seulement dans la démonstration (`{ shot }` du plan : patin, crochet, essai, pose).
+  Pendant un défi, la caméra ne bouge pas (demande 281) : l'écart est signalé par le message et le témoin (limiteur :
+  `flashHud('#dv-lim')`). Prévention : `CASE_ILLUS` montre chaque élément nommé des faits, `CASE_GOOD` la bonne pratique, affichée avec
+  la réponse. Tests : `tests/simulateur.js` (plans dans l'ordre, durées bornées, aucun gros plan pendant un défi, trajet du travailleur, bonne pratique).
+- Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
+  quatre (le modifier ici ou ailleurs, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).
+  Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
+  d'accueil » ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
+  (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `tests/plein-ecran.js`.
 - `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
   rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de
   capacité du poste dans truck.js) ; poids sur les 4 stabilisateurs (`STAB_PADS`, masses `STAB_MASS`) avec le

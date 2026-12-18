@@ -1,10 +1,10 @@
 // Test du simulateur de la grue (Playwright) : page d'entrée (4 cartes, défis par niveau, étoiles), 5 caméras, opérateur au poste,
-// exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), démonstration d'une mission (src/pilote.js), fautes notées (ligne électrique,
-// travailleur dans la zone), plan « Objectif » (demande 277, départ seulement ; nouvelle destination : demande 281), mode Classe sans points (demande 276), plan du chantier. Captures : tests/captures/simulateur-*.png
+// exercice « Palette au DÉPÔT A » fait du début à la fin (pilote automatique), démonstration d'une mission (src/pilote.js), gros plans sur chaque bon geste et chaque écart (demande 283), fautes notées (ligne électrique,
+// travailleur dans la zone), narration de la démonstration jamais coupée et bandeau compact sur téléphone (demande 282), plan « Objectif » (demande 277, départ seulement ; nouvelle destination : demande 281), mode Classe sans points (demande 276), plan du chantier. Captures : tests/captures/simulateur-*.png
 // Usage : node tests/simulateur.js
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
@@ -210,11 +210,12 @@ const HELPERS = `
     f.startEx('ligne');
     __ap.move({ drop: 0.5 }, 20);
     __ap.move(__ap.solve(-0.5, -9.2, 8.4), 150);
-    return { d: +f.wireD.toFixed(2), fault: !!f.faults.ligne, grave: f.faults.ligne && f.faults.ligne.grave, what: f.cams.what };
+    return { d: +f.wireD.toFixed(2), fault: !!f.faults.ligne, grave: f.faults.ligne && f.faults.ligne.grave, what: f.cams.what, shot: (f.cams.shots || []).length > 0 };
   });
   await p.waitForTimeout(1500);
   await p.screenshot({ path: path.join(OUT, 'simulateur-ligne.png') });
   check(ln.d < 3 && ln.fault && ln.grave, 'ligne électrique : à moins de 3 m des fils = faute grave', ln);
+  check(!ln.shot, 'ligne électrique (défi) : aucun gros plan, la caméra ne bouge pas (demandes 281 et 283)', ln);
   check((ln.what || []).includes('ligne'), 'Caméraman : montre la ligne électrique quand la grue s\'en approche', ln);
 
   // ---------------------------------------------------------------- travailleur dans la zone
@@ -230,12 +231,20 @@ const HELPERS = `
     // la grue bouge pendant que le travailleur est dans la zone : faute
     const tip = f.tipOf(__ap.S); __ap.move(__ap.solve(-2, 9, tip.y), 90);
     out.fault = !!f.faults['pieton-mouv']; out.what = f.cams.what;
+    out.shot = (f.cams.shots || []).length > 0;
+    // trajet crédible (demande 283) : il va à la vitre du chauffeur, tend le bon de livraison, puis ressort
+    for (let i = 0; i < 900 && !f.walker.handing; i++) __ap.run(1);
+    const C = { x: -2.95 + 1.85 / 2, z: 4.5 };
+    out.hand = f.walker.handing; out.paper = f.walker.paper.visible; out.toCab = +Math.hypot(f.walker.x - (-1.75), f.walker.z - 3.85).toFixed(2);
+    out.cabGap = +(C.z - f.walker.z).toFixed(2);
     return out;
   });
   await p.waitForTimeout(1500);
   await p.screenshot({ path: path.join(OUT, 'simulateur-pieton.png') });
   check(pd.hook === 'bac' && pd.mode === 'enter' && pd.inZone && pd.step === 2, 'travailleur : il entre dans la zone quand la charge décolle ; étape « Arrêtez »', pd);
   check(pd.fault, 'travailleur dans la zone : mouvement de la grue = faute', pd);
+  check(!pd.shot, 'travailleur dans la zone (défi) : aucun gros plan, la caméra ne bouge pas (demandes 281 et 283)', pd);
+  check(pd.hand && pd.paper && pd.toCab < 0.1 && pd.cabGap > 0.3 && pd.cabGap < 1, 'travailleur : trajet crédible, il remet le bon de livraison au chauffeur à la vitre de la cabine (demande 283)', pd);
 
   // ---------------------------------------------------------------- démonstration d'une mission (src/pilote.js)
   // le pilote fait seul l'exercice « Palette au DÉPÔT A » : aucune faute, aucun contact, palette posée, pas de surcharge
@@ -244,6 +253,8 @@ const HELPERS = `
     app.settings.demoVoice = false;
     app.openSim('demo');
     out.on = !!f.pilot && document.body.classList.contains('auto-demo');
+    out.holds = f.pilot.plan.filter((a) => a.shot).map((a) => a.hold || 0);
+    out.waits = f.pilot.plan.filter((a) => a.wait !== undefined).map((a) => a.wait);
     const cap0 = f.autoCaption.bind(f); f.autoCaption = (a) => { out.caps++; cap0(a); };
     for (let i = 0; i < 9000 && f.pilot; i++) {
       app.truck.update(1 / 30, 0); f.update(1 / 30);
@@ -254,7 +265,8 @@ const HELPERS = `
     Object.assign(out, { end: !f.pilot, step: f.stepI, score: f.score(), faults: Object.keys(f.faults), hits: f.hits.length, hooked: !!f.load,
       L: [+L.x.toFixed(2), +L.y.toFixed(2), +L.z.toFixed(2)], dist: +Math.hypot(L.x - D.x, L.z - D.z).toFixed(2),
       over: !document.querySelector('#fr-over').classList.contains('hidden') && document.querySelector('#fr-over').classList.contains('demo'),
-      best: (app.store.get('freeEx', {}) || {}).palette, pct: +out.pct.toFixed(2) });
+      best: (app.store.get('freeEx', {}) || {}).palette, pct: +out.pct.toFixed(2),
+      shots: (f.cams.shots || []).slice() });
     return out;
   });
   await p.screenshot({ path: path.join(OUT, 'simulateur-demo.png') });
@@ -263,6 +275,78 @@ const HELPERS = `
   check(demo.score === 100 && !demo.faults.length && !demo.hits, 'démonstration : aucun écart, aucun contact', demo);
   check(demo.pct > 0.1 && demo.pct < 0.9, 'démonstration : charge sous 90 % de la capacité (pas de surcharge)', demo);
   check(demo.caps >= 8, 'démonstration : chaque geste est expliqué (phrases)', demo);
+  check(['patin', 'crochet', 'essai', 'pose'].every((n, i) => demo.shots[i] === n), 'démonstration : gros plan sur chaque bon geste, dans l\'ordre (patins sur le calage, crochet, essai à 15 cm, pose) — demande 283', demo.shots);
+  check(demo.holds.every((h) => h > 0 && h <= 3.5) && demo.waits.every((w) => w <= 1.2), 'démonstration : gros plans de 3,5 s au plus, pauses de 1,2 s au plus (droit au fait)', { holds: demo.holds, waits: demo.waits });
+
+  // ---------------------------------------------------------------- démonstration : narration toujours complète (demande 282)
+  // voix lente simulée (12 s par phrase, en temps du simulateur) : aucune phrase n'est coupée sans action de la personne,
+  // la fenêtre « Démonstration terminée » attend la fin de la dernière phrase ; Continuer ne fait pas reculer le temps
+  const slow = await p.evaluate(() => {
+    const f = app.free, nr = app.narrator, out = { cuts: [], said: 0 };
+    app.settings.demoVoice = true;
+    app.openSim('demo');
+    let until = -1, user = false;
+    const speak = (t) => { if (f.time < until && !user) out.cuts.push({ t: +f.time.toFixed(1), say: String(t).slice(0, 40) }); until = f.time + 12; out.said++; };
+    Object.defineProperty(nr, 'speaking', { configurable: true, get: () => f.time < until });
+    nr.prepare = () => {}; nr.sayAll = (ts) => speak(ts[0]); nr.say = (t) => speak(t);
+    nr.stop = () => { if (f.time < until && !user) out.cuts.push({ t: +f.time.toFixed(1), stop: true }); until = -1; };
+    const end0 = f.autoEnd.bind(f);
+    f.autoEnd = () => { if (out.endAt === undefined) { out.endAt = f.time; out.lastUntil = until; } end0(); };
+    let caps = 0;
+    for (let i = 0; i < 30000 && f.pilot; i++) {
+      app.truck.update(1 / 30, 0); f.update(1 / 30);
+      const shown = f.pilot && f.pilot.a && f.pilot.a.cap && f.pilot.shown;
+      // 3e phrase : la personne touche Continuer pendant que la voix parle
+      if (shown && f.pilot.i !== out.capI) { out.capI = f.pilot.i; caps++; }
+      if (caps === 3 && out.go === undefined && f.time < until) {
+        const b = { t: f.time, i: f.pilot.i, slew: app.truck.state.slew };
+        user = true; document.querySelector('#auto-cap-go').click(); user = false;
+        for (let k = 0; k < 60; k++) { app.truck.update(1 / 30, 0); f.update(1 / 30); }
+        out.go = { dt: +(f.time - b.t).toFixed(2), di: f.pilot.i - b.i, dslew: +(app.truck.state.slew - b.slew).toFixed(3) };
+      }
+    }
+    f.autoEnd = end0;
+    for (const k of ['speaking', 'prepare', 'sayAll', 'say', 'stop']) delete nr[k];
+    app.settings.demoVoice = false;
+    out.over = !document.querySelector('#fr-over').classList.contains('hidden');
+    out.end = !f.pilot;
+    out.endAt = +(out.endAt || 0).toFixed(2); out.lastUntil = +(out.lastUntil || 0).toFixed(2);
+    return out;
+  });
+  check(slow.end && slow.over && slow.said >= 8, 'démonstration (voix lente) : la mission se termine, bilan affiché', slow);
+  check(slow.endAt >= slow.lastUntil, 'démonstration (voix lente) : « Démonstration terminée » attend la fin de la dernière phrase', slow);
+  check(!slow.cuts.length, 'démonstration (voix lente) : aucune phrase coupée sans action de la personne', slow.cuts);
+  check(slow.go && slow.go.dt > 1.9 && slow.go.di >= 0 && slow.go.dslew >= -0.001, 'démonstration : Continuer reprend de l\'instant présent, sans retour en arrière', slow.go);
+
+  // téléphone à l'horizontale : la phrase est un bandeau compact posé sur le panneau Communication, hors du centre de la scène
+  {
+    const ctx = await b.newContext({ ...devices['iPhone 13 landscape'] });
+    const ph = await ctx.newPage();
+    await ph.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));
+    ph.on('pageerror', (e) => errs.push(e.message));
+    await ph.goto(URL);
+    await ph.waitForFunction(() => window.app && app.mode, null, { timeout: 30000 });
+    await ph.evaluate(() => { app.settings.demoVoice = false; app.openSim('demo'); });
+    await ph.waitForFunction(() => app.free && app.free.pilot, null, { timeout: 30000 });
+    const cap = await ph.evaluate(() => {
+      const f = app.free;
+      f.paused = true;
+      f.autoCaption(f.pilot.plan.find((a) => a.cap && /tourne la grue/.test(a.cap)));
+      return null;
+    });
+    await ph.waitForTimeout(400);
+    const r = await ph.evaluate(() => {
+      const e = document.querySelector('#auto-cap'), q = e.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+      const mid = { l: W / 3, r: 2 * W / 3, t: H / 3, b: 2 * H / 3 };
+      const btn = document.querySelector('#auto-cap-go').getBoundingClientRect();
+      return { shown: getComputedStyle(e).display !== 'none', W, H, l: q.left, t: q.top, w: q.width, h: q.height, compact: e.classList.contains('compact'),
+        center: q.left < mid.r && q.right > mid.l && q.top < mid.b && q.bottom > mid.t, hpct: +(q.height / H).toFixed(2), btnH: btn.height,
+        badge: getComputedStyle(e.querySelector('.auto-badge')).display, dock: getComputedStyle(document.querySelector('#hud-steps')).visibility };
+    });
+    await ph.screenshot({ path: path.join(OUT, 'simulateur-demo-telephone.png') });
+    check(r.shown && r.compact && !r.center && r.hpct < 0.25 && r.btnH <= 40 && r.badge === 'none', 'démonstration sur téléphone : bandeau compact hors du centre de la scène (moins de 25 % de la hauteur), petits boutons', r);
+    await ctx.close();
+  }
 
   // ---------------------------------------------------------------- plan « Objectif » (demande 277)
   // au début d'un défi : la caméra cadre ce qui se déplace et la destination dans la partie libre de l'écran (aucun
@@ -316,6 +400,23 @@ const HELPERS = `
   // plan du chantier dessiné
   const map = await p.evaluate(() => { const c = document.querySelector('#fr-map'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return { w: c.width, n }; });
   check(map.w > 50 && map.n > 1000, 'plan du chantier (minicarte) dessiné', map);
+
+  // ---------------------------------------------------------------- Prévention : bonne pratique en image (demande 283)
+  const cases = await p.evaluate(() => {
+    app.selectTab('accidents');
+    const n = document.querySelectorAll('#accidents [data-case]').length, r = [];
+    for (let i = 0; i < n; i++) {
+      app.showCase(i, true);
+      const box = document.querySelector('#case-slide');
+      box.querySelector('.cg-ask').click();
+      [...box.querySelectorAll('.quiz-a button')].find((b) => b.dataset.k === '0').click();
+      const g = box.querySelector('.cg-good svg'), rc = g && g.getBoundingClientRect();
+      r.push({ i, risk: !!box.querySelector('.th-fig:not(.cg-good) svg') || !!document.querySelector('#accidents .th-mini svg'), good: !!(rc && rc.width > 150 && rc.height > 80) });
+    }
+    return r;
+  });
+  check(cases.length === 5 && cases.every((c) => c.risk && c.good), 'Prévention : chaque cas montre la situation à risque, puis la bonne pratique en image avec la réponse', cases);
+  await p.screenshot({ path: path.join(OUT, 'simulateur-prevention-bonne-pratique.png') });
 
   check(errs.length === 0, 'aucune erreur JavaScript', errs);
   await b.close();
