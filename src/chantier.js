@@ -133,6 +133,16 @@ function decalArea(parent, name, cx, cz, wz, wx, y = 0.012) {
 // Travailleur en dossard : va de la porte de la roulotte au coffre à outils et revient, hors de la zone (il s'arrête
 // face à la porte ou au coffre). enter() : il entre dans la zone par l'entrée pour remettre le bon de livraison au
 // chauffeur du camion de livraison (main levée vers la vitre, feuille à la main), puis ressort et reprend son trajet.
+// update(dt, load) : load = charge suspendue { x, z, w, d } (ou null). Le travailleur ne marche jamais vers une charge
+// suspendue : si son trajet passe à moins de WALK_CLEAR de la charge (règle « pieton » de libre.js : 3 m), il reste où
+// il est (blocked). S'il est bloqué dans la zone plus de WALK_GIVEUP s, il rebrousse chemin et ressort de la zone :
+// (hors de la zone, il attend : l'opérateur peut déplacer la charge sans faute)
+// l'opérateur, arrêté, n'a pas à bouger la charge pendant qu'il est dans la zone.
+export const WALK_CLEAR = 3.3;     // m, du bord de la charge (la règle compte une faute sous 3 m)
+const WALK_AHEAD = 2.5;            // m de trajet regardés devant le travailleur
+const WALK_GIVEUP = 6;             // s
+// distance horizontale d'un point au bord de la charge (même calcul que la règle « pieton »)
+export const loadDist = (L, x, z) => Math.max(0, Math.hypot(x - L.x, z - L.z) - Math.max(L.w, L.d) / 2);
 export class Walker {
   constructor(parent) {
     const f = this.fig = new Personnage({ role: 'pieton' });
@@ -145,19 +155,38 @@ export class Walker {
     f.hands[0].add(this.paper);
     this.reset();
   }
-  reset() { this.mode = 'patrol'; this.path = SITE.patrol; this.i = 0; this.dir = 1; [this.x, this.z] = this.path[0]; this.wait = 2; this.phase = 0; this.amp = 0; this.h = Math.PI / 2; this.sync(); }
+  reset() { this.blocked = false; this.blockT = 0; this.mode = 'patrol'; this.path = SITE.patrol; this.i = 0; this.dir = 1; [this.x, this.z] = this.path[0]; this.wait = 2; this.phase = 0; this.amp = 0; this.h = Math.PI / 2; this.sync(); }
   enter() {
     if (this.mode !== 'patrol') return;
     this.mode = 'enter';
     this.path = [[this.x, this.z], ...SITE.enter]; this.i = 0; this.dir = 1; this.wait = 0;
   }
   inZone() { return inZone(this.x, this.z); }
-  update(dt) {
+  // charge suspendue sur le trajet, devant le travailleur
+  loadAhead(L, tx, tz) {
+    const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz);
+    if (!L || d < 1e-6) return false;
+    const now = loadDist(L, this.x, this.z), look = Math.min(d, WALK_AHEAD);
+    for (let k = 0.3; k <= look + 0.2; k += 0.4) {
+      const f = Math.min(k, look) / d, a = loadDist(L, this.x + dx * f, this.z + dz * f);
+      if (a < WALK_CLEAR && a < now) return true;
+    }
+    return false;
+  }
+  update(dt, load = null) {
     let moving = false;
-    if (this.wait > 0) this.wait -= dt;
+    if (this.wait > 0) { this.wait -= dt; this.blocked = false; this.blockT = 0; }
     else {
-      const P = this.path, j = this.i + this.dir;
-      const [tx, tz] = P[j];
+      let P = this.path, j = this.i + this.dir;
+      let [tx, tz] = P[j];
+      this.blocked = this.loadAhead(load, tx, tz);
+      this.blockT = this.blocked ? this.blockT + dt : 0;
+      // bloqué dans la zone : il rebrousse chemin vers l'entrée, puis ressort (mode 'out')
+      if (this.blocked && this.mode === 'enter' && this.dir === 1 && this.inZone() && this.blockT > WALK_GIVEUP) {
+        this.i += 1; this.dir = -1; this.blockT = 0; this.blocked = false;
+        j = this.i + this.dir; [tx, tz] = P[j];
+      }
+      if (!this.blocked) {
       const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz), step = 1.2 * dt;
       if (d <= step) {
         this.x = tx; this.z = tz; this.i = j;
@@ -167,6 +196,7 @@ export class Walker {
           else { this.dir = -this.dir; this.wait = j === 0 ? 6 : 4; this.h = 0; }   // face à la porte ou au coffre
         }
       } else { this.x += dx / d * step; this.z += dz / d * step; this.h = Math.atan2(dx, dz); moving = true; }
+      }
     }
     if (moving) this.phase += dt * 7;
     this.amp = moving ? Math.min(1, this.amp + dt * 6) : this.amp * 0.85;
