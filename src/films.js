@@ -22,9 +22,12 @@ const WA1 = 0.75, WA2 = -0.75;   // flèches à la position de travail (comme sr
 // Palette du plateau (FREE_LOADS « plateau-ar », comme le film 2) : le cas EN004204 est un déchargement du camion.
 // Dépôt : DÉPÔT C (sol). Dessus du plateau : 1,38 m (loadY est absolu).
 const DC = SITE.depots.C;
-// film 2 : palette à l'arrière du plateau ; travailleur debout sur le plateau, sur le trajet de la palette (même
-// rayon autour de la colonne, côté du dépôt C) ; au sol, l'opérateur se tient de l'autre côté, loin du trajet
-const BED0 = [-4.2, 0.3], WK = [-4.0, -0.9], OP_SOL = [-2.6, 3.0];
+// film 2 (cas EN004130) : palette à l'arrière du plateau ; le travailleur est debout sur le plateau, près de la grue.
+// La palette monte haut et revient vers la grue au-dessus de lui ; elle accroche le mât (MAT : à 3 m de l'axe de
+// rotation) et tombe en partie sur lui. Au sol, l'opérateur se tient de l'autre côté, loin du trajet.
+const BED0 = [-4.2, 0.3], WK = [-2.25, -0.35], OP_SOL = [-2.6, 3.0];
+const MAT_R = 3.0, MAT = [SLEW_X + (BED0[0] - SLEW_X) / Math.hypot(BED0[0] - SLEW_X, BED0[1]) * MAT_R, BED0[1] / Math.hypot(BED0[0] - SLEW_X, BED0[1]) * MAT_R];
+const atMast = (F) => !!F.load && Math.hypot(F.load.x - SLEW_X, F.load.z) <= MAT_R + 0.05;
 // film 3 (cas EN004136) : palette au sol, droit devant le poste de commande (même direction depuis la colonne que
 // l'opérateur, à 4,6 m) ; ramenée vers le camion, elle vient sur lui. Bon geste : télécommande, debout au sol à l'avant
 // du camion, la palette part vers l'arrière du plateau (elle s'éloigne toujours de lui).
@@ -111,18 +114,18 @@ export const FILMS = [
     ],
     load: 'plateau-ar', at: BED0,
     bad: {
-      dur: 30, keys: [0.55, 0.78], ang: { a1: 1.0, a2: -0.3 },   // flèche haute : la palette monte à 3 m au-dessus du plateau
+      dur: 30, keys: [0.55, 0.78], ang: { a1: 1.0, a2: -0.3 },   // flèche haute : la palette monte à plus de 4 m au-dessus du plateau
       setup: (film) => film.placePerson(film.F.site.operator, WK[0], WK[1], BED0[0], BED0[1]),
       plan: (film) => [
-        { do: wide(() => [...truckPts(), V(WK[0], 3.2, WK[1])], 4.5) },
-        { cap: 'Il commande la grue avec la télécommande, debout sur le plateau, juste à côté de la palette.' },
-        { loadY: 4.4, v: 0.5 }, { settle: 2 },
-        { key: true, cap: 'Il tourne la grue vers le dépôt : la palette passe au-dessus de lui.', say: 'Il tourne la grue vers le dépôt. La palette passe au-dessus de lui.' },
-        { do: close(() => [V(WK[0] - 0.6, 1.38, WK[1] - 0.6), V(WK[0] + 0.6, 3.3, WK[1] + 0.6), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 1, film.F.load.z)] : [])], 4, { min: 5 }) },
-        { over: WK, only: 'slew', v: 0.3 }, { settle: 1.2 },
+        { do: wide(() => [...truckPts(), V(WK[0], 3.2, WK[1]), V(BED0[0], 6.5, BED0[1])], 4.5) },
+        { cap: 'Il commande la grue avec la télécommande, debout sur le plateau, près de la grue.' },
+        { loadY: 5.7, v: 0.6 }, { settle: 2 },
+        { key: true, cap: 'Il ramène la palette vers la grue : elle passe au-dessus de lui.', say: 'Il ramène la palette vers la grue. Elle passe au-dessus de lui.' },
+        { do: close(() => [V(WK[0] - 0.6, 1.38, WK[1] - 0.6), V(WK[0] + 0.6, 3.3, WK[1] + 0.6), V(MAT[0], 5.2, MAT[1]), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 1, film.F.load.z)] : [])], 4, { min: 6 }) },
+        { over: MAT, only: 'ext', v: 0.3, stopIf: atMast },
         { key: true, do: () => film.dropLoad(film.F.site.operator) },
+        { cap: 'La palette accroche le mât de la grue et tombe : elle frappe le travailleur.', bad: true },
         { wait: 1.6 },
-        { cap: 'La palette glisse et tombe sur le plateau : elle frappe le travailleur.', bad: true },
         { wait: 1.2 },
       ],
     },

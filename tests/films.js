@@ -152,7 +152,7 @@ async function logImage(p, name) {
   check(s2.lineZ === 0 && !s2.zone, 'film 2 : ligne à sa place, sans zone');
   await stepUntil(p, 'film.t > 2.5');
   await shot(p, '2-debut');
-  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /au-dessus de lui/.test(film.F.pilot.a.cap || '')");
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /passe au-dessus de lui/.test(film.F.pilot.a.cap || '')");
   await stepUntil(p, 'film.t > ' + (r.t + 3));
   await shot(p, '2-dessus');
   r = await stepUntil(p, 'film.fall && film.fall.t > 0.45');
@@ -164,7 +164,7 @@ async function logImage(p, name) {
   check(r.reached, 'film 2 : le passage au bon geste arrive');
   console.log('  film 2, passage 1', JSON.stringify(r.s));
   check(r.s.op_bad !== undefined && r.s.op_bad < 0.6, `film 2 : la palette passe au-dessus du travailleur (${r.s.op_bad && r.s.op_bad.toFixed(2)} m)`);
-  check(r.s.landed && Math.abs(r.s.landed.y - 1.38) < 0.05 && r.s.landed.fell, `film 2 : la palette tombe sur le plateau, le travailleur tombe (${JSON.stringify(r.s.landed)})`);
+  check(r.s.landed && Math.abs(r.s.landed.y - 1.38) < 0.05 && r.s.landed.fell, `film 2 : la palette accroche le mât et tombe sur le plateau, le travailleur tombe (${JSON.stringify(r.s.landed)})`);
   r = await stepUntil(p, 'film.t > 3');
   const g2 = await p.evaluate(() => ({ opY: +app.free.site.operator.g.position.y.toFixed(2), up: !app.free.site.operator.fallen }));
   check(g2.opY < 0.05 && g2.up, 'film 2, bon geste : l\'opérateur est debout au sol');
