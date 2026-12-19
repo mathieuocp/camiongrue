@@ -110,7 +110,7 @@ async function logImage(p, name) {
   check(r.reached, 'le bon geste va jusqu\'au bout');
   check(r.s.min.good > 3, `bon geste : la grue reste à plus de 3 m des fils (au plus près ${r.s.min.good && r.s.min.good.toFixed(2)} m)`);
   const pal = await p.evaluate(() => {
-    const L = app.free.loads.find((l) => l.def.id === 'blocs');
+    const L = app.free.loads.find((l) => l.def.id === 'plateau-ar');
     return { x: L.x, z: L.z, y: L.y, hooked: !!app.free.load };
   });
   check(Math.abs(pal.x - -1.5) < 2.6 && Math.abs(pal.z - -7.2) < 1.2 && !pal.hooked, `palette posée au dépôt C et décrochée (${pal.x.toFixed(2)}, ${pal.z.toFixed(2)})`);

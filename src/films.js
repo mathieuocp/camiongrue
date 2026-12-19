@@ -18,9 +18,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const WA1 = 0.75, WA2 = -0.75;   // flèches à la position de travail (comme src/pilote.js)
 
 // ------------------------------------------------------------------ scènes
-// Palette de blocs (FREE_LOADS « blocs ») posée au sol, du côté du poste de commande ; les autres charges sont
-// rangées hors de la scène. Dépôt : DÉPÔT C (sol).
-const P0 = [-3.6, -3.6];
+// Palette du plateau (FREE_LOADS « plateau-ar », comme le film 2) : le cas EN004204 est un déchargement du camion.
+// Dépôt : DÉPÔT C (sol). Dessus du plateau : 1,38 m (loadY est absolu).
 const DC = SITE.depots.C;
 // film 2 : palette à l'arrière du plateau ; travailleur debout sur le plateau, sur le trajet de la palette (même
 // rayon autour de la colonne, côté du dépôt C) ; au sol, l'opérateur se tient de l'autre côté, loin du trajet
@@ -38,21 +37,21 @@ export const FILMS = [
     id: 'ligne', caseId: 'ligne',
     title: 'Garder la flèche loin des lignes électriques',
     risk: 'Risque : électrisation',
-    predict: "Le camion-grue est garé tout près d'une ligne électrique sous tension. Que peut-il arriver ?",
+    predict: "Le camion-grue est garé tout près d'une ligne électrique sous tension. L'opérateur décharge une palette de son plateau. Que peut-il arriver ?",
     lesson: [
       "Garez le camion-grue pour que la flèche, même toute déployée, reste à plus de 3 m des fils.",
       "Une erreur de levier ne peut alors pas amener la flèche dans la zone de 3 m.",
       "Si la tension est inconnue, appelez le distributeur d'électricité avant de lever.",
     ],
-    load: 'blocs', at: P0,
-    // le dépôt est juste derrière la ligne : la flèche travaille sous les fils ; au-dessus du dépôt, le mauvais
-    // levier monte la flèche secondaire jusqu'au fil (rapport EN004204 : déchargement directement sous la ligne)
+    load: 'plateau-ar', at: BED0,
+    // déchargement du plateau (rapport EN004204) : le dépôt est juste derrière la ligne, la flèche travaille sous les
+    // fils ; au-dessus du dépôt, le mauvais levier monte la flèche secondaire jusqu'au fil
     bad: {
-      line: -5.0, dur: 34, keys: [0.62, 0.86],
+      line: -5.0, dur: 34, keys: [0.62, 0.86], ang: { a1: 1.0, a2: -0.75 },
       plan: (film) => [
         { do: wide(() => [...truckPts(), ...linePts(), V(DC.x, 0, DC.z)], 4.5) },
         { cap: 'La ligne passe juste au-dessus du chemin de la palette.', say: 'Le camion-grue est garé tout près de la ligne électrique. La ligne passe juste au-dessus du chemin de la palette.' },
-        { loadY: 0.4, v: 0.5 }, { settle: 2 },
+        { loadY: 2.0, v: 0.5 }, { settle: 2 },
         { cap: 'Il tourne vers le dépôt, de l\'autre côté de la ligne.', say: 'Il tourne vers le dépôt, de l\'autre côté de la ligne. La flèche travaille sous les fils.' },
         { over: [DC.x, DC.z], only: 'slew', v: 0.5 }, { settle: 3 },
         { over: [DC.x, DC.z], only: 'ext', v: 0.6 }, { settle: 3 },
@@ -67,15 +66,15 @@ export const FILMS = [
       ],
     },
     good: {
-      line: -15.0, dur: 52, keys: [0.12],
+      line: -15.0, dur: 52, keys: [0.12], ang: { a1: 1.0, a2: -0.75 },
       plan: () => [
         { do: wide(() => [...truckPts(), ...linePts(7), V(DC.x, 0, DC.z)], 5.5) },
         { key: true, cap: 'Avant de lever, il gare le camion loin de la ligne électrique.', say: 'Avant de sortir les stabilisateurs, il gare le camion loin de la ligne électrique.' },
         { cap: 'Même toute déployée, la flèche ne peut pas entrer dans la zone de 3 m autour des fils.', say: 'Même toute déployée, la flèche ne peut pas entrer dans la zone de 3 mètres autour des fils. Une erreur de levier ne pourrait pas l\'y amener.' },
         { wait: 0.8 },
         { cap: 'Il lève la palette d\'environ 15 cm, puis il arrête.', say: 'Il lève la palette d\'environ 15 centimètres, puis il arrête. Il vérifie les élingues.' },
-        { shot: 'essai', hold: 3 }, { loadY: 0.15, v: 0.5 }, { settle: 3 }, { wait: 0.5 },
-        { loadY: 0.5, v: 0.5 },
+        { shot: 'essai', hold: 3 }, { loadY: 1.53, v: 0.5 }, { settle: 3 }, { wait: 0.5 },
+        { loadY: 2.0, v: 0.5 },
         { cap: 'Il tourne lentement vers le dépôt, palette basse.' },
         { over: [DC.x, DC.z], only: 'slew', v: 0.45 }, { settle: 4 },
         { over: [DC.x, DC.z], only: 'ext', v: 0.6 }, { settle: 5 },
@@ -109,7 +108,7 @@ export const FILMS = [
         { do: wide(() => [...truckPts(), V(WK[0], 3.2, WK[1])], 4.5) },
         { cap: 'Il commande la grue avec la télécommande, debout sur le plateau, juste à côté de la palette.' },
         { loadY: 4.4, v: 0.5 }, { settle: 2 },
-        { key: true, cap: 'Il tourne la grue : la palette passe au-dessus de lui.', say: 'Il tourne la grue. La palette passe au-dessus de lui.' },
+        { key: true, cap: 'Il tourne la grue vers le dépôt : la palette passe au-dessus de lui.', say: 'Il tourne la grue vers le dépôt. La palette passe au-dessus de lui.' },
         { do: close(() => [V(WK[0] - 0.6, 1.38, WK[1] - 0.6), V(WK[0] + 0.6, 3.3, WK[1] + 0.6), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 1, film.F.load.z)] : [])], 4, { min: 5 }) },
         { over: WK, only: 'slew', v: 0.3 }, { settle: 1.2 },
         { key: true, do: () => film.dropLoad(film.F.site.operator) },
