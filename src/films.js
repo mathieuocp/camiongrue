@@ -388,7 +388,9 @@ export class FilmPlayer {
   pin(who) {
     who.g.position.z += 0.08;
     who.g.rotation.x = 0.2;
-    this.F.cams.gros(() => [V(who.g.position.x - 0.6, 0.3, who.g.position.z - 0.9), V(who.g.position.x + 0.6, 2.2, who.g.position.z + 0.3)], { name: 'film', hold: 4, min: 5 });
+    // vue de côté, de l'arrière du camion : l'opérateur, la palette contre lui et le poste dans le même plan
+    const L = this.F.load, O = who.g.position;
+    this.F.cams.gros(() => [V(O.x - 0.6, 0.3, O.z - 0.4), V(O.x + 0.6, 2.2, O.z + 0.4), ...(L ? [V(L.x, L.y, L.z - 0.6), V(L.x, L.y + L.h, L.z + 0.6)] : [])], { name: 'film', hold: 4, min: 5, yaw: -Math.PI / 2 - 0.3 });
   }
   fallPts() {
     const Z = this.fall, L = Z.L, O = Z.who ? Z.who.g.position : V(L.x, L.y, L.z);
