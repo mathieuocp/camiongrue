@@ -212,7 +212,7 @@ export const SAFETY = [
       "**Gardez trois points d'appui** sur le marchepied et les poignées pour monter sur le plateau et en descendre. Si un pied glisse, les mains vous retiennent.",
       "**Attendez l’arrêt complet** de la grue avant de monter sur le plateau. Une grue en mouvement peut vous heurter ou vous coincer.",
       "**Répartissez la charge** et placez les articles dans l'**ordre de livraison**. Vous déchargez ainsi chaque article sans déplacer les autres.",
-      "**Bloquez chaque pièce instable** avant de retirer les élingues. Sinon, la pièce peut basculer quand l'élingue se relâche.",
+      "**Bloquez chaque pièce instable** avant de retirer les élingues : sinon, elle peut basculer. Au sol, posez la charge sur des **madriers**, qui laissent la place pour retirer les élingues.",
       "**Arrimez la cargaison** selon la **Norme 10** du Code canadien de sécurité. Une pièce mal arrimée peut tomber sur la route.",
     ],
     r: "Gardez trois points d'appui pour monter et arrimez la cargaison selon la Norme 10.",
