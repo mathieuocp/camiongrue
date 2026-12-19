@@ -738,9 +738,9 @@ body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); 
 /* Manette dessinée (demande 224, modèle du chariot) : panneau Commandes et réglage de la manette */
 #ctrl-body .pad-icons { margin: 0 0 6px; }
 .pad-draw .pad-icons { max-width: 440px; margin: 0 auto 8px; }
-/* Commandes : à droite, sous l'Évaluation et au-dessus du plan (fitPanels, src/libre.js) ; la colonne de gauche
-   garde Communication et l'État de la grue (le style du chariot place sa carte à gauche) */
-body:not(.mobile):not(.touch):not(.demo) #free #hud #ctrl-card { left: auto; right: var(--std-edge, 12px); }
+/* Commandes (édition 1.0 bêta, comme le chariot) : à gauche, sous Communication et au-dessus de l'État de la grue ;
+   position et hauteur réglées par fitPanels (src/libre.js) */
+body:not(.mobile):not(.touch):not(.demo) #free #hud #ctrl-card { left: var(--std-edge, 12px); right: auto; }
 body.mobile .pad-draw .pad-icons { max-width: 280px; }
 
 /* Accueil, mode classe (demande 238) : les deux choix sont désactivés, la mention dit comment passer au mode individuel */
@@ -880,16 +880,18 @@ body.theme-cahier #xp-top.low .xt-pic { aspect-ratio: 120 / 42; }
 #xp-foot.low .xt-side { width: 11em; }
 
 /* Simulateur : page d'entrée du chariot (demande 266 ; classes et structure du chariot, style-chariot.css).
-   L'image d'une carte est le plan de l'exercice (SVG, chantier vu de dessus, cibles numérotées) ou, pour
+   L'image d'une carte est le rendu 3D de la scène du défi (assets/cartes, tools/cartes.js) ou, pour
    « Découvrir », la manette dessinée avec la fonction de chaque commande. */
 .sim-pic { background: #d8d2c6; overflow: hidden; }
 .sim-pic svg.vcard-img { background: #d8d2c6; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: initial; }
+.sim-pic img.vcard-img[src*="/ex-"] { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .sim-pic .sim-pad { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: #1b222b; }
 .sim-pic .sim-pad .pad-icons { width: 92%; height: 92%; }
 /* téléphone, petite hauteur : image à gauche de la carte (comme le chariot) ; le plan entier (carré) au milieu */
 @media (max-width: 900px), (max-height: 520px) {
   .choice-card .sim-pic { display: flex; align-items: center; }
   .choice-card .sim-pic svg.vcard-img { height: auto; aspect-ratio: 1 / 1; }
+  .choice-card .sim-pic img.vcard-img[src*="/ex-"] { height: 100%; aspect-ratio: auto; }
   .choice-card .sim-pic .sim-pad { height: 100%; aspect-ratio: auto; }
 }
 
@@ -1003,3 +1005,49 @@ body:not(.phone-ui):not(.sec-stack) .cg-case .cg-acts .cg-ask { margin-top: 0; }
 .cg-case .cg-film { font-size: calc(var(--read, 18px) * .9); }
 .cg-case.cg-asked .cg-acts .cg-film { display: none; }
 .cg-case .cg-film.seen::after { content: ' ✓'; }
+
+/* Lecture guidée (comme le chariot, demande 130 ; réglage « Lecture guidée ») : pendant la narration, le point lu reste net,
+   les autres pâlissent un peu */
+#safety .sec-text [data-pt] { transition: background .2s, box-shadow .2s, opacity .25s; }
+#safety .sec-text.reading [data-pt]:not(.pt-on) { opacity: .55; }
+#safety .sec-text.reading [data-pt]:not(.pt-on):hover { opacity: .8; }
+@media (prefers-reduced-motion: reduce) { #safety .sec-text [data-pt] { transition: none; } }
+
+/* Durées estimées (édition 1.0 bêta, demande 290, les quatre formations) : petites, discrètes, sur la ligne de chaque
+   section du menu, seulement à l'accueil ; total à côté du bouton Débuter */
+#side-nav .tabs button[data-tab] .nav-dur { display: none; }
+body:has(#menu:not(.hidden) #tab-home.active):not(.nav-rail) #side-nav .tabs button[data-tab] .nav-dur {
+  display: inline; margin-left: auto; padding-left: 8px; font-size: .72em; font-weight: 500; letter-spacing: 0;
+  text-transform: none; color: var(--muted, #6b7785); white-space: nowrap; flex: none; }
+body:has(#menu:not(.hidden) #tab-home.active):not(.nav-rail):not(.phone-ui) #side-nav .tabs button[data-tab].visited .nav-dur,
+body:has(#menu:not(.hidden) #tab-home.active):not(.nav-rail):not(.phone-ui) #side-nav .tabs button[data-tab].locked .nav-dur { margin-right: 2px; }
+#side-nav .tabs button[data-tab].active .nav-dur { color: inherit; opacity: .8; }
+.home-total { font-size: .9em; color: var(--muted, #6b7785); white-space: nowrap; }
+
+/* Panneau Commandes pendant la conduite (édition 1.0 bêta, comme renderControls du chariot) : le dessin de la fonction,
+   son nom, puis les touches ; un filet de couleur par groupe (mise en place, mouvements, charge et arrêt, vue) */
+#hud #ctrl-body .crow { display: flex; align-items: center; justify-content: flex-start; }
+#hud #ctrl-body .crow .c-ic { flex: none; display: inline-flex; }
+#hud #ctrl-body .crow .c-l { flex: 1 1 auto; min-width: 0; }
+#hud #ctrl-body .crow .cks { flex: none; margin-left: auto; }
+#hud #ctrl-body .fn-ic { width: 18px; height: 18px; fill: none; stroke: #a9d6ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#hud #ctrl-body .fn-ic .f { fill: #a9d6ee; stroke: none; }
+#hud #ctrl-body .fn-ic text { stroke: none; }
+#hud #ctrl-body .crow.g-prep { box-shadow: inset 3px 0 #d9822b; } #hud #ctrl-body .crow.g-move { box-shadow: inset 3px 0 #2a7bbf; }
+#hud #ctrl-body .crow.g-load { box-shadow: inset 3px 0 #1f9d55; } #hud #ctrl-body .crow.g-look { box-shadow: inset 3px 0 #7d5ba6; }
+#hud #ctrl-body .crow.g-first { margin-top: 5px; }
+#hud #ctrl-body .crow.hl { box-shadow: inset 3px 0 0 #a9d6ee; }
+#hud #ctrl-body .ctrl-mouse { margin-top: 6px; font-size: 11.5px; }
+
+/* Remettre les étapes en ordre (Révision, édition 1.0 bêta, comme le chariot) : cartes illustrées, puis le panneau */
+#tab-synth #proc-list.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+#proc-list .proc-pic { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper, #f4f1ea); }
+#proc-list .proc-pic svg { width: 100%; height: 100%; }
+#proc-list .tag.ok { color: var(--good-ink, #157041); }
+#proc { display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 20, .35); }
+#proc .proc-panel { position: relative; inset: auto; transform: none; pointer-events: auto; width: min(560px, 100%); max-height: calc((100dvh - 32px) / var(--ui-scale, 1)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+#proc .proc-fix { padding: 8px 10px; border-left: 3px solid var(--warn, #d9822b); background: var(--surface); }
+#proc .proc-fix ul { margin: 4px 0 0; padding-left: 20px; }
+body.phone-ui #proc { place-items: start stretch; padding-top: calc(var(--ab-h, 56px) + 8px + env(safe-area-inset-top, 0px)); }
+body.phone-ui #proc .proc-panel { width: auto; max-height: calc(100dvh - var(--ab-h, 56px) - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+#proc .proc-intro { margin: 0; }

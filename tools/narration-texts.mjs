@@ -8,7 +8,7 @@ register('./images-vides.mjs', import.meta.url);
 const { STEPS, WELCOME_VOICE, VOICE_TEST, THEORY, SAFETY, ACCIDENTS, SIGNALS, QUIZ_INVITE, QUIZ_INVITE_PARTS, GOLDEN_RULES, PARTS, FREE_MSG, FREE_LOADS, hookedLoad, FREE_MISSIONS, SIGNAL_RULES, RADIO,
   FREE_FAULTS, PLACEMENT_VOICE, exerciseEndVoice } = await import('../src/data.js');
 const { exercises } = await import('../src/libre-ex.js');
-const { partVoice } = await import('../src/explore.js');
+const { partVoice, touchVoice } = await import('../src/explore.js');
 const { tourTexts } = await import('../src/tour.js');
 const { pilotTexts } = await import('../src/pilote.js');
 const { filmTexts } = await import('../src/films.js');
@@ -35,6 +35,7 @@ const texts = [
   ...FREE_MISSIONS.flatMap((m) => [m.t, m.ok]),
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
+  ...PARTS.filter((p) => p.s && p.id !== 'camion').map(touchVoice),   // quiz 3D « Trouver la pièce » (même liste que startQuiz)
   ...Object.values(FREE_MSG).map(said),
   ...FREE_LOADS.map((L) => said(hookedLoad(L))),
   ...Object.values(FREE_FAULTS).map((f) => f.m && said(f.m)),   // msg(F.m, true)
