@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { SITE, setLineZ, LINE_Z0 } from './chantier.js';
 import { Pilot } from './pilote.js';
+import { SLEW_X } from './truck.js';
 import { icon } from './phone-ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -21,9 +22,20 @@ const WA1 = 0.75, WA2 = -0.75;   // flèches à la position de travail (comme sr
 // Palette du plateau (FREE_LOADS « plateau-ar », comme le film 2) : le cas EN004204 est un déchargement du camion.
 // Dépôt : DÉPÔT C (sol). Dessus du plateau : 1,38 m (loadY est absolu).
 const DC = SITE.depots.C;
-// film 2 : palette à l'arrière du plateau ; travailleur debout sur le plateau, sur le trajet de la palette (même
-// rayon autour de la colonne, côté du dépôt C) ; au sol, l'opérateur se tient de l'autre côté, loin du trajet
-const BED0 = [-4.2, 0.3], WK = [-4.0, -0.9], OP_SOL = [-2.6, 3.0];
+// film 2 (cas EN004130) : palette à l'arrière du plateau ; le travailleur est debout sur le plateau, près de la grue.
+// La palette monte haut et revient vers la grue au-dessus de lui ; elle accroche le mât (MAT : à 3 m de l'axe de
+// rotation) et tombe en partie sur lui. Au sol, l'opérateur se tient de l'autre côté, loin du trajet.
+const BED0 = [-4.2, 0.3], WK = [-2.25, -0.35], OP_SOL = [-2.6, 3.0];
+const MAT_R = 3.0, MAT = [SLEW_X + (BED0[0] - SLEW_X) / Math.hypot(BED0[0] - SLEW_X, BED0[1]) * MAT_R, BED0[1] / Math.hypot(BED0[0] - SLEW_X, BED0[1]) * MAT_R];
+const atMast = (F) => !!F.load && Math.hypot(F.load.x - SLEW_X, F.load.z) <= MAT_R + 0.05;
+// film 3 (cas EN004136) : palette au sol, droit devant le poste de commande (même direction depuis la colonne que
+// l'opérateur, à 4,6 m) ; ramenée vers le camion, elle vient sur lui. Bon geste : télécommande, debout au sol à l'avant
+// du camion, la palette part vers l'arrière du plateau (elle s'éloigne toujours de lui).
+const OPC = SITE.operator, UPX = OPC.x - SLEW_X, UPZ = OPC.z, UPN = Math.hypot(UPX, UPZ);
+const PST = [SLEW_X + UPX / UPN * 4.6, UPZ / UPN * 4.6], PIN = [SLEW_X + UPX / UPN * 2.35, UPZ / UPN * 2.35];
+const OP_AV = [3.6, -3.4];
+// la palette touche l'opérateur : centre de la charge à moins de 0,85 m de lui (à l'horizontale)
+const pinned = (F) => { const L = F.load, O = F.site.operator.g.position; return !!L && Math.hypot(L.x - O.x, L.z - O.z) < 0.85; };
 // contact : un point de la grue (flèches, crochet, charge) à moins de 18 cm d'un fil
 const touch = (F) => F.wireD < 0.18;
 // plans de caméra : vue d'ensemble (camion et ligne) ; gros plan (FreeCrane.cams.gros)
@@ -102,18 +114,18 @@ export const FILMS = [
     ],
     load: 'plateau-ar', at: BED0,
     bad: {
-      dur: 30, keys: [0.55, 0.78], ang: { a1: 1.0, a2: -0.3 },   // flèche haute : la palette monte à 3 m au-dessus du plateau
+      dur: 30, keys: [0.55, 0.78], ang: { a1: 1.0, a2: -0.3 },   // flèche haute : la palette monte à plus de 4 m au-dessus du plateau
       setup: (film) => film.placePerson(film.F.site.operator, WK[0], WK[1], BED0[0], BED0[1]),
       plan: (film) => [
-        { do: wide(() => [...truckPts(), V(WK[0], 3.2, WK[1])], 4.5) },
-        { cap: 'Il commande la grue avec la télécommande, debout sur le plateau, juste à côté de la palette.' },
-        { loadY: 4.4, v: 0.5 }, { settle: 2 },
-        { key: true, cap: 'Il tourne la grue vers le dépôt : la palette passe au-dessus de lui.', say: 'Il tourne la grue vers le dépôt. La palette passe au-dessus de lui.' },
-        { do: close(() => [V(WK[0] - 0.6, 1.38, WK[1] - 0.6), V(WK[0] + 0.6, 3.3, WK[1] + 0.6), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 1, film.F.load.z)] : [])], 4, { min: 5 }) },
-        { over: WK, only: 'slew', v: 0.3 }, { settle: 1.2 },
+        { do: wide(() => [...truckPts(), V(WK[0], 3.2, WK[1]), V(BED0[0], 6.5, BED0[1])], 4.5) },
+        { cap: 'Il commande la grue avec la télécommande, debout sur le plateau, près de la grue.' },
+        { loadY: 5.7, v: 0.6 }, { settle: 2 },
+        { key: true, cap: 'Il ramène la palette vers la grue : elle passe au-dessus de lui.', say: 'Il ramène la palette vers la grue. Elle passe au-dessus de lui.' },
+        { do: close(() => [V(WK[0] - 0.6, 1.38, WK[1] - 0.6), V(WK[0] + 0.6, 3.3, WK[1] + 0.6), V(MAT[0], 5.2, MAT[1]), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 1, film.F.load.z)] : [])], 4, { min: 6 }) },
+        { over: MAT, only: 'ext', v: 0.3, stopIf: atMast },
         { key: true, do: () => film.dropLoad(film.F.site.operator) },
+        { cap: 'La palette accroche le mât de la grue et tombe : elle frappe le travailleur.', bad: true },
         { wait: 1.6 },
-        { cap: 'La palette glisse et tombe sur le plateau : elle frappe le travailleur.', bad: true },
         { wait: 1.2 },
       ],
     },
@@ -134,6 +146,52 @@ export const FILMS = [
         { move: { drop: -0.8 }, rel: true, v: 0.6 },
         { do: wide(() => [...truckPts(), V(OP_SOL[0], 0, OP_SOL[1]), V(DC.x, 0, DC.z)], 4) },
         { cap: "Personne ne s'est trouvé sur le plateau ni sous la palette.", good: true },
+        { wait: 0.6 },
+      ],
+    },
+  },  {
+    id: 'poste', caseId: 'poste',
+    title: 'Éloigner toujours la charge de soi',
+    risk: 'Risque : coincement',
+    predict: "Au poste de commande, sur le côté du camion, l'opérateur charge une palette posée au sol, juste devant lui. Que peut-il arriver ?",
+    lesson: [
+      "Placez-vous pour que la charge s'éloigne toujours de vous, jamais vers vous.",
+      "Gardez un chemin de fuite libre derrière vous : ne restez pas entre la charge et le camion.",
+      "Apprenez le sens de chaque levier à vide, avant de lever une charge.",
+    ],
+    load: 'blocs', at: PST,
+    bad: {
+      dur: 26, keys: [0.5, 0.8], ang: { a1: 1.3, a2: -0.6 },   // flèche secondaire levée : la tête de flèche peut venir tout près du poste
+      plan: (film) => [
+        { do: wide(() => [...truckPts(), V(PST[0], 0, PST[1])], 4.5) },
+        { cap: 'Il lève la palette posée au sol, juste devant le poste de commande.' },
+        { loadY: 2.8, v: 0.5 }, { settle: 2 },
+        { key: true, cap: 'Il actionne le levier qui ramène la palette vers le camion : elle vient droit sur lui.', say: 'Il actionne le levier qui ramène la palette vers le camion. Elle vient droit sur lui.' },
+        { do: close(() => [V(OPC.x - 0.5, 0.3, OPC.z - 0.4), V(OPC.x + 0.5, 2.2, OPC.z + 0.3), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 0.9, film.F.load.z)] : [])], 4, { min: 5 }) },
+        { over: PIN, only: 'ext', v: 0.35, stopIf: pinned },
+        { key: true, do: () => film.pin(film.F.site.operator) },
+        { wait: 1.2 },
+        { cap: 'La palette le coince contre le poste de commande : il n’a aucun chemin de fuite.', bad: true },
+        { wait: 1.2 },
+      ],
+    },
+    good: {
+      dur: 48, keys: [0.1], ang: { a1: 1.0, a2: -0.3 },
+      setup: (film) => film.placePerson(film.F.site.operator, OP_AV[0], OP_AV[1], PST[0], PST[1]),
+      plan: () => [
+        { do: wide(() => [...truckPts(), V(OP_AV[0], 0, OP_AV[1]), V(PST[0], 0, PST[1])], 5) },
+        { key: true, cap: 'Il commande la grue avec la télécommande, au sol, à l’avant du camion, rien derrière lui.' },
+        { cap: "Il lève la palette d'environ 15 cm, puis il arrête.", say: "Il lève la palette d'environ 15 centimètres, puis il arrête. Il vérifie qu'elle est stable." },
+        { shot: 'essai', hold: 3 }, { loadY: 0.15, v: 0.4 }, { settle: 3 }, { wait: 0.5 },
+        { loadY: 2.6, v: 0.5 },
+        { cap: "Il tourne vers l'arrière du plateau : la palette s'éloigne de lui." },
+        { over: BED0, only: 'slew', v: 0.45 }, { settle: 4 },
+        { over: BED0, only: 'ext', v: 0.6 }, { settle: 5 },
+        { cap: 'Il pose la palette sur le plateau, puis il la décroche.' },
+        { lower: true, v: 0.4 }, { wait: 0.5 }, { act: 'hook' }, { wait: 0.4 },
+        { move: { drop: -0.8 }, rel: true, v: 0.6 },
+        { do: wide(() => [...truckPts(), V(OP_AV[0], 0, OP_AV[1])], 4) },
+        { cap: "La palette s'est toujours éloignée de lui.", good: true },
         { wait: 0.6 },
       ],
     },
@@ -325,6 +383,14 @@ export class FilmPlayer {
     F.load = null; F.loadRest = true; F.syncSlings();
     this.fall = { L, vy: 0, t: 0, who, hit: false, side: who ? Math.sign((who.g.position.z - L.z) || 1) : 1 };
     F.cams.gros(() => this.fallPts(), { name: 'film', hold: 4, min: 5 });
+  }
+  // la charge coince une personne contre le camion : elle est poussée contre le poste et penchée vers lui (film 3)
+  pin(who) {
+    who.g.position.z += 0.08;
+    who.g.rotation.x = 0.2;
+    // vue de côté, de l'arrière du camion : l'opérateur, la palette contre lui et le poste dans le même plan
+    const L = this.F.load, O = who.g.position;
+    this.F.cams.gros(() => [V(O.x - 0.6, 0.3, O.z - 0.4), V(O.x + 0.6, 2.2, O.z + 0.4), ...(L ? [V(L.x, L.y, L.z - 0.6), V(L.x, L.y + L.h, L.z + 0.6)] : [])], { name: 'film', hold: 4, min: 5, yaw: -Math.PI / 2 - 0.3 });
   }
   fallPts() {
     const Z = this.fall, L = Z.L, O = Z.who ? Z.who.g.position : V(L.x, L.y, L.z);

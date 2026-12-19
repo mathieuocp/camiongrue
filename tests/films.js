@@ -152,7 +152,7 @@ async function logImage(p, name) {
   check(s2.lineZ === 0 && !s2.zone, 'film 2 : ligne à sa place, sans zone');
   await stepUntil(p, 'film.t > 2.5');
   await shot(p, '2-debut');
-  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /au-dessus de lui/.test(film.F.pilot.a.cap || '')");
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /passe au-dessus de lui/.test(film.F.pilot.a.cap || '')");
   await stepUntil(p, 'film.t > ' + (r.t + 3));
   await shot(p, '2-dessus');
   r = await stepUntil(p, 'film.fall && film.fall.t > 0.45');
@@ -164,7 +164,7 @@ async function logImage(p, name) {
   check(r.reached, 'film 2 : le passage au bon geste arrive');
   console.log('  film 2, passage 1', JSON.stringify(r.s));
   check(r.s.op_bad !== undefined && r.s.op_bad < 0.6, `film 2 : la palette passe au-dessus du travailleur (${r.s.op_bad && r.s.op_bad.toFixed(2)} m)`);
-  check(r.s.landed && Math.abs(r.s.landed.y - 1.38) < 0.05 && r.s.landed.fell, `film 2 : la palette tombe sur le plateau, le travailleur tombe (${JSON.stringify(r.s.landed)})`);
+  check(r.s.landed && Math.abs(r.s.landed.y - 1.38) < 0.05 && r.s.landed.fell, `film 2 : la palette accroche le mât et tombe sur le plateau, le travailleur tombe (${JSON.stringify(r.s.landed)})`);
   r = await stepUntil(p, 'film.t > 3');
   const g2 = await p.evaluate(() => ({ opY: +app.free.site.operator.g.position.y.toFixed(2), up: !app.free.site.operator.fallen }));
   check(g2.opY < 0.05 && g2.up, 'film 2, bon geste : l\'opérateur est debout au sol');
@@ -185,6 +185,48 @@ async function logImage(p, name) {
   await p.waitForTimeout(300);
   const back2 = await p.evaluate(() => { const O = app.free.site.operator.g.position; return { off: !app.films.on && app.mode === 'menu', rot: app.free.loads.every((l) => !l.obj.rotation.x), opZ: +O.z.toFixed(2) }; });
   check(back2.off && back2.rot && back2.opZ === -1.62, 'film 2 fermé : charges droites, opérateur remis au poste de commande');
+
+  // ---------------------------------------------------------------- film 3 : au poste de commande, la charge vient vers lui
+  await p.evaluate(() => { window.__fs = null; app.showCase(app.caseIndex('poste')); });
+  await p.waitForTimeout(300);
+  check(await p.locator('#case-slide .cg-film').isVisible(), 'Prévention : bouton « Voir le film » dans le cas du poste de commande');
+  await p.click('#case-slide .cg-film');
+  await p.waitForTimeout(300);
+  const s3 = await p.evaluate(() => { const O = app.free.site.operator.g.position; return { i: app.films.i, ph: app.films.ph, hooked: !!app.free.load, opY: +O.y.toFixed(2), opZ: +O.z.toFixed(2) }; });
+  check(s3.i === 2 && s3.ph === 'bad' && s3.hooked, 'film 3 ouvert, palette au sol accrochée');
+  check(Math.abs(s3.opY - 0.35) < 0.05 && s3.opZ === -1.62, `film 3 : l'opérateur est au poste de commande (${s3.opY} m)`);
+  await stepUntil(p, 'film.t > 2.5');
+  await shot(p, '3-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /vient droit sur lui/.test(film.F.pilot.a.cap || '')");
+  await stepUntil(p, 'film.t > ' + (r.t + 2.5));
+  await shot(p, '3-approche');
+  r = await stepUntil(p, "film.F.site.operator.g.rotation.x > 0.1");
+  check(r.reached, 'film 3 : la palette coince l\'opérateur contre le poste');
+  await stepUntil(p, 'film.t > ' + (r.t + 1.5));
+  await shot(p, '3-coince');
+  r = await stepUntil(p, "film.ph === 'good'");
+  check(r.reached, 'film 3 : le passage à la méthode sécuritaire arrive');
+  console.log('  film 3, passage 1', JSON.stringify(r.s));
+  check(r.s.op_bad !== undefined && r.s.op_bad < 0.9, `film 3 : la palette arrive sur l'opérateur (${r.s.op_bad && r.s.op_bad.toFixed(2)} m)`);
+  r = await stepUntil(p, 'film.t > 3');
+  const g3 = await p.evaluate(() => { const O = app.free.site.operator.g.position; return { opY: +O.y.toFixed(2), up: !app.free.site.operator.fallen, rx: app.free.site.operator.g.rotation.x }; });
+  check(g3.opY < 0.05 && g3.up && !g3.rx, 'film 3, méthode sécuritaire : l\'opérateur est debout au sol, à l\'avant du camion');
+  await shot(p, '3-bon-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /sur le plateau, puis il la décroche/.test(film.F.pilot.a.cap || '')");
+  await shot(p, '3-bon-pose');
+  r = await stepUntil(p, 'film.ended', 9000);
+  console.log('  film 3, passage 2', JSON.stringify(r.s));
+  check(r.reached, 'film 3 : la méthode sécuritaire va jusqu\'au bout');
+  check(r.s.op_good > 3, `film 3, méthode sécuritaire : la palette reste à plus de 3 m de l'opérateur (au plus près ${r.s.op_good && r.s.op_good.toFixed(2)} m)`);
+  const pal3 = await p.evaluate(() => { const L = app.free.loads.find((l) => l.def.id === 'blocs'); return { x: L.x, y: L.y, z: L.z, hooked: !!app.free.load }; });
+  check(Math.abs(pal3.y - 1.38) < 0.06 && pal3.x > -4.9 && pal3.x < 0.25 && Math.abs(pal3.z) < 1.22 && !pal3.hooked, `film 3 : palette posée sur le plateau et décrochée (${pal3.x.toFixed(2)}, ${pal3.y.toFixed(2)}, ${pal3.z.toFixed(2)})`);
+  await p.waitForTimeout(300);
+  await logImage(p, '3-fin');
+  console.log(`  film 3, durées (sans voix) : passage 1 ${r.s.t_bad} s, passage 2 ${r.s.t_good} s`);
+  await p.click('#demo-end [data-film="menu"]');
+  await p.waitForTimeout(300);
+  const back3 = await p.evaluate(() => { const O = app.free.site.operator.g.position; return { off: !app.films.on, rx: app.free.site.operator.g.rotation.x, opZ: +O.z.toFixed(2) }; });
+  check(back3.off && !back3.rx && back3.opZ === -1.62, 'film 3 fermé : opérateur remis droit au poste de commande');
 
   // ---------------------------------------------------------------- pause (Espace) et sortie (Échap)
   await p.evaluate(() => { app.showCase(app.caseIndex('ligne')); });
