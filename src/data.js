@@ -640,7 +640,7 @@ export const GOLDEN_RULES = [
   { r: 'Gardez l’espace sous la charge et le plateau dégagés', art: { th: 'Personne sous la charge' } },
   { r: 'Déplacez toujours la charge en l’éloignant de vous', art: { th: 'Position du grutier' } },
   { r: 'Suivez un seul signaleur et arrêtez si le signal n’est pas clair', art: { sig: 'arret' } },
-  { r: 'Contact avec une ligne : un seul appui à la fois, le camion ou le sol', art: { th: 'Contact avec une ligne électrique : que faire' } },
+  { r: 'Contact avec une ligne : ne touchez jamais le camion et le sol en même temps', art: { th: 'Contact avec une ligne électrique : que faire' } },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
 export const READY = [
