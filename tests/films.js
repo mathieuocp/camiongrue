@@ -64,6 +64,18 @@ async function logImage(p, name) {
   p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|fonts\.g|mp3|audio/i.test(m.text())) errs.push(m.text()); });
   await p.goto(URL);
   await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+  // Sécurité en quatre groupes : titres et courts quiz au-dessus des vignettes (images relues dans le journal)
+  await p.evaluate(() => { app.selectTab('safety'); app.showSlide('safety', 0); });
+  await p.waitForTimeout(500);
+  const sg = await p.evaluate(() => ({ g: document.querySelectorAll('#safety .sec-grp').length, t: document.querySelectorAll('#safety .sec-thumb[data-slide]').length, q: document.querySelectorAll('#safety .sec-grp-quiz').length }));
+  check(sg.g === 4 && sg.t === 10 && sg.q === 4, `Sécurité : 4 groupes, 10 vignettes, 4 courts quiz (${JSON.stringify(sg)})`);
+  await logImage(p, 'securite');
+  await p.click('#safety .sec-grp:nth-child(2) .sec-grp-quiz');
+  await p.waitForTimeout(300);
+  const gq = await p.evaluate(() => app.quiz && app.quiz.qs.length);
+  check(gq >= 2 && gq <= 4, `Sécurité : court quiz du groupe « Avant de commencer » (${gq} questions)`);
+  await logImage(p, 'securite-quiz');
+  await p.evaluate(() => app.backToMenu('safety'));
   await p.evaluate(() => { app.ensure3D(); app.settings.demoVoice = false; app.selectTab('accidents'); app.showCase(app.caseIndex('ligne')); });
   await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(OUT, 'films-cas.png') });
@@ -252,6 +264,15 @@ async function logImage(p, name) {
   await p2.evaluate(() => { app.ensure3D(); app.settings.demoVoice = false; app.films.open(0); });
   await stepUntil(p2, 'film.t > 2.5');
   await shot(p2, 'iphone-paysage');
+  const c3 = await b.newContext({ ...devices['iPhone 13'] });
+  const p3 = await c3.newPage();
+  await p3.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));
+  await p3.goto(URL);
+  await p3.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+  await p3.evaluate(() => { app.selectTab('safety'); app.showSlide('safety', 4); });
+  await p3.waitForTimeout(500);
+  await logImage(p3, 'securite-iphone');
+  await c3.close();
   const wide = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   check(!wide, 'iPhone à l\'horizontale : aucun débordement');
   await c2.close();

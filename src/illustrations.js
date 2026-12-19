@@ -132,6 +132,20 @@ function lineContact(extra = '', opt = {}) {
 }
 
 export const THEORY_ILLUS = {
+  // fiche unique du groupe 1 : deux colonnes, « Vous » à gauche et « L'employeur » à droite.
+  // 1 : vous (cercle autour des personnes) ; 2 : l'employeur (formation, grue, méthode) ; 3 : formé et autorisé ;
+  // 4 : droit de refus (arrêt) ; 5 : les textes à suivre
+  'Vos droits et vos obligations': svg(
+    `<path d="M120 22 V118" stroke="${INK}" stroke-width=".6" stroke-dasharray="3 3"/>`
+    + txt(60, 18, 'Vous', { anchor: 'middle', size: 9, weight: 800 }) + txt(180, 18, 'L’employeur', { anchor: 'middle', size: 9, weight: 800 })
+    + sc(person(46, 104, 34) + person(74, 104, 28, { vest: '#9aa0a6' }) + drawn('M94 86 C94 116 26 116 26 86 C26 56 94 56 94 86', GRN, 1), { on: [1, 3, 4], a: { 1: 'cg-draw 1.4s ease-in-out .2s both' } })
+    + [['Formation', 146], ['Grue', 180], ['Méthode', 214]].map(([t, x], i) => sc(`<rect x="${x - 15}" y="44" width="30" height="40" fill="${WHT}" stroke="${INK}" stroke-width=".9"/>` + ok(x, 64, 0.7)
+      + txt(x, 96, t, { anchor: 'middle', size: 6.2, weight: 700 }), { on: [2], a: { 2: `cg-from .5s ease-out ${0.2 + i * 0.4}s both` }, v: '--fo:0;--fy:8px' })).join('')
+    + sc(`<rect x="34" y="34" width="52" height="16" rx="2" fill="#fff" stroke="${SAE}" stroke-width="1.1"/>` + txt(60, 45, 'Formé et autorisé', { anchor: 'middle', size: 5.6, weight: 800, fill: SAE, upper: false }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0;--fy:-6px' })
+    + sc(`<path d="M108 60 l8 -8 h10 l8 8 v10 l-8 8 h-10 l-8 -8 z" fill="${RED}" stroke="#fff" stroke-width="1.2"/>` + txt(121, 68, 'Refus', { anchor: 'middle', size: 6, fill: '#fff', weight: 800 }), { show: 4, a: { 4: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
+    + sc(['CSTC', 'RSST', 'CSA', 'Manuel'].map((t, i) => `<rect x="${30 + i * 48}" y="122" width="40" height="18" fill="#fff" stroke="${INK}" stroke-width=".8"/>` + txt(50 + i * 48, 134, t, { anchor: 'middle', size: 6.4, weight: 800 })).join(''), { on: [5] })
+    + txt(120, 154, 'LSST, art. 12, 49 et 51', { anchor: 'middle', size: 6.4, fill: GRY })
+  ),
   // 0 : les trois sources paraissent l'une après l'autre ; 1 à 3 : la loi (arrêt des travaux au point 3, la CNESST)
   'Pourquoi cette formation': svg(
     txt(120, 16, 'Trois sources de règles', { anchor: 'middle', size: 9, weight: 700 })

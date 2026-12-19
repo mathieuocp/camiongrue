@@ -715,7 +715,7 @@ body.theme-nuit #free .fr-card-d { color: var(--text-2); }
 body.theme-nuit .cg-lamp.jaune b { color: #ffd35a; }
 body.theme-nuit #free .fr-bilan ul.bad li { color: var(--bad-ink); }
 
-/* Sécurité : 15 vignettes (5 sur les lois, 10 sur la sécurité générale) et le quiz. La rangée garde des vignettes
+/* Sécurité : 10 vignettes en quatre groupes et le quiz. La rangée garde des vignettes
    lisibles et défile si elle est plus large que l’écran, comme la rangée du chariot. */
 body:not(.phone-ui) #safety .sec-strip { grid-auto-columns: minmax(104px, 1fr); overflow-x: auto; scrollbar-width: thin; }
 
@@ -1051,3 +1051,16 @@ body:has(#menu:not(.hidden) #tab-home.active):not(.nav-rail):not(.phone-ui) #sid
 body.phone-ui #proc { place-items: start stretch; padding-top: calc(var(--ab-h, 56px) + 8px + env(safe-area-inset-top, 0px)); }
 body.phone-ui #proc .proc-panel { width: auto; max-height: calc(100dvh - var(--ab-h, 56px) - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 #proc .proc-intro { margin: 0; }
+
+/* Sécurité en quatre groupes (demande du 19 déc.) : chaque groupe a son titre et son court quiz au-dessus de ses
+   vignettes ; la rangée défile si elle est plus large que l'écran, et le quiz de la section reste au bout. */
+#safety .sec-strip.sec-grouped { display: flex; align-items: flex-end; gap: 14px; }
+#safety .sec-grp { flex: var(--n) 0 auto; min-width: calc(var(--n) * 104px + (var(--n) - 1) * 8px); display: flex; flex-direction: column; gap: 4px; }
+#safety .sec-grp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 0 0 3px; border-bottom: 2px solid #4590b7; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--text); }
+#safety .sec-grp-h > span { min-width: 0; }
+#safety .sec-grp-quiz { flex: none; min-height: 28px; padding: 2px 10px; font-size: 13px; font-weight: 700; border: 1px solid #4590b7; border-radius: 4px; background: var(--card-bg); color: var(--text); }
+#safety .sec-grp-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 8px; }
+#safety .sec-strip.sec-grouped > .sec-quiz { flex: 0 0 104px; }
+body.phone-ui #safety .sec-grp { min-width: calc(var(--n) * 132px + (var(--n) - 1) * 10px); }
+body.phone-ui #safety .sec-grp-row { grid-auto-columns: 132px; gap: 10px; }
+body.phone-ui #safety .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
