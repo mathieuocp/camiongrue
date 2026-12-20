@@ -1606,17 +1606,42 @@ export class FreeCrane {
     const nav = $('#side-nav').getBoundingClientRect();
     const top = nav.height < innerHeight * 0.5 ? Math.max(0, nav.bottom) : 0;
     const left = top ? 0 : Math.max(0, nav.right);
-    return { left, top, width: innerWidth - left, height: innerHeight - top };
+    const b = { left, top, width: innerWidth - left, height: innerHeight - top };
+    // films en 1/3 – 2/3 (choix du propriétaire, 20 déc. 2026, les quatre formations) : à l'horizontale, le film
+    // occupe les deux tiers de droite ; le tiers de gauche (side) reçoit la phrase dite et le lecteur (placeFilmSide)
+    if (!document.body.classList.contains('film-on')) return b;
+    const g = Math.min(b.width, b.height) < 600 ? 8 : 16;
+    if (b.width <= b.height) {
+      // à la verticale : le film en haut, la phrase et le lecteur dessous
+      const fh = Math.round(b.height * 0.56);
+      return { left: b.left, top: b.top, width: b.width, height: fh, side: { left: b.left + g, top: b.top + fh + g, width: b.width - 2 * g, height: b.height - fh - 2 * g, gap: g } };
+    }
+    const sw = Math.round(Math.min(760, Math.max(230, b.width * (b.width < 1000 ? 0.36 : 0.33))));
+    return { left: b.left + sw + g, top: b.top, width: b.width - sw - g, height: b.height, side: { left: b.left + g, top: b.top + g, width: sw - g, height: b.height - 2 * g, gap: g } };
+  }
+  // film : la phrase dite (#film-now) en haut de la colonne (ou de la bande du bas, à la verticale), le lecteur
+  // (#demo-cap) en bas ; rien par-dessus la scène. Hors film : les positions de la feuille de style reviennent.
+  placeFilmSide(r) {
+    const fn = $('#film-now'), cap = $('#demo-cap'), on = !!r.side;
+    document.body.classList.toggle('film-split', on);
+    if (!fn || !cap) return;
+    if (!on) { fn.style.cssText = ''; cap.style.cssText = ''; return; }
+    const S = r.side, x = S.left - r.left, y = S.top - r.top, g = S.gap;
+    Object.assign(cap.style, { left: `${x}px`, right: 'auto', width: `${S.width}px`, top: `${y}px`, bottom: 'auto', transform: 'none', maxWidth: 'none' });
+    const ch = cap.offsetHeight;
+    cap.style.top = `${y + S.height - ch}px`;
+    Object.assign(fn.style, { left: `${x}px`, right: 'auto', width: `${S.width}px`, top: `${y}px`, height: `${Math.max(60, S.height - ch - g)}px`, transform: 'none', maxWidth: 'none' });
   }
   layout() {
     const r = this.viewRect(), B = document.body.classList;
     const pad = $('#free .fr-pad'), padH = pad && pad.offsetParent ? Math.round(pad.getBoundingClientRect().height) : 0;
     const hs = ['hud-tr', 'map-panel', 'hud-bl', 'hud-steps'].map((id) => $('#' + id).offsetHeight).join(',');
-    const key = `${r.left}|${r.top}|${innerWidth}|${innerHeight}|${padH}|${hs}|${B.contains('touch')}|${B.contains('mobile')}|${this.ctrlKey}|${['hud-steps', 'hud-tr', 'ctrl-card', 'hud-bl', 'map-panel'].map((id) => +$('#' + id).classList.contains('collapsed')).join('')}`;
+    const key = `${r.left}|${r.top}|${r.width}x${r.height}|${innerWidth}|${innerHeight}|${padH}|${hs}|${B.contains('touch')}|${B.contains('mobile')}|${this.ctrlKey}|${['hud-steps', 'hud-tr', 'ctrl-card', 'hud-bl', 'map-panel'].map((id) => +$('#' + id).classList.contains('collapsed')).join('')}`;
     if (key === this.layoutKey) return;
     this.layoutKey = key;
     const el = $('#free');
     el.style.left = `${r.left}px`; el.style.top = `${r.top}px`;
+    this.placeFilmSide(r);
     el.style.setProperty('--fr-pad-h', `${padH}px`);
     requestAnimationFrame(() => { this.fitPanels(); this.placeCaption(); this.measureFree(); });
   }

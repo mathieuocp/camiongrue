@@ -98,6 +98,10 @@ async function logImage(p, name) {
   check(st.segs === 2 && st.stops >= 2, `barre du film : 2 passages, ${st.stops} moments clés`);
   check(st.zone && st.hooked, 'zone de 3 m autour des fils visible, palette accrochée');
   console.log('  début', JSON.stringify(st));
+  // films en 1/3 – 2/3 (20 déc. 2026) : à l'horizontale, la phrase et le lecteur à gauche de la scène, sans chevauchement
+  await p.waitForTimeout(200);
+  const sp = await p.evaluate(() => { const v = app.free.viewRect(), a = document.querySelector('#film-now').getBoundingClientRect(), c = document.querySelector('#demo-cap').getBoundingClientRect(); return { split: document.body.classList.contains('film-split'), view: [v.left, v.width], now: [a.right, a.bottom, a.width], cap: [c.right, c.top] }; });
+  check(sp.split && sp.now[0] <= sp.view[0] + 1 && sp.cap[0] <= sp.view[0] + 1 && sp.now[1] <= sp.cap[1] + 1 && sp.view[1] > 1.5 * sp.now[2], `film en 1/3 – 2/3 : texte et lecteur à gauche de la scène (${JSON.stringify(sp)})`);
   let r = await stepUntil(p, 'film.t > 2.5');
   await shot(p, '1-debut');
   r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /mauvais levier/.test(film.F.pilot.a.cap || '')");
