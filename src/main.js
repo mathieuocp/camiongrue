@@ -24,7 +24,7 @@ import { hasDemo } from './pilote.js';
 import { FilmPlayer, filmOf } from './films.js';
 import { PROCEDURES, procMinutes } from './procedures.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
+  STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, SAFETY_GROUPS, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, VOICE_TEST, HOME_MARKS, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
   FREE_LOADS,
 } from './data.js';
@@ -57,7 +57,7 @@ const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-
 // en minutes, arrondie à 5 min. Calcul : mots narrés de la section (texte de la narration, narrSheet) ÷ 130 mots par
 // minute, plus la durée des films, plus 30 s par question de quiz (et par étape à remettre en ordre) ; Simulateur :
 // somme des durées des défis (libre-ex.js). Relevé du 18 déc. 2026 :
-// - Sécurité : 2734 mots (21 min) + quiz 10 questions (5 min) = 26 → 25 min
+// - Sécurité : 1970 mots (15 min) + quiz 10 questions (5 min) + 4 courts quiz, 14 questions (5 min) = 25 min
 // - Camion-grue : 1048 mots (8 min) + deux quiz des pièces, 10 questions chacun (10 min) = 18 → 20 min
 // - Prévention : 873 mots (6,7 min) + 2 films (2,8 min) + quiz 5 questions (2,5 min) = 12 → 10 min
 // - Signaux : 476 mots (3,7 min) + quiz 11 questions (5,5 min) = 9,2 → 10 min
@@ -73,7 +73,8 @@ const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Envi
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
 const DECKS = {
   // Sécurité : les fiches des lois et responsabilités d'abord (comme le cadre légal du chariot), puis la sécurité générale
-  safety: { list: [...THEORY, ...SAFETY], illus: { ...THEORY_ILLUS, ...SAFETY_ILLUS }, quiz: 'safety' },
+  // quatre groupes (SAFETY_GROUPS, champ g de chaque fiche), chacun avec un court quiz ; le quiz de la section à la fin
+  safety: { list: [...THEORY, ...SAFETY], illus: { ...THEORY_ILLUS, ...SAFETY_ILLUS }, quiz: 'safety', groups: SAFETY_GROUPS },
 };
 // clé stable d'une vignette (coche « lue », « À revoir », QUIZ.r) : son id s'il existe, sinon son titre
 // (le titre affiché peut changer sans effacer la progression des participants)
@@ -880,11 +881,18 @@ class App {
   }
 
   // ------------------------------------------------------------- diapositives
+  thumbHTML(D, s, i, read) {
+    return `<button class="sec-thumb${read[sheetKey(s)] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
+        <span class="th-mini">${D.illus[s.fig || s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`;
+  }
   buildDeck(k) {
     const D = DECKS[k], read = this.read[k];
     $('#' + k).innerHTML = `<div class="sec-deck">
-      <div class="sec-strip" role="tablist">${D.list.map((s, i) => `<button class="sec-thumb${read[sheetKey(s)] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
-        <span class="th-mini">${D.illus[s.fig || s.t] || ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+      <div class="sec-strip${D.groups ? ' sec-grouped' : ''}" role="tablist">${D.groups ? D.groups.map((name, g) => {
+        const items = D.list.map((s, i) => [s, i]).filter(([s]) => s.g === g + 1);
+        return `<div class="sec-grp" style="--n:${items.length}"><div class="sec-grp-h"><span>${esc(name)}</span><button type="button" class="sec-grp-quiz" data-act="quiz" data-kind="${D.quiz}-${g + 1}" data-from="${k}" title="Court quiz : ${esc(name)}">Quiz</button></div>
+          <div class="sec-grp-row">${items.map(([s, i]) => this.thumbHTML(D, s, i, read)).join('')}</div></div>`;
+      }).join('') : D.list.map((s, i) => this.thumbHTML(D, s, i, read)).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz" data-kind="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini">${ico('quiz')}</span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="slide-${k}"></div>
       <div class="sec-foot" id="sec-foot-${k}">
@@ -925,8 +933,8 @@ class App {
     box.innerHTML = `<div class="cg-figcol">${tabs}<div class="cg-figbox">${fig}</div></div>
       <div class="sec-text">${this.slideText(s, i, n)}</div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    // rangée de vignettes plus large que l'écran (Sécurité : lois et sécurité générale) : la vignette en cours reste visible
-    const cur = $(`#${k} .sec-thumb.on`), strip = cur && cur.parentElement;
+    // rangée de vignettes plus large que l'écran (Sécurité : quatre groupes) : la vignette en cours reste visible
+    const cur = $(`#${k} .sec-thumb.on`), strip = cur && cur.closest('.sec-strip');
     if (strip && strip.scrollWidth > strip.clientWidth + 1) { const r = cur.getBoundingClientRect(), R = strip.getBoundingClientRect(); strip.scrollBy({ left: (r.left + r.width / 2) - (R.left + R.width / 2), behavior: 'smooth' }); }
     box.querySelectorAll('[data-step-slide]').forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, i + +b.dataset.stepSlide); }));
     box.querySelectorAll('[data-fig]').forEach((b) => b.addEventListener('click', () => {
@@ -1630,15 +1638,18 @@ class App {
     const norm = SIGNALS.filter((g) => g.src === 'norme');
     const sigQ = () => norm.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(norm.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     const caseQ = () => ACCIDENTS.map((c) => ({ q: `${c.title} : ${c.q.charAt(0).toLowerCase()}${c.q.slice(1)}`, a: c.a, c: c.c, e: c.e, r: 'case:' + c.id }));
-    // test de J'utilise déjà : toute la matière ; 2 questions par vignette (3 pour Règlements et normes), 1 par accident,
+    // test de J'utilise déjà : toute la matière ; 2 questions par vignette (4 pour Droits et obligations), 1 par accident,
     // 2 sur les signaux ; les pièces suivent (quiz 3D)
     if (kind === 'placement') {
-      const per = { 'Règlements et normes': 3 }, bySheet = {};
+      const per = { 'Droits et obligations': 4 }, bySheet = {};
       QUIZ.filter((q) => q.r).forEach((q) => { (bySheet[q.r] = bySheet[q.r] || []).push(q); });
       return [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...caseQ(),
         ...shuffle(QUIZ.filter((q) => q.s === 'signals')).slice(0, 1), ...shuffle(sigQ()).slice(0, 1)];
     }
-    // Sécurité : 3 questions sur les lois et 7 sur la sécurité générale
+    // Sécurité : 3 questions sur les droits et obligations et 7 sur la sécurité générale
+    // court quiz d'un groupe de la Sécurité (safety-1 à safety-4) : les questions de ses fiches, 4 au plus
+    const gq = /^safety-(\d)$/.exec(kind);
+    if (gq) { const keys = new Set(DECKS.safety.list.filter((s) => s.g === +gq[1]).map(sheetKey)); return shuffle(QUIZ.filter((q) => (q.s === 'theory' || q.s === 'safety') && keys.has(q.r))).slice(0, 4); }
     if (kind === 'safety') return [...shuffle(QUIZ.filter((q) => q.s === 'theory')).slice(0, 3), ...shuffle(QUIZ.filter((q) => q.s === 'safety')).slice(0, 7)];
     if (kind === 'signals') return [...QUIZ.filter((q) => q.s === 'signals'), ...shuffle(sigQ()).slice(0, 7)];
     if (kind === 'accidents') return caseQ();
