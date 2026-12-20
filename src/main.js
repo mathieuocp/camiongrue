@@ -59,13 +59,13 @@ const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-
 // somme des durées des défis (libre-ex.js). Relevé du 18 déc. 2026 :
 // - Sécurité : 1970 mots (15 min) + quiz 10 questions (5 min) + 4 courts quiz, 14 questions (5 min) = 25 min
 // - Camion-grue : 1048 mots (8 min) + deux quiz des pièces, 10 questions chacun (10 min) = 18 → 20 min
-// - Prévention : 873 mots (6,7 min) + 2 films (2,8 min) + quiz 5 questions (2,5 min) = 12 → 10 min
+// - Prévention : 873 mots (6,7 min) + 4 films (5,5 min, relevé du 20 déc. 2026) + quiz 5 questions (2,5 min) = 14,7 → 15 min
 // - Signaux : 476 mots (3,7 min) + quiz 11 questions (5,5 min) = 9,2 → 10 min
 // - Révision : 148 mots (1,1 min) + quiz 10 questions (5 min) + 3 procédures à remettre en ordre,
 //   29 choix (21 étapes et 8 pièges) comptés comme des questions (14,5 min) = 20,6 → 20 min
 // - Simulateur : défis 3 + 4 + 5 + 5 + 5 + 3 = 25 min
 // À recalculer après un ajout de texte, de film, de quiz ou de défi.
-const DUREES = { safety: 25, discover: 20, accidents: 10, signals: 10, synth: 20, grue: 25 };
+const DUREES = { safety: 25, discover: 20, accidents: 15, signals: 10, synth: 20, grue: 25 };
 // affichage commun aux quatre formations : « ≈ 25 min » sous une heure, « ≈ 1 h 50 » à partir d'une heure
 const durTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
 const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Environ ${h ? `${h} h` : ''}${h && r ? ` ${String(r).padStart(2, '0')}` : !h ? `${r} min` : ''}`; };

@@ -1,4 +1,4 @@
-// Test des films de prévention (partie E, src/films.js) : le bouton « Voir le film » du cas, le passage
+// Test des films de prévention (partie E, src/films.js ; film 4 : src/film-panneaux.js) : le bouton « Voir le film » du cas, le passage
 // « Situation dangereuse » (contact avec la ligne électrique), le passage « Méthode sécuritaire » (la grue reste loin
 // des fils, la palette est posée au dépôt C), l'écran de fin, le retour à la question du cas, la pause (Espace),
 // la sortie (Échap) et le simulateur remis comme avant.
@@ -239,6 +239,56 @@ async function logImage(p, name) {
   await p.waitForTimeout(300);
   const back3 = await p.evaluate(() => { const O = app.free.site.operator.g.position; return { off: !app.films.on, rx: app.free.site.operator.g.rotation.x, opZ: +O.z.toFixed(2) }; });
   check(back3.off && !back3.rx && back3.opZ === -1.62, 'film 3 fermé : opérateur remis droit au poste de commande');
+
+  // ---------------------------------------------------------------- film 4 : pile de panneaux, élingue qui glisse (cas « elingues »)
+  await p.evaluate(() => { window.__fs = null; app.showCase(app.caseIndex('elingues')); });
+  await p.waitForTimeout(300);
+  check(await p.locator('#case-slide .cg-film').isVisible(), 'Prévention : bouton « Voir le film » dans le cas des élingues');
+  await p.click('#case-slide .cg-film');
+  await p.waitForTimeout(300);
+  const s4 = await p.evaluate(() => {
+    const E = app.films.extra, W = app.free.walker;
+    return { i: app.films.i, ph: app.films.ph, hooked: !!E && app.free.load === E.L, y: E && +E.L.y.toFixed(2), deck: E && E.g.visible,
+      line: app.free.site.lineG.visible, slings: app.free.slings.some((m) => m.visible), wk: [+W.x.toFixed(2), +W.z.toFixed(2)] };
+  });
+  check(s4.i === 3 && s4.ph === 'bad' && s4.hooked && s4.y === 0.1, `film 4 ouvert : pile de panneaux accrochée, sur ses madriers (${JSON.stringify(s4)})`);
+  check(s4.deck && !s4.line, 'film 4 : semi-remorque en place, ligne électrique cachée');
+  await stepUntil(p, 'film.t > 2.5');
+  check(!(await p.evaluate(() => app.free.slings.some((m) => m.visible))), 'film 4 : les deux courroies remplacent les 4 brins du simulateur');
+  await shot(p, '4-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /descend la pile vers le plateau/.test(film.F.pilot.a.cap || '')");
+  await stepUntil(p, 'film.t > ' + (r.t + 1));
+  await shot(p, '4-descente');
+  r = await stepUntil(p, 'film.extra.fall');
+  check(r.reached, 'film 4 : l\'élingue du bout glisse pendant la descente');
+  r = await stepUntil(p, 'film.extra.fall && film.extra.fall.t > 0.6');
+  await shot(p, '4-chute');
+  r = await stepUntil(p, 'film.extra.hit && film.F.walker.fig.fallen > 0.9');
+  await shot(p, '4-projetes');
+  const f4 = await p.evaluate(() => {
+    const E = app.films.extra;
+    return { y: +E.L.y.toFixed(2), turn: +Math.abs(E.pile.rotation.y).toFixed(2), panels: E.flying.map((P) => ({ y: +P.p.position.y.toFixed(2), z: +P.p.position.z.toFixed(2) })), fell: app.free.walker.fig.fallen };
+  });
+  check(Math.abs(f4.y - 1.45) < 0.03 && f4.turn > 0.2, `film 4 : la pile tombe sur le plateau et tourne (${JSON.stringify(f4)})`);
+  check(f4.panels.length === 2 && f4.panels.every((q) => q.y < 0.1 && q.z < -6.65) && f4.fell >= 0.9, 'film 4 : deux panneaux projetés au sol, le travailleur tombe');
+  r = await stepUntil(p, "film.ph === 'good'");
+  check(r.reached, 'film 4 : le passage à la méthode sécuritaire arrive');
+  r = await stepUntil(p, 'film.t > 3');
+  const g4 = await p.evaluate(() => { const W = app.free.walker, E = app.films.extra; return { up: !W.fig.fallen, wk: [W.x, W.z], panels: E.panels.every((q) => q.parent === E.pile), x: E.slings.map((s) => s.x) }; });
+  check(g4.up && g4.wk[0] < -10.5 && g4.panels && g4.x[0] === -0.6 && g4.x[1] === 0.6, `film 4, méthode sécuritaire : pile refaite, élingues de chaque côté du centre, travailleur hors de la zone (${JSON.stringify(g4)})`);
+  await shot(p, '4-bon-debut');
+  r = await stepUntil(p, "film.F.pilot && film.F.pilot.a && /se pose droite/.test(film.F.pilot.a.cap || '')");
+  await shot(p, '4-bon-descente');
+  r = await stepUntil(p, 'film.ended', 9000);
+  check(r.reached, 'film 4 : la méthode sécuritaire va jusqu\'au bout');
+  const pal4 = await p.evaluate(() => { const E = app.films.panneaux, L = E.L; return { x: L.x, y: L.y, z: L.z, rx: L.obj.rotation.x, ry: L.obj.rotation.y, rz: L.obj.rotation.z, hooked: !!app.free.load }; });
+  check(Math.abs(pal4.y - 1.45) < 0.03 && Math.abs(pal4.x - -2.2) < 0.4 && Math.abs(pal4.z - -5.4) < 0.4 && !pal4.rx && !pal4.ry && !pal4.rz && !pal4.hooked, `film 4 : pile posée droite sur le plateau et décrochée (${JSON.stringify(pal4)})`);
+  await p.waitForTimeout(300);
+  await logImage(p, '4-fin');
+  await p.click('#demo-end [data-film="menu"]');
+  await p.waitForTimeout(300);
+  const back4 = await p.evaluate(() => ({ off: !app.films.on, loads: app.free.loads.every((l) => l.def.id !== 'panneaux'), line: app.free.site.lineG.visible, walker: !app.free.walker.fig.fallen && !Object.prototype.hasOwnProperty.call(app.free.walker, 'update') }));
+  check(back4.off && back4.loads && back4.line && back4.walker, `film 4 fermé : semi-remorque et pile retirées, ligne et travailleur remis (${JSON.stringify(back4)})`);
 
   // ---------------------------------------------------------------- pause (Espace) et sortie (Échap)
   await p.evaluate(() => { app.showCase(app.caseIndex('ligne')); });

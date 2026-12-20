@@ -9,8 +9,10 @@ const INK = '#23272b', GRY = '#4a4f55', YEL = '#f5b800', WHT = '#fbfaf7',
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
-function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0.04 } = {}) {
-  return `<text${cls ? ` class="${cls}"` : ''} x="${r2(x)}" y="${r2(y)}" fill="${fill}" font-size="${size}" font-weight="${weight}" letter-spacing="${ls}em" text-anchor="${anchor}">${upper ? t.toUpperCase() : t}</text>`;
+function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0 } = {}) {
+  // Demande du propriétaire (lisibilité au téléphone) : légendes de 7,5 au moins, lettres rapprochées (0,02 em au plus).
+  const fs = Math.max(size, 7.5), sp = Math.min(ls, 0.02);
+  return `<text${cls ? ` class="${cls}"` : ''} x="${r2(x)}" y="${r2(y)}" fill="${fill}" font-size="${fs}" font-weight="${weight}" letter-spacing="${sp}em" text-anchor="${anchor}">${upper ? t.toUpperCase() : t}</text>`;
 }
 function head(x, y, dx, dy, c = INK, s = 4.5) {
   const L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, bx = x - ux * s, by = y - uy * s, px = -uy * s * 0.36, py = ux * s * 0.36;
@@ -139,10 +141,10 @@ export const THEORY_ILLUS = {
     `<path d="M120 22 V118" stroke="${INK}" stroke-width=".6" stroke-dasharray="3 3"/>`
     + txt(60, 18, 'Vous', { anchor: 'middle', size: 9, weight: 800 }) + txt(180, 18, 'L’employeur', { anchor: 'middle', size: 9, weight: 800 })
     + sc(person(46, 104, 34) + person(74, 104, 28, { vest: '#9aa0a6' }) + drawn('M94 86 C94 116 26 116 26 86 C26 56 94 56 94 86', GRN, 1), { on: [1, 3, 4], a: { 1: 'cg-draw 1.4s ease-in-out .2s both' } })
-    + [['Formation', 146], ['Grue', 180], ['Méthode', 214]].map(([t, x], i) => sc(`<rect x="${x - 15}" y="44" width="30" height="40" fill="${WHT}" stroke="${INK}" stroke-width=".9"/>` + ok(x, 64, 0.7)
-      + txt(x, 96, t, { anchor: 'middle', size: 6.2, weight: 700 }), { on: [2], a: { 2: `cg-from .5s ease-out ${0.2 + i * 0.4}s both` }, v: '--fo:0;--fy:8px' })).join('')
-    + sc(`<rect x="34" y="34" width="52" height="16" rx="2" fill="#fff" stroke="${SAE}" stroke-width="1.1"/>` + txt(60, 45, 'Formé et autorisé', { anchor: 'middle', size: 5.6, weight: 800, fill: SAE, upper: false }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0;--fy:-6px' })
-    + sc(`<path d="M108 60 l8 -8 h10 l8 8 v10 l-8 8 h-10 l-8 -8 z" fill="${RED}" stroke="#fff" stroke-width="1.2"/>` + txt(121, 68, 'Refus', { anchor: 'middle', size: 6, fill: '#fff', weight: 800 }), { show: 4, a: { 4: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
+    + [['Formation', 146], ['Grue', 183], ['Méthode', 219]].map(([t, x], i) => sc(`<rect x="${x - 15}" y="44" width="30" height="40" fill="${WHT}" stroke="${INK}" stroke-width=".9"/>` + ok(x, 64, 0.7)
+      + txt(x, 96, t, { anchor: 'middle', size: 6.2, weight: 700, upper: false }), { on: [2], a: { 2: `cg-from .5s ease-out ${0.2 + i * 0.4}s both` }, v: '--fo:0;--fy:8px' })).join('')
+    + sc(`<rect x="22" y="34" width="76" height="16" rx="2" fill="#fff" stroke="${SAE}" stroke-width="1.1"/>` + txt(60, 45, 'Formé et autorisé', { anchor: 'middle', size: 5.6, weight: 800, fill: SAE, upper: false }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0;--fy:-6px' })
+    + sc(`<path d="M98 59 l9 -9 h12 l9 9 v12 l-9 9 h-12 l-9 -9 z" fill="${RED}" stroke="#fff" stroke-width="1.2"/>` + txt(113, 68, 'Refus', { anchor: 'middle', size: 6, fill: '#fff', weight: 800 }), { show: 4, a: { 4: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
     + sc(['CSTC', 'RSST', 'CSA', 'Manuel'].map((t, i) => `<rect x="${30 + i * 48}" y="122" width="40" height="18" fill="#fff" stroke="${INK}" stroke-width=".8"/>` + txt(50 + i * 48, 134, t, { anchor: 'middle', size: 6.4, weight: 800 })).join(''), { on: [5] })
     + txt(120, 154, 'LSST, art. 12, 49 et 51', { anchor: 'middle', size: 6.4, fill: GRY })
   ),
@@ -152,7 +154,7 @@ export const THEORY_ILLUS = {
     + sc(doc(14, 30, 60, 80, 'LSST · CSTC', 'Loi et règlements') + num(14, 30, 1), { on: [1, 2, 3], a: { 0: 'cg-from .6s ease-out .1s both' }, v: '--fo:0;--fy:10px' })
     + sc(doc(90, 30, 60, 80, 'CSA · ASME', 'Normes') + num(90, 30, 2), { on: [], a: { 0: 'cg-from .6s ease-out .7s both' }, v: '--fo:0;--fy:10px' })
     + sc(doc(166, 30, 60, 80, 'Manuel', 'Fabricant') + num(166, 30, 3), { on: [], a: { 0: 'cg-from .6s ease-out 1.3s both' }, v: '--fo:0;--fy:10px' })
-    + sc(`<path d="M52 66 l7 -7 h10 l7 7 v10 l-7 7 h-10 l-7 -7 z" fill="${RED}" stroke="#fff" stroke-width="1.2"/>` + txt(64, 74, 'Arrêt', { anchor: 'middle', size: 6, fill: '#fff', weight: 800 }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
+    + sc(`<path d="M49 65 l9 -9 h12 l9 9 v12 l-9 9 h-12 l-9 -9 z" fill="${RED}" stroke="#fff" stroke-width="1.2"/>` + txt(64, 74, 'Arrêt', { anchor: 'middle', size: 6, fill: '#fff', weight: 800 }), { show: 3, a: { 3: 'cg-from .5s ease-out .3s both' }, v: '--fo:0' })
     + txt(120, 148, 'Respectez les trois sources en même temps', { anchor: 'middle', size: 7, upper: false, fill: SAE, weight: 700 })
   ),
   // 1 : le cercle autour de l'opérateur ; 2 : l'autre personne aussi ; 3 : un risque repéré ; 4 : le programme de prévention
@@ -212,7 +214,7 @@ export const SAFETY_ILLUS = {
     + sc(person(74, 136, 22), { show: 4, a: { 4: 'cg-jump 1.4s ease-out 1s both' }, v: '--fx:40px;--fy:-12px' })
     + sc(person(48, 136, 22), { show: 5, a: { 5: `cg-from 3s ${STEPS(6)} .3s both` }, v: '--fx:26px' })
     + sc(arrow(150, 146, 58, 146, { c: RED, w: 1.2 }) + txt(54, 149, 'Loin', { anchor: 'end', size: 7.5, weight: 800, fill: RED, upper: false }), { on: [2] })
-    + txt(120, 156, 'Restez loin · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
+    + txt(120, 158, 'Restez loin · feu : sauter pieds joints', { anchor: 'middle', size: 6.2, upper: false, weight: 700 })
   ),
   // 0 : l'élingue à angle faible ; 1 : l'inspection ; 2 : l'étiquette ; 3 : les deux angles ; 4 : les coins de protection
   'Élingues et accessoires': svg(
@@ -227,7 +229,7 @@ export const SAFETY_ILLUS = {
         + txt(x, 136, good ? '60° ou plus' : 'Chaque élingue', { anchor: 'middle', size: 7, weight: 800, fill: good ? GRN : RED, upper: false })
         + txt(x, 146, good ? 'Force normale' : 'porte toute la charge', { anchor: 'middle', size: 6.5, weight: 700, fill: good ? GRN : RED, upper: false }), { on: good ? [1, 2, 4] : [0] });
     }).join('')
-    + sc(`<path d="M24 60 l12 -4 l3 9 l-12 4 z" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>` + txt(31, 65, '2 t', { anchor: 'middle', size: 5, weight: 800, upper: false }), { show: 2, a: { 2: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-6px' })
+    + sc(`<path d="M21 59 l16 -5 l4 11 l-16 5 z" fill="${YEL}" stroke="${INK}" stroke-width=".7"/>` + txt(31, 66, '2 t', { anchor: 'middle', size: 5, weight: 800, upper: false }), { show: 2, a: { 2: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-6px' })
     + sc(`<circle cx="34" cy="82" r="7" fill="#fff" fill-opacity=".5" stroke="${INK}" stroke-width="1.4"/><path d="M39 87 l7 7" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`, { show: 1, a: { 1: 'cg-from 2.6s ease-in-out .3s both' }, v: '--fx:16px;--fy:-44px' })
     + sc(`<path d="M3 101 h8 v6 M101 101 h-8 v6" stroke="${INK}" stroke-width="2.4"/>`, { show: 4, a: { 4: 'cg-from .6s ease-out .3s both' }, v: '--fo:0;--fy:-8px' })
   ),
@@ -276,8 +278,8 @@ export const SAFETY_ILLUS = {
         { a: { 0: 'cg-sweep 7s ease-in-out .2s both', 3: 'cg-from 2.4s ease-in-out .4s both' }, o: '130px 80px', v: '--fr:-62deg' }) + `<circle cx="130" cy="80" r="4" fill="${INK}"/>`
       + sc(cones.map(([x, y], k) => sc(`<path d="M${r2(x)} ${r2(y - 4)} l3 7 h-6 z" fill="${VEST}" stroke="${INK}" stroke-width=".5"/>`, { a: { 2: `cg-from .35s ease-out ${0.1 + k * 0.15}s both` }, v: '--fo:0;--fy:-6px' })).join(''), { on: [2] })
       + txt(92, 154, 'Zone de danger', { anchor: 'middle', size: 7.5, weight: 800, fill: RED })
-      + sc(['Casque', 'Bottes', 'Gants', 'Lunettes', 'Dossard'].map((t, i) => sc(`<rect x="176" y="${22 + i * 24}" width="58" height="19" fill="${WHT}" stroke="${INK}" stroke-width=".8"/>` + txt(181, 35 + i * 24, t, { size: 6.5, weight: 700 })
-        + sc(drawn(`M222 ${29 + i * 24} l2.5 2.5 5 -5`, GRN, 1.4), { a: { 5: `cg-draw .4s ease-out ${0.3 + i * 0.45}s both` } }), { a: { 5: `cg-from .4s ease-out ${i * 0.45}s both` }, v: '--fo:.25;--fx:6px' })).join(''), { on: [5] })
+      + sc(['Casque', 'Bottes', 'Gants', 'Lunettes', 'Dossard'].map((t, i) => sc(`<rect x="176" y="${22 + i * 24}" width="58" height="19" fill="${WHT}" stroke="${INK}" stroke-width=".8"/>` + txt(179, 35 + i * 24, t, { size: 6.5, weight: 700 })
+        + sc(drawn(`M225 ${29 + i * 24} l2.5 2.5 5 -5`, GRN, 1.4), { a: { 5: `cg-draw .4s ease-out ${0.3 + i * 0.45}s both` } }), { a: { 5: `cg-from .4s ease-out ${i * 0.45}s both` }, v: '--fo:.25;--fx:6px' })).join(''), { on: [5] })
       + sc(topPerson(22, 140) + ok(10, 126, 0.8), { show: 3 })
       + sc(topPerson(16, 16), { show: 1, a: { 1: 'cg-from 2.4s ease-in-out 1.6s both' }, v: '--fx:56px;--fy:28px' })
       + sc(no(88, 28), { show: 1, a: { 1: 'cg-flash 1.4s ease-in-out .2s both' } }));
@@ -343,7 +345,7 @@ export const SAFETY_ILLUS = {
   'Limiteur de moment de charge': svg(
     [['Vert', GRN, 'Dans la capacité'], ['Jaune', YEL, 'Près de la capacité'], ['Rouge', RED, 'Capacité atteinte']].map(([t, c, d], i) =>
       `<circle class="${i === 2 ? 'th-blink' : ''}" cx="36" cy="${36 + i * 42}" r="13" fill="${c}" stroke="${INK}" stroke-width="1.2"/>` + txt(58, 34 + i * 42, t, { size: 9, weight: 800 }) + txt(58, 46 + i * 42, d, { size: 7, upper: false, fill: GRY })).join('')
-    + `<rect x="150" y="22" width="78" height="112" fill="${WHT}" stroke="${INK}"/>` + txt(189, 36, 'Charge / capacité', { anchor: 'middle', size: 6, weight: 800 })
+    + `<rect x="146" y="22" width="90" height="112" fill="${WHT}" stroke="${INK}"/>` + txt(191, 36, 'Charge / capacité', { anchor: 'middle', size: 6, weight: 800 })
     + `<rect x="170" y="46" width="20" height="78" fill="#eee" stroke="${INK}" stroke-width=".7"/><rect x="170" y="54" width="20" height="70" fill="${YEL}"/><path d="M166 53.8 h28" stroke="${RED}" stroke-width="1.2"/>`
     + txt(196, 49, '100 %', { size: 6.5, weight: 800, upper: false })
   ),
@@ -366,7 +368,7 @@ export const SAFETY_ILLUS = {
       + `<rect x="${x - 8}" y="52" width="16" height="5" fill="${GRY}"/><circle cx="${x}" cy="66" r="5" fill="${VEST}" stroke="${INK}"/><circle cx="${x}" cy="66" r="2.5" fill="${YEL}"/>`
       + (good ? sc(`<path d="M${x} 39 L${x + 46} 70" stroke="${CRANE}" stroke-width="4"/><rect x="${x + 40}" y="68" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>`, { a: { 1: 'cg-from 2.4s ease-in-out .3s both' }, o: `${x}px 39px`, v: '--fr:50deg' })
           + sc(arrow(x, 74, x, 102, { c: GRN }), { a: { 2: 'cg-from .8s ease-out .3s both' }, v: '--fo:0;--fy:-12px' }) + `${txt(x, 116, 'Chemin libre', { anchor: 'middle', size: 6.5, weight: 700, fill: GRN })}${ok(x + 30, 98)}`
-        : `<path d="M${x} 39 L${x - 10} 74" stroke="${CRANE}" stroke-width="4"/><rect x="${x - 18}" y="72" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${sc(arrow(x - 24, 70, x - 9, 68, { c: RED }), { a: { 0: 'cg-flash 1.6s ease-in-out .3s both' } })}<rect x="${x - 40}" y="80" width="80" height="6" fill="${GRY}"/>${txt(x, 100, 'Mur derrière', { anchor: 'middle', size: 6.5, weight: 700, fill: RED })}${no(x + 30, 98)}`)
+        : `<path d="M${x} 39 L${x - 10} 74" stroke="${CRANE}" stroke-width="4"/><rect x="${x - 18}" y="72" width="14" height="10" fill="${KRAFT}" stroke="${INK}"/>${sc(arrow(x - 24, 70, x - 9, 68, { c: RED }), { a: { 0: 'cg-flash 1.6s ease-in-out .3s both' } })}<rect x="${x - 40}" y="80" width="80" height="6" fill="${GRY}"/>${txt(x, 114, 'Mur derrière', { anchor: 'middle', size: 6.5, weight: 700, fill: RED })}${no(x + 30, 98)}`)
       + `<circle cx="${x}" cy="39" r="5" fill="${CRANE}" stroke="${INK}"/>`, { on: good ? [1, 2, 4] : [0] })).join('')
     + sc(topPerson(128, 84) + txt(128, 98, 'Signaleur', { anchor: 'middle', size: 5.5, weight: 700, upper: false }), { show: 4, a: { 4: 'cg-from .6s ease-out .3s both' }, v: '--fo:0' })
     + txt(120, 145, 'La charge ne vient jamais vers vous', { anchor: 'middle', size: 7, upper: false, weight: 700 })
@@ -499,7 +501,7 @@ export const CASE_ILLUS = {
     + `<path d="M72 72 L100 96 M72 72 L166 96" stroke="${INK}" stroke-width=".8"/><rect x="96" y="96" width="74" height="22" fill="${KRAFT}" stroke="${INK}"/><circle cx="133" cy="107" r="3.5" fill="${YEL}" stroke="${INK}"/>`
     + `<path d="M72 72 V130" stroke="${BLU}" stroke-dasharray="3 2"/><path d="M133 107 V130" stroke="${RED}" stroke-dasharray="3 2"/>`
     + arrow(126, 124, 84, 124, { c: RED, w: 1.6 }) + ground(2, 236, 130) + person(56, 130, 28) + no(200, 70)
-    + txt(6, 98, 'Châssis', { size: 6.5 })
+    + txt(2, 86, 'Châssis', { size: 6.5 })
     + cap('Crochet décalé : la barge balance vers le châssis')
   ),
   // élingues qui glissent : la pile tombe sur le plateau et des panneaux sont projetés sur le travailleur

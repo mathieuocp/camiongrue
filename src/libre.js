@@ -157,8 +157,8 @@ export class FreeCrane {
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.5), new THREE.MeshBasicMaterial({ map: this.tagTex(`${L.kg.toLocaleString('fr-CA')} kg`), transparent: true }));
       tag.position.set(0, h + 0.6, 0); o.add(tag); tag.userData.bill = true;
       g.add(o);
-      // madriers sous la charge (calage au sol)
-      if (!L.y) for (const s of [-1, 1]) box(0.1, 0.08, Math.max(d, 1) + 0.2, M(0x8a6a40), g, L.at[0] + s * w * 0.3, 0.04, L.at[1]);
+      // madriers sous la charge (calage au sol ; this.calage : cachés par le film des panneaux, src/film-panneaux.js)
+      if (!L.y) for (const s of [-1, 1]) (this.calage || (this.calage = [])).push(box(0.1, 0.08, Math.max(d, 1) + 0.2, M(0x8a6a40), g, L.at[0] + s * w * 0.3, 0.04, L.at[1]));
       return { def: L, obj: o, tag, w, h, d, x: 0, y: 0, z: 0 };
     });
     // élingues : 4 brins du crochet aux coins de la charge

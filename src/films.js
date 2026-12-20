@@ -12,6 +12,7 @@ import { SITE, setLineZ, LINE_Z0 } from './chantier.js';
 import { Pilot } from './pilote.js';
 import { SLEW_X } from './truck.js';
 import { icon } from './phone-ui.js';
+import { PanneauxScene, TR, DECK, START, DROP } from './film-panneaux.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -43,6 +44,12 @@ const truckPts = () => [V(-5.3, 0, -1.3), V(4.9, 3.6, 1.3)];
 const linePts = (dx = 5) => [V(-dx, SITE.line.y, SITE.line.z - 0.6), V(dx, SITE.line.y + 0.4, SITE.line.z + 0.6)];
 const wide = (pts, hold = 4, o = {}) => (F) => F.cams.gros(pts, { name: 'film', hold, wide: true, ...o });
 const close = (pts, hold = 3, o = {}) => (F) => F.cams.gros(pts, { name: 'film', hold, ...o });
+// film 4 (cas « elingues », Coffrages Synergy) : décor propre au film (semi-remorque, pile de panneaux, courroies),
+// src/film-panneaux.js ; X(film) = ce décor (points à cadrer, élingue qui glisse)
+const X = (film) => film.extra;
+const trailerPts = () => [V(TR.x0, 0, TR.z0), V(TR.x1, DECK, TR.z1)];
+const deckAt = (dx = 1.4) => [V(DROP[0] - dx, DECK, TR.z0), V(DROP[0] + dx, DECK, TR.z1)];
+const REAR = -Math.PI / 2 - 0.55;   // caméra derrière la semi-remorque, un peu à gauche : le travailleur, la pile et le plateau
 
 export const FILMS = [
   {
@@ -196,6 +203,76 @@ export const FILMS = [
       ],
     },
   },
+  {
+    // Rapport d'enquête de la CNESST (Coffrages Synergy ; cahier du participant, p. 18 et 19) : huit panneaux de coffrage
+    // en pile, attachés avec deux élingues synthétiques, sont chargés sur une semi-remorque à plateau ; pendant la descente,
+    // une élingue glisse, la charge tombe sur le plateau, tourne, et deux panneaux sont projetés sur le travailleur. Cause :
+    // une méthode d'élingage inappropriée et approximative. L'accident a eu lieu avec une grue à tour ; ici, le camion-grue
+    // charge la pile, et le travailleur attend près du plateau pour la recevoir.
+    id: 'elingues', caseId: 'elingues',
+    title: 'Élinguer solidement la pile de panneaux',
+    risk: 'Risque : chute de la charge',
+    predict: "L'opérateur charge une pile de panneaux de coffrage sur une semi-remorque à plateau. Un travailleur attend près du plateau pour recevoir la charge. Que peut-il arriver ?",
+    // mêmes leçons que le cas (src/data.js, ACCIDENTS « elingues »)
+    lesson: [
+      "Élinguez la pile selon une méthode prévue pour cette charge, puis vérifiez chaque élingue avant de lever.",
+      "Levez la charge d'environ 15 cm, puis vérifiez qu'elle est stable dans les élingues.",
+      "Pendant la descente, restez loin de la charge et du plateau : une charge qui tombe peut projeter des pièces.",
+    ],
+    load: 'panneaux', at: START, extra: true,
+    bad: {
+      dur: 40, keys: [0.84, 0.9], ang: { a1: 1.2, a2: -0.45 },
+      plan: (film) => [
+        { do: wide(() => [...truckPts(), ...trailerPts(), V(START[0], 0, START[1]), ...X(film).worker()], 4.5) },
+        { cap: "Les deux élingues sont mal placées : l'une est près du bout de la pile.", say: "La pile compte huit panneaux de coffrage. Les deux élingues sont mal placées : l'une est près du bout de la pile." },
+        { do: close(() => X(film).slingPts(), 4.5, { min: 4.5 }) },
+        { wait: 2.6 },
+        { cap: "L'opérateur lève la pile sans essai de levage.", say: "L'opérateur lève la pile sans faire d'essai de levage. Personne ne vérifie que la pile est stable dans les élingues." },
+        { do: close(() => X(film).slingPts(), 4, { min: 5.5 }) },
+        { loadY: 3.0, v: 0.6 }, { settle: 2 },
+        { cap: 'Il tourne vers la semi-remorque. Le travailleur attend près du plateau.', say: 'Il tourne vers la semi-remorque. Le travailleur attend près du plateau pour recevoir la charge.' },
+        { do: close(() => [...X(film).worker(), ...deckAt(), ...X(film).pileBox()], 5, { min: 7, yaw: REAR }) },
+        { over: DROP, only: 'slew', v: 0.5 }, { settle: 3 },
+        { over: DROP, only: 'ext', v: 0.6 }, { settle: 3 },
+        { cap: 'Il descend la pile vers le plateau, à côté du travailleur.' },
+        { do: close(() => [...X(film).pileBox(), ...X(film).worker(), ...deckAt(1.2)], 6, { min: 6, yaw: REAR, pitch: 0.25 }) },
+        { loadY: DECK + 0.75, v: 0.3 },
+        // la phrase s'affiche, puis l'élingue glisse ; un seul gros plan pour la chute : la pile, les panneaux projetés et le
+        // travailleur (les deux phrases qui suivent)
+        { key: true, cap: "L'élingue du bout glisse : la pile tombe sur le plateau.", bad: true },
+        { do: (F) => { X(film).slip(); close(() => X(film).fallPts(), 10, { min: 6, yaw: REAR, pitch: 0.25 })(F); } },
+        { wait: 0.4 },
+        { key: true, cap: 'La pile tourne : deux panneaux sont projetés sur le travailleur.', bad: true },
+        { wait: 1.6 },
+      ],
+    },
+    good: {
+      dur: 52, keys: [0.08, 0.26, 0.69], ang: { a1: 1.2, a2: -0.45 },
+      plan: (film) => [
+        { do: wide(() => [...truckPts(), ...trailerPts(), V(START[0], 0, START[1]), ...X(film).worker()], 5) },
+        { key: true, cap: 'Les élingues sont placées de chaque côté du centre, loin des bouts de la pile.', say: 'Les élingues sont placées de chaque côté du centre de la pile, loin des bouts. Chaque élingue est vérifiée avant le levage.' },
+        { do: close(() => X(film).slingPts(), 4.5, { min: 4.5 }) },
+        { wait: 2.6 },
+        { cap: 'Le travailleur se tient loin de la charge et du plateau, hors de la zone balisée.' },
+        { do: close(() => [...X(film).worker(), V(TR.x0, 0, TR.z0), V(TR.x0 + 3, DECK, TR.z1)], 4, { min: 6, yaw: REAR }) },
+        { wait: 2 },
+        { key: true, cap: "L'opérateur lève la pile d'environ 15 cm, puis il arrête.", say: "L'opérateur lève la pile d'environ 15 centimètres, puis il arrête. Il vérifie que la pile reste stable et de niveau dans les élingues." },
+        { shot: 'essai', hold: 3.5 }, { loadY: 0.25, v: 0.4 }, { settle: 3 }, { wait: 1 },
+        { cap: 'La pile reste de niveau : il la lève, puis il tourne lentement vers la semi-remorque.' },
+        { do: close(() => [...X(film).pileBox(), ...deckAt()], 5, { min: 8 }) },
+        { loadY: 3.0, v: 0.5 },
+        { over: DROP, only: 'slew', v: 0.45 }, { settle: 4 },
+        { over: DROP, only: 'ext', v: 0.6 }, { settle: 5 },
+        { cap: 'Il descend la pile lentement : elle se pose droite sur le plateau.' },
+        { do: close(() => [...X(film).pileBox(0.3), ...deckAt(1.6)], 5, { min: 6, yaw: REAR }) },
+        { lower: true, v: 0.35 }, { wait: 0.5 }, { act: 'hook' }, { wait: 0.4 },
+        { move: { drop: -0.8 }, rel: true, v: 0.6 },
+        { cap: "La pile est posée droite. Personne ne s'est trouvé près de la charge pendant la descente.", good: true },
+        { do: close(() => [...deckAt(2), ...X(film).worker(), ...X(film).pileBox()], 4, { min: 8, yaw: REAR }) },
+        { wait: 0.6 },
+      ],
+    },
+  },
 ];
 
 // toutes les phrases dites (tools/narration-texts.mjs)
@@ -204,7 +281,7 @@ export const FILM_VOICE = {
   good: (f) => `Voici maintenant la méthode de travail sécuritaire : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`,
   end: (f) => `La méthode de travail sécuritaire : ${f.lesson.join(' ')}`,
 };
-const planOf = (f, k) => f[k].plan({ F: null, contact() {} });
+const planOf = (f, k) => f[k].plan({ F: null, extra: null, contact() {} });
 export const filmTexts = () => [...new Set(FILMS.flatMap((f, i) => [FILM_VOICE.bad(f, i), FILM_VOICE.good(f), FILM_VOICE.end(f),
   ...['bad', 'good'].flatMap((k) => planOf(f, k).filter((a) => a.cap).map((a) => a.say || a.cap))]))];
 export const filmOf = (caseId) => FILMS.findIndex((f) => f.caseId === caseId);
@@ -235,6 +312,9 @@ export class FilmPlayer {
     const F = this.F;
     if (!F.on) F.start();
     F.film = this;
+    // décor propre au film (film 4 : semi-remorque, pile de panneaux), ajouté à la scène le temps du film
+    this.extra = this.film.extra ? (this.panneaux || (this.panneaux = new PanneauxScene(F))) : null;
+    if (this.extra) this.extra.enter();
     this.on = true;
     document.body.classList.add('film-on');
     this.buildUI();
@@ -254,6 +334,7 @@ export class FilmPlayer {
     F.reset(true);   // stabilisateurs sortis sur leur calage
     this.zapOff();
     this.scene(P);
+    if (this.extra) this.extra.reset(ph);
     F.wireD = 99;   // distance aux fils recalculée à la prochaine image (FreeCrane.rules)
     F.cams.reset(); F.cam = 'cameraman'; F.setCam('cameraman', true);
     const intro = ph === 'bad' ? { cap: f.predict, say: FILM_VOICE.bad(f, this.i) } : { cap: `Méthode de travail sécuritaire : ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)}.`, say: FILM_VOICE.good(f) };
@@ -432,6 +513,7 @@ export class FilmPlayer {
     this.t += dt;
     this.zapTick(dt);
     this.fallTick(dt);
+    if (this.extra) this.extra.tick(dt);
     if (this.gap > 0 && (this.gap -= dt) <= 0) { this.gap = 0; this.run('good'); return; }
     this.syncUI();
   }
@@ -562,6 +644,7 @@ export class FilmPlayer {
   cleanupScene() {
     const F = this.F;
     this.zapOff();
+    if (this.extra) { this.extra.leave(); this.extra = null; }
     if (F) {
       F.pilot = null;
       F.stopDemo();
