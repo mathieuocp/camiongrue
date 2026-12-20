@@ -234,3 +234,4 @@ Voir `CLAUDE.md` pour la structure du code et les règles de rédaction.
 - **0.8.32** : Personnages : le travailleur, l'opérateur au poste et le chauffeur du camion de livraison reprennent le personnage commun des quatre formations (`src/personnage.js`, copie du chariot, demande 214) : corps articulé, veste haute visibilité à bandes réfléchissantes, casque de sécurité de type casquette (CSA Z94.1) avec visière courte au-dessus des yeux, bandeau et serre-nuque. L'opérateur pose les mains sur les leviers avec le coude plié.
 - **0.8.31** : Bas de l'accueil plus compact : plus de ligne vide sous la licence, une seule taille de texte, pictogrammes plus discrets (demande 218 du chariot).
 - **0.8.30** : Consignes : ton des guides de la CNESST, chaque consigne suivie de sa raison technique (demande 157 du chariot) ; site inchangé.
+- **0.8.82** : Téléphone et tablette : aucun clavier ni nom de touche ; on voit les commandes à l'écran et la manette.
