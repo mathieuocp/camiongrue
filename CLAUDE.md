@@ -63,6 +63,17 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
   d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
   (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `tests/plein-ecran.js`.
+- **Édition 1.0 bêta** (demandes 290 et 293 du chariot, les quatre) : historique du navigateur comme le chariot (`initHistory()`,
+  `histState()`, `histSync()`, `histPop()`, `src/main.js` : section dans l'adresse `#safety`, le retour ferme la fenêtre ouverte,
+  met la grue libre en pause) ; lecture guidée (`settings.readFocus`, `#opt-focus`, classe `reading` sur `.sec-text`, `pt-on` sur le
+  point lu) ; « Remettre les étapes en ordre » (`src/procedures.js`, source de chaque étape en commentaire ; écran `#proc`,
+  `startProcedure()`, durée `procMinutes()` ; cartes en dessins SVG de la Sécurité, choix du propriétaire) ; Quiz 3D « trouver
+  la pièce » (`startQuiz(true)`, `touchAnswer()`, `src/explore.js`) et remise à zéro des pièces vues (`xp-reset`, `resetSeen()`) ;
+  durées : `DUREES` (**`src/main.js`**, pas data.js ; calcul détaillé en commentaire au-dessus), affichées sous le bouton Débuter
+  (`#home-dur`, comme le chariot 1.99.97 ; plus dans le menu) et dans le Guide de séance des Réglages (`td[data-dur]`, mêmes
+  valeurs : une seule source). Réglages : plan du chariot, six sections `<details class="fold set-sec">` (Séance, Narration et son,
+  Affichage, Aides au simulateur, Commandes, Avancé) plus Sources et licence ; Avancé reçoit le correcteur des formateurs et les
+  Nouveautés (`app/nouveautes.json`, tiré du README par `tools/nouveautes.mjs` au build).
 - `src/libre-etat.js` : schéma de l'« État de la grue » (colonne de gauche de la grue libre) : flèche et
   rallonges sorties avec la capacité de chaque palier (`EXT_STAGES` de data.js, mêmes valeurs que la plaque de
   capacité du poste dans truck.js) ; poids sur les 4 stabilisateurs (`STAB_PADS`, masses `STAB_MASS`) avec le
