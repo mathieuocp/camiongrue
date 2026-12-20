@@ -75,7 +75,7 @@ body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 /* ---------------- études d'accidents ---------------- */
 .sec-slide.cg-case { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
 .cg-case .sec-text { overflow: auto; font-size: .98em; padding-right: 6px; }
-.cg-case .xs-ref { font-size: .8em; text-transform: uppercase; letter-spacing: .05em; color: var(--sae-bleu); font-weight: 700; }
+.cg-case .xs-ref { font-size: .8em; text-transform: uppercase; letter-spacing: .03em; color: var(--sae-bleu); font-weight: 700; }
 .cg-case h4 { margin: 12px 0 6px; color: var(--sae-marine); }
 .cg-case .cg-risk { margin: -2px 0 6px; font-weight: 700; color: var(--sae-rouge); } /* sous-titre : le risque (demande 246) */
 .cg-facts { margin: 0; padding-left: 1.3em; } .cg-facts li { margin-bottom: 5px; }
@@ -92,7 +92,7 @@ body.theme-cahier #xp-label::after { border-top-color: var(--sae-bleu); }
 .cg-sig-grid .gold-pic { background: #fff; height: auto; aspect-ratio: auto; }
 .cg-sig-grid .gold-r { font-size: .95em; }
 .cg-sig-grid .gold.on { outline: 3px solid var(--sae-bleu); outline-offset: -1px; }
-.cg-usage { display: block; font-style: normal; font-size: .78em; color: var(--sae-bleu); font-family: 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.cg-usage { display: block; font-style: normal; font-size: .78em; color: var(--sae-bleu); font-family: 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
 .sig-quiz .gold-pic { display: grid; place-items: center; min-height: 80px; }
 .cg-sig-side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; }
 .cg-sig-cur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; background: var(--card-bg, #fff); border: 1px solid var(--line); border-top: 3px solid var(--accent-line, var(--sae-bleu-moyen)); }
@@ -248,7 +248,7 @@ body.phone-ui .menu-main:has(#tab-safety.active), body.phone-ui .menu-main:has(#
 #free .fr-grp.fr-rot { border-left-color: #6a4c93; } #free .fr-grp.fr-f1 { border-left-color: #c0392b; } #free .fr-grp.fr-f2 { border-left-color: #e67e22; }
 #free .fr-grp.fr-ral { border-left-color: #2b7399; } #free .fr-grp.fr-tr { border-left-color: #1f9d55; } #free .fr-grp.fr-stb { border-left-color: #16181b; } #free .fr-grp.fr-hk { border-left-color: #f2b705; }
 #free .fr-grp.fr-ctl { flex: 1.6 1 0; border-left-color: var(--sae-marine); }
-#free .fr-lab { font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#free .fr-lab { font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #free .fr-pad button { position: relative; min-height: 42px; padding: 6px 6px 14px; font-size: .92em; font-weight: 700; white-space: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
 #free .fr-pad button kbd { background: none; border: 0; box-shadow: none; padding: 0; position: absolute; left: 0; right: 0; bottom: 2px; font: 600 10px/1 'Barlow', sans-serif; color: var(--muted); }
 #free .fr-pad button.on, #free .fr-pad .fr-hold:active { background: var(--sae-marine); color: #fff; border-color: var(--sae-marine); }
@@ -567,7 +567,7 @@ body.free-on:not(.touch):not(.mobile) #free .fr-pad { display: none; }
 #free #hud .panel { pointer-events: auto; }
 /* Communication */
 #hud #hud-steps.comm .ptitle .fr-lvl { margin-left: 0; }
-#hud .fr-lvl:not(:empty) { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid rgba(120, 185, 217, .55); border-radius: 999px; font-size: 10px; line-height: 1.5; letter-spacing: .06em; color: #a9d6ee; text-transform: uppercase; vertical-align: 1px; }
+#hud .fr-lvl:not(:empty) { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid rgba(120, 185, 217, .55); border-radius: 999px; font-size: 10px; line-height: 1.5; letter-spacing: .03em; color: #a9d6ee; text-transform: uppercase; vertical-align: 1px; }
 #hud #fr-now { font-size: 19px; font-weight: 700; line-height: 1.3; margin: 2px 0 0; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
 #hud #fr-sub, #hud #fr-next { font-size: 13px; line-height: 1.3; color: #a9d6ee; margin-top: 4px; }
 #hud #fr-sub b { color: #dce2e8; }
@@ -842,7 +842,7 @@ body.phone-ui #safety .sec-strip .sec-thumb .th-word { font-size: 14px; }
 #safety .sf-btn svg { width: 30px; height: 30px; }
 #safety .sf-btn:disabled { opacity: .35; cursor: default; }
 #safety .sf-body { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-#safety .sf-pos { display: flex; gap: 12px; align-items: baseline; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#safety .sf-pos { display: flex; gap: 12px; align-items: baseline; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
 #safety .sf-pos span { font-variant-numeric: tabular-nums; color: var(--accent-ink, #1e516d); }
 #safety .sf-text, body:not(.phone-ui) .menu-main #safety .sf-text { margin: 0; font-size: var(--read, 18px); line-height: 1.45; color: var(--text); }
 body:not(.phone-ui) #safety .sf-text { max-height: 4.4em; overflow-y: auto; scrollbar-width: thin; }
@@ -975,7 +975,7 @@ body.film-on #free #hud::before, body.film-on #free #auto-cap, body.film-on #fre
   border-radius: 12px; padding: 12px 16px; color: #f2f5f8; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); zoom: var(--ui-scale); }
 #free #film-now.good { border-left-color: #34d07a; }
 #free #film-now .fn-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
-#free #film-now .fn-tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #ff5a4e; color: #14171a; }
+#free #film-now .fn-tag { font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #ff5a4e; color: #14171a; }
 #free #film-now .fn-tag.good { background: #34d07a; }
 #free #film-now .fn-risk { color: #ffb4ad; font-weight: 600; }
 #free #film-now.good .fn-risk { display: none; }
