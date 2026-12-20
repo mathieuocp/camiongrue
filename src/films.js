@@ -49,6 +49,11 @@ const close = (pts, hold = 3, o = {}) => (F) => F.cams.gros(pts, { name: 'film',
 const X = (film) => film.extra;
 const trailerPts = () => [V(TR.x0, 0, TR.z0), V(TR.x1, DECK, TR.z1)];
 const deckAt = (dx = 1.4) => [V(DROP[0] - dx, DECK, TR.z0), V(DROP[0] + dx, DECK, TR.z1)];
+const OPB = () => SITE.operator;
+// l'opérateur au poste (côté gauche du camion, −z), debout sur le marchepied
+const opBox = () => [V(OPB().x - 0.5, 0.3, OPB().z - 0.5), V(OPB().x + 0.5, 2.3, OPB().z + 0.4)];
+// spectateur à l'avant du camion, un peu du côté du poste (−z) : l'opérateur se voit de profil, mains sur les leviers
+const SIDE = Math.PI / 2 + 0.3;
 const REAR = -Math.PI / 2 - 0.55;   // caméra derrière la semi-remorque, un peu à gauche : le travailleur, la pile et le plateau
 
 export const FILMS = [
@@ -75,7 +80,8 @@ export const FILMS = [
         { over: [DC.x, DC.z], only: 'slew', v: 0.5 }, { settle: 3 },
         { over: [DC.x, DC.z], only: 'ext', v: 0.6 }, { settle: 3 },
         { key: true, cap: 'Il actionne le mauvais levier : la flèche monte vers les fils.', say: 'Au-dessus du dépôt, il actionne le mauvais levier. La flèche monte vers les fils.' },
-        { do: close(() => film.F.shotPts('ligne'), 5, { min: 4 }) },
+        // spectateur à l'avant du camion : la flèche qui monte vers les fils et l'opérateur aux leviers, de profil
+        { do: close(() => [...film.F.shotPts('ligne'), ...opBox()], 5, { min: 9, yaw: SIDE, pitch: 0.18 }) },
         { move: { a2: 0.3 }, v: 0.55, stopIf: touch },
         { move: { a1: 1.3 }, v: 0.5, stopIf: touch },
         { key: true, do: () => film.contact() },
@@ -174,7 +180,8 @@ export const FILMS = [
         { cap: 'Il lève la palette posée au sol, juste devant le poste de commande.' },
         { loadY: 2.8, v: 0.5 }, { settle: 2 },
         { key: true, cap: 'Il actionne le levier qui ramène la palette vers le camion : elle vient droit sur lui.', say: 'Il actionne le levier qui ramène la palette vers le camion. Elle vient droit sur lui.' },
-        { do: close(() => [V(OPC.x - 0.5, 0.3, OPC.z - 0.4), V(OPC.x + 0.5, 2.2, OPC.z + 0.3), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 0.9, film.F.load.z)] : [])], 4, { min: 5 }) },
+        // de profil, depuis l'arrière du camion (comme le plan du coincement) : la palette qui vient vers lui et le poste
+        { do: close(() => [V(OPC.x - 0.5, 0.3, OPC.z - 0.4), V(OPC.x + 0.5, 2.2, OPC.z + 0.3), ...(film.F.load ? [V(film.F.load.x, film.F.load.y + 0.9, film.F.load.z)] : [])], 4, { min: 6, yaw: -Math.PI / 2 - 0.3, pitch: 0.3 }) },
         { over: PIN, only: 'ext', v: 0.35, stopIf: pinned },
         { key: true, do: () => film.pin(film.F.site.operator) },
         { wait: 1.2 },
