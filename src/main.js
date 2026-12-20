@@ -70,9 +70,8 @@ const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-
 // Le simulateur garde sa durée. Arrondi à 5 min.
 const DUREES_BASE = { safety: 25, discover: 20, accidents: 15, signals: 10, synth: 20, grue: 25 }, LENT = 1.5;
 const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k, k === 'grue' ? v : Math.round((v * LENT) / 5) * 5]));
-// affichage commun aux quatre formations : « ≈ 25 min » sous une heure, « ≈ 1 h 50 » à partir d'une heure
-const durTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
-const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Environ ${h ? `${h} h` : ''}${h && r ? ` ${String(r).padStart(2, '0')}` : !h ? `${r} min` : ''}`; };
+// affichage commun aux quatre formations (comme le chariot, dureeTxt de src/course.js) : « 25 min », « 1 h 50 »
+const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
 const DECKS = {
@@ -857,13 +856,14 @@ class App {
     $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${l.badge ? `<i class="lv-badge" aria-hidden="true">${l.badge}</i>` : ''}${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
-    // durées estimées (DUREES) : sur la ligne de chaque section du menu (visible à l'accueil) et total à l'accueil
-    $$('#side-nav .tabs button[data-tab]').forEach((b) => {
-      const m = DUREES[b.dataset.tab];
-      if (m && !b.querySelector('.nav-dur')) b.insertAdjacentHTML('beforeend', `<span class="nav-dur" aria-label="Durée estimée : ${m} minutes">${durTxt(m)}</span>`);
-    });
-    const tot = Object.values(DUREES).reduce((a, m) => a + m, 0), ha = $('#tab-home .home-actions');
-    if (ha && !$('#home-total')) ha.insertAdjacentHTML('beforeend', `<span class="home-total" id="home-total" title="Durée estimée de toute la formation, à votre rythme">${durTotal(tot)}</span>`);
+    // durées estimées (DUREES, demande 290) : sous le bouton Débuter, comme le chariot (1.99.97) : le total, puis chaque
+    // section avec son dessin ; le Guide de séance (Réglages) lit les mêmes valeurs (une seule source)
+    const hd = $('#home-dur');
+    if (hd) {
+      const tot = STEPS.reduce((t, st) => t + (DUREES[st.tab] || 0), 0);
+      hd.innerHTML = `<p class="hd-tot">Environ ${dureeTxt(tot)}</p><ul class="hd-list">${STEPS.filter((st) => DUREES[st.tab]).map((st) => `<li>${ico(st.icon)}<span class="hd-t">${st.practice ? '' : st.n + '. '}${esc(st.title)}</span><span class="hd-d">≈\u00a0${dureeTxt(DUREES[st.tab])}</span></li>`).join('')}</ul>`;
+    }
+    $$('#tab-help [data-dur]').forEach((td) => { const m = DUREES[td.dataset.dur]; td.textContent = m ? dureeTxt(m) : ''; });
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
@@ -1578,9 +1578,7 @@ class App {
       if (!t) return false;
       const rg = document.createRange(); rg.selectNodeContents(t);
       const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
-      // durée estimée affichée (accueil) : c'est elle qui doit tenir à gauche des crochets
-      const d = b.querySelector('.nav-dur'), dr = d && d.offsetParent !== null ? d.getBoundingClientRect().right : 0;
-      return Math.max(dr, rg.getBoundingClientRect().right) > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
     });
     for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
   }

@@ -142,6 +142,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <div class="home-actions">
             <button class="primary big" id="level-go" data-act="level-go">Débuter</button>
           </div>
+          <div class="home-dur" id="home-dur"></div>
         </div>
         <figure class="home-fig" id="home-fig"></figure>
       </div>
@@ -205,12 +206,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>90 min</td><td>Commencez par les fiches des lois. Demandez des exemples du milieu : qui fait quoi, quand refuser, quelle qualification exiger. Faites ensuite décrire l'illustration avant de lire le texte. Utilisez les outils avec des cas réels : tableau de charge, calage, lignes électriques. Faites mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Terminez par le quiz de la section.</td></tr>
-          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td>20 min</td><td>Faites nommer la pièce allumée. Commencez par les pièces clés ★. Montrez l'ordre des mouvements : les stabilisateurs d'abord, la grue ensuite. Terminez par le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les méthodes sécuritaires</td><td>25 min</td><td>Lisez les faits à voix haute. Faites voter le groupe avant d'afficher la réponse. Passez les films : une situation dangereuse, puis la méthode de travail sécuritaire. Demandez : « Quelle méthode aurait tout changé ? »</td></tr>
-          <tr><td>4. Signaux</td><td>Guider le grutier</td><td>30 min</td><td>Faites les signaux debout, en groupe. Un participant fait le signal, un autre nomme le geste. Jouez ensuite le dialogue radio.</td></tr>
-          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td>20 min</td><td>Faites le quiz de révision, qui contient un scénario. Chaque participant répond seul, puis le groupe discute avant de voir la réponse. L'objectif est de 80 %. Présentez ensuite les règles d'or et la liste « Suis-je prêt ? ».</td></tr>
-          <tr><td>Simulateur</td><td>Appliquer les règles</td><td>15 min</td><td>Au téléviseur, un participant commande la grue et le groupe donne les signaux. Faites sortir les stabilisateurs d'abord. Faites lever la poutre, puis le bloc de béton : le limiteur bloque le levage. Demandez pourquoi.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td data-dur="safety"></td><td>Commencez par les fiches des lois. Demandez des exemples du milieu : qui fait quoi, quand refuser, quelle qualification exiger. Faites ensuite décrire l'illustration avant de lire le texte. Utilisez les outils avec des cas réels : tableau de charge, calage, lignes électriques. Faites mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Terminez par le quiz de la section.</td></tr>
+          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td data-dur="discover"></td><td>Faites nommer la pièce allumée. Commencez par les pièces clés ★. Montrez l'ordre des mouvements : les stabilisateurs d'abord, la grue ensuite. Terminez par le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les méthodes sécuritaires</td><td data-dur="accidents"></td><td>Lisez les faits à voix haute. Faites voter le groupe avant d'afficher la réponse. Passez les films : une situation dangereuse, puis la méthode de travail sécuritaire. Demandez : « Quelle méthode aurait tout changé ? »</td></tr>
+          <tr><td>4. Signaux</td><td>Guider le grutier</td><td data-dur="signals"></td><td>Faites les signaux debout, en groupe. Un participant fait le signal, un autre nomme le geste. Jouez ensuite le dialogue radio.</td></tr>
+          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td data-dur="synth"></td><td>Faites le quiz de révision, qui contient un scénario. Chaque participant répond seul, puis le groupe discute avant de voir la réponse. L'objectif est de 80 %. Présentez ensuite les règles d'or et la liste « Suis-je prêt ? ».</td></tr>
+          <tr><td>Simulateur</td><td>Appliquer les règles</td><td data-dur="grue"></td><td>Au téléviseur, un participant commande la grue et le groupe donne les signaux. Faites sortir les stabilisateurs d'abord. Faites lever la poutre, puis le bloc de béton : le limiteur bloque le levage. Demandez pourquoi.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Références</summary>
