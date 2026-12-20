@@ -333,7 +333,8 @@ class App {
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H); r.setClearColor(this.paperHex(), 1); r.clear();
       const asp = v.width / Math.max(1, v.height);
       if (Math.abs(this.camera.aspect - asp) > 1e-4) { this.camera.aspect = asp; this.camera.updateProjectionMatrix(); }
-      r.setViewport(v.left, 0, v.width, v.height); r.setScissor(v.left, 0, v.width, v.height); r.setScissorTest(true);
+      const vy = Math.max(0, H - v.top - v.height);   // film en haut (à la verticale) : la vue part du bas de la fenêtre
+      r.setViewport(v.left, vy, v.width, v.height); r.setScissor(v.left, vy, v.width, v.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
       return;
