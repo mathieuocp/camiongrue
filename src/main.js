@@ -375,8 +375,26 @@ class App {
     return $('#side-nav').getBoundingClientRect().right;
   }
 
+  // Nouveautés (Réglages › Avancé, comme le chariot) : l'entrée de la version en cours ; les 2 précédentes dans
+  // « Versions précédentes ». app/nouveautes.json : produit par « npm run build » à partir du README (tools/nouveautes.mjs)
+  loadChangelog() {
+    if (this.chgDone || !$('#chg-now')) return;
+    this.chgDone = true;
+    $('#chg-ver').textContent = VERSION;
+    const html = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    // une entrée : ses phrases en liste, chaque idée (en gras au début) sur sa ligne
+    const block = (e) => `<p class="chg-v"><b>${e.v}</b></p><ul>${e.t.split(/(?<=[.;])\s+(?=\*\*)/).map((p) => `<li>${html(p)}</li>`).join('')}</ul>`;
+    fetch(`app/nouveautes.json?v=${VERSION}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('nouveautes')))).then(({ list: L }) => {
+      if (!L || !L.length) throw new Error('vide');
+      $('#chg-now').innerHTML = block(L[0]);
+      const old = L.slice(1, 3);
+      if (old.length) { $('#chg-old .chg-text').innerHTML = old.map(block).join(''); $('#chg-old').classList.remove('hidden'); }
+    }).catch(() => { $('#chg-now').textContent = 'Liste des changements : voir le fichier README du projet.'; this.chgDone = false; });
+  }
+
   selectTab(t) {
-    // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
+    // Réglages (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
+    if (t === 'help') this.loadChangelog();
     if (t === 'help' && (this.currentTab !== 'help' || this.mode !== 'menu')) {
       const xp = this.mode === 'explore', fr = this.mode === 'free';
       this.helpFrom = { tab: xp ? 'discover' : fr ? 'grue' : (this.quizFrom && this.mode === 'quiz' ? this.quizFrom : this.currentTab || 'home'), free: fr };
@@ -647,7 +665,7 @@ class App {
     if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
     if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); }
     if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
-    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils du formateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
+    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Réglages' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
     return { title, sections: sec };
   }
   openNarrSheet() {
@@ -1379,7 +1397,7 @@ class App {
       const g = e.target.closest('[data-goto]');
       if (g) {
         this.selectTab(g.dataset.goto);
-        // lien « Sources et licence » de l'accueil : ouvre la section des Outils du formateur
+        // lien « Sources et licence » de l'accueil : ouvre cette section des Réglages
         const src = g.classList.contains('lic-src') && $('#tab-help .set-src');
         if (src) { src.open = true; requestAnimationFrame(() => src.scrollIntoView({ block: 'start' })); }
         return;

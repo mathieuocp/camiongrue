@@ -63,7 +63,7 @@ export const LEVELS = [
     path: 'Vous faites d\'abord un test de 32 questions sur toute la matière, puis le quiz des pièces. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
-    path: 'Toutes les sections sont ouvertes. Les outils du formateur sont dans le menu des réglages.',
+    path: 'Toutes les sections sont ouvertes. Le guide de séance est dans les Réglages.',
     start: 'Débuter' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
