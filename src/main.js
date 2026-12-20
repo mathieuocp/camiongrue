@@ -27,6 +27,7 @@ import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, SAFETY_GROUPS, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, VOICE_TEST, HOME_MARKS, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
   FREE_LOADS,
+  FREE_FAULTS,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -1225,6 +1226,16 @@ class App {
   defiDone(id) { return !!(store.get('freeExDone', {}) || {})[id] || typeof (store.get('freeEx', {}) || {})[id] === 'number'; }
   buildSim() {
     const EX = exercises(FREE_LOADS), demo = EX.find(hasDemo), first = this.defiGroups()[0].items[0][0];
+    // Fin de la page : volet replié « Comment les défis sont évalués » (comme #ex-welcome et #ex-rules du chariot ;
+    // évaluation formative, aucun point : demandes 271 et 275) ; chaque écart de FREE_FAULTS avec son bon geste
+    const rules = $('#ex-rules');
+    if (rules) {
+      const F = Object.values(FREE_FAULTS), grave = F.filter((f) => f.grave), autres = F.filter((f) => !f.grave);
+      const li = (f) => `<li><span class="fr-ecart">${esc(f.t)}</span>${f.g ? `<span class="fr-geste">${icon('check')} ${esc(f.g)}</span>` : ''}</li>`;
+      rules.innerHTML = `<p>Un bilan s'affiche à la fin : la liste <b>À améliorer</b>, avec le bon geste pour chaque écart.</p>
+        <details class="fold ex-pts"><summary>Écarts graves (${grave.length})</summary><ul class="rules-list ex-faults">${grave.map(li).join('')}</ul></details>
+        <details class="fold ex-pts"><summary>Autres écarts (${autres.length})</summary><ul class="rules-list ex-faults">${autres.map(li).join('')}</ul></details>`;
+    }
     // rendu 3D de la scène de chaque défi (assets/cartes/ex-<id>.jpg, tools/cartes.js ; édition 1.0 bêta, demande 290 :
     // comme le chargeur, au lieu du plan numéroté, qui reste sur la fiche de départ)
     const plan = (ex) => `<img class="vcard-img" src="assets/cartes/ex-${ex.id || 'libre'}.jpg?v=${VERSION}" alt="" loading="lazy">`;

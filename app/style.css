@@ -1097,3 +1097,10 @@ body.xp-phone #xp-head .step-num { font-size: 2em; line-height: 1; }
 body.xp-phone #xp-head .tab-title { font-size: 1.3em; margin: 0; }
 body.xp-phone #xp-head .lead { font-size: 1rem; line-height: 1.3; margin: 2px 0 0; }
 body.xp-phone #xp-side .xp-guide { display: none !important; }
+
+/* Simulateur : « Comment les défis sont évalués » (comme le chariot) : chaque écart, puis son bon geste */
+.ex-welcome .ex-faults { list-style: none; padding: 0; columns: 1 !important; }
+.ex-welcome .ex-faults li { margin: 0 0 10px; line-height: 1.4; }
+.ex-welcome .ex-faults .fr-ecart { display: block; }
+.ex-welcome .ex-faults .fr-geste { display: flex; gap: 6px; align-items: flex-start; margin-top: 2px; color: var(--good-ink, #157041); font-weight: 600; }
+.ex-welcome .ex-faults .fr-geste svg { width: 1em; height: 1em; flex: none; margin-top: .2em; }
