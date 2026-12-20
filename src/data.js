@@ -19,7 +19,7 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   // 5 sections dans l'ordre du chariot (Sécurité, la machine, Prévention, Révision), plus Signaux (propre au camion-grue).
   // Les lois et responsabilités sont les premières fiches de la section Sécurité (comme le cadre légal du chariot).
-  { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 90,
+  { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
     // quatre groupes dans l'ordre d'une journée de travail (demande du 19 déc.) ; un court quiz termine chaque groupe
     voice: "Section 1 : la sécurité. Vous y verrez vos droits et vos obligations, puis les règles à suivre avant, pendant et à la fin du travail. Les vignettes du haut de l'écran forment quatre groupes. Le premier, Droits, présente vos droits et vos obligations. Avant de commencer, il y a Inspection, Planifier et Stabilisateurs. Pendant le travail, il y a Électricité, Contact, Capacité, Élingues et Personnes. À la fin du travail, il y a Plateau. Un court quiz termine chaque groupe.",
@@ -28,16 +28,16 @@ export const STEPS = [
     cards: [['droits', 'Vos droits et vos obligations'], ['inspection', 'Inspecter la grue chaque jour'], ['planifier', 'Planifier le levage'],
       ['stabilisateurs', 'Stabiliser le camion sur un sol ferme'], ['électricité', 'Garder la distance des lignes électriques'], ['contact', 'Contact avec une ligne électrique : que faire'],
       ['capacité', 'Lever dans la capacité du tableau'], ['élingues', 'Choisir et placer les élingues'], ['personnes', 'Écarter les personnes et se placer hors du trajet'], ['plateau', 'Monter sur le plateau et arrimer']] },
-  { tab: 'discover', n: 2, title: 'Le camion-grue', icon: 'grue', goal: 'Connaître ses pièces', min: 20,
+  { tab: 'discover', n: 2, title: 'Le camion-grue', icon: 'grue', goal: 'Connaître ses pièces',
     lead: 'Objectif : identifier les pièces du camion-grue et leur rôle dans la sécurité.',
     voice: "Section 2 : le camion-grue. Choisissez une pièce dans la liste : elle s'allume sur le modèle. Les boutons de mouvement sortent les stabilisateurs, tournent la grue, lèvent les flèches, sortent les rallonges et descendent le crochet." },
-  { tab: 'accidents', n: 3, title: 'Prévention', icon: 'enquete', goal: 'Retenir les méthodes sécuritaires', min: 25,
+  { tab: 'accidents', n: 3, title: 'Prévention', icon: 'enquete', goal: 'Retenir les méthodes sécuritaires',
     lead: 'Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.',
     voice: "Section 3 : la prévention. Chaque situation vient d'un rapport d'enquête de la CNESST. Chaque film montre une situation dangereuse, puis la méthode de travail sécuritaire. Lisez ensuite ce qui s'est passé, puis répondez à la question." },
-  { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Guider le grutier', min: 30,
+  { tab: 'signals', n: 4, title: 'Signaux', icon: 'signaux', goal: 'Guider le grutier',
     lead: 'Objectif : reconnaître et donner les signaux de levage normalisés.',
     voice: "Section 4 : les signaux et la communication. Touchez un signal pour voir le geste et lire sa description. Pratiquez ensuite le geste debout, avec le groupe, puis faites le quiz des signaux." },
-  { tab: 'synth', n: 5, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 20,
+  { tab: 'synth', n: 5, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer',
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     voice: "Section 5 : la révision. Faites d'abord le quiz de révision. Relisez ensuite les règles d'or et vérifiez si vous êtes prêt pour la pratique sur un vrai camion-grue." },
   // pratique : à part des étapes de théorie (pas de numéro), toujours ouverte
@@ -63,17 +63,17 @@ export const LEVELS = [
     path: 'Vous faites d\'abord un test de 32 questions sur toute la matière, puis le quiz des pièces. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
-    path: 'Toutes les sections sont ouvertes. Les outils du formateur sont dans le menu des réglages.',
+    path: 'Toutes les sections sont ouvertes. Le guide de séance est dans les Réglages.',
     start: 'Débuter' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, parfois près des lignes électriques et des personnes. Cette formation présente les règles pour lever une charge en sécurité. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Cette formation présente les lois et les règlements, puis les pièces du camion-grue. Elle présente ensuite des mises en situation : chaque situation dangereuse, puis la méthode de travail sécuritaire. Vous y apprendrez aussi les signaux à bras. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de levage, au simulateur.";
 // Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
 // (mot repère du texte → onglet), dans l'ordre du texte.
 // Réglages, choix de la voix : phrase d'essai (enregistrée comme les autres)
 export const VOICE_TEST = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue.";
-export const HOME_MARKS = [['de la sécurité', 'safety'], ['pièces', 'discover'], ['prévention', 'accidents'], ['signaux', 'signals'], ['révision', 'synth'], ['simulateur', 'grue']];
+export const HOME_MARKS = [['lois', 'safety'], ['pièces', 'discover'], ['mises en situation', 'accidents'], ['signaux', 'signals'], ['quiz', 'synth'], ['défis de levage', 'grue']];
 
 // ------------------------------------------------------------------ Vignettes
 // t : titre ; w : mot de la vignette ; d : le risque (pourquoi) ; p : les règles (action) ;

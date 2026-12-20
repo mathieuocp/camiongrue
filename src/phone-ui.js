@@ -51,6 +51,9 @@ const SPRITE = {
 // narrateur : porte-voix (comme le chariot 1.96)
 const VOICE = '<svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg>';
 
+// barre du bas : même porte-voix, en traits (currentColor), comme le chariot (sinon le dessin est rempli en noir)
+const VOICE_TB = '<svg class="sec-ico talk-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></g></svg>';
+
 function injectSprite() {
   if ($('#i-play')) return;
   const ns = 'http://www.w3.org/2000/svg';
@@ -145,7 +148,7 @@ export function installPhoneUI(app, o) {
 <nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale">
   <button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs">${tbIco('book')}<span>Cours</span></button>
   <button type="button" data-tb="${o.practice}">${practiceIco}<span>Simulateur</span></button>
-  <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${VOICE.replace('class="talk-ico i"', 'class="sec-ico talk-ico"')}<span>Narration</span></button>
+  <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${VOICE_TB}<span>Narration</span></button>
   <button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false">${tbIco('grid')}<span>Options</span></button>
 </nav>`);
   const sheet = $('#m-sheet'), more = $('#ab-more'), dock = $('#narr-dock'), inl = $('#nc-inline');

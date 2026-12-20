@@ -16,11 +16,11 @@
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.81">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.82">
 <!-- apparences Claire et Nuit : copies exactes du chariot, actives seulement avec body.theme-clair ou body.theme-nuit -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.8.81">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.81">
-<link rel="stylesheet" href="app/style.css?v=0.8.81">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.8.82">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.8.82">
+<link rel="stylesheet" href="app/style.css?v=0.8.82">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -133,7 +133,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Utilisation sécuritaire d'un camion-grue</h2>
-          <p class="lead">Pour lever en sécurité, la flèche reste loin des <b>lignes électriques</b>. Le camion-grue repose sur ses <b>stabilisateurs</b>, et la charge reste dans la <b>capacité</b>. Cette formation présente les <b>lois</b>, des <b>cas réels</b> et les <b>règles de sécurité</b>. Elle montre aussi les <b>pièces</b> en 3D et les <b>signaux à bras</b>. La section <b>Simulateur</b> est une mise en situation virtuelle où vous appliquez les règles de sécurité. La manœuvre s'apprend ensuite sur un vrai camion-grue, avec votre formateur.</p>
+          <p class="lead">Cette formation présente les <b>lois et les règlements</b>, puis les <b>pièces du camion-grue</b>. Elle présente ensuite des <b>mises en situation</b> : chaque situation dangereuse, puis la méthode de travail sécuritaire. Vous y apprendrez aussi les <b>signaux à bras</b>. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des <b>défis de levage</b>, au simulateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -142,6 +142,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <div class="home-actions">
             <button class="primary big" id="level-go" data-act="level-go">Débuter</button>
           </div>
+          <div class="home-dur" id="home-dur"></div>
         </div>
         <figure class="home-fig" id="home-fig"></figure>
       </div>
@@ -161,21 +162,29 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
     <section id="tab-synth" class="tab">
       <header class="sec-head"></header>
-      <!-- quiz de révision en tête (demande 263, comme le chariot et le pont) -->
-      <div class="review-row">
-        <button class="card vcard review-card" data-act="quiz" data-kind="review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
-          <h3>Quiz de révision</h3><span class="meta"><span class="tag">10 questions mêlées</span></span></button>
-        <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication. Le quiz n'enregistre aucun nom ni aucun résultat.</p>
+      <!-- quiz de révision et « Remettre les étapes en ordre » sur une rangée de cartes égales (mise en page du chariot) -->
+      <div class="rev-acts">
+        <div class="rev-act rev-quiz">
+          <h3 class="synth-h">Quiz de révision</h3>
+          <p class="rev-note">Les questions couvrent toute la formation.</p>
+          <div class="rev-go">
+          <button class="card vcard review-card" data-act="quiz" data-kind="review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+            <h3>Toutes les sections</h3><span class="meta"><span class="tag">10 questions</span></span></button>
+          </div>
+        </div>
+        <!-- Remettre les étapes en ordre (édition 1.0 bêta, comme le chariot) : src/procedures.js -->
+        <div class="rev-act rev-order">
+          <h3 class="synth-h">Remettre les étapes en ordre</h3>
+          <p class="rev-note">Choisissez une tâche, placez les étapes dans le bon ordre et écartez les gestes à risque.</p>
+          <div id="proc-list" class="cards"></div>
+        </div>
       </div>
-      <!-- Remettre les étapes en ordre (édition 1.0 bêta, comme le chariot) : src/procedures.js -->
-      <h3 class="synth-h">Remettre les étapes en ordre</h3>
-      <div id="proc-list" class="cards"></div>
-      <h3 class="synth-h">Les 10 règles d'or</h3>
+      <h3 class="synth-h rev-h">Les 10 règles d'or</h3>
       <div class="gold-grid" id="gold-grid"></div>
       <div class="synth-cols">
-        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul>
+        <div><h3 class="synth-h rev-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul>
         </div>
-        <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
+        <div><h3 class="synth-h rev-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
       </div>
     </section>
     <!-- Simulateur (demande 266) : même page d'entrée que le chariot (4 cartes, puis les défis par niveau) -->
@@ -184,36 +193,31 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="ex-top"><div id="ex-free"></div></div>
       <h3 class="sec-title" id="ex-defis">Défis</h3>
       <div id="ex-list"></div>
+      <details id="ex-welcome" class="fold ex-welcome"><summary>Comment les défis sont évalués</summary><div id="ex-rules"></div></details>
     </section>
     <section id="tab-help" class="tab">
       <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
-      <h2 class="tab-title">Outils du formateur</h2>
-      <div class="tools-top">
-        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+      <h2 class="tab-title">Réglages</h2>
+<!-- plan du chariot (guide B5) : six sections repliables, plus Sources et licence -->
+<details class="fold set-sec" open><summary>Séance</summary>
+<div class="set-body">
+<fieldset class="mode-set"><legend>Mode d'utilisation</legend>
           <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
           <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
-        <fieldset class="mode-set"><legend>Narration</legend>
-          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
-          <label class="opt-voix-row">Voix du narrateur <select id="opt-voix"><option value="homme">Homme</option><option value="femme">Femme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
-          <label class="chk"><input type="checkbox" id="opt-focus"> Lecture guidée : le paragraphe choisi reste net, les autres pâlissent (Sécurité)</label>
-          <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations</label>
-          <p class="note" id="voice-info"></p>
-        </fieldset>
-      </div>
-      <details class="fold" open><summary>Guide de séance</summary>
+<details class="fold"><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>90 min</td><td>Commencez par les fiches des lois. Demandez des exemples du milieu : qui fait quoi, quand refuser, quelle qualification exiger. Faites ensuite décrire l'illustration avant de lire le texte. Utilisez les outils avec des cas réels : tableau de charge, calage, lignes électriques. Faites mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Terminez par le quiz de la section.</td></tr>
-          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td>20 min</td><td>Faites nommer la pièce allumée. Commencez par les pièces clés ★. Montrez l'ordre des mouvements : les stabilisateurs d'abord, la grue ensuite. Terminez par le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les méthodes sécuritaires</td><td>25 min</td><td>Lisez les faits à voix haute. Faites voter le groupe avant d'afficher la réponse. Passez les films : une situation dangereuse, puis la méthode de travail sécuritaire. Demandez : « Quelle méthode aurait tout changé ? »</td></tr>
-          <tr><td>4. Signaux</td><td>Guider le grutier</td><td>30 min</td><td>Faites les signaux debout, en groupe. Un participant fait le signal, un autre nomme le geste. Jouez ensuite le dialogue radio.</td></tr>
-          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td>20 min</td><td>Faites le quiz de révision, qui contient un scénario. Chaque participant répond seul, puis le groupe discute avant de voir la réponse. L'objectif est de 80 %. Présentez ensuite les règles d'or et la liste « Suis-je prêt ? ».</td></tr>
-          <tr><td>Simulateur</td><td>Appliquer les règles</td><td>15 min</td><td>Au téléviseur, un participant commande la grue et le groupe donne les signaux. Faites sortir les stabilisateurs d'abord. Faites lever la poutre, puis le bloc de béton : le limiteur bloque le levage. Demandez pourquoi.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td data-dur="safety"></td><td>Commencez par les fiches des lois. Demandez des exemples du milieu : qui fait quoi, quand refuser, quelle qualification exiger. Faites ensuite décrire l'illustration avant de lire le texte. Utilisez les outils avec des cas réels : tableau de charge, calage, lignes électriques. Faites mimer la sortie après un contact électrique : saut pieds joints, puis petits pas. Terminez par le quiz de la section.</td></tr>
+          <tr><td>2. Le camion-grue</td><td>Connaître ses pièces</td><td data-dur="discover"></td><td>Faites nommer la pièce allumée. Commencez par les pièces clés ★. Montrez l'ordre des mouvements : les stabilisateurs d'abord, la grue ensuite. Terminez par le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les méthodes sécuritaires</td><td data-dur="accidents"></td><td>Lisez les faits à voix haute. Faites voter le groupe avant d'afficher la réponse. Passez les films : une situation dangereuse, puis la méthode de travail sécuritaire. Demandez : « Quelle méthode aurait tout changé ? »</td></tr>
+          <tr><td>4. Signaux</td><td>Guider le grutier</td><td data-dur="signals"></td><td>Faites les signaux debout, en groupe. Un participant fait le signal, un autre nomme le geste. Jouez ensuite le dialogue radio.</td></tr>
+          <tr><td>5. Révision</td><td>Réviser et se préparer</td><td data-dur="synth"></td><td>Faites le quiz de révision, qui contient un scénario. Chaque participant répond seul, puis le groupe discute avant de voir la réponse. L'objectif est de 80 %. Présentez ensuite les règles d'or et la liste « Suis-je prêt ? ».</td></tr>
+          <tr><td>Simulateur</td><td>Appliquer les règles</td><td data-dur="grue"></td><td>Au téléviseur, un participant commande la grue et le groupe donne les signaux. Faites sortir les stabilisateurs d'abord. Faites lever la poutre, puis le bloc de béton : le limiteur bloque le levage. Demandez pourquoi.</td></tr>
         </table>
       </details>
-      <details class="fold"><summary>Références</summary>
+<details class="fold"><summary>Références</summary>
         <ul class="cg-refs">
           <li><b>LSST</b> : Loi sur la santé et la sécurité du travail (RLRQ, c. S-2.1), art. 12 à 15 (droit de refus), 49 (obligations du travailleur), 51 (obligations de l'employeur).</li>
           <li><b>RSST</b> : Règlement sur la santé et la sécurité du travail (RLRQ, c. S-2.1, r. 13). Il s'applique hors des chantiers de construction.</li>
@@ -225,25 +229,38 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <li><b>Manuel du fabricant</b> de la grue : tableau de charge, vent maximal, force sur les patins, inspection.</li>
         </ul>
       </details>
-      <div class="help-grid">
-        <div>
-          <h3>Réglages</h3>
-          <label class="chk">Apparence
+</div></details>
+<details class="fold set-sec"><summary>Narration et son</summary>
+<div class="set-body">
+<fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
+          <label class="opt-voix-row">Voix du narrateur <select id="opt-voix"><option value="homme">Homme</option><option value="femme">Femme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+</div></details>
+<details class="fold set-sec"><summary>Affichage</summary>
+<div class="set-body">
+<label class="chk">Apparence
             <select id="opt-look"><option value="nuit">Nuit (fond foncé)</option><option value="classique">Classique</option><option value="clair">Claire (texte plus gros, pages qui défilent)</option></select>
           </label>
-          <label class="chk">Taille de l'interface
+<label class="chk">Taille de l'interface
             <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
           </label>
-          <label class="chk">Qualité graphique
+<label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
           </label>
-          <label class="chk"><input type="checkbox" id="opt-inspection"> Inspection avant chaque défi du simulateur</label>
-        </div>
-        <div>
-          <h3>Utilisation</h3>
-          <p class="note">Diapositives : touchez une vignette ou utilisez les flèches gauche et droite du clavier. Modèle 3D : glissez pour tourner la vue. Utilisez la molette ou pincez pour zoomer. Touchez une pièce pour voir son nom.</p>
-          <h3>Simulateur : commandes</h3>
-          <div class="pad-draw" id="pad-draw"></div>
+<label class="chk"><input type="checkbox" id="opt-focus"> Lecture guidée : le paragraphe choisi reste net, les autres pâlissent (Sécurité)</label>
+<label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations</label>
+</div></details>
+<details class="fold set-sec"><summary>Aides au simulateur</summary>
+<div class="set-body">
+<label class="chk"><input type="checkbox" id="opt-inspection"> Inspection avant chaque défi du simulateur</label>
+</div></details>
+<details class="fold set-sec"><summary>Commandes</summary>
+<div class="set-body">
+<p class="note">Diapositives : touchez une vignette<span class="kbd-only"> ou utilisez les flèches gauche et droite du clavier</span>. Modèle 3D : glissez pour tourner la vue. Utilisez la molette ou pincez pour zoomer. Touchez une pièce pour voir son nom.</p>
+<details class="fold keys-fold" open><summary>Simulateur : commandes</summary>
+<div class="pad-draw" id="pad-draw"></div>
           <table class="rules-table cg-keys">
             <tr><th>Mouvement</th><th>Clavier</th><th>Manette</th></tr>
             <tr><td>Stabilisateurs (sortir / rentrer)</td><td>S</td><td data-pad="b:stab">bouton du haut (Y)</td></tr>
@@ -260,10 +277,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td>Mouvement lent (placement précis)</td><td>Maj, tenue avec la touche du mouvement</td><td>manche ou gâchette poussé à moitié</td></tr>
             <tr><td>Pause</td><td>Pause, ou bouton Pause à l'écran</td><td data-pad="b:pause">bouton Menu ☰</td></tr>
           </table>
-          <details class="fold pad-map-fold"><summary>Manette : configuration</summary><p class="note">Choisissez la commande de chaque mouvement et le bouton de chaque fonction. Par défaut, vous tirez le manche vers vous pour monter une flèche, comme pour lever les fourches d'un chariot élévateur. Cet appareil garde le réglage.</p><div class="pad-map-box" id="pad-map"></div></details>
-          <p class="note">Les parenthèses montrent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher. Maintenez un bouton pour faire le mouvement. Au niveau Initiation, la grue va deux fois moins vite et la charge balance moins. Au niveau Normal, la grue bouge à la vitesse d'une vraie grue, et la charge balance comme sur le terrain.</p>
-        </div>
-      </div>
+</details>
+<details class="fold pad-map-fold"><summary>Manette : configuration</summary><p class="note">Choisissez la commande de chaque mouvement et le bouton de chaque fonction. Par défaut, vous tirez le manche vers vous pour monter une flèche, comme pour lever les fourches d'un chariot élévateur. Cet appareil garde le réglage.</p><div class="pad-map-box" id="pad-map"></div></details>
+<p class="note">Les parenthèses montrent le marquage imprimé sur la manette Xbox. Les boutons à l'écran fonctionnent à la souris et au toucher. Maintenez un bouton pour faire le mouvement. Au niveau Initiation, la grue va deux fois moins vite et la charge balance moins. Au niveau Normal, la grue bouge à la vitesse d'une vraie grue, et la charge balance comme sur le terrain.</p>
+</div></details>
       <details class="fold set-sec set-src"><summary>Sources et licence</summary>
 <div class="set-body">
 <fieldset class="mode-set src-set"><legend>Sources de référence</legend>
@@ -306,6 +323,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <p class="sig">Mathieu Ouellet</p>
 </details>
 </fieldset>
+</div></details>
+<details class="fold set-sec set-adv"><summary>Avancé</summary>
+<div class="set-body">
+<fieldset class="mode-set chg-set"><legend>Nouveautés de la version <span id="chg-ver"></span></legend>
+          <div id="chg-now" class="chg-text"></div>
+          <details id="chg-old" class="chg-old hidden"><summary>Versions précédentes</summary><div class="chg-text"></div></details>
+        </fieldset>
 </div></details>
     </section>
     </main>
@@ -364,6 +388,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
 <!-- ===================== LE CAMION-GRUE (3D) ===================== -->
 <div id="explore" class="hidden">
+  <header id="xp-head" class="sec-head page-head"></header>
   <div id="xp-right">
     <div id="xp-card" class="panel"><div id="xq-body"></div></div>
     <div id="xp-side" class="panel">
@@ -428,6 +453,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Camion-grue" defer></script>
-<script src="app/camion-grue.js?v=0.8.81"></script>
+<script src="app/camion-grue.js?v=0.8.82"></script>
 </body>
 </html>

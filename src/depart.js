@@ -5,7 +5,7 @@
 //    les écarts passent au bilan du défi (FREE_FAULTS 'insp-manque', 'insp-faux').
 // 2. Fiche de départ : plan du défi, consigne courte, commandes de l'appareil en dessin, niveau ; pas de tableau de
 //    touches ni de score. Commencer ouvre la grue (FreeCrane.startEx).
-// Réglage : Outils du formateur, « Inspection avant chaque défi » (settings.inspection).
+// Réglage : Réglages › Aides au simulateur, « Inspection avant chaque défi » (settings.inspection).
 import { INSPECTION, FREE_LOADS, FREE_LEVELS } from './data.js';
 import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { exercisePlanSVG } from './chantier.js';

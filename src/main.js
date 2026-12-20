@@ -27,6 +27,7 @@ import {
   STEPS, THEORY_STEPS, stepOf, THEORY, SAFETY, SAFETY_GROUPS, PLACEMENT_VOICE, ACCIDENTS, SIGNALS, SIGNAL_RULES, RADIO, QUIZ, QUIZ_INVITE, QUIZ_INVITE_PARTS,
   GOLDEN_RULES, READY, NEXT_PATH, WELCOME_VOICE, VOICE_TEST, HOME_MARKS, LOAD_CHART, capacityAt, LEVELS, levelOf, PARTS,
   FREE_LOADS,
+  FREE_FAULTS,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -70,9 +71,8 @@ const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-
 // Le simulateur garde sa durée. Arrondi à 5 min.
 const DUREES_BASE = { safety: 25, discover: 20, accidents: 15, signals: 10, synth: 20, grue: 25 }, LENT = 1.5;
 const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k, k === 'grue' ? v : Math.round((v * LENT) / 5) * 5]));
-// affichage commun aux quatre formations : « ≈ 25 min » sous une heure, « ≈ 1 h 50 » à partir d'une heure
-const durTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
-const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Environ ${h ? `${h} h` : ''}${h && r ? ` ${String(r).padStart(2, '0')}` : !h ? `${r} min` : ''}`; };
+// affichage commun aux quatre formations (comme le chariot, dureeTxt de src/course.js) : « 25 min », « 1 h 50 »
+const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
 const DECKS = {
@@ -376,8 +376,29 @@ class App {
     return $('#side-nav').getBoundingClientRect().right;
   }
 
+  // Nouveautés (Réglages › Avancé, comme le chariot) : l'entrée de la version en cours ; les 2 précédentes dans
+  // « Versions précédentes ». app/nouveautes.json : produit par « npm run build » à partir du README (tools/nouveautes.mjs)
+  loadChangelog() {
+    if (this.chgDone || !$('#chg-now')) return;
+    this.chgDone = true;
+    $('#chg-ver').textContent = VERSION;
+    const html = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    // une entrée : ses phrases en liste, chaque idée (en gras au début) sur sa ligne
+    const block = (e) => `<p class="chg-v"><b>${e.v}</b></p><ul>${e.t.split(/(?<=[.;])\s+(?=\*\*)/).map((p) => `<li>${html(p)}</li>`).join('')}</ul>`;
+    const none = () => { $('#chg-now').textContent = 'Liste des changements : voir le fichier README du projet.'; };
+    // page ouverte comme fichier (index.html sur le disque) : le navigateur refuse fetch, sans essayer
+    if (location.protocol === 'file:') { none(); return; }
+    fetch(`app/nouveautes.json?v=${VERSION}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('nouveautes')))).then(({ list: L }) => {
+      if (!L || !L.length) throw new Error('vide');
+      $('#chg-now').innerHTML = block(L[0]);
+      const old = L.slice(1, 3);
+      if (old.length) { $('#chg-old .chg-text').innerHTML = old.map(block).join(''); $('#chg-old').classList.remove('hidden'); }
+    }).catch(() => { none(); this.chgDone = false; });
+  }
+
   selectTab(t) {
-    // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
+    // Réglages (engrenage) : on retient d'où l'on vient pour le bouton Retour (comme le chariot)
+    if (t === 'help') this.loadChangelog();
     if (t === 'help' && (this.currentTab !== 'help' || this.mode !== 'menu')) {
       const xp = this.mode === 'explore', fr = this.mode === 'free';
       this.helpFrom = { tab: xp ? 'discover' : fr ? 'grue' : (this.quizFrom && this.mode === 'quiz' ? this.quizFrom : this.currentTab || 'home'), free: fr };
@@ -648,7 +669,7 @@ class App {
     if (t === 'signals') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les signaux à bras', p: SIGNALS.map((g) => `**${g.t}** : ${g.d}`) }); sec.push({ h: 'Règles des signaux', p: SIGNAL_RULES }); sec.push({ h: 'Guider par radio', p: RADIO.rules }); }
     if (t === 'synth') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }); }
     if (t === 'discover') { sec.push({ h: 'Présentation', p: [st.voice] }); sec.push({ h: 'Les pièces', p: PARTS.map(partVoice) }); }
-    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Outils du formateur' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
+    const title = t === 'home' ? 'Accueil' : t === 'help' ? 'Réglages' : st ? (st.practice ? st.title : `${st.n}. ${st.title}`) : '';
     return { title, sections: sec };
   }
   openNarrSheet() {
@@ -857,13 +878,14 @@ class App {
     $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${l.badge ? `<i class="lv-badge" aria-hidden="true">${l.badge}</i>` : ''}${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
-    // durées estimées (DUREES) : sur la ligne de chaque section du menu (visible à l'accueil) et total à l'accueil
-    $$('#side-nav .tabs button[data-tab]').forEach((b) => {
-      const m = DUREES[b.dataset.tab];
-      if (m && !b.querySelector('.nav-dur')) b.insertAdjacentHTML('beforeend', `<span class="nav-dur" aria-label="Durée estimée : ${m} minutes">${durTxt(m)}</span>`);
-    });
-    const tot = Object.values(DUREES).reduce((a, m) => a + m, 0), ha = $('#tab-home .home-actions');
-    if (ha && !$('#home-total')) ha.insertAdjacentHTML('beforeend', `<span class="home-total" id="home-total" title="Durée estimée de toute la formation, à votre rythme">${durTotal(tot)}</span>`);
+    // durées estimées (DUREES, demande 290) : sous le bouton Débuter, comme le chariot (1.99.97) : le total, puis chaque
+    // section avec son dessin ; le Guide de séance (Réglages) lit les mêmes valeurs (une seule source)
+    const hd = $('#home-dur');
+    if (hd) {
+      const tot = STEPS.reduce((t, st) => t + (DUREES[st.tab] || 0), 0);
+      hd.innerHTML = `<p class="hd-tot">Environ ${dureeTxt(tot)}</p><ul class="hd-list">${STEPS.filter((st) => DUREES[st.tab]).map((st) => `<li>${ico(st.icon)}<span class="hd-t">${st.practice ? '' : st.n + '. '}${esc(st.title)}</span><span class="hd-d">≈\u00a0${dureeTxt(DUREES[st.tab])}</span></li>`).join('')}</ul>`;
+    }
+    $$('#tab-help [data-dur]').forEach((td) => { const m = DUREES[td.dataset.dur]; td.textContent = m ? dureeTxt(m) : ''; });
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
@@ -1207,6 +1229,16 @@ class App {
   defiDone(id) { return !!(store.get('freeExDone', {}) || {})[id] || typeof (store.get('freeEx', {}) || {})[id] === 'number'; }
   buildSim() {
     const EX = exercises(FREE_LOADS), demo = EX.find(hasDemo), first = this.defiGroups()[0].items[0][0];
+    // Fin de la page : volet replié « Comment les défis sont évalués » (comme #ex-welcome et #ex-rules du chariot ;
+    // évaluation formative, aucun point : demandes 271 et 275) ; chaque écart de FREE_FAULTS avec son bon geste
+    const rules = $('#ex-rules');
+    if (rules) {
+      const F = Object.values(FREE_FAULTS), grave = F.filter((f) => f.grave), autres = F.filter((f) => !f.grave);
+      const li = (f) => `<li><span class="fr-ecart">${esc(f.t)}</span>${f.g ? `<span class="fr-geste">${icon('check')} ${esc(f.g)}</span>` : ''}</li>`;
+      rules.innerHTML = `<p>Un bilan s'affiche à la fin : la liste <b>À améliorer</b>, avec le bon geste pour chaque écart.</p>
+        <details class="fold ex-pts"><summary>Écarts graves (${grave.length})</summary><ul class="rules-list ex-faults">${grave.map(li).join('')}</ul></details>
+        <details class="fold ex-pts"><summary>Autres écarts (${autres.length})</summary><ul class="rules-list ex-faults">${autres.map(li).join('')}</ul></details>`;
+    }
     // rendu 3D de la scène de chaque défi (assets/cartes/ex-<id>.jpg, tools/cartes.js ; édition 1.0 bêta, demande 290 :
     // comme le chargeur, au lieu du plan numéroté, qui reste sur la fiche de départ)
     const plan = (ex) => `<img class="vcard-img" src="assets/cartes/ex-${ex.id || 'libre'}.jpg?v=${VERSION}" alt="" loading="lazy">`;
@@ -1379,7 +1411,7 @@ class App {
       const g = e.target.closest('[data-goto]');
       if (g) {
         this.selectTab(g.dataset.goto);
-        // lien « Sources et licence » de l'accueil : ouvre la section des Outils du formateur
+        // lien « Sources et licence » de l'accueil : ouvre cette section des Réglages
         const src = g.classList.contains('lic-src') && $('#tab-help .set-src');
         if (src) { src.open = true; requestAnimationFrame(() => src.scrollIntoView({ block: 'start' })); }
         return;
@@ -1578,9 +1610,7 @@ class App {
       if (!t) return false;
       const rg = document.createRange(); rg.selectNodeContents(t);
       const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
-      // durée estimée affichée (accueil) : c'est elle qui doit tenir à gauche des crochets
-      const d = b.querySelector('.nav-dur'), dr = d && d.offsetParent !== null ? d.getBoundingClientRect().right : 0;
-      return Math.max(dr, rg.getBoundingClientRect().right) > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
     });
     for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
   }
