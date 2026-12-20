@@ -117,7 +117,11 @@ export class Explorer {
     const nKey = PARTS.filter((p) => p.s).length;
     // en-tête de la section (numéro, titre, objectif) au-dessus des catégories, comme les autres sections et le chariot
     const st = stepOf('discover');
-    if (!top.querySelector('.sec-head')) top.insertAdjacentHTML('afterbegin', `<header class="sec-head mode-head${st.n % 2 === 0 ? ' teal' : ''}"><svg class="sec-ico" aria-hidden="true"><use href="#ic-${st.icon}"/></svg><span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.head || st.title)}</h2><p class="lead">${esc(st.lead)}</p></div></header>`);
+    const headIn = `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${st.icon}"/></svg><span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.head || st.title)}</h2><p class="lead">${esc(st.lead)}</p></div>`;
+    if (!top.querySelector('.sec-head')) top.insertAdjacentHTML('afterbegin', `<header class="sec-head mode-head${st.n % 2 === 0 ? ' teal' : ''}">${headIn}</header>`);
+    // téléphone à la verticale : le même en-tête, en haut de l'écran (#xp-head, comme le chariot)
+    const ph = $('#xp-head');
+    if (ph && !ph.innerHTML) ph.innerHTML = headIn;
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}" title="${esc(c)}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(CAT_SHORT[k] || c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi quatre noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz : nommer la pièce</span></button>`
       + `<button class="xt-cat xt-qz" data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le camion-grue."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><use href="#i-target"/></svg></span><span class="xt-word">Quiz 3D : trouver la pièce</span></button>`;
@@ -229,7 +233,8 @@ export class Explorer {
     const app = this.app;
     app.closeQuizInvite();
     $('#explore').classList.add('hidden');
-    document.body.classList.remove('xp-catalog', 'xp-quiz');
+    document.body.classList.remove('xp-catalog', 'xp-quiz', 'xp-phone');
+    this.phoneKey = null;
     $('#xp-label').style.display = 'none';
     app.truck.highlight(null);
     this.idx = -1;
@@ -448,14 +453,16 @@ export class Explorer {
   frame() {
     const cat = document.body.classList.contains('xp-catalog');
     let view, covers = [];
-    const rect = (e) => (e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null);
+    // un élément en position fixe (en-tête du téléphone) n'a pas d'offsetParent : on le compte s'il est affiché
+    const shown = (e) => e.offsetParent !== null || (e === $('#xp-head') && getComputedStyle(e).display !== 'none');
+    const rect = (e) => (e && shown(e) && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null);
     if (cat) {
       const r = $('#xp-view').getBoundingClientRect();
       view = { left: r.left, top: r.top, width: r.width, height: r.height };
       covers = ['#xp-view .xv-views', '#xp-anim', '#xp-view .xv-hint', '#narr-dock'].map((s) => rect($(s)));
     } else {
       view = { left: 0, top: 0, width: innerWidth, height: innerHeight };
-      covers = ['#side-nav', '#m-tabbar', '#xp-right', '#xp-anim', '#narr-dock', '#xp-help'].map((s) => rect($(s)))
+      covers = ['#side-nav', '#m-tabbar', '#xp-right', '#xp-anim', '#narr-dock', '#xp-help', '#xp-head'].map((s) => rect($(s)))
         .filter((r) => r && !(r.width > innerWidth * 0.9 && r.height > innerHeight * 0.9));
     }
     if (view.width < 40 || view.height < 40) view = { left: 0, top: 0, width: Math.max(40, innerWidth), height: Math.max(40, innerHeight) };
@@ -475,6 +482,20 @@ export class Explorer {
   }
   syncViewBtns() { $$('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode)); }
 
+  // Téléphone à la verticale (comme le chariot) : l'en-tête de la section (02, titre, objectif) reste en haut de
+  // l'écran (#xp-head) ; les boutons de mouvement passent sous la vue 3D, juste au-dessus de la liste des pièces
+  placePhone() {
+    const B = document.body, an = $('#xp-anim');
+    const on = !B.classList.contains('xp-catalog') && !B.classList.contains('xp-quiz') && innerWidth <= 800 && innerHeight > innerWidth;
+    if (B.classList.contains('xp-phone') !== on) B.classList.toggle('xp-phone', on);
+    if (!on || !an) { if (this.phoneKey && an) { an.style.top = ''; an.style.bottom = ''; } this.phoneKey = null; return; }
+    const R = $('#xp-right'), r = R && R.offsetParent !== null ? R.getBoundingClientRect() : null;
+    const b = r && r.height > 0 ? Math.round(innerHeight - r.top + 8) : null;
+    const key = `${innerWidth}x${innerHeight}:${b}`;
+    if (key === this.phoneKey) return;
+    this.phoneKey = key;
+    if (b !== null) Object.assign(an.style, { top: 'auto', bottom: `${b}px` });
+  }
   // Catalogue : index | fiche + vue encadrée ; sécurité en bas, sur toute la largeur
   layoutCatalog() {
     const on = this.app.mode === 'explore' && this.catalog();
@@ -504,7 +525,8 @@ export class Explorer {
     Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
     const barH = Math.round(top.getBoundingClientRect().height);
     const y1 = mt + g + barH, avail = H - y1 - mb;
-    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * (low ? 0.66 : 0.68));
+    // deux rangées de cartes (4 + 4, demande 268) : un peu plus de place au bandeau du bas, dont le texte reste entier
+    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * (low ? 0.62 : 0.64));
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
     put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
@@ -790,6 +812,7 @@ export class Explorer {
     } else { c.yaw = o.yaw; c.pitch = o.pitch; c.dist = o.dist; c.target.copy(o.target); }
     const cam = this.app.camera;
     this.layoutCatalog();
+    this.placePhone();
     // projection : le point visé au centre de la partie libre de la vue ; nouveau cadrage si la mise en page change
     const F = this.frame();
     const key = `${F.cat}|${Math.round(F.vw)}x${Math.round(F.vh)}|${Math.round(F.fr.x)},${Math.round(F.fr.y)},${Math.round(F.fr.w)},${Math.round(F.fr.h)}`;
