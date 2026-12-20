@@ -338,5 +338,6 @@ export class PanneauxScene {
   slingPts() { const h = this.F.hk; return [...this.pileBox(0.05), V(h.x, h.y - SADDLE, h.z)]; }
   // la chute : la pile au-dessus de sa place, le plateau, l'endroit où les panneaux tombent et le travailleur (points fixes :
   // le cadre ne bouge pas pendant que les panneaux volent)
-  fallPts() { return [V(DROP[0] - 1.3, DECK, TR.z1), V(DROP[0] + 1.3, DECK + 1.6, TR.z0), ...this.worker()]; }
+  // et le sol où il tombe, à l'écart du plateau (il reste entier dans l'image)
+  fallPts() { const W = this.F.walker; return [V(DROP[0] - 1.3, DECK, TR.z1), V(DROP[0] + 1.3, DECK + 1.6, TR.z0), ...this.worker(), V(W.x - 2.1, 0, W.z - 0.5)]; }
 }
