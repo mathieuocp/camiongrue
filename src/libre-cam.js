@@ -80,7 +80,10 @@ export class CraneCam {
   // o.wide : plan d'ensemble (films de prévention, src/films.js), cadré comme le plan Objectif
   gros(pts, o = {}) {
     if (this.mode !== 'cameraman' || reducedMotion()) return false;
-    this.obj = { t: 0, pts, out: null, k0: 0, k: 0, tight: !o.wide, keep: true, hold: o.hold || GROS.hold, yaw: o.yaw, pitch: o.pitch ?? 0.38, min: o.min || 3, name: o.name };
+    // un plan en remplace un autre : fondu depuis l'image en cours (sans repasser par la vue de conduite)
+    const cam = this.f.app.camera, prev = !!this.obj;
+    if (prev) this.blend = { t: 0, p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
+    this.obj = { t: prev ? OBJ.in : 0, pts, out: null, k0: prev ? 1 : 0, k: prev ? 1 : 0, tight: !o.wide, keep: true, hold: (o.hold || GROS.hold) + (prev ? OBJ.in : 0), yaw: o.yaw, pitch: o.pitch ?? 0.38, min: o.min || 3, name: o.name };
     (this.shots = this.shots || []).push(o.name || '?');
     return true;
   }

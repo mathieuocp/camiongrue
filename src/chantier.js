@@ -358,7 +358,7 @@ export function buildSite(parent, hands) {
   // ---- aires de dépôt
   const A = SITE.depots.A, C = SITE.depots.C, B = SITE.depots.B;
   decalArea(g, A.n, A.x, A.z, 2 * A.hz, 2 * A.hx);
-  decalArea(g, C.n, C.x, C.z, 2 * C.hz, 2 * C.hx);
+  out.decalC = decalArea(g, C.n, C.x, C.z, 2 * C.hz, 2 * C.hx);   // caché par le film des panneaux (src/films.js)
   // plateforme B : dalle de béton sur 4 blocs, nom peint sur le dessus
   const conc = M(0xb9b6ae, { r: 0.95 });
   box(2 * B.hx, 0.24, 2 * B.hz, conc, g, B.x, B.y - 0.12, B.z);
