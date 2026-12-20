@@ -1083,3 +1083,6 @@ body.film-split #free #demo-cap .dtl-time { margin-left: auto; }
   body.film-split #free #demo-cap { padding: 8px 10px; }
   body.film-split #free #demo-cap .dtl-seg span { display: none; }
 }
+/* écran tactile (téléphone, tablette) : pas de clavier pour conduire ; aucun nom de touche (la manette reste) :
+   le tableau des commandes des Outils perd sa colonne Clavier */
+body.touch .kbd-only, body.mobile .kbd-only, body.touch .cg-keys tr > :nth-child(2), body.mobile .cg-keys tr > :nth-child(2) { display: none !important; }
