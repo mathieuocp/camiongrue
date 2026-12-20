@@ -1033,7 +1033,11 @@ body:not(.phone-ui):not(.sec-stack) .cg-case .cg-acts .cg-ask { margin-top: 0; }
 #hud #ctrl-body .ctrl-mouse { margin-top: 6px; font-size: 11.5px; }
 
 /* Remettre les étapes en ordre (Révision, édition 1.0 bêta, comme le chariot) : cartes illustrées, puis le panneau */
-#tab-synth #proc-list.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+/* Révision, comme le chariot (.rev-acts) : le quiz et les 3 tâches sur une rangée de cartes égales */
+@media (min-width: 1001px) { #tab-synth .rev-acts { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); } }
+#tab-synth #proc-list.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1700px) { body.ui-xl #tab-synth #proc-list.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { #tab-synth #proc-list.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #proc-list .proc-pic { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper, #f4f1ea); }
 #proc-list .proc-pic svg { width: 100%; height: 100%; }
 #proc-list .tag.ok { color: var(--good-ink, #157041); }
