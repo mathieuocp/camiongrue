@@ -52,6 +52,8 @@ const SPRITE = {
 const VOICE = '<svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg>';
 
 // barre du bas : même porte-voix, en traits (currentColor), comme le chariot (sinon le dessin est rempli en noir)
+// barre du bas : « Options » en curseurs de réglage, le même dessin que le chariot (choix G du propriétaire, 20 déc. 2026)
+const OPTIONS_TB = '<svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9h22M5 16h22M5 23h22"/><circle cx="11" cy="9" r="2.6" fill="var(--tb-bg, #fafbfc)"/><circle cx="21" cy="16" r="2.6" fill="var(--tb-bg, #fafbfc)"/><circle cx="14" cy="23" r="2.6" fill="var(--tb-bg, #fafbfc)"/></g></svg>';
 const VOICE_TB = '<svg class="sec-ico talk-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></g></svg>';
 
 function injectSprite() {
@@ -149,7 +151,7 @@ export function installPhoneUI(app, o) {
   <button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs">${tbIco('book')}<span>Cours</span></button>
   <button type="button" data-tb="${o.practice}">${practiceIco}<span>Simulateur</span></button>
   <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${VOICE_TB}<span>Narration</span></button>
-  <button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false">${tbIco('grid')}<span>Options</span></button>
+  <button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false">${OPTIONS_TB}<span>Options</span></button>
 </nav>`);
   const sheet = $('#m-sheet'), more = $('#ab-more'), dock = $('#narr-dock'), inl = $('#nc-inline');
   const home = inl ? { parent: inl.parentNode, next: inl.nextSibling } : null;

@@ -64,11 +64,11 @@ async function logImage(p, name) {
   p.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|fonts\.g|mp3|audio/i.test(m.text())) errs.push(m.text()); });
   await p.goto(URL);
   await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
-  // Sécurité en quatre groupes : titres et courts quiz au-dessus des vignettes (images relues dans le journal)
+  // Sécurité en trois groupes : titres et courts quiz au-dessus des vignettes (images relues dans le journal)
   await p.evaluate(() => { app.selectTab('safety'); app.showSlide('safety', 0); });
   await p.waitForTimeout(500);
   const sg = await p.evaluate(() => ({ g: document.querySelectorAll('#safety .sec-grp').length, t: document.querySelectorAll('#safety .sec-thumb[data-slide]').length, q: document.querySelectorAll('#safety .sec-grp-quiz').length }));
-  check(sg.g === 4 && sg.t === 10 && sg.q === 4, `Sécurité : 4 groupes, 10 vignettes, 4 courts quiz (${JSON.stringify(sg)})`);
+  check(sg.g === 3 && sg.t === 10 && sg.q === 3, `Sécurité : 3 groupes, 10 vignettes, 3 courts quiz (${JSON.stringify(sg)})`);
   await logImage(p, 'securite');
   await p.click('#safety .sec-grp:nth-child(2) .sec-grp-quiz');
   await p.waitForTimeout(300);
