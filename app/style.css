@@ -452,9 +452,13 @@ body:not(.phone-ui) #tab-accidents.sec-tight .sec-thumb .th-mini { aspect-ratio:
 .cg-case .cg-figcol.cg-res > .cg-qe { font-size: var(--read, 18px); overflow: hidden; }
 .cg-case .cg-figcol.cg-res > .cg-qe :is(p, li, .quiz-e) { font-size: var(--read, 18px); }
 .cg-case .cg-figcol.cg-res > .cg-qe h4 { margin: 10px 0 4px; }
-/* Page « Le camion » : 6 catégories et la tuile Quiz (le chariot en a 5) */
-body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .6fr); }
-#xp-top .xt-word { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Page « Le camion-grue » : 6 catégories et 2 quiz = 8 cartes, en 4 + 4 (demande 268) ; les dessins sont moins hauts
+   que ceux du chariot (5 + 1 sur une rangée) pour que les deux rangées laissent la place à la vue et au bas de page ;
+   titre sur deux lignes au besoin, jamais coupé */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#xp-top .xt-cats .xt-pic, body.theme-cahier #xp-top .xt-cats .xt-pic { aspect-ratio: 4 / 1; }
+#xp-top .xt-word { white-space: normal; overflow-wrap: break-word; }
+#xp-top.low .xt-cats .xt-pic, body.theme-cahier #xp-top.low .xt-cats .xt-pic { aspect-ratio: 5 / 1; }
 /* Grue libre, fenêtre de pause : contacts avec un obstacle mémorisés */
 #free .fr-p-hits { font-size: .92em; line-height: 1.4; }
 #free .fr-p-hits ul { margin: 4px 0; padding-left: 1.2em; }
@@ -1076,3 +1080,16 @@ body.film-split #free #demo-cap .dtl-time { margin-left: auto; }
 /* Téléphone à la verticale : le camion-grue, plus bas que le chariot (image en largeur), laisse le bouton Débuter
    au-dessus de la barre du bas dès l'ouverture (iPhone 13) */
 @media (orientation: portrait) { body.phone-ui #tab-home .home-fig { height: 25vh; min-height: 150px; } }
+
+/* Section 2 sur téléphone à la verticale (comme le chariot) : l'en-tête « 02 Le camion-grue » et l'objectif en haut
+   de l'écran ; les boutons de mouvement sous la vue 3D, au-dessus de la liste des pièces (placePhone, src/explore.js) ;
+   l'objectif n'est plus répété dans la liste */
+#xp-head { display: none; }
+body.xp-phone #explore:not(.hidden) #xp-head { display: flex; position: fixed; z-index: 7; top: 0; left: 0; right: 0; margin: 0;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
+  gap: 10px; align-items: center; background: var(--bg, #10161d); border-bottom: 1px solid var(--line); }
+body.xp-phone #xp-head > .sec-ico { display: none; }
+body.xp-phone #xp-head .step-num { font-size: 2em; line-height: 1; }
+body.xp-phone #xp-head .tab-title { font-size: 1.3em; margin: 0; }
+body.xp-phone #xp-head .lead { font-size: 1rem; line-height: 1.3; margin: 2px 0 0; }
+body.xp-phone #xp-side .xp-guide { display: none !important; }
