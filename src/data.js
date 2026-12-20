@@ -21,8 +21,9 @@ export const STEPS = [
   // Les lois et responsabilités sont les premières fiches de la section Sécurité (comme le cadre légal du chariot).
   { tab: 'safety', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
-    // quatre groupes dans l'ordre d'une journée de travail (demande du 19 déc.) ; un court quiz termine chaque groupe
-    voice: "Section 1 : la sécurité. Vous y verrez vos droits et vos obligations, puis les règles à suivre avant, pendant et à la fin du travail. Les vignettes du haut de l'écran forment quatre groupes. Le premier, Droits, présente vos droits et vos obligations. Avant de commencer, il y a Inspection, Planifier et Stabilisateurs. Pendant le travail, il y a Électricité, Contact, Capacité, Élingues et Personnes. À la fin du travail, il y a Plateau. Un court quiz termine chaque groupe.",
+    // trois groupes dans l'ordre d'une journée de travail (demande du 19 déc. ; Plateau rejoint « Pendant le travail »,
+    // choix C du propriétaire, 20 déc.) ; un court quiz termine chaque groupe
+    voice: "Section 1 : la sécurité. Vous y verrez vos droits et vos obligations, puis les règles à suivre avant et pendant le travail. Les vignettes du haut de l'écran forment trois groupes. Le premier, Droits, présente vos droits et vos obligations. Avant de commencer, il y a Inspection, Planifier et Stabilisateurs. Pendant le travail, il y a Électricité, Contact, Capacité, Élingues, Personnes et Plateau. Un court quiz termine chaque groupe.",
     // demande 243 et demande 144 du chariot : la voix dit le mot écrit sous chaque vignette, dans l'ordre affiché ;
     // la vignette nommée s'éclaire au même moment (mot repère → titre ; recherche dans l'ordre après « vignettes du haut »)
     cards: [['droits', 'Vos droits et vos obligations'], ['inspection', 'Inspecter la grue chaque jour'], ['planifier', 'Planifier le levage'],
@@ -94,8 +95,8 @@ export const THEORY = [
     img: "À gauche, vos obligations ; à droite, celles de l'employeur. Devant un danger, vous pouvez refuser le travail.",
   },
 ];
-// Les quatre groupes de la Sécurité (g de chaque fiche), dans l'ordre d'une journée de travail
-export const SAFETY_GROUPS = ['Vos droits et obligations', 'Avant de commencer', 'Pendant le travail', 'À la fin du travail'];
+// Les trois groupes de la Sécurité (g de chaque fiche), dans l'ordre d'une journée de travail
+export const SAFETY_GROUPS = ['Vos droits et obligations', 'Avant de commencer', 'Pendant le travail'];
 
 export const SAFETY = [
   {
@@ -206,7 +207,7 @@ export const SAFETY = [
     img: "Vue de dessus : la zone de danger couvre la rotation complète de la flèche. Des cônes la délimitent.",
   },
   {
-    id: 'Plateau : accès et arrimage', t: 'Monter sur le plateau et arrimer', w: 'Plateau', g: 4, fig: 'Accès au plateau',
+    id: 'Plateau : accès et arrimage', t: 'Monter sur le plateau et arrimer', w: 'Plateau', g: 3, fig: 'Accès au plateau',
     d: "En montant sur le plateau ou en descendant, une personne peut **glisser et tomber**. Une pièce mal bloquée peut aussi **basculer** sur le plateau ou tomber sur la route.",
     p: [
       "**Gardez trois points d'appui** sur le marchepied et les poignées pour monter sur le plateau et en descendre. Si un pied glisse, les mains vous retiennent.",
@@ -406,10 +407,13 @@ export const RADIO = {
 // Ordre (demande 264) : vue d'ensemble, puis ce qui protège (stabilisation, commandes et dispositifs de sécurité,
 // levage), puis la structure de la grue et le camion porteur.
 export const PART_GROUPS = ['Vue d’ensemble', 'Stabilisation', 'Commandes et sécurité', 'Levage', 'Grue articulée', 'Camion porteur'];
+// s: true = pièce clé (★) : seulement les pièces liées à la sécurité (choix E du propriétaire, 20 déc. 2026) :
+// stabilité (stabilisateurs, patins, calage), limiteur et capacité (limiteur, témoins, tableau, rallonges), arrêt et
+// commandes (arrêt d'urgence, leviers, poste), levage (crochet, linguet, câble), boyaux (injection d'huile) et accès (chute).
 export const PARTS = [
   { id: 'camion', g: 0, s: true, n: 'Camion-grue, vue d’ensemble', d: "Le camion-grue est un camion porteur muni d'une grue articulée, fixée derrière la cabine. Sa flèche se plie comme un bras pour lever et déplacer des charges autour du camion.", r: "Le camion-grue reste stable seulement quand ses stabilisateurs reposent sur un sol solide. Avant chaque levage, vérifiez le sol sous chaque patin." },
   { id: 'stab', g: 1, s: true, n: 'Bras stabilisateurs', d: "Les bras stabilisateurs sortent à l'horizontale des deux côtés du camion pour élargir la base d'appui.", r: "Sortez les bras au complet des deux côtés, et restez loin des bras pendant leur sortie.", anim: 'stab' },
-  { id: 'verinstab', g: 1, s: true, n: 'Vérins des stabilisateurs', d: "Les vérins verticaux descendent les patins au sol et mettent le camion de niveau.", r: "Gardez vos pieds à distance des patins pendant la descente. Vérifiez le niveau avant de lever.", anim: 'stab' },
+  { id: 'verinstab', g: 1, s: false, n: 'Vérins des stabilisateurs', d: "Les vérins verticaux descendent les patins au sol et mettent le camion de niveau.", r: "Gardez vos pieds à distance des patins pendant la descente. Vérifiez le niveau avant de lever.", anim: 'stab' },
   { id: 'patins', g: 1, s: true, n: 'Patins', d: "Les patins, au bout des vérins, appuient sur le sol.", r: "Placez toujours un calage sous chaque patin. Sans calage, le patin peut s'enfoncer dans le sol.", anim: 'stab' },
   { id: 'calage', g: 1, s: true, n: 'Calage', d: "Le calage est une plaque large sous le patin. Il répartit la force sur une plus grande surface de sol.", r: "Calculez la surface du calage selon la force du patin et la capacité du sol." },
   { id: 'limiteur', g: 2, s: true, n: 'Limiteur de moment de charge', d: "Le limiteur de moment de charge mesure la force dans la grue. Près de la capacité maximale, il bloque les mouvements qui éloignent ou montent la charge.", r: "Gardez toujours le limiteur de moment de charge actif : sans lui, rien ne bloque une surcharge. Au rouge, descendez la charge avec le treuil." },
@@ -421,20 +425,20 @@ export const PARTS = [
   { id: 'moufle', g: 3, s: true, n: 'Moufle et crochet', d: "Le moufle porte la poulie et le crochet. Le crochet reçoit les élingues.", r: "Si le crochet est ouvert, tordu ou fissuré, retirez-le du service. Placez toujours l'élingue au fond du crochet.", anim: 'crochet' },
   { id: 'linguet', g: 3, s: true, n: 'Linguet de sécurité', d: "Le linguet ferme l'ouverture du crochet et retient l'élingue.", r: "Si le linguet est absent, cassé ou bloqué ouvert, retirez le crochet du service." },
   { id: 'cable', g: 3, s: true, n: 'Câble de levage', d: "Le câble d'acier relie le treuil au moufle en passant sur la poulie, au bout de la flèche.", r: "Si le câble montre des fils cassés, un aplatissement, une boucle ou de la rouille, mettez la grue hors service.", anim: 'crochet' },
-  { id: 'treuil', g: 3, s: true, n: 'Treuil', d: "Le treuil enroule le câble de levage. Il monte et descend le moufle.", r: "Le fabricant exige un nombre minimal de tours de câble sur le tambour. Gardez ces tours quand le moufle est au plus bas.", anim: 'crochet' },
-  { id: 'embase', g: 4, s: true, n: 'Base de la grue', d: "La base fixe la grue au châssis. Elle porte la couronne d'orientation et les boîtiers des stabilisateurs avant.", r: "Vérifiez les boulons de fixation et les soudures de la base pendant l'inspection." },
-  { id: 'couronne', g: 4, s: true, n: 'Couronne d’orientation', d: "La couronne d'orientation porte la colonne et la fait tourner sur la base.", r: "Un jeu ou un bruit anormal pendant la rotation indique une usure : avisez votre supérieur immédiat." },
-  { id: 'colonne', g: 4, s: true, n: 'Colonne', d: "La colonne tourne sur la couronne. Elle porte la flèche principale et son vérin.", r: "Pendant la rotation, la flèche peut coincer une personne contre le camion. Gardez la zone libre.", anim: 'rotation' },
-  { id: 'fleche1', g: 4, s: true, n: 'Flèche principale', d: "La flèche principale est articulée en haut de la colonne. Elle monte et descend.", r: "Une flèche basse donne une grande portée et moins de capacité. Vérifiez le tableau de charge.", anim: 'fleches' },
-  { id: 'fleche2', g: 4, s: true, n: 'Flèche secondaire', d: "La flèche secondaire est articulée au bout de la flèche principale. Elle se plie et se déplie comme un coude.", r: "Pliez et dépliez la flèche secondaire lentement près des obstacles et des lignes électriques.", anim: 'fleches' },
+  { id: 'treuil', g: 3, s: false, n: 'Treuil', d: "Le treuil enroule le câble de levage. Il monte et descend le moufle.", r: "Le fabricant exige un nombre minimal de tours de câble sur le tambour. Gardez ces tours quand le moufle est au plus bas.", anim: 'crochet' },
+  { id: 'embase', g: 4, s: false, n: 'Base de la grue', d: "La base fixe la grue au châssis. Elle porte la couronne d'orientation et les boîtiers des stabilisateurs avant.", r: "Vérifiez les boulons de fixation et les soudures de la base pendant l'inspection." },
+  { id: 'couronne', g: 4, s: false, n: 'Couronne d’orientation', d: "La couronne d'orientation porte la colonne et la fait tourner sur la base.", r: "Un jeu ou un bruit anormal pendant la rotation indique une usure : avisez votre supérieur immédiat." },
+  { id: 'colonne', g: 4, s: false, n: 'Colonne', d: "La colonne tourne sur la couronne. Elle porte la flèche principale et son vérin.", r: "Pendant la rotation, la flèche peut coincer une personne contre le camion. Gardez la zone libre.", anim: 'rotation' },
+  { id: 'fleche1', g: 4, s: false, n: 'Flèche principale', d: "La flèche principale est articulée en haut de la colonne. Elle monte et descend.", r: "Une flèche basse donne une grande portée et moins de capacité. Vérifiez le tableau de charge.", anim: 'fleches' },
+  { id: 'fleche2', g: 4, s: false, n: 'Flèche secondaire', d: "La flèche secondaire est articulée au bout de la flèche principale. Elle se plie et se déplie comme un coude.", r: "Pliez et dépliez la flèche secondaire lentement près des obstacles et des lignes électriques.", anim: 'fleches' },
   { id: 'rallonges', g: 4, s: true, n: 'Rallonges télescopiques', d: "Les rallonges sortent de la flèche secondaire pour augmenter la portée.", r: "Chaque mètre de rallonge sortie réduit la capacité : gardez les rallonges rentrées autant que possible.", anim: 'rallonges' },
-  { id: 'verin1', g: 4, s: true, n: 'Vérin de la flèche principale', d: "Le vérin hydraulique lève et abaisse la flèche principale.", r: "Vérifiez l'état de la tige. Cherchez les fuites avec un carton, les mains à distance.", anim: 'fleches' },
+  { id: 'verin1', g: 4, s: false, n: 'Vérin de la flèche principale', d: "Le vérin hydraulique lève et abaisse la flèche principale.", r: "Vérifiez l'état de la tige. Cherchez les fuites avec un carton, les mains à distance.", anim: 'fleches' },
   { id: 'verin2', g: 4, s: false, n: 'Vérin de la flèche secondaire', d: "Ce vérin plie et déplie la flèche secondaire.", r: "Un vérin qui descend seul sous charge indique une fuite interne. Arrêtez la grue et avisez votre supérieur immédiat." },
-  { id: 'boyaux', g: 4, s: false, n: 'Boyaux hydrauliques', d: "Les boyaux amènent l'huile sous pression aux vérins.", r: "Si un boyau est fissuré ou gonflé, ou s'il fuit, mettez la grue hors service. Gardez vos mains à distance d’un boyau sous pression." },
+  { id: 'boyaux', g: 4, s: true, n: 'Boyaux hydrauliques', d: "Les boyaux amènent l'huile sous pression aux vérins.", r: "Si un boyau est fissuré ou gonflé, ou s'il fuit, mettez la grue hors service. Gardez vos mains à distance d’un boyau sous pression." },
   { id: 'reservoir', g: 4, s: false, n: 'Réservoir hydraulique', d: "Le réservoir contient l'huile de la grue. Une pompe entraînée par le moteur du camion envoie l'huile aux vérins.", r: "Vérifiez le niveau d'huile chaque jour, quand la grue est rangée." },
   { id: 'acces', g: 5, s: true, n: 'Marchepied et poignées', d: "Le marchepied et les poignées servent à monter sur le plateau.", r: "Gardez trois points d'appui pour monter sur le plateau et en descendre." },
   { id: 'plateau', g: 5, s: false, n: 'Plateau', d: "Le plateau transporte la cargaison derrière la grue.", r: "Gardez le plateau dégagé de toute personne pendant que la grue décharge." },
-  { id: 'chassis', g: 5, s: true, n: 'Châssis', d: "Le châssis porte la grue, le plateau et les essieux. Il reçoit les forces de la grue pendant le levage.", r: "Si vous voyez une fissure dans le châssis ou le support de la grue, retirez le camion-grue du service." },
+  { id: 'chassis', g: 5, s: false, n: 'Châssis', d: "Le châssis porte la grue, le plateau et les essieux. Il reçoit les forces de la grue pendant le levage.", r: "Si vous voyez une fissure dans le châssis ou le support de la grue, retirez le camion-grue du service." },
   { id: 'cabine', g: 5, s: false, n: 'Cabine', d: "La cabine sert à conduire le camion. Les leviers de la grue sont au poste de commande, sur le côté du camion.", r: "Avant de rouler, rangez la grue en position de transport et rentrez les stabilisateurs." },
 ];
 
