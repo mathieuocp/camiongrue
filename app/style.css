@@ -1072,3 +1072,7 @@ body.film-split #free #demo-cap .dtl-time { margin-left: auto; }
   body.film-split #free #demo-cap { padding: 8px 10px; }
   body.film-split #free #demo-cap .dtl-seg span { display: none; }
 }
+
+/* Téléphone à la verticale : le camion-grue, plus bas que le chariot (image en largeur), laisse le bouton Débuter
+   au-dessus de la barre du bas dès l'ouverture (iPhone 13) */
+@media (orientation: portrait) { body.phone-ui #tab-home .home-fig { height: 25vh; min-height: 150px; } }

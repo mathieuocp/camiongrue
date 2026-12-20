@@ -68,12 +68,12 @@ export const LEVELS = [
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
-export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Le camion-grue lève des charges de plusieurs tonnes, parfois près des lignes électriques et des personnes. Cette formation présente les règles pour lever une charge en sécurité. Ses cinq sections traitent de la sécurité, des pièces du camion-grue, de la prévention, des signaux et de la révision. Dans le simulateur, vous appliquerez ensuite ces règles dans une cour virtuelle. La pratique sur un vrai camion-grue se fait avec votre formateur.";
+export const WELCOME_VOICE = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue. Cette formation présente les lois et les règlements, puis les pièces du camion-grue. Elle présente ensuite des mises en situation : chaque situation dangereuse, puis la méthode de travail sécuritaire. Vous y apprendrez aussi les signaux à bras. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de levage, au simulateur.";
 // Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
 // (mot repère du texte → onglet), dans l'ordre du texte.
 // Réglages, choix de la voix : phrase d'essai (enregistrée comme les autres)
 export const VOICE_TEST = "Bienvenue dans la formation sur l'utilisation sécuritaire d'un camion-grue.";
-export const HOME_MARKS = [['de la sécurité', 'safety'], ['pièces', 'discover'], ['prévention', 'accidents'], ['signaux', 'signals'], ['révision', 'synth'], ['simulateur', 'grue']];
+export const HOME_MARKS = [['lois', 'safety'], ['pièces', 'discover'], ['mises en situation', 'accidents'], ['signaux', 'signals'], ['quiz', 'synth'], ['défis de levage', 'grue']];
 
 // ------------------------------------------------------------------ Vignettes
 // t : titre ; w : mot de la vignette ; d : le risque (pourquoi) ; p : les règles (action) ;
