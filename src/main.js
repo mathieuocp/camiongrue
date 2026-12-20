@@ -65,7 +65,11 @@ const ico = (id, cls = '') => `<svg class="sec-ico${cls ? ' ' + cls : ''}" aria-
 //   29 choix (21 étapes et 8 pièges) comptés comme des questions (14,5 min) = 20,6 → 20 min
 // - Simulateur : défis 3 + 4 + 5 + 5 + 5 + 3 = 25 min
 // À recalculer après un ajout de texte, de film, de quiz ou de défi.
-const DUREES = { safety: 25, discover: 20, accidents: 15, signals: 10, synth: 20, grue: 25 };
+// Participants qui lisent en langue seconde (demande du propriétaire, 20 déc. 2026, les quatre formations) : les valeurs
+// ci-dessus valent pour une lecture dans sa langue ; lecture, écoute et quiz sont comptés une fois et demie plus lents.
+// Le simulateur garde sa durée. Arrondi à 5 min.
+const DUREES_BASE = { safety: 25, discover: 20, accidents: 15, signals: 10, synth: 20, grue: 25 }, LENT = 1.5;
+const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k, k === 'grue' ? v : Math.round((v * LENT) / 5) * 5]));
 // affichage commun aux quatre formations : « ≈ 25 min » sous une heure, « ≈ 1 h 50 » à partir d'une heure
 const durTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
 const durTotal = (m) => { const h = Math.floor(m / 60), r = m % 60; return `Environ ${h ? `${h} h` : ''}${h && r ? ` ${String(r).padStart(2, '0')}` : !h ? `${r} min` : ''}`; };
