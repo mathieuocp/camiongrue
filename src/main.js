@@ -385,12 +385,15 @@ class App {
     const html = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
     // une entrée : ses phrases en liste, chaque idée (en gras au début) sur sa ligne
     const block = (e) => `<p class="chg-v"><b>${e.v}</b></p><ul>${e.t.split(/(?<=[.;])\s+(?=\*\*)/).map((p) => `<li>${html(p)}</li>`).join('')}</ul>`;
+    const none = () => { $('#chg-now').textContent = 'Liste des changements : voir le fichier README du projet.'; };
+    // page ouverte comme fichier (index.html sur le disque) : le navigateur refuse fetch, sans essayer
+    if (location.protocol === 'file:') { none(); return; }
     fetch(`app/nouveautes.json?v=${VERSION}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('nouveautes')))).then(({ list: L }) => {
       if (!L || !L.length) throw new Error('vide');
       $('#chg-now').innerHTML = block(L[0]);
       const old = L.slice(1, 3);
       if (old.length) { $('#chg-old .chg-text').innerHTML = old.map(block).join(''); $('#chg-old').classList.remove('hidden'); }
-    }).catch(() => { $('#chg-now').textContent = 'Liste des changements : voir le fichier README du projet.'; this.chgDone = false; });
+    }).catch(() => { none(); this.chgDone = false; });
   }
 
   selectTab(t) {
