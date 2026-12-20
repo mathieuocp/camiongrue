@@ -277,6 +277,29 @@ async function logImage(p, name) {
   check(!wide, 'iPhone à l\'horizontale : aucun débordement');
   await c2.close();
 
+  // Vérification avant publication (partie G1 de la signature des formations) : Sécurité et Prévention à
+  // 1366 × 768 à 150 % dans les trois apparences, à 1920 × 1080, et sur iPhone 13 à la verticale et à l'horizontale.
+  // Seulement quand les images vont au journal (FILMS_IMAGES_LOG).
+  if (process.env.FILMS_IMAGES_LOG) {
+    const G = [['1366-150', { viewport: { width: 1366, height: 768 } }, '1.5', ['nuit', 'classique', 'clair']],
+      ['1920', { viewport: { width: 1920, height: 1080 } }, 'auto', ['nuit']],
+      ['iphone', { ...devices['iPhone 13'] }, 'auto', ['nuit']],
+      ['iphone-paysage', { ...devices['iPhone 13 landscape'] }, 'auto', ['nuit']]];
+    for (const [tag, opts, scale, looks] of G) {
+      const c = await b.newContext(opts), q = await c.newPage();
+      await q.addInitScript(() => localStorage.setItem('camiongrue-tourSeen', 'true'));
+      await q.goto(URL);
+      await q.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+      for (const look of looks) {
+        for (const tab of ['safety', 'accidents']) {
+          await q.evaluate(([look, scale, tab]) => { const a = app; a.settings.look = look; a.settings.scale = scale; a.applyLook(); a.selectTab(tab); if (tab === 'safety') a.showSlide('safety', 1); }, [look, scale, tab]);
+          await q.waitForTimeout(500);
+          await logImage(q, `g1-${tag}-${look}-${tab}`);
+        }
+      }
+      await c.close();
+    }
+  }
   await b.close();
   if (errs.length) fail('erreurs dans la page : ' + errs.slice(0, 5).join(' | '));
   console.log(fails ? `\n${fails} échec(s)` : '\nFilms de prévention : tout est bon');
