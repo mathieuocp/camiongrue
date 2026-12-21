@@ -1469,7 +1469,8 @@ class App {
       nci.querySelector('.nci-stop').addEventListener('click', () => this.narrator.stop());
       const rate = nci.querySelector('.nci-rate');
       if (rate) {
-        const show = () => { rate.textContent = `${String(this.narrator.rate).replace('.', ',')}×`; };
+        const show = () => { rate.textContent = `${String(this.narrator.rate).replace('.', ',')}×`; const sel = $('#opt-narr-rate'); if (sel) sel.value = String(this.narrator.rate); };
+        this.showNarrRate = show;
         this.narrator.setRate(+(store.get('narrRate', 1)) || 1); show();
         rate.addEventListener('click', () => {
           const i = NARR_RATES.indexOf(this.narrator.rate);
@@ -1500,6 +1501,8 @@ class App {
       vx.addEventListener('change', (e) => { S.voix = e.target.value; S.voixChosen = true; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_TEST, true); });
       $('#opt-voix-test').addEventListener('click', () => this.narrator.say(VOICE_TEST, true));
     }
+    const nr = $('#opt-narr-rate');
+    if (nr) { nr.value = String(+(store.get('narrRate', 1)) || 1); nr.onchange = (e) => { this.narrator.setRate(+e.target.value); store.set('narrRate', this.narrator.rate); if (this.showNarrRate) this.showNarrRate(); }; }
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     this.syncVoiceInfo();
