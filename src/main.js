@@ -75,6 +75,24 @@ const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k
 const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
 
 // Diapositives : 2 jeux (étape 1 et étape 3), même mise en page (vignettes + diapositive)
+// Mode participant (téléphone ou iPad à la verticale, un point par écran) : glisser la fiche vers la gauche ou
+// la droite passe au point suivant ou précédent (comme le chariot élévateur). Bords de l'écran laissés au geste
+// « retour » de Safari ; boutons, champs et outils interactifs gardent leurs propres gestes.
+const swipePoints = (el, step) => {
+  let t0 = null;
+  el.addEventListener('touchstart', (e) => {
+    const x = e.touches.length === 1 ? e.touches[0].clientX : -1;
+    t0 = x > 24 && x < innerWidth - 24 && !e.target.closest('button, a, input, select, canvas, .cg-tool') ? { x, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (!t0) return;
+    const t = e.changedTouches && e.changedTouches[0], dx = t ? t.clientX - t0.x : 0, dy = t ? t.clientY - t0.y : 0;
+    t0 = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy) || !matchMedia('(orientation: portrait) and (max-width: 1000px)').matches) return;
+    step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  el.addEventListener('touchcancel', () => { t0 = null; }, { passive: true });
+};
 const DECKS = {
   // Sécurité : les fiches des lois et responsabilités d'abord (comme le cadre légal du chariot), puis la sécurité générale
   // trois groupes (SAFETY_GROUPS, champ g de chaque fiche), chacun avec un court quiz ; le quiz de la section à la fin
@@ -941,6 +959,7 @@ class App {
     }));
     $(`#sec-foot-${k} .sf-prev`).addEventListener('click', () => this.deckStep(k, -1));
     $(`#sec-foot-${k} .sf-next`).addEventListener('click', () => this.deckStep(k, 1));
+    swipePoints($(`#slide-${k}`), (d) => this.deckStep(k, d));
     $('#slide-' + k).addEventListener('click', (e) => {
       const p = e.target.closest('.sec-text [data-pt]');
       if (!p) return;
