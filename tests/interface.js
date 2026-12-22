@@ -95,6 +95,8 @@ const ok = (m) => console.log('✔ ' + m);
     if (!fig) fail(`${tag} : fiche « Stabiliser le camion sur un sol ferme » : illustration introuvable`);
     await p.waitForTimeout(3500);
     await p.screenshot({ path: path.join(OUT, `${tag}-fiche-stabilisateurs.png`) });
+    // FILMS_IMAGES_LOG=1 (tests automatiques) : l'image aussi dans le journal, pour la relire sans télécharger les captures
+    if (process.env.FILMS_IMAGES_LOG) console.log(`=== IMAGE ${tag}-fiche-stabilisateurs.jpg ===\n${(await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')}\n=== FIN IMAGE ===`);
     // outils interactifs des diapositives
     await p.evaluate(() => app.selectTab('safety'));
     const tool = await p.evaluate(() => {

@@ -55,6 +55,8 @@ jobs:
 
       - name: Test de l'interface
         run: npm run test:interface
+        env:
+          FILMS_IMAGES_LOG: '1'   # capture des fiches à relire aussi dans le journal
 
       - name: Débordements (pages et fenêtres)
         run: npm run test:debordements
