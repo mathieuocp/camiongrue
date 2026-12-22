@@ -125,6 +125,8 @@ servir comme modèle). En cas de doute sur une interface, faire comme le chariot
 2. `npm test` : compilation + test de l'interface (téléviseur 1920×1080, bureau, iPad, iPhone portrait et
    paysage ; outils ; ordre des mouvements) + test d'orientation (vues et commandes). Regarder les captures `tests/captures/*.png` des pages touchées.
 3. Style du chariot : `npm run style:check` ; s'il a changé, `npm run style:sync` puis lire `docs/synchro-style.md`.
+4. **Dessin ajouté ou modifié** (`src/illustrations.js`, cas, procédures) : appliquer `docs/qualite/illustrations.md`
+   (une seule vue, rendu en image et regardé à côté d'une référence, relecteur neuf qui ne voit que l'image).
 
 ## Publier (le propriétaire veut que chaque modification soit publiée)
 
