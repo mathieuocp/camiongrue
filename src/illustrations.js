@@ -301,29 +301,74 @@ export const SAFETY_ILLUS = {
       + ground(2, 238, 136)
       + txt(120, 153, 'Moins de 125 000 V : 3 m (CSTC, art. 5.2.1)', { anchor: 'middle', size: 6.5, upper: false, weight: 700 }));
   })(),
-  // vue de l'arrière. 0 : le camion penche ; 1 : le bord d'une tranchée ; 2 : le calage ; 3 : bras à l'horizontale,
-  // puis vérins au sol, puis mise de niveau ; 4 : la sortie (rester loin) ; 5 : vérins remontés, puis bras rentrés
+  // Vraie vue de l'arrière (demande du propriétaire, 22 déc.) : mêmes cotes que le modèle 3D (src/truck.js), à 28 px par mètre,
+  // axe du camion à x = 120, sol à y = 121. Le côté gauche du camion (poste de commande) paraît à gauche, comme la vue Arrière.
+  // On voit : pneus jumelés de face (étroits), essieu et différentiel, longerons, plateau, ridelle avant, cabine et rétroviseurs
+  // derrière, grue repliée au centre ; stabilisateurs arrière sortis à l'horizontale, vérins descendus sur patins et calage.
+  // 0 : le camion penche ; 1 : le bord d'une tranchée ; 2 : le calage ; 3 : bras à l'horizontale, puis vérins au sol,
+  // puis mise de niveau ; 4 : la sortie (rester loin) ; 5 : vérins remontés, puis bras rentrés
   Stabilisateurs: (() => {
-    const side = (L) => {
-      const k = L ? 1 : -1;
-      const beam = L ? `<rect x="26" y="87" width="50" height="6" fill="#8e2a20" stroke="${INK}" stroke-width=".6"/><rect x="24" y="84" width="9" height="20" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/>`
-        : `<rect x="164" y="87" width="50" height="6" fill="#8e2a20" stroke="${INK}" stroke-width=".6"/><rect x="207" y="84" width="9" height="20" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/>`;
-      const rod = L ? `<rect x="26" y="100" width="5" height="12" fill="#ccc" stroke="${INK}" stroke-width=".5"/><rect x="20" y="111" width="17" height="4" fill="${INK}"/>`
-        : `<rect x="209" y="100" width="5" height="12" fill="#ccc" stroke="${INK}" stroke-width=".5"/><rect x="203" y="111" width="17" height="4" fill="${INK}"/>`;
-      return sc(beam + sc(rod, { a: { 3: 'cg-from 1s ease-in-out 1.7s both', 4: 'cg-from 1s ease-in-out 1.7s both', 5: 'cg-to .9s ease-in-out .3s both' }, v: '--fx:0px;--fy:-11px' }),
-        { a: { 3: 'cg-from 1.4s ease-in-out .3s both', 4: 'cg-from 1.4s ease-in-out .3s both', 5: 'cg-to 1.4s ease-in-out 1.3s both' }, v: `--fx:${40 * k}px` });
+    const G = 121, X = (z) => r2(120 + 28 * z), Y = (m) => r2(G - 28 * m);
+    const DARK = '#8e2a20', STEEL = '#9aa3aa', DECK = '#6b5a45', CHROME = '#d4d8dc';
+    // pneus vus de l'arrière : bande de roulement étroite, deux rainures ; jumelés à chaque bout de l'essieu
+    const tire = (z) => {
+      const x = r2(X(z) - 4.2);
+      return `<rect x="${x}" y="${Y(1.056)}" width="8.4" height="${r2(G - Y(1.056))}" rx="3" fill="${INK}"/>`
+        + `<path d="M${r2(x + 2.9)} ${r2(Y(1.056) + 3)} V${r2(G - 3)} M${r2(x + 5.5)} ${r2(Y(1.056) + 3)} V${r2(G - 3)}" stroke="#4b5258" stroke-width=".6"/>`;
     };
-    return svg(sc(`<rect x="84" y="40" width="72" height="44" fill="${CAB}" stroke="${INK}"/><rect x="78" y="84" width="84" height="10" fill="${GRY}" stroke="${INK}"/>`
-        + `<circle cx="96" cy="106" r="11" fill="${INK}"/><circle cx="144" cy="106" r="11" fill="${INK}"/>`
-        + side(true) + side(false) + `<rect x="64" y="86" width="112" height="8" fill="${CRANE}" stroke="${INK}"/>`, { a: { 0: 'cg-rock 2.6s ease-in-out .3s both' }, o: '211px 115px', v: '--sw:5deg' })
-      + sc(`<rect x="14" y="115" width="29" height="4" fill="#3f4a52"/><rect x="197" y="115" width="29" height="4" fill="#3f4a52"/>`, { on: [2], a: { 2: 'cg-from .7s ease-out .4s both' }, v: '--fo:0;--fy:-10px' })
-      + sc(`<path d="M170 119 l6 15 h16 l6 -15 z" fill="#5b4a3a" stroke="${INK}" stroke-width=".7"/><path d="M168 119 h32" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2"/>` + no(184, 102, 0.8), { show: 1, a: { 1: 'cg-from .6s ease-out .3s both' }, v: '--fo:0' })
-      + ground(4, 236, 119)
-      + sc(`<rect x="100" y="27" width="40" height="9" rx="4.5" fill="#e6f3e8" stroke="${INK}" stroke-width=".8"/><path d="M116 27 v9 M124 27 v9" stroke="${INK}" stroke-width=".5"/>`
-        + sc(`<circle cx="120" cy="31.5" r="3" fill="${GRN}"/>`, { a: { 3: 'cg-from 1.8s ease-in-out 3s both' }, v: '--fx:-13px' }), { show: 3 })
-      + sc(arrow(28, 58, 28, 82, { c: INK, w: 1.6 }) + txt(4, 54, 'Force', { size: 6.5, weight: 800, upper: false }), { show: 2, a: { 2: 'cg-from .5s ease-out 1.2s both' }, v: '--fo:0' })
-      + num(44, 66, 1) + arrow(58, 78, 34, 78, { c: SAE }) + num(194, 60, 2) + arrow(226, 70, 226, 84, { c: SAE })
-      + txt(120, 140, '1. Sortir à l’horizontale · 2. Descendre au sol', { anchor: 'middle', size: 6.8, upper: false, weight: 700 }));
+    const tires = [-1.16, -0.84, 0.84, 1.16].map(tire).join('');
+    // cabine (derrière la ridelle) : toit, feux de gabarit, lunette arrière, rétroviseurs sur 2 bras
+    const cab = `<path d="M${X(-1.15)} ${Y(1.4)} V${r2(Y(2.93) + 3)} q0 -3 3 -3 H${r2(X(1.15) - 3)} q3 0 3 3 V${Y(1.4)} Z" fill="${CAB}" stroke="${INK}" stroke-width=".8"/>`
+      + [-0.35, 0, 0.35].map((z) => `<rect x="${r2(X(z) - 1.4)}" y="${r2(Y(2.93) - 1)}" width="2.8" height="1.4" fill="#f28c1a"/>`).join('')
+      + `<rect x="${X(-0.75)}" y="${Y(2.62)}" width="${r2(28 * 1.5)}" height="${r2(Y(2.3) - Y(2.62))}" rx="1" fill="#22313d"/>`
+      + [-1, 1].map((s) => {
+        const xc = X(s * 1.46);
+        return `<path d="M${X(s * 1.15)} ${Y(2.55)} H${xc} M${X(s * 1.15)} ${Y(2.25)} H${xc}" stroke="${INK}" stroke-width=".8"/>`
+          + `<rect x="${r2(xc - 2.8)}" y="${r2(Y(2.4) - 5.3)}" width="5.6" height="10.6" rx="1" fill="${INK}"/>`;
+      }).join('');
+    // grue repliée pour le transport : colonne, flèche principale dressée, articulation et flèche secondaire rabattue
+    const crane = `<rect x="${X(-0.25)}" y="${Y(2.27)}" width="14" height="${r2(Y(1.42) - Y(2.27))}" fill="${CRANE}" stroke="${INK}" stroke-width=".7"/>`
+      + `<rect x="${r2(X(-0.16))}" y="${r2(Y(4.0))}" width="${r2(28 * 0.32)}" height="${r2(Y(2.27) - Y(4.0))}" fill="${CRANE}" stroke="${INK}" stroke-width=".7"/>`
+      + `<rect x="${r2(X(-0.14))}" y="${r2(Y(3.75))}" width="${r2(28 * 0.28)}" height="${r2(Y(2.6) - Y(3.75))}" fill="${DARK}" stroke="${INK}" stroke-width=".5"/>`
+      + `<rect x="${r2(X(-0.23))}" y="${r2(Y(4.12))}" width="${r2(28 * 0.46)}" height="7" rx="1.5" fill="${DARK}" stroke="${INK}" stroke-width=".6"/>`
+      + `<circle cx="120" cy="${r2(Y(4.12) + 3.5)}" r="1.6" fill="${STEEL}" stroke="${INK}" stroke-width=".4"/>`
+      + `<rect x="${r2(X(-0.25) - 1)}" y="${r2(Y(2.27) - 2)}" width="16" height="4" fill="${DARK}" stroke="${INK}" stroke-width=".5"/>`;
+    // ridelle avant (protège la cabine), plateau vu de bout, longerons, garde-boue
+    const body = `<rect x="${X(-1.15)}" y="${Y(2.3)}" width="${r2(28 * 2.3)}" height="${r2(Y(1.38) - Y(2.3))}" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/>`
+      + `<path d="M${X(-1.15)} ${r2(Y(2.3) + 4)} H${X(1.15)} M${X(-0.6)} ${Y(2.3)} V${Y(1.38)} M${X(0)} ${Y(2.3)} V${Y(1.38)} M${X(0.6)} ${Y(2.3)} V${Y(1.38)}" stroke="${INK}" stroke-width=".5"/>`
+      + `<rect x="${X(-1.225)}" y="${Y(1.38)}" width="${r2(28 * 2.45)}" height="${r2(Y(1.12) - Y(1.38))}" fill="${DECK}" stroke="${INK}" stroke-width=".8"/>`
+      + `<path d="M${X(-1.225)} ${Y(1.26)} H${X(1.225)}" stroke="${INK}" stroke-width=".5"/>`
+      + [-1, 1].map((s) => `<rect x="${r2(X(s * 0.45) - 1.4)}" y="${Y(1.06)}" width="2.8" height="${r2(Y(0.78) - Y(1.06))}" fill="${GRY}" stroke="${INK}" stroke-width=".5"/>`
+        + `<path d="M${X(s * 0.64)} ${Y(1.18)} H${X(s * 1.36)}" stroke="${INK}" stroke-width="1.8"/>`).join('');
+    // essieu, différentiel, feux arrière, barre anti-encastrement
+    const axle = `<path d="M${X(-0.69)} ${Y(0.52)} H${X(0.69)}" stroke="${GRY}" stroke-width="3.6"/><circle cx="120" cy="${Y(0.52)}" r="6.5" fill="${GRY}" stroke="${INK}" stroke-width=".7"/>`;
+    const rear = [-1, 1].map((s) => `<rect x="${r2(X(s * 1.05) - 2.8)}" y="${r2(Y(1.33))}" width="5.6" height="2.6" fill="${RED}" stroke="${INK}" stroke-width=".4"/>`
+        + `<rect x="${r2(X(s * 0.86) - 1.1)}" y="${r2(Y(1.33))}" width="2.2" height="2.6" fill="#f28c1a" stroke="${INK}" stroke-width=".4"/>`
+        + `<rect x="${r2(X(s * 0.45) - 1.1)}" y="${Y(1.11)}" width="2.2" height="${r2(Y(0.62) - Y(1.11))}" fill="${GRY}"/>`).join('')
+      + `<rect x="${X(-1.05)}" y="${Y(0.68)}" width="${r2(28 * 2.1)}" height="3.4" fill="${GRY}" stroke="${INK}" stroke-width=".6"/>`;
+    // un stabilisateur arrière : bras (sort du boîtier), tête et corps du vérin ; tige, patin
+    const side = (L) => {
+      const k = L ? -1 : 1, xh = X(k * 2.87);
+      const beam = `<rect x="${L ? xh : X(1.0)}" y="${Y(1.12)}" width="${r2(X(2.87) - X(1.0))}" height="6.7" fill="${DARK}" stroke="${INK}" stroke-width=".6"/>`
+        + `<rect x="${r2(xh - 2.5)}" y="${Y(1.55)}" width="5" height="${r2(Y(0.55) - Y(1.55))}" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/>`
+        + `<rect x="${r2(xh - 4.75)}" y="${Y(1.2)}" width="9.5" height="9.5" fill="${CRANE}" stroke="${INK}" stroke-width=".6"/>`;
+      const rod = `<rect x="${r2(xh - 1.55)}" y="${Y(0.55)}" width="3.1" height="${r2(Y(0.06) - Y(0.55))}" fill="${CHROME}" stroke="${INK}" stroke-width=".5"/>`
+        + `<rect x="${r2(xh - 5.6)}" y="${r2(Y(0.08) - 1.7)}" width="11.2" height="1.7" fill="${INK}"/>`;
+      return sc(beam + sc(rod, { a: { 3: 'cg-from 1s ease-in-out 1.7s both', 4: 'cg-from 1s ease-in-out 1.7s both', 5: 'cg-to .9s ease-in-out .3s both' }, v: '--fx:0px;--fy:-14px' }),
+        { a: { 3: 'cg-from 1.4s ease-in-out .3s both', 4: 'cg-from 1.4s ease-in-out .3s both', 5: 'cg-to 1.4s ease-in-out 1.3s both' }, v: `--fx:${r2(-43.4 * k)}px` });
+    };
+    // boîtier transversal fixe (dessiné après les bras : il cache leur partie rentrée)
+    const box = `<rect x="${X(-1.15)}" y="${Y(1.16)}" width="${r2(28 * 2.3)}" height="${r2(Y(0.84) - Y(1.16))}" fill="${CRANE}" stroke="${INK}" stroke-width=".7"/>`;
+    const crib = (z) => `<rect x="${r2(X(z) - 7.7)}" y="${r2(G - 2.2)}" width="15.4" height="2.2" fill="#3f4a52"/>`;
+    return svg(sc(cab + crane + body + tires + axle + side(true) + side(false) + box + rear, { a: { 0: 'cg-rock 2.6s ease-in-out .3s both' }, o: `${X(2.87)}px ${G}px`, v: '--sw:5deg' })
+      + ground(4, 236, G)
+      + sc(crib(-2.87) + crib(2.87), { on: [2], a: { 2: 'cg-from .7s ease-out .4s both' }, v: '--fo:0;--fy:-10px' })
+      + sc(`<path d="M166 ${G} l5 14 h14 l5 -14 z" fill="#5b4a3a" stroke="${INK}" stroke-width=".7"/><path d="M164 ${G} h28" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2"/>` + no(178, 108, 0.8), { show: 1, a: { 1: 'cg-from .6s ease-out .3s both' }, v: '--fo:0' })
+      + sc(`<rect x="170" y="20" width="40" height="9" rx="4.5" fill="#e6f3e8" stroke="${INK}" stroke-width=".8"/><path d="M186 20 v9 M194 20 v9" stroke="${INK}" stroke-width=".5"/>`
+        + sc(`<circle cx="190" cy="24.5" r="3" fill="${GRN}"/>`, { a: { 3: 'cg-from 1.8s ease-in-out 3s both' }, v: '--fx:-13px' }), { show: 3 })
+      + sc(arrow(X(-2.87), 48, X(-2.87), 74, { c: INK, w: 1.6 }) + txt(4, 42, 'Force', { size: 6.5, weight: 800, upper: false }), { show: 2, a: { 2: 'cg-from .5s ease-out 1.2s both' }, v: '--fo:0' })
+      + num(52, 62, 1) + arrow(78, 80, 52, 80, { c: SAE }) + num(212, 64, 2) + arrow(216.5, 80, 216.5, 102, { c: SAE })
+      + txt(120, 151, '1. Sortir à l’horizontale · 2. Descendre au sol', { anchor: 'middle', size: 6.8, upper: false, weight: 700 }));
   })(),
   'Capacité du sol et calage': svg(
     [[60, 'Sans calage', 10, true], [180, 'Avec calage', 40, false]].map(([x, t, w, bad]) => `<rect x="${x - 5}" y="30" width="10" height="56" fill="#ccc" stroke="${INK}"/><rect x="${x - 12}" y="86" width="24" height="5" fill="${INK}"/>`

@@ -81,6 +81,22 @@ const ok = (m) => console.log('✔ ' + m);
       else if (!tour.paused || !tour.resumed) fail(`${tag} : accueil : la visite doit s'arrêter après une action, puis reprendre après 15 s`);
       else ok(`${tag} : accueil : visite guidée (${tour.close.join(', ')} ; ${tour.maxRot.toFixed(1)}°/s au plus)`);
     }
+    // illustration de fiche à regarder (demande du 22 déc. : la vue arrière des stabilisateurs) : capture de la fiche,
+    // illustration dans l'écran, animations finies. Sert à la relecture des dessins (docs/qualite/illustrations.md).
+    await p.evaluate(() => app.selectTab('safety'));
+    const fig = await p.evaluate(() => {
+      const t = [...document.querySelectorAll('#safety .sec-thumb[data-slide]')].find((b) => b.title === 'Stabiliser le camion sur un sol ferme');
+      if (!t) return false;
+      app.showSlide('safety', +t.dataset.slide);
+      const f = document.querySelector('#slide-safety .th-fig, #slide-safety svg');
+      if (f) f.scrollIntoView({ block: 'center' });
+      return !!f;
+    });
+    if (!fig) fail(`${tag} : fiche « Stabiliser le camion sur un sol ferme » : illustration introuvable`);
+    await p.waitForTimeout(3500);
+    await p.screenshot({ path: path.join(OUT, `${tag}-fiche-stabilisateurs.png`) });
+    // FILMS_IMAGES_LOG=1 (tests automatiques) : l'image aussi dans le journal, pour la relire sans télécharger les captures
+    if (process.env.FILMS_IMAGES_LOG) console.log(`=== IMAGE ${tag}-fiche-stabilisateurs.jpg ===\n${(await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')}\n=== FIN IMAGE ===`);
     // outils interactifs des diapositives
     await p.evaluate(() => app.selectTab('safety'));
     const tool = await p.evaluate(() => {
